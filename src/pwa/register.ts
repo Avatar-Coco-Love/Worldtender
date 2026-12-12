@@ -1,5 +1,6 @@
 // § register: installs the service worker for offline play. Fails silently wherever it cannot run
 // (dev server, file://, sandboxed or framed pages such as the playtest Artifact, old browsers).
+import { isFramed } from '../ui/framed';
 
 export interface SwEnv {
   /** location.protocol, e.g. "https:". */
@@ -21,12 +22,10 @@ export function canRegister(env: SwEnv): boolean {
 }
 
 function readEnv(): SwEnv {
-  let framed = true;
-  try { framed = window.self !== window.top; } catch { /* cross-origin parent: framed */ }
   return {
     protocol: location.protocol,
     origin: String(self.origin),
-    framed,
+    framed: isFramed(),
     hasServiceWorker: 'serviceWorker' in navigator,
     dev: import.meta.env.DEV,
   };

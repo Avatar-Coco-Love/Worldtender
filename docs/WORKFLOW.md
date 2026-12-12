@@ -55,4 +55,5 @@ Reply in ≤ 10 lines: PR number, what changed, test count, Claude-led picks, ne
 the PR, merges per the merge rule, confirms the deploy and republishes the playtest.
 
 ## Since the last audit
-- (none yet)
+- Audit 10: the owner drops ideas mid-chat and asks for them to be filed later; an inbox note on a side branch
+  worked. Bookkeeping slips (lock-file version, LOG/PROGRESS drift) now fail tests instead of needing care.

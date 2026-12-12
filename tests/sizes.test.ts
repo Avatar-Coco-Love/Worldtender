@@ -20,12 +20,13 @@ export function codeProblems(lineCounts: Record<string, number>): string[] {
 
 describe('sizes', () => {
   it('docs stay small', () => {
-    const docs = walk('docs', ['docs/archive']).filter((f) => f.endsWith('.md'));
+    const docs = [...walk('docs', ['docs/archive']).filter((f) => f.endsWith('.md')), 'CLAUDE.md', 'README.md'];
     assertNone(docProblems(Object.fromEntries(docs.map((f) => [f, bytes(f)]))));
   });
 
   it('code files stay under 500 lines', () => {
-    const code = [...walk('src'), ...walk('tools')].filter((f) => /\.(ts|js|mjs|css|html|json)$/.test(f));
+    const code = [...walk('src'), ...walk('tools'), ...walk('tests'), ...walk('.claude/hooks'), 'vite.config.ts', 'index.html']
+      .filter((f) => /\.(ts|js|mjs|css|html|json|sh)$/.test(f));
     assertNone(codeProblems(Object.fromEntries(code.map((f) => [f, read(f).replace(/\n$/, '').split('\n').length]))));
   });
 });

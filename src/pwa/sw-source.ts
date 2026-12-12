@@ -29,8 +29,10 @@ const PREFIX = ${JSON.stringify(CACHE_PREFIX)};
 const SHELL = ${shell};
 const scoped = (p) => new URL(p, self.registration.scope).href;
 
+// cache 'reload' / 'no-cache': skip the browser's HTTP cache (GitHub Pages sends max-age=600), so a new worker
+// never stores an old index.html that points at bundles the new shell no longer has.
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map(scoped))).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((p) => new Request(scoped(p), { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
@@ -46,7 +48,7 @@ function isPage(request, url) {
 async function networkFirst(request) {
   const cache = await caches.open(CACHE);
   try {
-    const response = await fetch(request);
+    const response = await fetch(request, { cache: 'no-cache' });
     if (response.ok) cache.put(scoped('index.html'), response.clone());
     return response;
   } catch (err) {

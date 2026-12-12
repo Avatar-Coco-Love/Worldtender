@@ -12,7 +12,8 @@ const VERSION = __WT_VERSION__;
 const base = document.createElement('style');
 base.textContent = ':root{--wt-safe-top:env(safe-area-inset-top,0px);--wt-safe-right:env(safe-area-inset-right,0px);' +
   '--wt-safe-bottom:env(safe-area-inset-bottom,0px);--wt-safe-left:env(safe-area-inset-left,0px)}' +
-  'html,body{margin:0;height:100%;overflow:hidden;background:#1d2b3a}' +
+  'html,body{margin:0;height:100%;overflow:hidden;background:#1d2b3a;-webkit-tap-highlight-color:transparent;' +
+  '-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}' +
   '#app canvas{display:block;touch-action:none}';
 document.head.appendChild(base);
 
@@ -27,8 +28,10 @@ declare global {
 }
 window.__wt = { version: VERSION, state, renderer: view.renderer };
 
+let shown = false;
 showTitle(app, VERSION, () => {
   view.renderer.domElement.style.visibility = 'visible';
+  shown = true;
   state.running = true;
 });
 
@@ -39,10 +42,14 @@ function frame(now: number): void {
   acc += Math.min(0.25, (now - last) / 1000);
   last = now;
   while (acc >= TICK_SECONDS) { step(state); acc -= TICK_SECONDS; }
-  view.render();
+  if (shown) view.render(); // nothing to draw behind the title: saves battery
   requestAnimationFrame(frame);
 }
 window.addEventListener('resize', view.resize);
+// § hidden page: frames stop while hidden; on show, restart the clock so the gap is not simulated at all.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) { last = performance.now(); acc = 0; }
+});
 requestAnimationFrame(frame);
 
 // § offline: the service worker caches the app shell (silent where it cannot run, e.g. the playtest Artifact).
