@@ -63,7 +63,7 @@ Every model, texture and sound is made in code, so there is no art folder to bro
 ## Build order (the tools track; each lands with the milestone that needs it)
 | Step | With | What |
 | --- | --- | --- |
-| T1 | M1 | Panel shell, opening, DEV badge, flags, log and errors, performance overlay |
+| T1 | M1 | Panel shell, opening, DEV badge, flags, log and errors, performance overlay (built, PR 12) |
 | T2 | M1–M2 | Asset viewer v1 (grid, turntable, lights, budgets, palette) and the gallery page |
 | T3 | M2 | Map layers, tile inspector, water-level slider |
 | T4 | M3 | Give, unlock, reveal, teleport; data browser with validation |
@@ -71,6 +71,12 @@ Every model, texture and sound is made in code, so there is no art folder to bro
 | T6 | M5 | Stage and water skip; save fixtures; replay recording |
 | T7 | M6 | Weather, events and creature spawns; sim inspector; sound board |
 | T8 | M7 | Bots in the browser, layout lab, copy bug report |
+
+## Built (T1, PR 12)
+`src/dev/boot.ts` (always loaded: log capture, frame times, ways in, `wt.dev` keeps dev mode across reloads, `?dev=0`
+leaves it) and `panel.ts` + `tab-*.ts` (own chunk). Flags are data (`src/data/flags.json`), stored in `wt.flags`.
+T1 tabs change no game state, so no sim commands yet; "dev used" save marks arrive with saves (M5).
+`window.__wt.dev`: `open()`, `close()`, `leave()`, `flags`, `log`, `perf`, `loaded`.
 
 ## Tests
 Each dev command has a sim test. The Playwright smoke test opens every tab once and fails on any console error.

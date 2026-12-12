@@ -114,6 +114,7 @@ export function createScene(container: HTMLElement): SceneHandle {
       saveQuality(q);
       build(q);
       resize();
+      window.dispatchEvent(new Event('wt:quality')); // buttons showing the quality re-label
     },
     resize,
     frame(dt) {

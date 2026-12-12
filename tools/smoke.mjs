@@ -14,6 +14,7 @@ let checks = 0;
 const check = (ok, line) => { checks++; if (!ok) failures.push(line); };
 // The screenshot goes outside the repo: WT_SHOTS=<folder>, or the system temp folder.
 const SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-close-view.png');
+const DEV_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'devtools-panel.png');
 
 // § checks
 async function run(browser) {
@@ -104,6 +105,68 @@ async function checkView(page) {
   check(await page.evaluate(() => window.__wt.view?.quality) === 'low', 'quality setting not kept after reload');
 }
 
+// § dev tools (T1): five taps on the version open the panel (its own chunk); Escape and backtick close and open
+// it; a flag switch shows the frame-time overlay; tabs show the log and performance; dev mode survives a reload.
+async function runDev(browser) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push(String(e.message)));
+  await page.goto(URL_, { waitUntil: 'load' });
+  const panel = page.getByRole('complementary', { name: 'Dev tools' });
+  const badge = page.getByRole('button', { name: 'Dev tools', exact: true });
+  check(await page.evaluate(() => window.__wt.dev?.loaded === false), 'dev panel chunk loaded before dev mode was opened');
+  for (let i = 0; i < 5; i++) await page.locator('.wt-version').click();
+  check(await panel.waitFor({ timeout: 3000 }).then(() => true, () => false),
+    'five taps on the version did not open the dev panel');
+  check(await badge.isVisible(), 'no DEV badge in dev mode');
+  const box = await panel.boundingBox();
+  check(box && Math.round(box.y + box.height) === 844 && box.y > 250, `phone panel is not a bottom sheet (${JSON.stringify(box)})`);
+  await page.keyboard.press('Escape');
+  check(!(await panel.isVisible()), 'Escape did not close the dev panel');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await page.keyboard.press('`');
+  check(await panel.isVisible(), 'backtick did not open the dev panel');
+
+  const overlay = page.locator('.wt-dev-perf');
+  check(!(await overlay.isVisible()), 'frame-time overlay shows before its flag is on');
+  const sw = page.getByRole('switch', { name: 'Frame-time overlay' });
+  await sw.click();
+  check(await sw.getAttribute('aria-checked') === 'true', 'flag switch did not turn on');
+  await wait(600);
+  const text = await overlay.textContent().catch(() => '');
+  check(await overlay.isVisible() && /\d+\.\d ms · \d+ fps/.test(text), `frame-time overlay missing or empty ("${text}")`);
+
+  await page.evaluate(() => console.warn('smoke: a warning for the log'));
+  await page.getByRole('tab', { name: 'Log' }).click();
+  const log = await panel.textContent();
+  check(log.includes('Game started') && log.includes('smoke: a warning for the log'), 'log tab lacks "Game started" or the warning');
+  await page.getByRole('tab', { name: 'Performance' }).click();
+  await wait(400);
+  const perf = await panel.textContent();
+  check(/Draw calls\d+/.test(perf) && /Triangles[\d,]+/.test(perf), 'performance tab lacks draw calls or triangles');
+  const small = await page.evaluate(() => [...document.querySelectorAll('.wt-dev button, .wt-dev-badge')]
+    .map((b) => b.getBoundingClientRect()).filter((r) => r.width > 0 && (r.width < 44 || r.height < 44)).length);
+  check(small === 0, `${small} dev buttons are under 44 px`);
+  await page.screenshot({ path: DEV_SHOT });
+
+  await page.reload({ waitUntil: 'load' });
+  await badge.waitFor({ timeout: 3000 }).catch(() => undefined);
+  check(await badge.isVisible(), 'dev mode not kept after reload');
+  check(!(await panel.isVisible()), 'dev panel opened by itself after reload');
+  check(await overlay.isVisible(), 'flag not kept after reload');
+  await badge.click();
+  await page.getByRole('tab', { name: 'Flags' }).click();
+  await page.getByRole('button', { name: 'Leave dev mode' }).click();
+  check(!(await badge.isVisible()) && !(await overlay.isVisible()), 'Leave dev mode left the badge or overlay');
+  await page.reload({ waitUntil: 'load' });
+  await wait(300);
+  check(!(await badge.isVisible()), 'dev mode came back after leaving it');
+  check(errors.length === 0, `console errors with dev tools: ${errors.join(' | ')}`);
+  await context.close();
+}
+
 // § framed: inside a sandboxed iframe (like the playtest Artifact) the game runs and registers no worker.
 async function runFramed(browser) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -128,6 +191,7 @@ let browser;
 try {
   browser = await launch();
   await run(browser);
+  await runDev(browser);
   await runFramed(browser);
 } catch (e) {
   failures.push(`smoke crashed: ${String(e?.message ?? e).split('\n')[0]}`);

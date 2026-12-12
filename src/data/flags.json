@@ -1,0 +1,4 @@
+[
+  { "id": "perfOverlay", "label": "Frame-time overlay", "about": "Frame time, fps and a small graph in the top corner.", "default": false },
+  { "id": "safeArea", "label": "Show safe area", "about": "Outlines the area clear of the notch and the home bar.", "default": false }
+]
