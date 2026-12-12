@@ -1,11 +1,11 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 6
-Version: 0.0.6
-Milestone: M0 Design docs (done). Next: M1 Scaffold.
+PR counter: 7
+Version: 0.1.7
+Milestone: M1 Scaffold (in progress)
 Playtest: none yet (the first one comes with M1; republish the same link every PR)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
-Live site: none yet (GitHub Pages, set up in M1)
+Live site: https://avatar-coco-love.github.io/Worldtender/ (once Pages is switched on; see below)
 Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green.
 
 ## Reins
@@ -19,9 +19,11 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 7: M1 Scaffold step 1 (`ROADMAP.md` M1.1; read `TECH.md`). Adds the `VERSION` file and the first tests.
+Build 8: M1 Scaffold step 2 (`ROADMAP.md` M1.2; read `TECH.md`).
 
 ## Waiting on the owner
+- **Switch on GitHub Pages:** repo Settings → Pages → Source: "GitHub Actions" (Claude's API call was blocked).
+  Until then the deploy step fails; tests and build still run.
 - **Feedback destination (Q-012):** you chose to decide at M7.
 - Co-op (M8) will need you to set up one small free server; Claude writes it and the steps.
 - Nothing else. The next answers come in Design PRs (twist details, research tiers, water step sizes).

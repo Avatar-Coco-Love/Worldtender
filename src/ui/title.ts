@@ -1,0 +1,39 @@
+// § title: the bare title screen, an HTML/CSS overlay. Name, version and a Start button.
+
+const CSS = `
+.wt-title { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 16px; padding: 24px; box-sizing: border-box;
+  background: linear-gradient(#1d2b3a, #34506a); color: #f3ead8; text-align: center;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; z-index: 10; }
+.wt-title h1 { margin: 0; font-size: clamp(36px, 11vw, 64px); font-weight: 700; letter-spacing: 0.02em; }
+.wt-title .wt-version { margin: 0; font-size: 14px; opacity: 0.75; }
+.wt-title button { min-width: 160px; min-height: 52px; margin-top: 24px; padding: 0 28px; border: 0;
+  border-radius: 12px; background: #e9b44c; color: #1d2b3a; font: inherit; font-size: 20px; font-weight: 700;
+  cursor: pointer; touch-action: manipulation; }
+.wt-title button:focus-visible { outline: 3px solid #f3ead8; outline-offset: 3px; }
+`;
+
+export interface TitleHandle {
+  root: HTMLElement;
+  hide(): void;
+}
+
+export function showTitle(parent: HTMLElement, version: string, onStart: () => void): TitleHandle {
+  const style = document.createElement('style');
+  style.textContent = CSS;
+  document.head.appendChild(style);
+
+  const root = document.createElement('div');
+  root.className = 'wt-title';
+  root.innerHTML = `<h1>Worldtender</h1><p class="wt-version">v${version}</p>`;
+  const start = document.createElement('button');
+  start.type = 'button';
+  start.textContent = 'Start';
+  root.appendChild(start);
+  parent.appendChild(root);
+
+  const hide = (): void => { root.hidden = true; root.style.display = 'none'; };
+  start.addEventListener('click', () => { hide(); onStart(); });
+  start.focus();
+  return { root, hide };
+}

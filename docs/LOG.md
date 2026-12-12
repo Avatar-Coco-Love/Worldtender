@@ -63,3 +63,20 @@
 - Observed: runs in ~0.7 s. `fetch --prune` drops refs of deleted branches, so only live branches are flagged.
   Tested the unmerged check with a fake ref (flagged `test-x(1)`), then removed it.
 - Claude-led picks: the status-line wording, the allow/deny lists, synchronous hook (deps ready before work starts).
+
+## PR 7 / 0.1.7 (2026-12-12): M1 Scaffold step 1
+- What changed: first code. Vite + TypeScript (strict) + Three.js; `VERSION` injected as `__WT_VERSION__`; title
+  screen (`src/ui/title.ts`) with name, version and a 160×52 px Start; empty isometric scene (`src/render/scene.ts`:
+  orthographic camera from (1,1,1), 48×48 low-poly sand ground, hemisphere + sun light, portrait-first resize);
+  `src/sim/state.ts` tick stub; `window.__wt` = { version, state, renderer }. Workflows: `pages.yml` (push to main: npm
+  ci, test, build, deploy `dist/`) and `ci.yml` (pull requests). Tests: version vs CHANGELOG, doc sizes, code
+  lines, sim purity, sim tick (5, one-line reporter, D-052).
+- Observed: each new test failed once on bad input (top CHANGELOG 0.0.6; a 8300-byte doc, PROGRESS at 5.6 KB, a
+  501-line file; a sim file importing `three` and using `document`), then passed. The line count first read 502 for
+  501 lines (trailing newline); fixed. Screenshots at 390×844: title and scene render, no console errors. Bundle
+  533 kB (Three.js; 133 kB gzipped). Enabling Pages via the API was refused by the session proxy (owner step).
+  `DECISIONS.md` neared 8 KB: D-035 to D-041 moved word for word to `archive/decisions-2026-12.md`.
+- Claude-led picks: the colours (sand, dark sand, rock, sky blue; navy title with a gold button), system font
+  stack, ground size and bumps, 24-unit view across the short side, 0.1 s tick, `@types/three` + `@types/node`,
+  the reporter, Node 22 in CI.
+
