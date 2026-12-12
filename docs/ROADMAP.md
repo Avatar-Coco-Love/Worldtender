@@ -5,8 +5,10 @@ PR-sized and **Proposed**: a Design PR refines the next 3–5 before they're bui
 
 ## M1 Scaffold (0.1.x)
 1. Vite + TypeScript + Three.js project, Vitest, `VERSION`, an empty isometric scene, Pages workflow, docs-size and
-   version/changelog tests, `window.__wt`.
+   version/changelog tests, `window.__wt`, a bare title screen showing `VERSION`.
 2. PWA basics (manifest, service worker, code-drawn icon), the playtest Artifact pipeline, a Playwright smoke test.
+3. Dev tools T1: the panel shell, opening, flags, log, performance overlay (`systems/devtools.md`).
+4. Dev tools T2: asset viewer v1 and the gallery page (the owner's art review tool).
 
 ## M2 Map (0.2.x)
 1. Test map format and loader in `world`; terrain chunks rendered from heights and biomes.
@@ -24,6 +26,7 @@ PR-sized and **Proposed**: a Design PR refines the next 3–5 before they're bui
 3. Health, waking at the last beacon, the dropped pack.
 4. Day/night cycle with lights.
 5. Workshop crafting v1 (suit battery, filter).
+6. Sound v1: the synth engine and the first effects (gather, build, warning); sound board page.
 
 ## M5 Scenario 1 water (0.5.x)
 1. Water level system and the three meters; stage checks with three-meter gates.
@@ -38,6 +41,7 @@ PR-sized and **Proposed**: a Design PR refines the next 3–5 before they're bui
 3. One calm creature (tend, produce, follow to habitat) and one hostile creature (raids, offline machines, repair).
 4. Defenses (repeller, light, barrier) and the defensive pulse.
 5. Creature journal; habitats and breeding.
+6. Ambience per zone and weather; adaptive music layers that grow with Life.
 
 ## M7 First full scenario (0.7.x → 1.0)
 1. Stages 4–6: wade, boat, dive, pressure gear, storm surges, reefs and caves, the final machine and ending.
@@ -46,6 +50,13 @@ PR-sized and **Proposed**: a Design PR refines the next 3–5 before they're bui
 4. Balance pass with seeded bots (incl. a novice bot) and real players.
 5. PWA install polish and a performance pass on a real mid-range phone.
 6. Contract perk for finishing; keep playing after the ending.
+
+## Tools track
+Dev tools T3–T8 land with the milestone that needs them (table in `systems/devtools.md`), as part of that
+milestone's steps or as their own small PR.
+
+## Ideas
+`IDEAS.md` lists candidate features tagged v1? / later / maybe. One the owner pulls into v1 gets a step here.
 
 ## After 1.0
 Scenario select and Scenario 2 (from `scenarios/future.md`), store builds and money (Q-006), procedural maps.

@@ -1,7 +1,7 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 0 (first commit: the design docs, before any code)
-Version: 0.0.0
+PR counter: 1
+Version: 0.0.1
 Milestone: M0 Design docs (done). Next: M1 Scaffold.
 Playtest: none yet (the first one comes with M1; republish the same link every PR)
 Live site: none yet (GitHub Pages, set up in M1)
@@ -18,8 +18,8 @@ Merge rule: **Proposed**: Claude merges its own PR once CI is green (as in Water
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Start of the next conversation: ask Q-001 (merge rule), Q-011 (start-up hook) and Q-002 (anything to add before code), then
-Build 1: M1 Scaffold step 1 (`docs/ROADMAP.md`): Vite + TypeScript + Three.js project, Vitest, an empty isometric
+If not yet answered, ask Q-001 (merge rule), Q-011 (start-up hook) and Q-013 (which `IDEAS.md` items go into v1), then
+Build 2: M1 Scaffold step 1 (`docs/ROADMAP.md`): Vite + TypeScript + Three.js project, Vitest, an empty isometric
 scene, `VERSION`, the GitHub Pages workflow, and a docs-size test.
 
 ## Waiting on the owner
@@ -27,4 +27,6 @@ scene, `VERSION`, the GitHub Pages workflow, and a docs-size test.
 - **Names (Q-003, Q-004):** Scenario 1's name (Tidewright is taken by your Arcade game); the drone and the radio voice.
 - **Research station (Q-005):** in or out, and how it differs from salvage and stage unlocks.
 - **Start-up hook (Q-011):** OK to add the git-sync hook and pre-approved commands from your other repos?
+- **v1 ideas (Q-013):** which **v1?** items in `IDEAS.md` join v1. Dev tools plan: `systems/devtools.md`.
+- **Feedback destination (Q-012):** needed by M7 only.
 - Not blocking: M1 needs none of these.

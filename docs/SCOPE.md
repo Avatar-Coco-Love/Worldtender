@@ -19,7 +19,9 @@
 - **Telemetry and feedback:** anonymous play stats and an in-game feedback button. Privacy page; no personal data.
 - **Photo mode:** hide the HUD, frame the restored world, save or share a picture.
 - **Save/load** with versioned saves; settings; installable PWA; GitHub Pages.
-- **Dev tools** in every build (skip stage, set meters, spawn, weather).
+- **Dev tools** in every build: cheats, asset viewer, sound board, map layers, saves, replay, bots, performance
+  (`systems/devtools.md`).
+- **More candidates** for v1 are in `IDEAS.md` (tagged v1?), waiting on the owner's pick (Q-013).
 
 ## Scenario framework (built in v1, used later)
 - Scenarios as data packs; scenarios unlock **in order**.

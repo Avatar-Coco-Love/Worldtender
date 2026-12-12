@@ -8,6 +8,8 @@
 | `SCOPE.md` | What's in v1, later, and never | Proposing anything new |
 | `ROADMAP.md` | Milestones split into PR steps | Picking the next step |
 | `TECH.md` | Stack, modules, data formats, performance, tests | Any code work |
+| `IDEAS.md` | Candidate features beyond SCOPE, tagged v1? / later / maybe | Proposing anything new; picking v1 |
+| `systems/devtools.md` | Dev tools: asset viewer, sound board, cheats, map, saves, bots | Any dev tools work |
 | `systems/survival.md` | Suit charge, food, water, health, death | Survival work |
 | `systems/building.md` | Base, power, blueprints, crafting, unlocks, repair | Building or progression work |
 | `systems/exploration.md` | Map reveal, zones, salvage, deep areas, water travel | Exploration work |

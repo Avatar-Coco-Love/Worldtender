@@ -22,3 +22,8 @@ decision (D-xxx) and move to `archive/questions-answered.md`.
 - **Q-011 Start-up hook.** Your other repos have a `.claude/` start-up hook that syncs git and flags open PRs and
   stale branches, plus a list of pre-approved git/test commands. Add the same here? (Recommended: yes. It changes
   what sessions may run without asking, so it needs your explicit OK.)
+- **Q-012 Feedback and telemetry destination.** GitHub Pages is static, so the feedback button and play stats need
+  somewhere to send to. Options: (a) a tiny free serverless endpoint the owner sets up (recommended once players
+  arrive); (b) feedback opens a pre-filled GitHub issue or email, no stats; (c) stats stay on the device and the
+  feedback button copies a report to paste. Needed by M7.
+- **Q-013 Which ideas from `IDEAS.md` go into v1?** Claude's recommended set is tagged **v1?**. (Owner/Shared)

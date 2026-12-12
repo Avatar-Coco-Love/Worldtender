@@ -52,3 +52,8 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - **D-031** Scenarios unlock in order. Not taken: any order; first then any.
 - **D-032** Keep playing after a scenario's ending. Not taken: world archived (view only).
 - **D-033** Future scenario ideas: frozen world, scorched forest, poisoned marsh, shattered sky.
+
+## Tools
+- **D-034** (Claude-led, Proposed; owner may change) Dev tools are a lazy-loaded in-game panel with 12 tabs, plus
+  standalone gallery and sound pages that can be published as Artifacts for art review. Every dev action is a sim
+  command. Not taken: a minimal cheat menu only; a separate dev-only app outside the game build.
