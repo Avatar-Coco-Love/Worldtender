@@ -46,3 +46,10 @@
   Q-012 feedback endpoint. WebRTC is built into browsers, so no new runtime dependency.
 - PR type: counter says Build; docs-only record of owner answers again. The hook moves to PR 5.
 - Claude-led picks: host-authoritative WebRTC, server only pairs players, code format, M8 after M7, the rules list.
+
+## PR 5 / 0.0.5 (2026-12-12): Pip's two modes
+- What changed: owner's idea, Pip can attach to you as well as follow. Owner picked "scout vs. suit" (D-051);
+  noted in `IDEAS.md` and Scenario 1.
+- Observed: attached mode needs an unlock point and its exact boosts; both go to the survival Design PR (Q-008).
+- PR type: counter says Design; docs-only record of an owner answer. The hook moves to PR 6.
+- Claude-led picks: the option lists, the boost list (lamp, scanner cone, air/power buffer, faster gathering).

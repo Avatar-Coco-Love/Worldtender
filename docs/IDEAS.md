@@ -30,6 +30,8 @@ describe what a thing *does*. Reins: mechanics are Shared; feel, wording and too
 - **v1?** Copy a building (tap, "build another") and a ghost preview showing power links before you place.
 - **v1?** Machine status at a glance: icons for working / no power / offline / flooded, never colour alone.
 - **later** Decorative pieces (lights, paths, planters) that raise nothing but make the base yours.
+- **v1?** Pip's two modes (D-051): following = scout, attached = suit boost. When the attach tech unlocks and the
+  exact boosts are open (Design PR before M4).
 - **later** Small helper drones that carry between storage rooms (late-game automation).
 - **maybe** Base layout templates (save a layout, place it again after relocation).
 
