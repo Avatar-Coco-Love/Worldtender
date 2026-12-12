@@ -45,3 +45,26 @@
   CI runs `npm install --no-save playwright@1.63.0` plus `playwright install --with-deps chromium`. Not taken:
   `vite-plugin-pwa`/Workbox (new dev dependencies, far more than needed); a hand-written `public/sw.js` (cannot
   know hashed file names or the version); Playwright as a dev dependency; no smoke in CI.
+
+## Answered 2026-12-12 (owner, co-op)
+- **D-048** Co-op is planned from M1 and ships in M8, after solo. Supersedes D-025's "far-future" line. Not taken:
+  in the first release; build it early (M2-M3).
+- **D-049** Join codes through one tiny free server the owner sets up (may also serve Q-012). Not taken: a free
+  public matchmaker; copy-paste codes with no server.
+- **D-050** Up to 4 players per world. Not taken: 2; up to 8.
+
+## Answered 2026-12-12 (owner, Pip)
+- **D-051** Pip has two modes once the tech for it exists: **following** (scout: flies ahead, finds salvage, scans,
+  warns of floods and storms, reaches spots you can't) and **attached** to your suit (lamp, scanner cone, a small
+  oxygen or power buffer, faster gathering). You trade seeing far for being stronger close up. Owner's idea. Not
+  taken: carry vs. hand tool; safe vs. exposed (can be knocked offline).
+
+## Build 14 (Claude, M1 step 5, dev tools T2)
+- **D-056** (Claude-led, Proposed) Asset viewer v1: a catalog of code-made models (`src/render/asset-catalog.ts`)
+  with per-category triangle and draw-call budgets and seven light presets as JSON in `src/data/`. The viewer has
+  its own renderer (in the dev panel's Assets tab and on `tools/gallery.html`, a second Vite page); thumbnails come
+  from a short-lived second renderer. Hand-rolled orbit (drag, pinch, wheel, arrow keys). Later T2 parts (compare,
+  colourblind and greyscale, animation scrubber, footprint, scale figure, place in world) wait for models that need
+  them. Not taken: drawing in the game's own renderer (disturbs its camera and shadow maps); three's OrbitControls
+  addon (no pinch-to-zoom tuning, a 1 kB win at most); thumbnail image files (no asset files rule); the whole T2
+  list in one PR.

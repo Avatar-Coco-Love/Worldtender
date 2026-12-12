@@ -63,19 +63,7 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - D-035 to D-041 (answered in PR 1 and the camera and base conversation) moved word for word to
   `archive/decisions-2026-12.md`.
 - D-052 and D-053 (Builds 7 and 8: test reporter, service worker and smoke) moved there word for word in PR 14.
-
-## Answered 2026-12-12 (owner, co-op)
-- **D-048** Co-op is planned from M1 and ships in M8, after solo. Supersedes D-025's "far-future" line. Not taken:
-  in the first release; build it early (M2-M3).
-- **D-049** Join codes through one tiny free server the owner sets up (may also serve Q-012). Not taken: a free
-  public matchmaker; copy-paste codes with no server.
-- **D-050** Up to 4 players per world. Not taken: 2; up to 8.
-
-## Answered 2026-12-12 (owner, Pip)
-- **D-051** Pip has two modes once the tech for it exists: **following** (scout: flies ahead, finds salvage, scans,
-  warns of floods and storms, reaches spots you can't) and **attached** to your suit (lamp, scanner cone, a small
-  oxygen or power buffer, faster gathering). You trade seeing far for being stronger close up. Owner's idea. Not
-  taken: carry vs. hand tool; safe vs. exposed (can be knocked offline).
+- D-048 to D-051 (co-op, Pip) and D-056 (asset viewer v1) moved there word for word in PR 15.
 
 ## Answered 2026-12-12 (owner, look mock-ups)
 - **D-054** Look: **realistic and smooth** (mock-up A on the looks page). Smooth-shaded terrain with fine detail
@@ -86,19 +74,24 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   the character (zoomed in), with perspective and visible horizon there. Refines D-038/D-039 (spin, tilt, reset,
   no first person all stay). Not taken: isometric only; close view only.
 
-## Build 14 (Claude, M1 step 5, dev tools T2)
-- **D-056** (Claude-led, Proposed) Asset viewer v1: a catalog of code-made models (`src/render/asset-catalog.ts`)
-  with per-category triangle and draw-call budgets and seven light presets as JSON in `src/data/`. The viewer has
-  its own renderer (in the dev panel's Assets tab and on `tools/gallery.html`, a second Vite page); thumbnails come
-  from a short-lived second renderer. Hand-rolled orbit (drag, pinch, wheel, arrow keys). Later T2 parts (compare,
-  colourblind and greyscale, animation scrubber, footprint, scale figure, place in world) wait for models that need
-  them. Not taken: drawing in the game's own renderer (disturbs its camera and shadow maps); three's OrbitControls
-  addon (no pinch-to-zoom tuning, a 1 kB win at most); thumbnail image files (no asset files rule); the whole T2
-  list in one PR.
-
 ## Owner rule 2026-12-12 (asked in conversation)
 - **D-057** On "continue", the main conversation briefs a fresh background subagent for **every** PR, even a batch
   of one, and checks each result itself (keeps the main context small, and makes several PRs per conversation
   easier). Owner's call. Supersedes the "over 1 PR" condition in `CLAUDE.md`. Not taken: subagents only when a
   batch has more than one PR (the old rule); the main conversation builds each PR itself, using subagents only for
   wide reading.
+
+## Design 15 (Claude, M1 wrap-up, M2 spec in `systems/map.md`)
+- **D-058** (Claude-led, Proposed) Maps are a readable JSON recipe (shape steps, biome rules, zone polygons) baked
+  into the grid at load; heights on tile corners; the grid is plain data in `sim/grid.ts`, baked by `world`, drawn
+  by `render` in 32×32-tile chunks with props instanced per chunk. Not taken: baked layers committed as base64
+  (unreadable diffs); a heightmap image (no asset files); a hand-typed number grid (128² numbers); the grid in
+  `world` (pathing and flooding in `sim` could not read it).
+- **D-059** (Claude-led, Proposed) M2 order: map, walk, camera spin/tilt/reset, dev tools T3, then reveal and zones;
+  the explorer's new look whenever the owner picks (Q-014). The questions that shape reveal and zones (Q-015,
+  Q-016) get two PRs to come back, so nothing stalls. Not taken: the roadmap's three big steps (step 2 held
+  character, pathing and the whole camera); T3 last in M2 (pathing and flooding would be debugged blind).
+- **D-060** (Claude-led, Proposed) Walking is sim commands (`moveTo`, `walk`) with a player id; A* on the tile
+  grid with 8 neighbours, slope cost, a step limit and line-of-sight smoothing; render interpolates between ticks.
+  Not taken: a navigation mesh (more code, no gain on a grid); free physics movement (not deterministic for bots
+  and co-op); walking in render only (bots and co-op could not see it).

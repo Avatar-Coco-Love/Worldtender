@@ -41,8 +41,8 @@ arrive with their milestone.
 ## Map data
 - Grid of tiles (128 × 128 to start). Each tile: height, biome, optional resource node.
 - Flooded = water level above tile height; water depth = level − height. Plain data so a generator can produce it later.
-- Hand-authored maps: Proposed format is a small JSON header plus a heightmap/biome layer that a tool script builds
-  from a readable source (decided in M2).
+- Hand-authored maps: a readable JSON recipe of shapes and rules, baked into the grid at load (D-058; format in
+  `systems/map.md`). The grid is plain data in `sim/grid.ts` so pathing and flooding stay in `sim`.
 
 ## Performance (Confirmed targets)
 - 60 fps on a mid-range phone, safe fallback to 30.
