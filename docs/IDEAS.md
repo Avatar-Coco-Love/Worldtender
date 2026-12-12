@@ -93,6 +93,16 @@ describe what a thing *does*. Reins: mechanics are Shared; feel, wording and too
 - **later** An in-browser map editor (paint height, biome, nodes; export JSON) on its own tools page.
 - **later** A balance sheet: tool script that prints each stage's costs and time estimates from data.
 
+## 15. Player, survival and travel (owner ideas, 2026-12-12)
+- **v1?** **Breath** (Proposed; owner said yes). Scenario 1's surface air is breathable. A breath bar shows only
+  underwater or in sealed / bad-air caves: about 20–30 s without gear; tanks and suit upgrades extend it; Pip
+  warns when low. Running out pushes you to the surface with a penalty, not death. Shared system: a later world
+  with no breathable air keeps the bar always on. Not taken (yet): bad-air pockets on dry land; swimming with no
+  breath limit. Fits Stage 5 caves and pressure gear (`scenarios/s1-drained-ocean.md`).
+- **later** **Rocket travel between worlds** (owner: "likely a much later add"). Build a rocket and travel between
+  planets, some of them extensively terraformable; stock up and bring the right gear before each trip. Open for a
+  future Design PR: separate saves per scenario or one linked universe; what carries over (gear, resources, Pip).
+
 ## Roadmap gaps found while writing this
 - **Sound** has no roadmap step yet: proposed M4 (first effects) and M6 (ambience, adaptive music).
 - **Title screen, menus and settings** only appear in M5.4: proposed a bare title screen in M1 (shows `VERSION`).

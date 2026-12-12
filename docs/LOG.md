@@ -1,47 +1,6 @@
 # Log (one entry per PR; read the tail only)
 
-PRs 0 to 3 moved word for word to `archive/log-2026-12.md`.
-
-## PR 4 / 0.0.4 (2026-12-12): co-op planned
-- What changed: owner asked for co-op with a join code. D-048 to D-050; new `systems/coop.md`; M8 Co-op in the
-  roadmap; co-op-ready rules in `TECH.md` (players as a list, commands with a player id, split saves).
-- Observed: a static Pages site cannot pair players alone, so join codes need a small server; it can double as the
-  Q-012 feedback endpoint. WebRTC is built into browsers, so no new runtime dependency.
-- PR type: counter says Build; docs-only record of owner answers again. The hook moves to PR 5.
-- Claude-led picks: host-authoritative WebRTC, server only pairs players, code format, M8 after M7, the rules list.
-
-## PR 5 / 0.0.5 (2026-12-12): Pip's two modes
-- What changed: owner's idea, Pip can attach to you as well as follow. Owner picked "scout vs. suit" (D-051);
-  noted in `IDEAS.md` and Scenario 1.
-- Observed: attached mode needs an unlock point and its exact boosts; both go to the survival Design PR (Q-008).
-- PR type: counter says Design; docs-only record of an owner answer. The hook moves to PR 6.
-- Claude-led picks: the option lists, the boost list (lamp, scanner cone, air/power buffer, faster gathering).
-
-## PR 6 / 0.0.6 (2026-12-12): start-up hook
-- What changed: `.claude/hooks/session-start.sh` (D-037) prints `[start-up]` lines: branch and how far behind
-  `origin/main`, uncommitted changes, unmerged remote branches (commits not on main), open PRs, inbox drops; runs
-  `npm install` in cloud sessions only when `package.json`/lock changed (hash in `node_modules`). Never fails a session.
-  `.claude/settings.json` registers it and pre-approves common git, npm, vitest, tsc and PR-listing commands; denies
-  force-push and pushing to `main`.
-- Observed: runs in ~0.7 s. `fetch --prune` drops refs of deleted branches, so only live branches are flagged.
-  Tested the unmerged check with a fake ref (flagged `test-x(1)`), then removed it.
-- Claude-led picks: the status-line wording, the allow/deny lists, synchronous hook (deps ready before work starts).
-
-## PR 7 / 0.1.7 (2026-12-12): M1 Scaffold step 1
-- What changed: first code. Vite + TypeScript (strict) + Three.js; `VERSION` injected as `__WT_VERSION__`; title
-  screen (`src/ui/title.ts`) with name, version and a 160×52 px Start; empty isometric scene (`src/render/scene.ts`:
-  orthographic camera from (1,1,1), 48×48 low-poly sand ground, hemisphere + sun light, portrait-first resize);
-  `src/sim/state.ts` tick stub; `window.__wt` = { version, state, renderer }. Workflows: `pages.yml` (push to main: npm
-  ci, test, build, deploy `dist/`) and `ci.yml` (pull requests). Tests: version vs CHANGELOG, doc sizes, code
-  lines, sim purity, sim tick (5, one-line reporter, D-052).
-- Observed: each new test failed once on bad input (top CHANGELOG 0.0.6; a 8300-byte doc, PROGRESS at 5.6 KB, a
-  501-line file; a sim file importing `three` and using `document`), then passed. The line count first read 502 for
-  501 lines (trailing newline); fixed. Screenshots at 390×844: title and scene render, no console errors. Bundle
-  533 kB (Three.js; 133 kB gzipped). Enabling Pages via the API was refused by the session proxy (owner step).
-  `DECISIONS.md` neared 8 KB: D-035 to D-041 moved word for word to `archive/decisions-2026-12.md`.
-- Claude-led picks: the colours (sand, dark sand, rock, sky blue; navy title with a gold button), system font
-  stack, ground size and bumps, 24-unit view across the short side, 0.1 s tick, `@types/three` + `@types/node`,
-  the reporter, Node 22 in CI.
+PRs 0 to 7 moved word for word to `archive/log-2026-12.md`.
 
 ## PR 8 / 0.1.8 (2026-12-12): M1 Scaffold step 2
 - What changed: PWA basics. `public/manifest.webmanifest` (standalone, portrait, navy); icons drawn in code by
