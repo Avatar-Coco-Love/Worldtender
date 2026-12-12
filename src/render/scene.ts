@@ -1,80 +1,135 @@
-// § scene: the empty isometric-style scene. Orthographic camera, flat low-poly ground, one sun and a fill light.
+// § scene: the scaffold seabed in the realistic look (D-054), seen through the zooming camera rig (D-055).
+// Owns the renderer, the world meshes and the low/high quality setting; input and UI only call its methods.
 import * as THREE from 'three';
-
-/** World units visible across the short side of the screen (portrait: the width). */
-const VIEW_SPAN = 24;
-const GROUND_SIZE = 48;
-const GROUND_SEGMENTS = 24;
-const COLORS = { sky: 0x9cc3d5, sand: 0xd9b77a, sandDark: 0xc49a5e, rock: 0x8a7a66 };
+import { TERRAIN, heightAt } from '../world/terrain';
+import { clampZoom, easeZoom, poseFor, type ZoomState } from './camera-rig';
+import { PALETTE, makeDetailTextures, makeEnvironment, makeSky, type DetailTextures } from './materials';
+import { makeCoral, makeDust, makeExplorer, makeRocks, makeTerrain, makeWater } from './props';
+import { QUALITY, loadQuality, saveQuality, type Quality } from './quality';
 
 export interface SceneHandle {
   renderer: THREE.WebGLRenderer;
   scene: THREE.Scene;
-  camera: THREE.OrthographicCamera;
+  camera: THREE.PerspectiveCamera;
+  /** Current zoom (eases toward `zoom.target`). 0 = overview, 1 = close view. */
+  zoom: ZoomState;
+  quality: Quality;
+  zoomBy(delta: number): void;
+  setZoom(z: number, instant?: boolean): void;
+  setQuality(q: Quality): void;
   resize(): void;
-  render(): void;
+  /** Advance animations by `dt` seconds and draw. */
+  frame(dt: number): void;
 }
 
-// § ground: a gently uneven tile grid, coloured per face so it reads as low-poly.
-function makeGround(): THREE.Mesh {
-  const geo = new THREE.PlaneGeometry(GROUND_SIZE, GROUND_SIZE, GROUND_SEGMENTS, GROUND_SEGMENTS).toNonIndexed();
-  geo.rotateX(-Math.PI / 2);
-  const pos = geo.getAttribute('position');
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const z = pos.getZ(i);
-    // Deterministic bumps so the same vertex always gets the same height.
-    pos.setY(i, 0.25 * Math.sin(x * 0.7) * Math.cos(z * 0.55));
-  }
-  const colors: number[] = [];
-  const palette = [COLORS.sand, COLORS.sandDark, COLORS.rock].map((c) => new THREE.Color(c));
-  for (let f = 0; f < pos.count / 3; f++) {
-    const pick = palette[(f * 7 + (f >> 3)) % 11 === 0 ? 2 : f % 5 === 0 ? 1 : 0];
-    for (let v = 0; v < 3; v++) colors.push(pick.r, pick.g, pick.b);
-  }
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  geo.computeVertexNormals();
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
-  return new THREE.Mesh(geo, mat);
-}
+const SUN = { position: [-60, 38, 30] as const, intensity: 3.2, shadowHalf: 55 };
 
-// § setup
 export function createScene(container: HTMLElement): SceneHandle {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(COLORS.sky);
-  scene.add(makeGround());
-  scene.add(new THREE.HemisphereLight(0xdfefff, 0x7a6040, 1.2));
-  const sun = new THREE.DirectionalLight(0xfff2d6, 2.2);
-  sun.position.set(10, 20, 6);
-  scene.add(sun);
+  scene.environment = makeEnvironment(renderer);
+  scene.environmentIntensity = 0.55;
+  scene.fog = new THREE.Fog(PALETTE.haze, 200, 400);
+  const sky = makeSky();
+  scene.add(sky);
+  scene.add(new THREE.HemisphereLight(PALETTE.skyTop, PALETTE.wet, 0.9));
+  const sun = new THREE.DirectionalLight(PALETTE.sun, SUN.intensity);
+  sun.position.set(...SUN.position);
+  sun.castShadow = true;
+  const sc = sun.shadow.camera;
+  sc.left = sc.bottom = -SUN.shadowHalf; sc.right = sc.top = SUN.shadowHalf; sc.far = 300;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.04;
+  scene.add(sun, sun.target);
 
-  // Isometric angle: 45° around, ~35° down (the classic (1,1,1) view). The camera can spin and tilt later (D-038).
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
-  camera.position.set(30, 30, 30);
-  camera.lookAt(0, 0, 0);
+  const camera = new THREE.PerspectiveCamera(20, 1, 0.1, 1000);
+  const { x: ex, z: ez } = TERRAIN.explorer;
+  const focus: [number, number, number] = [ex, heightAt(ex, ez) + 1, ez];
+  const zoom: ZoomState = { zoom: 0, target: 0 };
 
-  function resize(): void {
-    const w = Math.max(1, window.innerWidth);
-    const h = Math.max(1, window.innerHeight);
-    const half = VIEW_SPAN / 2;
-    const aspect = w / h;
-    // Portrait first: fit the span to the short side.
-    if (aspect < 1) {
-      camera.left = -half; camera.right = half;
-      camera.top = half / aspect; camera.bottom = -half / aspect;
-    } else {
-      camera.top = half; camera.bottom = -half;
-      camera.left = -half * aspect; camera.right = half * aspect;
-    }
-    camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // re-read: moving screens or zooming changes it
-    renderer.setSize(w, h);
+  // § world: rebuilt whenever the quality changes (detail, shadows and counts all depend on it)
+  let world = new THREE.Group();
+  let water: THREE.Mesh | null = null;
+  let dust: THREE.Points | null = null;
+  let tex: DetailTextures | null = null;
+  function build(q: Quality): void {
+    const preset = QUALITY[q];
+    scene.remove(world);
+    (water?.material as THREE.MeshPhysicalMaterial | undefined)?.normalMap?.dispose(); // its own clone
+    world.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      mesh.geometry?.dispose();
+      const mats = mesh.material ? ([] as THREE.Material[]).concat(mesh.material) : [];
+      mats.forEach((m) => m.dispose());
+    });
+    if (preset.detail && !tex) tex = makeDetailTextures(TERRAIN.seed);
+    const t = preset.detail ? tex : null;
+    world = new THREE.Group();
+    water = makeWater(t, scene.environment as THREE.Texture);
+    dust = preset.dust > 0 ? makeDust(preset.dust) : null;
+    world.add(makeTerrain(preset, t), water, makeRocks(preset, t), makeCoral(), makeExplorer());
+    if (dust) world.add(dust);
+    scene.add(world);
+    renderer.shadowMap.type = preset.softShadows ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+    sun.shadow.mapSize.set(preset.shadowSize, preset.shadowSize);
+    sun.shadow.radius = preset.softShadows ? 4 : 1;
+    sun.shadow.map?.dispose();
+    sun.shadow.map = null; // re-created at the new size on the next draw
+    renderer.shadowMap.needsUpdate = true;
   }
 
+  function placeCamera(): void {
+    const aspect = renderer.domElement.clientWidth / Math.max(1, renderer.domElement.clientHeight) || 1;
+    const p = poseFor(zoom.zoom, aspect, focus);
+    camera.position.set(...p.position);
+    camera.lookAt(...p.lookAt);
+    camera.fov = p.fov; camera.near = p.near; camera.far = p.far; camera.aspect = aspect;
+    camera.updateProjectionMatrix();
+    const fog = scene.fog as THREE.Fog;
+    fog.near = p.fogNear; fog.far = p.fogFar;
+    sky.position.copy(camera.position);
+  }
+
+  function resize(): void {
+    const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
+    // Re-read every time: moving screens or zooming the page changes it.
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, QUALITY[handle.quality].maxPixelRatio));
+    renderer.setSize(w, h);
+    placeCamera();
+  }
+
+  let time = 0;
+  const handle: SceneHandle = {
+    renderer, scene, camera, zoom, quality: loadQuality(),
+    zoomBy(delta) { zoom.target = clampZoom(zoom.target + delta); },
+    setZoom(z, instant = false) { zoom.target = clampZoom(z); if (instant) zoom.zoom = zoom.target; },
+    setQuality(q) {
+      if (q === handle.quality) return;
+      handle.quality = q;
+      saveQuality(q);
+      build(q);
+      resize();
+    },
+    resize,
+    frame(dt) {
+      time += dt;
+      easeZoom(zoom, dt);
+      placeCamera();
+      if (water) {
+        water.position.y = TERRAIN.waterLevel + Math.sin(time * 0.6) * 0.04;
+        const nm = (water.material as THREE.MeshPhysicalMaterial).normalMap;
+        if (nm) { nm.offset.x = time * 0.01; nm.offset.y = time * 0.006; }
+      }
+      if (dust) { dust.rotation.y = time * 0.01; dust.position.y = Math.sin(time * 0.3) * 0.3; }
+      renderer.render(scene, camera);
+    },
+  };
+  build(handle.quality);
   resize();
-  return { renderer, scene, camera, resize, render: () => renderer.render(scene, camera) };
+  return handle;
 }

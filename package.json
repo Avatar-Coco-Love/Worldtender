@@ -1,7 +1,7 @@
 {
   "name": "worldtender",
   "private": true,
-  "version": "0.1.10",
+  "version": "0.1.11",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,8 @@
     "test": "vitest run",
     "playtest": "npm run build && node tools/playtest.mjs",
     "smoke": "npm run build && node tools/smoke.mjs",
-    "bump": "node tools/bump.mjs"
+    "bump": "node tools/bump.mjs",
+    "frametime": "npm run build && node tools/frametime.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"

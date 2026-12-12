@@ -2,8 +2,8 @@
 
 ## Camera (Confirmed, D-038, D-055; supersedes D-004's fixed angle)
 - **Isometric-style** default view when zoomed out. **Zooming in** swings the camera down to a low close view
-  behind the character with perspective and horizon (D-055). Proposed: one perspective camera with a narrow
-  field of view when far, widening as it comes close. Look: realistic and smooth (D-054).
+  behind the character with perspective and horizon (D-055). Built (PR 11): one perspective camera, 20° lens and ~35° down when far,
+  60° lens and ~13° down 12 m behind the explorer when close; tuning in `src/render/camera-rig.ts`. Look: realistic and smooth (D-054).
 - **Spin 360°**: two-finger twist on phone; right-drag or Q/E on PC. **Smooth zoom**: pinch / mouse wheel.
 - **Small tilt range** (two-finger drag up/down; Proposed: about 30°–60° from the ground). Never so flat that the
   ground, paths or HUD are hidden. A **reset view** button (and Home key) returns to the default.
