@@ -53,3 +53,13 @@
 - Observed: attached mode needs an unlock point and its exact boosts; both go to the survival Design PR (Q-008).
 - PR type: counter says Design; docs-only record of an owner answer. The hook moves to PR 6.
 - Claude-led picks: the option lists, the boost list (lamp, scanner cone, air/power buffer, faster gathering).
+
+## PR 6 / 0.0.6 (2026-12-12): start-up hook
+- What changed: `.claude/hooks/session-start.sh` (D-037) prints `[start-up]` lines: branch and how far behind
+  `origin/main`, uncommitted changes, unmerged remote branches (commits not on main), open PRs, inbox drops; runs
+  `npm install` in cloud sessions only when `package.json`/lock changed (hash in `node_modules`). Never fails a session.
+  `.claude/settings.json` registers it and pre-approves common git, npm, vitest, tsc and PR-listing commands; denies
+  force-push and pushing to `main`.
+- Observed: runs in ~0.7 s. `fetch --prune` drops refs of deleted branches, so only live branches are flagged.
+  Tested the unmerged check with a fake ref (flagged `test-x(1)`), then removed it.
+- Claude-led picks: the status-line wording, the allow/deny lists, synchronous hook (deps ready before work starts).

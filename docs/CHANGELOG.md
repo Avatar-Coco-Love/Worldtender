@@ -1,5 +1,9 @@
 # Changelog (player-facing; newest first)
 
+## 0.0.6 (2026-12-12)
+- Behind the scenes: each work session now starts by syncing with the latest game and listing unfinished work,
+  so nothing gets lost between sessions. Still nothing to play yet.
+
 ## 0.0.5 (2026-12-12)
 - Pip will have two modes: let it fly ahead to scout and warn you, or attach it to your suit for a lamp, a scanner
   and a little extra air and speed. Still nothing to play yet.
