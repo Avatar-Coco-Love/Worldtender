@@ -30,9 +30,11 @@ What makes it Worldtender (Confirmed unless marked):
 - **Compact hand-shaped maps.** One map per scenario, fully optimized. Procedural worlds come later.
 - **Shared systems, scenario data.** Each scenario adds its map, stages, weather, events and creatures as data.
 
-## Look and sound (Confirmed: D-004, D-022)
-Isometric-style default angle the player can spin and zoom (D-038), orthographic camera, low-poly shapes, flat
-colours, few shared materials; all made in code. Sound is synthesized in code (Web Audio): effects, ambience, simple music.
+## Look and sound (Confirmed: D-054, D-055, D-022)
+Realistic and smooth (D-054): smooth terrain with fine code-made detail, soft shadows, reflective water, haze and
+dust; a quality setting for phones. Mock-ups: https://claude.ai/artifact/8c28LmfGS42Jk6pwtejZNB (look A). Zoomed
+out, an isometric-style overview the player can spin; zoomed in, a low close view behind the character (D-055).
+All made in code. Sound is synthesized in code (Web Audio): effects, ambience, simple music.
 
 ## Originality rules (Confirmed)
 - Use original names for every item, machine, zone, character and story beat.

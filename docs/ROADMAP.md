@@ -7,12 +7,15 @@ PR-sized and **Proposed**: a Design PR refines the next 3–5 before they're bui
 1. Vite + TypeScript + Three.js project, Vitest, `VERSION`, an empty isometric scene, Pages workflow, docs-size and
    version/changelog tests, `window.__wt`, a bare title screen showing `VERSION`.
 2. PWA basics (manifest, service worker, code-drawn icon), the playtest Artifact pipeline, a Playwright smoke test.
-3. Dev tools T1: the panel shell, opening, flags, log, performance overlay (`systems/devtools.md`).
-4. Dev tools T2: asset viewer v1 and the gallery page (the owner's art review tool).
+3. Look v1 (D-054, D-055): the scaffold scene in the realistic look (smooth terrain, sky, haze, shadows, detail
+   normal maps, reflective water), the zoom from overview to close view, a low/high quality setting; frame time
+   measured on a throttled CPU at both settings.
+4. Dev tools T1: the panel shell, opening, flags, log, performance overlay (`systems/devtools.md`).
+5. Dev tools T2: asset viewer v1 and the gallery page (the owner's art review tool).
 
 ## M2 Map (0.2.x)
 1. Test map format and loader in `world`; terrain chunks rendered from heights and biomes.
-2. Character (low-poly, code-made) with tap/click-to-move and pathing; WASD; camera follow; smooth zoom, 360° spin, small tilt, reset (D-038).
+2. Character (code-made, D-054 look) with tap/click-to-move and pathing; WASD; camera follow; smooth zoom, 360° spin, small tilt, reset (D-038).
 3. Map reveal (fog of war) and zone boundaries.
 
 ## M3 Gather and build (0.3.x)

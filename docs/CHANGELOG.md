@@ -1,5 +1,10 @@
 # Changelog (player-facing; newest first)
 
+## 0.1.9 (2026-12-12)
+- A new look is chosen: smooth, realistic ground with sand ripples, soft shadows, shimmering water and haze.
+  Zoom out for an overview of your base, zoom in for a low view right behind your explorer. The game itself
+  still shows the old look until the next build.
+
 ## 0.1.8 (2026-12-12)
 - Add the game to your phone's home screen: it opens full screen with its own icon, and plays offline once
   loaded. The title screen keeps clear of notches and rounded corners.

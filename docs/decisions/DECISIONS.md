@@ -15,7 +15,8 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 ## Tech and look
 - **D-002** TypeScript + Vite + Three.js with a build step, as the original spec says. Not taken: plain JS +
   Three.js copied in, no build; plain JS with 2D canvas (fake isometric).
-- **D-004** Isometric-style fixed camera (not true top-down), low-poly, flat colours.
+- **D-004** Isometric-style fixed camera (not true top-down), low-poly, flat colours. *Look superseded by D-054;
+  camera by D-038 and D-055.*
 - **D-022** Sound synthesized in code (Web Audio). Not taken: a licensed sound pack; a mix.
 - **D-026** Full PC parity (mouse and keyboard). Not taken: mouse only; phone only.
 
@@ -62,19 +63,6 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - D-035 to D-041 (answered in PR 1 and the camera and base conversation) moved word for word to
   `archive/decisions-2026-12.md`.
 
-## Answered 2026-12-12 (owner, open-questions round)
-- **D-042** (Q-002) Twist directions: **creatures remember you** (wildlife you helped return reacts to you), **water
-  is a danger too** (rising water can flood your own base, so placement matters), **a mystery to uncover** (salvage
-  logs slowly reveal why the sea was drained). "Worlds connect" is parked until Scenario 2. Details: Design PRs.
-- **D-043** (Q-003) Scenario 1 is **The Dry Deep**. Not taken: Second Tide, Brinewake, Empty Basin.
-- **D-044** (Q-004) The radio voice is **one person, Wren**. Not taken: the contracting company, a guild, the world
-  itself; names Marlow, Ines.
-- **D-045** (Q-004) The drone is **Pip**. Not taken: Skiff, Moth, no name yet.
-- **D-046** (Q-005) Research station **in**: spend materials and time on upgrade tiers of known blueprints. Not
-  taken: study samples for new blueprints; out; decide later.
-- **D-047** (Q-010) Water rises in **small announced steps** within a stage. Not taken: only at stage changes;
-  smooth and continuous.
-
 ## Answered 2026-12-12 (owner, co-op)
 - **D-048** Co-op is planned from M1 and ships in M8, after solo. Supersedes D-025's "far-future" line. Not taken:
   in the first release; build it early (M2-M3).
@@ -101,3 +89,12 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   CI runs `npm install --no-save playwright@1.63.0` plus `playwright install --with-deps chromium`. Not taken:
   `vite-plugin-pwa`/Workbox (new dev dependencies, far more than needed); a hand-written `public/sw.js` (cannot
   know hashed file names or the version); Playwright as a dev dependency; no smoke in CI.
+
+## Answered 2026-12-12 (owner, look mock-ups)
+- **D-054** Look: **realistic and smooth** (mock-up A on the looks page). Smooth-shaded terrain with fine detail
+  (sand ripples, rock grain) from code-made textures, soft shadows, reflective water, haze, drifting dust, a sky
+  gradient. Still all made in code. A quality setting keeps phones at frame rate. Supersedes D-004's "low-poly,
+  flat colours". Not taken: B smooth without detail; C soft painted; D faceted low-poly (the M1 scaffold).
+- **D-055** Camera: zooming moves smoothly between the isometric overview (zoomed out) and a low close view behind
+  the character (zoomed in), with perspective and visible horizon there. Refines D-038/D-039 (spin, tilt, reset,
+  no first person all stay). Not taken: isometric only; close view only.
