@@ -1,5 +1,12 @@
 # Changelog (player-facing; newest first)
 
+## 0.1.12 (2026-12-12)
+- Dev tools arrive, for testers: tap the version number on the title screen 5 times, add `?dev` to the address,
+  or press the backtick key (`). A red DEV badge opens and closes the panel: a sheet from the bottom on phones,
+  a side dock on computers. Three tabs for now: Flags (switch features on and off), Log (warnings and errors
+  with what the game was doing, copy or clear) and Performance (frame time, draw calls, the quality switch).
+- A small frame-time overlay with a graph can sit in the top corner while you play (a flag in the panel).
+
 ## 0.1.11 (2026-12-12)
 - The new look arrives: smooth sand dunes with fine ripples, soft shadows, a sky that fades into haze, a still
   pool reflecting the sky, drifting dust, and your explorer standing on the old sea floor.

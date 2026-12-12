@@ -1,35 +1,6 @@
 # Log (one entry per PR; read the tail only)
 
-PRs 0 to 7 moved word for word to `archive/log-2026-12.md`.
-
-## PR 8 / 0.1.8 (2026-12-12): M1 Scaffold step 2
-- What changed: PWA basics. `public/manifest.webmanifest` (standalone, portrait, navy); icons drawn in code by
-  `tools/make-icons.mjs` (run by hand, Node zlib PNG writer, no dependency): 192, 512 and a maskable 512. A Vite
-  plugin writes `dist/sw.js` from `src/pwa/sw-source.ts` (cache `worldtender-<version>`, precache every built file,
-  network-first for the page, cache-first for the rest, older caches deleted on activate). `src/pwa/register.ts`
-  registers only on a top-level http(s) page, in try/catch. Title pads by `--wt-safe-*` (notch insets).
-  `npm run playtest` (copy to `playtest/`, retitle, add the search meta, drop the manifest link, list files) and
-  `npm run smoke` (Playwright, 390×844: version, Start, canvas, tick, offline reload, sandboxed iframe). CI runs the
-  smoke after installing Playwright 1.63.0 without saving it (D-053).
-- Observed: the offline reload failed at first: module scripts send an Origin header, so `cache.match` missed the
-  precached JS (Vary); fixed with `ignoreVary`. In a sandboxed iframe the title's `focus()` logged a
-  permissions-policy error; it now focuses only at top level. Killing `npx vite preview` left an orphan server;
-  the smoke now runs vite's script with Node directly. New checks failed once on bad input: the iframe check with
-  the frame guard removed (1 worker registered), the playtest test with the manifest regex broken.
-- Claude-led picks: the icon motif (sand slab, sea on the back half, navy ground), manifest description, port
-  4178, `--wt-safe-*` names, no autofocus in frames, smoke also checks offline and the iframe, `allowJs` for tools.
-
-## PR 9 / 0.1.9 (2026-12-12): new look chosen
-- What changed: the owner found the flat low-poly scaffold far from what they imagined and asked for a smoother,
-  more realistic look. Claude built a looks page (same scene in four styles, two camera views, the game's own
-  Three.js; https://claude.ai/artifact/8c28LmfGS42Jk6pwtejZNB). Owner picked A Realistic (D-054) and zoom between
-  overview and close view (D-055). Docs updated; roadmap gains M1.3 Look v1 (dev tools move to M1.4/M1.5).
-- Observed: much of the "realistic" feel comes from the low close view (horizon, haze). At the isometric angle the
-  ripple normal map shows faint streaks: Look v1 should fade detail with distance. Mock-up A took ~5 s to load in
-  software-rendered headless Chromium; frame time on a real phone is unmeasured: Look v1 must measure it.
-- PR type: counter says Build; docs-only record of owner answers (like PRs 1–5). It exceeds the 3-PR batch at the
-  owner's direct request. D-042 to D-047 moved word for word to `archive/decisions-2026-12.md` (8 KB cap).
-- Claude-led picks: the four mock-up styles and their palettes, the scene contents, the quality-setting idea.
+PRs 0 to 9 moved word for word to `archive/log-2026-12.md`.
 
 ## PR 10 / 0.1.10 (2026-12-12): Audit 10
 - What changed: inbox filed (breath underwater/in caves as Proposed v1? in `IDEAS.md` §15 and the Scenario 1 doc;
@@ -73,3 +44,27 @@ PRs 0 to 7 moved word for word to `archive/log-2026-12.md`.
   down, 12 m back; zoom eased at rate 8/s, 8 key/button steps; quality default high; LQ = ratio 1, 1024 hard
   shadows, 160-cell terrain, no detail maps, pebbles or dust; detail fade 0.8–2.4 texels per pixel; buttons
   bottom-right, labels HQ/LQ; explorer faces away from the camera; no habitat in the scene (building comes later).
+
+## PR 12 / 0.1.12 (2026-12-12): Dev tools T1
+- What changed: `src/dev/`. Always loaded (`boot.ts`, small): captures console warnings/errors, uncaught errors and
+  rejections into a 200-line ring with a state summary (tick, title/playing, zoom, quality); the game loop records
+  frame, sim and render ms into a 240-frame ring (`perf-meter.ts`); ways in: `?dev`, 5 taps on the version within
+  3 s, backtick (toggles), Escape closes. The panel (`panel.ts`, `tab-flags/log/perf.ts`, `style.ts`) is its own
+  9.8 KB chunk loaded by `import()` only in dev mode. Phone: bottom sheet 58 vh; ≥ 760 px wide: 380 px right dock.
+  DEV badge top-left toggles it. Flags from `src/data/flags.json` (`perfOverlay`, `safeArea`), stored in
+  `wt.flags`; dev mode kept in `wt.dev` (try/catch). Perf tab: median/p95/fps, sim vs render ms, draw calls,
+  triangles, geometries, textures, memory, pixel ratio, long frames, quality switch (the HQ/LQ button now
+  re-labels on a `wt:quality` event). Overlays repaint 4×/s only while shown. `window.__wt.dev`.
+- Observed: the Performance tab shows 1,156 draw calls and 807 geometries at HQ overview (corals and rocks are
+  separate meshes, plus the shadow pass): added to Debt. Render ms (CPU submit, ~9 ms) is far below frame time in
+  software GL (GPU-bound). `npm run frametime` after: low 117/100 ms, high 500/333 ms median (overview/close), same
+  as PR 11 within noise (low close was 67). The DEV badge first drew in a serif font (its `font: inherit` reached
+  the page default); fixed. Tests: `tests/devtools.test.ts` (flags incl. junk and blocked storage, log ring,
+  perf stats and pause gaps, taps, `?dev`, panel never imported statically); smoke +18 checks at 390×844 (37 total) (chunk
+  not loaded before, 5 taps open, badge, bottom sheet, Escape, backtick, flag shows the overlay with numbers, log
+  has "Game started" and a warning, perf has draw calls, all dev buttons ≥ 44 px, kept after reload, Leave dev
+  mode). The new smoke failed on the old build (4 failures, then crashed on the missing panel). No B-xxx bugs.
+- Claude-led picks: badge top-left in red with a gold edge; overlay top-right; sheet height 58 vh, dock 380 px
+  from 760 px wide; tab order Flags, Log, Performance; first flags `perfOverlay` and `safeArea`; 5 taps in 3 s;
+  backtick toggles, Escape closes; dev mode remembered until "Leave dev mode" or `?dev=0`; log keeps 200 lines
+  (300 characters each), shows 100; long frame = over 50 ms; graph top 66.7 ms with 60/30 fps lines; repaint 4×/s.

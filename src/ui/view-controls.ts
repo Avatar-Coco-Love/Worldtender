@@ -33,13 +33,14 @@ export function showViewControls(parent: HTMLElement, target: ViewTarget): HTMLE
   };
   button('Zoom in', '+', () => target.zoomBy(CAMERA.step));
   button('Zoom out', '−', () => target.zoomBy(-CAMERA.step));
-  const q = button('', '', () => { target.setQuality(target.quality === 'high' ? 'low' : 'high'); label(); });
+  const q = button('', '', () => target.setQuality(target.quality === 'high' ? 'low' : 'high'));
   q.classList.add('wt-q');
   const label = (): void => {
     q.textContent = target.quality === 'high' ? 'HQ' : 'LQ';
     q.setAttribute('aria-label', `Quality: ${target.quality} (tap to switch)`);
   };
   label();
+  window.addEventListener('wt:quality', label); // also switched from the dev panel
   parent.appendChild(root);
   return root;
 }

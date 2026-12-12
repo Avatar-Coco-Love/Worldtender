@@ -5,6 +5,7 @@ import { attachZoomInput } from './input/zoom-input';
 import { showViewControls } from './ui/view-controls';
 import { showTitle } from './ui/title';
 import { registerServiceWorker } from './pwa/register';
+import { startDev, type DevHandle } from './dev/boot';
 import type { WebGLRenderer } from 'three';
 
 const VERSION = __WT_VERSION__;
@@ -26,10 +27,16 @@ view.renderer.domElement.style.visibility = 'hidden';
 
 // § debug handle: tests and dev tools read the game through this.
 declare global {
-  interface Window { __wt: { version: string; state: GameState; renderer: WebGLRenderer; view: SceneHandle } }
+  interface Window { __wt: { version: string; state: GameState; renderer: WebGLRenderer; view: SceneHandle; dev: DevHandle } }
 }
+// § dev tools: log and frame times from the start; the panel itself loads only in dev mode (systems/devtools.md).
+const dev = startDev({
+  version: VERSION, parent: app, view,
+  snapshot: () => `tick ${state.tick} · ${state.running ? 'playing' : 'title'} · zoom ${view.zoom.zoom.toFixed(2)} · ${view.quality}`,
+});
 // view.zoom.zoom / .target (0 overview … 1 close), view.quality, view.setZoom(), view.setQuality().
-window.__wt = { version: VERSION, state, renderer: view.renderer, view };
+// dev: open(), close(), flags, log, perf (see src/dev/boot.ts).
+window.__wt = { version: VERSION, state, renderer: view.renderer, view, dev };
 
 let shown = false;
 attachZoomInput(view.renderer.domElement, view, () => shown);
@@ -40,17 +47,22 @@ showTitle(app, VERSION, () => {
   controls.hidden = false;
   shown = true;
   state.running = true;
+  dev.note('info', 'Game started');
 });
 
 // § loop: fixed-step sim, render every frame (the water moves). Long gaps (hidden tab) are capped, not replayed.
 let last = performance.now();
 let acc = 0;
 function frame(now: number): void {
-  const dt = Math.min(0.25, (now - last) / 1000);
+  const gap = now - last;
+  const dt = Math.min(0.25, gap / 1000);
   acc += dt;
   last = now;
+  const t0 = performance.now();
   while (acc >= TICK_SECONDS) { step(state); acc -= TICK_SECONDS; }
+  const t1 = performance.now();
   if (shown) view.frame(dt); // nothing to draw behind the title: saves battery
+  dev.perf.record(gap, t1 - t0, performance.now() - t1, now / 1000);
   requestAnimationFrame(frame);
 }
 window.addEventListener('resize', view.resize);

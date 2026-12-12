@@ -9,7 +9,7 @@ const CSS = `
   background: linear-gradient(#1d2b3a, #34506a); color: #f3ead8; text-align: center;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; z-index: 10; }
 .wt-title h1 { margin: 0; font-size: clamp(36px, 11vw, 64px); font-weight: 700; letter-spacing: 0.02em; }
-.wt-title .wt-version { margin: 0; font-size: 14px; opacity: 0.75; }
+.wt-title .wt-version { margin: 0; padding: 14px 18px; font-size: 14px; opacity: 0.75; } /* 5 taps: dev tools */
 .wt-title button { min-width: 160px; min-height: 52px; margin-top: 24px; padding: 0 28px; border: 0;
   border-radius: 12px; background: #e9b44c; color: #1d2b3a; font: inherit; font-size: 20px; font-weight: 700;
   cursor: pointer; touch-action: manipulation; }
