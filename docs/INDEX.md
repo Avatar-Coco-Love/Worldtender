@@ -23,4 +23,5 @@
 | `LOG.md` | One entry per PR | Read the tail only |
 | `CHANGELOG.md` | Player-facing notes per version | Top entry only |
 | `inbox/` | Owner drops (feedback, ideas) | If anything besides README is there |
+| `archive/questions-answered.md` | Answered questions, word for word | Grep only |
 | `archive/` | Old material, word for word (incl. the original spec) | Grep only |

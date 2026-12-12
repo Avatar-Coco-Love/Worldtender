@@ -19,3 +19,5 @@
 - PR type: counter says Build, but the owner asked for scope first, so this is a docs-only Design-style PR.
 - Claude-led picks: the 12 tabs and their order; opening by `?dev`, 5 taps on the version, or backtick; the
   gallery and sound pages as Artifacts for art review; every v1? tag in `IDEAS.md`; where the new roadmap steps sit.
+- Owner answers (same PR): keep every idea, v1? tags as the plan (D-035); Claude merges on green (D-036); add the
+  start-up hook (D-037). Scope map Artifact published for phone reading.

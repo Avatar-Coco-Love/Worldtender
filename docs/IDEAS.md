@@ -1,8 +1,8 @@
 # Ideas catalog
 
 Everything that could be in Worldtender beyond what `SCOPE.md` already holds, so the whole scope is visible before
-code. Each idea has a tag: **v1?** (Claude recommends it for v1), **later**, or **maybe**. None is decided: the owner
-moves an idea into `SCOPE.md` with one line (it becomes a D-xxx). Names and story stay the owner's; ideas here only
+code. Each idea has a tag: **v1?** (Claude recommends it for v1), **later**, or **maybe**. Owner's rule (D-035): **no idea is
+lost**; v1? tags are the working plan, each confirmed when its milestone starts. Names and story stay the owner's; ideas here only
 describe what a thing *does*. Reins: mechanics are Shared; feel, wording and tools are Claude's.
 
 ## 1. The first ten minutes
