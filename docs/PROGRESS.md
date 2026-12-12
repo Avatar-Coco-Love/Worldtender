@@ -1,7 +1,7 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 3
-Version: 0.0.3
+PR counter: 4
+Version: 0.0.4
 Milestone: M0 Design docs (done). Next: M1 Scaffold.
 Playtest: none yet (the first one comes with M1; republish the same link every PR)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
@@ -19,8 +19,9 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 4: the start-up hook in `.claude/` (D-037; use the `session-start-hook` skill). M1 Scaffold step 1 follows.
+Build 5: the start-up hook in `.claude/` (D-037; use the `session-start-hook` skill). M1 Scaffold step 1 follows.
 
 ## Waiting on the owner
 - **Feedback destination (Q-012):** you chose to decide at M7.
+- Co-op (M8) will need you to set up one small free server; Claude writes it and the steps.
 - Nothing else. The next answers come in Design PRs (twist details, research tiers, water step sizes).

@@ -43,4 +43,4 @@ colours, few shared materials; all made in code. Sound is synthesized in code (W
 - "Tidewright" is already the owner's Emergent Arcade game: not used here (D-003).
 
 ## What it is not
-Not a combat game, not an idle game (the world pauses when closed, D-014), not procedural (yet), not multiplayer (yet).
+Not a combat game, not an idle game (the world pauses when closed, D-014), not procedural (yet), solo first; co-op for up to 4 friends follows (D-048).

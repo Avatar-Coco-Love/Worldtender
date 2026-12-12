@@ -22,6 +22,8 @@ sessions) for the built game.
 
 ## Rules
 - `sim` is deterministic: a fixed-step tick, seeded RNG with a separate salt per draw. Bots and tests drive it headless.
+- Co-op-ready (D-048): players are a list, every world change is a sim command with a player id, saves keep world
+  and per-player state apart. Details: `systems/coop.md`.
 - Every model and texture generated in code: low-poly, flat colours, a few shared materials, instancing for repeats.
 - No asset files except tool-generated `share.png` and app icons.
 - Three.js is the only runtime dependency (D-002). Dev dependencies (Vite, TypeScript, Vitest) are fine.

@@ -22,4 +22,4 @@ stages, its own weather and life.
 
 ## Far future
 - A procedural generator producing the same grid format.
-- Co-op multiplayer (an idea only; nothing in v1 is designed around it).
+- Co-op moved out of far future: see `systems/coop.md` (D-048).

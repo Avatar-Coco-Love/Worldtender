@@ -60,6 +60,11 @@ milestone's steps or as their own small PR.
 ## Ideas
 `IDEAS.md` lists candidate features tagged v1? / later / maybe. One the owner pulls into v1 gets a step here.
 
+## M8 Co-op (D-048 to D-050)
+1. Design PR: shared resources, guests, lobby flow (`systems/coop.md` Open list).
+2. The tiny join server and its setup steps for the owner; join codes on the title screen.
+3. Two players over WebRTC, host-authoritative; then up to 4 and a phone performance pass.
+
 ## After 1.0
 Scenario select and Scenario 2 (from `scenarios/future.md`), store builds and money (Q-006), procedural maps.
 
