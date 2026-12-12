@@ -117,7 +117,12 @@ async function runDev(browser) {
   const panel = page.getByRole('complementary', { name: 'Dev tools' });
   const badge = page.getByRole('button', { name: 'Dev tools', exact: true });
   check(await page.evaluate(() => window.__wt.dev?.loaded === false), 'dev panel chunk loaded before dev mode was opened');
-  for (let i = 0; i < 5; i++) await page.locator('.wt-version').click();
+  // Taps as iPhone Safari sends them on plain text: pointer events only, no click (B-013).
+  const version = page.locator('.wt-version');
+  for (let i = 0; i < 3; i++) await version.dispatchEvent('pointerup', { bubbles: true, button: 0, pointerType: 'touch' });
+  check(/2 more taps for dev tools/.test(await version.evaluate((el) => el.getAttribute('data-hint') ?? '')),
+    'no "2 more taps" hint on the version after three taps');
+  for (let i = 0; i < 2; i++) await version.dispatchEvent('pointerup', { bubbles: true, button: 0, pointerType: 'touch' });
   check(await panel.waitFor({ timeout: 3000 }).then(() => true, () => false),
     'five taps on the version did not open the dev panel');
   check(await badge.isVisible(), 'no DEV badge in dev mode');
