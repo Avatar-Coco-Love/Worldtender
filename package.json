@@ -6,7 +6,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "playtest": "npm run build && node tools/playtest.mjs",
+    "smoke": "npm run build && node tools/smoke.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"

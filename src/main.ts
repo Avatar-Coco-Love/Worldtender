@@ -2,13 +2,17 @@
 import { createState, step, TICK_SECONDS, type GameState } from './sim/state';
 import { createScene } from './render/scene';
 import { showTitle } from './ui/title';
+import { registerServiceWorker } from './pwa/register';
 import type { WebGLRenderer } from 'three';
 
 const VERSION = __WT_VERSION__;
 
-// § page style: full-screen canvas, no scroll or zoom gestures.
+// § page style: full-screen canvas, no scroll or zoom gestures. --wt-safe-* are the notch/home-bar insets
+// (viewport-fit=cover lets the canvas fill behind them; every UI overlay pads by them).
 const base = document.createElement('style');
-base.textContent = 'html,body{margin:0;height:100%;overflow:hidden;background:#1d2b3a}' +
+base.textContent = ':root{--wt-safe-top:env(safe-area-inset-top,0px);--wt-safe-right:env(safe-area-inset-right,0px);' +
+  '--wt-safe-bottom:env(safe-area-inset-bottom,0px);--wt-safe-left:env(safe-area-inset-left,0px)}' +
+  'html,body{margin:0;height:100%;overflow:hidden;background:#1d2b3a}' +
   '#app canvas{display:block;touch-action:none}';
 document.head.appendChild(base);
 
@@ -40,3 +44,6 @@ function frame(now: number): void {
 }
 window.addEventListener('resize', view.resize);
 requestAnimationFrame(frame);
+
+// § offline: the service worker caches the app shell (silent where it cannot run, e.g. the playtest Artifact).
+window.addEventListener('load', registerServiceWorker);

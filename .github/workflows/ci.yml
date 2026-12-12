@@ -16,3 +16,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # Smoke test in headless Chromium. Playwright is not a project dependency (D-053): install it for this step only.
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: npm run smoke
