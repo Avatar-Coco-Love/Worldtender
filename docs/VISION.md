@@ -31,8 +31,8 @@ What makes it Worldtender (Confirmed unless marked):
 - **Shared systems, scenario data.** Each scenario adds its map, stages, weather, events and creatures as data.
 
 ## Look and sound (Confirmed: D-004, D-022)
-Isometric-style fixed angle, orthographic camera, low-poly shapes, flat colours, few shared materials; all made in
-code. Sound is synthesized in code (Web Audio): effects, ambience, simple music.
+Isometric-style default angle the player can spin and zoom (D-038), orthographic camera, low-poly shapes, flat
+colours, few shared materials; all made in code. Sound is synthesized in code (Web Audio): effects, ambience, simple music.
 
 ## Originality rules (Confirmed)
 - Use original names for every item, machine, zone, character and story beat.
