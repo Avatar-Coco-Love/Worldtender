@@ -15,6 +15,7 @@ const check = (ok, line) => { checks++; if (!ok) failures.push(line); };
 // The screenshot goes outside the repo: WT_SHOTS=<folder>, or the system temp folder.
 const SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-close-view.png');
 const DEV_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'devtools-panel.png');
+const GALLERY_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'asset-gallery.png');
 
 // § checks
 async function run(browser) {
@@ -151,10 +152,17 @@ async function runDev(browser) {
   await wait(400);
   const perf = await panel.textContent();
   check(/Draw calls\d+/.test(perf) && /Triangles[\d,]+/.test(perf), 'performance tab lacks draw calls or triangles');
-  const small = await page.evaluate(() => [...document.querySelectorAll('.wt-dev button, .wt-dev-badge')]
+  await page.getByRole('tab', { name: 'Assets' }).click();
+  const thumbs = await page.waitForFunction(() => [...document.querySelectorAll('.wt-dev .wt-av-thumb img')]
+    .filter((i) => i.src.startsWith('data:image/png')).length >= 6, null, { timeout: 8000 }).then(() => true, () => false);
+  check(thumbs, 'Assets tab: thumbnails were not drawn');
+  check(/Triangles [\d,]+ \/ [\d,]+ · Draw calls \d+/.test(await panel.textContent()), 'Assets tab lacks the budget line');
+  const small = await page.evaluate(() => [...document.querySelectorAll('.wt-dev button, .wt-dev-badge, .wt-dev a')]
     .map((b) => b.getBoundingClientRect()).filter((r) => r.width > 0 && (r.width < 44 || r.height < 44)).length);
   check(small === 0, `${small} dev buttons are under 44 px`);
   await page.screenshot({ path: DEV_SHOT });
+  await page.getByRole('tab', { name: 'Log' }).click(); // closing the Assets tab frees its renderer
+  check(await page.locator('.wt-av').count() === 0, 'Assets tab left its viewer behind after switching tabs');
 
   await page.reload({ waitUntil: 'load' });
   await badge.waitFor({ timeout: 3000 }).catch(() => undefined);
@@ -169,6 +177,56 @@ async function runDev(browser) {
   await wait(300);
   check(!(await badge.isVisible()), 'dev mode came back after leaving it');
   check(errors.length === 0, `console errors with dev tools: ${errors.join(' | ')}`);
+  await context.close();
+}
+
+// § gallery (T2): the standalone page draws every thumbnail, picks an asset, switches light, wireframe and the game
+// angle, shows the budget and the palette page; buttons stay ≥ 44 px; one screenshot at 390×844.
+async function runGallery(browser) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push(String(e.message)));
+  await page.goto(`${URL_}tools/gallery.html`, { waitUntil: 'load' });
+  check(await page.waitForFunction(() => window.__wtGallery, null, { timeout: 5000 }).then(() => true, () => false),
+    'gallery page has no viewer (window.__wtGallery)');
+  await page.evaluate(() => window.__wtGallery?.ready);
+  const st = () => page.evaluate(() => window.__wtGallery.state());
+  const s0 = await st();
+  const count = await page.locator('.wt-av-thumb').count();
+  check(count >= 7 && s0.thumbs === count, `gallery drew ${s0.thumbs} of ${count} thumbnails (want all, at least 7)`);
+  await page.getByRole('button', { name: 'Explorer' }).click();
+  const s1 = await st();
+  check(s1.asset === 'explorer' && s1.stats.triangles > 500 && s1.budget > 0 && s1.budget <= 1,
+    `Explorer: ${s1.asset}, ${s1.stats.triangles} triangles, budget ${s1.budget}`);
+  await page.getByRole('radio', { name: 'Dusk' }).click();
+  await page.getByRole('switch', { name: 'Game angle' }).click();
+  await page.getByRole('switch', { name: 'Wireframe' }).click();
+  const s2 = await st();
+  check(s2.light === 'dusk' && s2.mode === 'game' && s2.wireframe && !s2.spin,
+    `controls: light ${s2.light}, mode ${s2.mode}, wireframe ${s2.wireframe}, spin ${s2.spin}`);
+  await page.getByRole('switch', { name: 'Wireframe' }).click();
+  await page.getByRole('button', { name: 'Dead coral' }).click();
+  check(await page.locator('.wt-av-budget[data-level="over"]').count() === 1, 'coral (known debt) does not show over budget');
+  await page.getByRole('button', { name: 'Rock' }).click();
+  await page.getByRole('button', { name: 'Next random variant' }).click();
+  check((await st()).seed !== s0.seed, 'Variant did not change the seed');
+  await page.getByRole('switch', { name: 'Palette' }).click();
+  check(await page.locator('.wt-av-pal').count() > 10, 'palette page lists too few colours');
+  const small = await page.evaluate(() => [...document.querySelectorAll('.wt-av button')]
+    .map((b) => b.getBoundingClientRect()).filter((r) => r.width > 0 && (r.width < 44 || r.height < 44)).length);
+  check(small === 0, `${small} gallery buttons are under 44 px`);
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+  check(wide <= 390, `gallery is ${wide} px wide at 390 (sideways scroll)`);
+  await page.getByRole('switch', { name: 'Palette' }).click();
+  await page.getByRole('radio', { name: 'Day' }).click();
+  await page.getByRole('switch', { name: 'Game angle' }).click();
+  await page.getByRole('button', { name: 'Explorer' }).click();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await wait(400);
+  await page.screenshot({ path: GALLERY_SHOT });
+  check(errors.length === 0, `console errors on the gallery page: ${errors.join(' | ')}`);
   await context.close();
 }
 
@@ -197,6 +255,7 @@ try {
   browser = await launch();
   await run(browser);
   await runDev(browser);
+  await runGallery(browser);
   await runFramed(browser);
 } catch (e) {
   failures.push(`smoke crashed: ${String(e?.message ?? e).split('\n')[0]}`);

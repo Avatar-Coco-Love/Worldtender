@@ -1,9 +1,10 @@
 // § dev panel: the shell (badge, sheet/dock, tabs) and the flag-driven overlays. Its own Vite chunk: boot.ts loads
-// it with import() only in dev mode. T1 tabs: Flags, Log, Performance; later steps add tabs to TABS.
+// it with import() only in dev mode. Tabs: Flags, Log, Performance (T1), Assets (T2); later steps add to TABS.
 import { DEV_CSS } from './style';
 import { flagsTab } from './tab-flags';
 import { logTab } from './tab-log';
 import { perfTab, createPerfOverlay } from './tab-perf';
+import { assetsTab } from './tab-assets';
 import type { DevContext, DevHandle, DevUi } from './boot';
 
 export interface DevTab {
@@ -13,7 +14,7 @@ export interface DevTab {
   mount(body: HTMLElement, ctx: DevContext, dev: DevHandle): () => void;
 }
 
-export const TABS: DevTab[] = [flagsTab, logTab, perfTab];
+export const TABS: DevTab[] = [flagsTab, logTab, perfTab, assetsTab];
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);

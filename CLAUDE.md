@@ -35,8 +35,8 @@ How the owner likes to work, learned from their earlier projects, is in `docs/WO
   "Say **continue** in a new conversation" when the batch is done. Never write prompts for the owner to paste.
 
 ## Work loop
-- **"continue" alone** = up to **3 PRs** this conversation (hard cap), one topic each. Over 1 PR: brief a fresh
-  background subagent per PR (brief in `docs/WORKFLOW.md`) and check each result yourself.
+- **"continue" alone** = up to **3 PRs** this conversation (hard cap), one topic each. **Every PR** (even a batch of
+  one) goes to a fresh background subagent (brief in `docs/WORKFLOW.md`); check each result yourself (D-057).
 - PR type rotates by the counter (n = the new PR's number): **Audit** if n % 10 == 0, **Design** if n % 5 == 0,
   otherwise **Build**. A milestone's end can add a **Learn** step (real players). Types: `docs/WORKFLOW.md`.
 - Too big for one PR? Split so each slice leaves something playable, ship the first, put the rest in `ROADMAP.md`.

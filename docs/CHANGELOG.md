@@ -1,5 +1,12 @@
 # Changelog (player-facing; newest first)
 
+## 0.1.14 (2026-12-12)
+- Dev tools get an **Assets** tab: every model in the game (seabed, water, explorer, rocks, coral, dust) as a
+  picture grid. Pick one to turn it on a turntable (drag, pinch or scroll), light it as day, dusk, night, dust
+  storm, fog, rain or underwater, see its wireframe, the game's own camera angle, its size and colours, and a bar
+  showing how heavy it is to draw. A palette page checks every colour against the menus and the water.
+- The same viewer as its own page, the asset gallery (`tools/gallery.html`), for reviewing the look on a phone.
+
 ## 0.1.13 (2026-12-12)
 - Dev tools now open on iPhone too, also in the installed app: tap the version number on the title 5 times
   quickly. From the second tap it counts down ("3 more taps for dev tools").

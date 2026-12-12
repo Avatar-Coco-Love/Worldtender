@@ -38,6 +38,7 @@ export const DEV_CSS = `
 .wt-dev-log small { display: block; opacity: .6; }
 .wt-dev-grid { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 4px 0 8px;
   font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; }
+.wt-dev-link { display: inline-flex; align-items: center; min-height: 44px; margin: 6px 0; color: #e9b44c; font-weight: 600; }
 .wt-dev-perf { position: fixed; z-index: 29; top: max(10px, var(--wt-safe-top)); right: max(10px, var(--wt-safe-right));
   padding: 6px 8px; border-radius: 8px; background: rgba(13,22,31,.78); pointer-events: none;
   font: 12px/1.3 ui-monospace, Menlo, Consolas, monospace; }

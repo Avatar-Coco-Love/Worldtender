@@ -104,10 +104,14 @@ describe('ways in', () => {
     expect(devFromQuery('')).toBeNull();
   });
   it('the panel loads only through import() in boot.ts', () => {
-    const lazy = /from\s+['"][^'"]*dev\/(panel|tab-|style)/;
-    const problems = walk('src').filter((f) => /\.ts$/.test(f) && !/^src\/dev\/(panel|tab-|style)/.test(f))
-      .filter((f) => lazy.test(read(f)) || (f === 'src/dev/boot.ts' && /from\s+['"]\.\/(panel|tab-|style)/.test(read(f))))
+    // The viewer (T2) is panel code too; the gallery page is its own entry and may import it.
+    const lazy = /from\s+['"][^'"]*dev\/(panel|tab-|style|viewer)/;
+    const problems = walk('src').filter((f) => /\.ts$/.test(f) && !/^src\/dev\/(panel|tab-|style|viewer|gallery)/.test(f))
+      .filter((f) => lazy.test(read(f)) || (f === 'src/dev/boot.ts' && /from\s+['"]\.\/(panel|tab-|style|viewer)/.test(read(f))))
       .map((f) => `${f} imports panel code statically (it must stay in its own chunk)`);
+    if (/asset-catalog/.test(read('src/main.ts')) || /asset-catalog/.test(read('src/render/scene.ts'))) {
+      problems.push('the game imports the asset catalog (it belongs to the viewer chunk)');
+    }
     if (!/import\(\s*['"]\.\/panel['"]\s*\)/.test(read('src/dev/boot.ts'))) problems.push('boot.ts no longer loads ./panel with import()');
     assertNone(problems);
   });
