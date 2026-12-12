@@ -33,7 +33,8 @@
 - **Stage unlocks:** each stage grants its set of blueprints, zones, weather and events.
 - **Salvage finds:** exploring salvage sites gives blueprints, rare materials and upgrades.
 - **Tending life:** caring for calm creatures unlocks organic blueprints (habitats, nurseries, feeders).
-- **Research station:** Open (Q-005). The owner may want it; it needs to differ from the three above.
+- **Research station (Confirmed, D-046):** spend materials and time to unlock upgrade tiers (Mk II, Mk III) of
+  blueprints you already know. Tier list and costs: Design PR before M4's crafting step.
 
 ## Crafting (Confirmed, D-020)
 Personal gear is crafted at the **workshop**, separately from base buildings. Starting list (Proposed):

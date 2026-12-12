@@ -28,7 +28,7 @@ Triggered by time or progress; **each is announced before it starts** (drone or 
 - Every event can be handled within a single session. Ignoring one costs resources (or downtime), never the save.
 
 ## Story moments (Proposed)
-The radio voice speaks at stage changes and key discoveries; the drone handles hints and warnings. Both are short
+The radio voice (Wren, D-044) speaks at stage changes and key discoveries; the drone (Pip, D-045) handles hints and warnings. Both are short
 lines, data-driven, skippable.
 
 ## Open

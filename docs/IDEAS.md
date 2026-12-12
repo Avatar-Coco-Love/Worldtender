@@ -15,7 +15,7 @@ describe what a thing *does*. Reins: mechanics are Shared; feel, wording and too
 - **v1?** Up to three short goals at a time on the Goals panel, always one reachable in a single session.
 - **v1?** A stage checklist (the gate thresholds plus a few side tasks: explore a site, tend a creature).
 - **later** Achievements / feats, shown only in a quiet list (no pop-up spam).
-- **maybe** Upgrade tiers for machines (Mk II, Mk III) as the research station's job (ties to Q-005).
+- **v1?** Upgrade tiers for machines (Mk II, Mk III) as the research station's job (D-046).
 
 ## 3. Seeing the world change (pillar 1)
 - **v1?** **Flood forecast** in build mode: tiles that will flood in the next steps are shaded, so planning is visible.
