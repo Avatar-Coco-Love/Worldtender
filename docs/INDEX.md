@@ -12,6 +12,7 @@
 | `systems/devtools.md` | Dev tools: asset viewer, sound board, cheats, map, saves, bots | Any dev tools work |
 | `systems/survival.md` | Suit charge, food, water, health, death | Survival work |
 | `systems/building.md` | Base, power, blueprints, crafting, unlocks, repair | Building or progression work |
+| `systems/coop.md` | Co-op: join codes, host and guests, co-op-ready code rules | Any sim, save or co-op work |
 | `systems/exploration.md` | Map reveal, zones, salvage, deep areas, water travel | Exploration work |
 | `systems/weather-events.md` | Weather, day/night, events | Weather, time or event work |
 | `systems/life.md` | Calm and hostile creatures, habitats, journal, defense | Creature work |

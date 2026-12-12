@@ -41,7 +41,7 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - **D-023** Defense as in the spec: placed defenses do the work; the player flees or fires one recharging pulse.
   Not taken: an aimable hand tool; avoid only.
 - **D-024** Water travel: wade, boat, dive, pressure gear for the deepest zones. Not taken: swim freely; boats only.
-- **D-025** In v1: accessibility basics, telemetry + feedback, photo mode. Co-op is a far-future idea only.
+- **D-025** In v1: accessibility basics, telemetry + feedback, photo mode. Co-op is a far-future idea only (co-op part superseded by D-048).
 
 ## Scope and scenarios
 - **D-027** Free, no ads for now; money and store builds decided later (Q-006). Not taken: paid store build;
@@ -88,3 +88,10 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   taken: study samples for new blueprints; out; decide later.
 - **D-047** (Q-010) Water rises in **small announced steps** within a stage. Not taken: only at stage changes;
   smooth and continuous.
+
+## Answered 2026-12-12 (owner, co-op)
+- **D-048** Co-op is planned from M1 and ships in M8, after solo. Supersedes D-025's "far-future" line. Not taken:
+  in the first release; build it early (M2-M3).
+- **D-049** Join codes through one tiny free server the owner sets up (may also serve Q-012). Not taken: a free
+  public matchmaker; copy-paste codes with no server.
+- **D-050** Up to 4 players per world. Not taken: 2; up to 8.

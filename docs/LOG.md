@@ -38,3 +38,11 @@
   how far it goes (reacting and helping, not following like a pet?).
 - PR type: counter says Build; this is a docs-only record of owner answers, like PRs 1 and 2. The hook moves to PR 4.
 - Claude-led picks: the option lists themselves (owner chose from them); where each answer lands in the docs.
+
+## PR 4 / 0.0.4 (2026-12-12): co-op planned
+- What changed: owner asked for co-op with a join code. D-048 to D-050; new `systems/coop.md`; M8 Co-op in the
+  roadmap; co-op-ready rules in `TECH.md` (players as a list, commands with a player id, split saves).
+- Observed: a static Pages site cannot pair players alone, so join codes need a small server; it can double as the
+  Q-012 feedback endpoint. WebRTC is built into browsers, so no new runtime dependency.
+- PR type: counter says Build; docs-only record of owner answers again. The hook moves to PR 5.
+- Claude-led picks: host-authoritative WebRTC, server only pairs players, code format, M8 after M7, the rules list.

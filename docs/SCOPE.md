@@ -32,7 +32,7 @@
 - Scenarios 2+: frozen world, scorched forest, poisoned marsh, shattered sky (`scenarios/future.md`).
 - Procedural map generator producing the same grid format.
 - Store builds (Google Play, Steam) and money: Open (Q-006). For now: free, no ads.
-- Co-op multiplayer: far-future idea only. Not designed for; don't let it shape v1 code.
+- Co-op for up to 4 with a join code: planned from M1, ships in M8 after solo (D-048 to D-050, `systems/coop.md`).
 
 ## Never
 - Gore, precision aiming, or punishment that ends a short session badly.
