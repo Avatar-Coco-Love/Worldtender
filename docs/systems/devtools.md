@@ -64,7 +64,7 @@ Every model, texture and sound is made in code, so there is no art folder to bro
 | Step | With | What |
 | --- | --- | --- |
 | T1 | M1 | Panel shell, opening, DEV badge, flags, log and errors, performance overlay (built, PR 12) |
-| T2 | M1–M2 | Asset viewer v1 (grid, turntable, lights, budgets, palette) and the gallery page |
+| T2 | M1–M2 | Asset viewer v1 (grid, turntable, lights, budgets, palette) and the gallery page (v1 built, PR 14) |
 | T3 | M2 | Map layers, tile inspector, water-level slider |
 | T4 | M3 | Give, unlock, reveal, teleport; data browser with validation |
 | T5 | M4 | Meter sliders, time, speed, step; saves tab with snapshots and export |
@@ -77,6 +77,13 @@ Every model, texture and sound is made in code, so there is no art folder to bro
 leaves it) and `panel.ts` + `tab-*.ts` (own chunk). Flags are data (`src/data/flags.json`), stored in `wt.flags`.
 T1 tabs change no game state, so no sim commands yet; "dev used" save marks arrive with saves (M5).
 `window.__wt.dev`: `open()`, `close()`, `leave()`, `flags`, `log`, `perf`, `loaded`.
+
+## Built (T2 v1, PR 14)
+`src/render/asset-catalog.ts` lists every model (seabed tile, pool water, explorer, rock, pebble, coral, dust) with
+stats; budgets in `src/data/asset-budgets.json`, light presets in `src/data/light-presets.json`. `src/dev/viewer*.ts`
+draws it in the **Assets** tab and on `tools/gallery.html` (`window.__wtGallery`: `select`, `setLight`, `state`).
+`npm run gallery` writes `gallery-out/` to publish as its own Artifact. Still to come in T2 (as models arrive):
+compare two, colourblind and greyscale previews, animation scrubber, footprint, scale figure, place in world.
 
 ## Tests
 Each dev command has a sim test. The Playwright smoke test opens every tab once and fails on any console error.

@@ -14,10 +14,13 @@ const UV_REPEAT = 28;
 const col = (k: keyof typeof PALETTE): THREE.Color => new THREE.Color(PALETTE[k]);
 
 // § terrain mesh
-export function makeTerrain(q: QualityPreset, tex: DetailTextures | null): THREE.Mesh {
-  const { size, waterLevel: W, seed } = TERRAIN;
-  const g = new THREE.PlaneGeometry(size, size, q.terrainSegments, q.terrainSegments);
+/** A square of seabed `size` m across centred on (cx, cz), coloured by height, slope and noise. The asset viewer
+ * shows a small patch; the scene uses the whole map. Heights stay relative to the world (y = heightAt). */
+export function terrainGeometry(size: number, segments: number, cx = 0, cz = 0): THREE.BufferGeometry {
+  const { waterLevel: W, seed } = TERRAIN;
+  const g = new THREE.PlaneGeometry(size, size, segments, segments);
   g.rotateX(-Math.PI / 2);
+  g.translate(cx, 0, cz);
   const pos = g.getAttribute('position');
   for (let i = 0; i < pos.count; i++) pos.setY(i, heightAt(pos.getX(i), pos.getZ(i)));
   g.computeVertexNormals();
@@ -40,16 +43,24 @@ export function makeTerrain(q: QualityPreset, tex: DetailTextures | null): THREE
     colors.set([c.r, c.g, c.b], i * 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  return g;
+}
+
+export function terrainMaterial(tex: DetailTextures | null): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
   if (tex) { m.normalMap = tex.sandN; m.normalScale.set(0.35, 0.35); m.map = tex.tint; fadeDetail(m); }
-  const mesh = new THREE.Mesh(g, m);
+  return m;
+}
+
+export function makeTerrain(q: QualityPreset, tex: DetailTextures | null): THREE.Mesh {
+  const mesh = new THREE.Mesh(terrainGeometry(TERRAIN.size, q.terrainSegments), terrainMaterial(tex));
   mesh.receiveShadow = true;
   mesh.castShadow = q.softShadows; // coarse low-quality shadow maps streak where hills shadow themselves
   return mesh;
 }
 
 // § water: the last pool, a sky-reflecting surface with moving ripples (high) or a smooth gloss (low).
-export function makeWater(tex: DetailTextures | null, sky: THREE.Texture): THREE.Mesh {
+export function makeWater(tex: DetailTextures | null, sky: THREE.Texture | null, size = TERRAIN.size): THREE.Mesh {
   // Its own, stronger sky reflection: the scene's environment light is kept soft for the sand.
   const m = new THREE.MeshPhysicalMaterial({ color: PALETTE.water, transparent: true, opacity: 0.88, roughness: 0.06,
     metalness: 0, clearcoat: 0.6, envMap: sky, envMapIntensity: 1.3 });
@@ -59,7 +70,7 @@ export function makeWater(tex: DetailTextures | null, sky: THREE.Texture): THREE
     m.normalScale.set(0.35, 0.35);
     fadeDetail(m);
   }
-  const w = new THREE.Mesh(new THREE.PlaneGeometry(TERRAIN.size, TERRAIN.size), m);
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(size, size), m);
   w.rotation.x = -Math.PI / 2;
   w.position.y = TERRAIN.waterLevel;
   w.receiveShadow = true;
@@ -67,7 +78,7 @@ export function makeWater(tex: DetailTextures | null, sky: THREE.Texture): THREE
 }
 
 // § rocks: noise-displaced, squashed icospheres
-function rockGeometry(r: number, detail: number, rnd: () => number): THREE.BufferGeometry {
+export function rockGeometry(r: number, detail: number, rnd: () => number): THREE.BufferGeometry {
   // Weld the icosphere's corners first, so normals are shared and the rock shades smooth, not faceted.
   const ico = new THREE.IcosahedronGeometry(r, detail);
   ico.deleteAttribute('normal');
@@ -101,10 +112,15 @@ function addSphereUv(g: THREE.BufferGeometry): void {
 const nearExplorer = (x: number, z: number, r: number): boolean =>
   Math.hypot(x - TERRAIN.explorer.x, z - TERRAIN.explorer.z) < r;
 
-export function makeRocks(q: QualityPreset, tex: DetailTextures | null): THREE.Group {
-  const grp = new THREE.Group();
+export function rockMaterial(tex: DetailTextures | null): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ color: PALETTE.rock, roughness: 0.85 });
   if (tex) { m.normalMap = tex.rockN; m.normalScale.set(1.1, 1.1); fadeDetail(m); }
+  return m;
+}
+
+export function makeRocks(q: QualityPreset, tex: DetailTextures | null): THREE.Group {
+  const grp = new THREE.Group();
+  const m = rockMaterial(tex);
   const place = makeRng(TERRAIN.seed, SALT.rocks), shape = makeRng(TERRAIN.seed, SALT.rockShape);
   for (let k = 0; k < 46; k++) {
     const x = (place() - 0.5) * 110, z = (place() - 0.5) * 110, r = 0.6 + place() ** 2 * 3.2, spin = place() * 6;
@@ -134,9 +150,12 @@ export function makeRocks(q: QualityPreset, tex: DetailTextures | null): THREE.G
 }
 
 // § coral: dead branching coral, bleached
-export function makeCoral(): THREE.Group {
-  const grp = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: PALETTE.coral, roughness: 0.8 });
-  const rnd = makeRng(TERRAIN.seed, SALT.coral);
+export const coralMaterial = (): THREE.MeshStandardMaterial =>
+  new THREE.MeshStandardMaterial({ color: PALETTE.coral, roughness: 0.8 });
+
+/** One coral head: a trunk that splits in three, three times. `rnd` bends the branches. */
+export function coralModel(rnd: () => number, m: THREE.Material): THREE.Group {
+  const c = new THREE.Group();
   const branch = (len: number, rad: number, depth: number, parent: THREE.Object3D): void => {
     const g = new THREE.CylinderGeometry(rad * 0.6, rad, len, 8);
     g.translate(0, len / 2, 0);
@@ -151,11 +170,17 @@ export function makeCoral(): THREE.Group {
       branch(len * 0.62, rad * 0.62, depth - 1, o);
     }
   };
+  branch(1.3, 0.14, 3, c);
+  return c;
+}
+
+export function makeCoral(): THREE.Group {
+  const grp = new THREE.Group(), m = coralMaterial();
+  const rnd = makeRng(TERRAIN.seed, SALT.coral);
   for (let k = 0; k < 22; k++) {
     const x = (rnd() - 0.5) * 80, z = (rnd() - 0.5) * 80, s = 0.8 + rnd() * 1.3, y = heightAt(x, z);
     if (y < TERRAIN.waterLevel + 0.3 || nearExplorer(x, z, 3)) continue;
-    const c = new THREE.Group();
-    branch(1.3, 0.14, 3, c);
+    const c = coralModel(rnd, m);
     c.position.set(x, y - 0.05, z);
     c.scale.setScalar(s);
     grp.add(c);
@@ -163,18 +188,19 @@ export function makeCoral(): THREE.Group {
   return grp;
 }
 
-// § dust: motes drifting in the warm air (high quality only)
-export function makeDust(count: number): THREE.Points {
+// § dust: motes drifting in the warm air (high quality only). `dot`: left out = make one, null = none (tests).
+export function makeDust(count: number, span = 80, height = 12, dot?: THREE.Texture | null): THREE.Points {
   const rnd = makeRng(TERRAIN.seed, SALT.dust), a = new Float32Array(count * 3);
-  for (let k = 0; k < count; k++) { a[k * 3] = (rnd() - 0.5) * 80; a[k * 3 + 1] = rnd() * 12; a[k * 3 + 2] = (rnd() - 0.5) * 80; }
+  for (let k = 0; k < count; k++) { a[k * 3] = (rnd() - 0.5) * span; a[k * 3 + 1] = rnd() * height; a[k * 3 + 2] = (rnd() - 0.5) * span; }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(a, 3));
-  return new THREE.Points(g, new THREE.PointsMaterial({ color: 0xfff1dc, size: 0.12, map: makeDotTexture(),
-    transparent: true, opacity: 0.5, depthWrite: false }));
+  const map = dot === undefined ? makeDotTexture() : dot;
+  return new THREE.Points(g, new THREE.PointsMaterial({ color: 0xfff1dc, size: 0.12, map, transparent: true,
+    opacity: 0.5, depthWrite: false }));
 }
 
-// § explorer: suit, legs, helmet with visor, backpack
-export function makeExplorer(): THREE.Group {
+// § explorer: suit, legs, helmet with visor, backpack. `explorerModel` stands at the origin facing +z.
+export function explorerModel(): THREE.Group {
   const g = new THREE.Group();
   const std = (color: number, roughness: number, metalness = 0): THREE.MeshStandardMaterial =>
     new THREE.MeshStandardMaterial({ color, roughness, metalness });
@@ -191,6 +217,11 @@ export function makeExplorer(): THREE.Group {
   pack.position.set(0, 1.05, -0.36);
   g.add(body, legs, helm, visor, pack);
   g.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; });
+  return g;
+}
+
+export function makeExplorer(): THREE.Group {
+  const g = explorerModel();
   const { x, z } = TERRAIN.explorer;
   g.position.set(x, heightAt(x, z), z);
   g.rotation.y = CAMERA.azimuth + Math.PI; // back to the camera: the close view is from behind (D-055)

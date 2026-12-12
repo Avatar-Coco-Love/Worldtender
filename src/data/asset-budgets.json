@@ -1,0 +1,9 @@
+{
+  "about": "Per-category limits for one code-made model, shown as the asset viewer's budget bar (devtools.md). Points count as 2 triangles each (a quad). Proposed; tune here.",
+  "budgets": {
+    "terrain": { "triangles": 12000, "drawCalls": 2 },
+    "character": { "triangles": 10000, "drawCalls": 8 },
+    "props": { "triangles": 4000, "drawCalls": 4 },
+    "effects": { "triangles": 2000, "drawCalls": 1 }
+  }
+}

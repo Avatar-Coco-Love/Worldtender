@@ -26,6 +26,8 @@ is what carried over. Each Audit adds what it learned about working together und
 - **Start-up hook** that syncs git and flags open PRs and unmerged branches (old copies and stale branches cost whole
   sessions before it existed).
 - **"continue" = a batch of up to 3 PRs**, then a fresh conversation. Long conversations reread too much.
+- **A subagent per PR, always** (owner, D-057): the main conversation briefs a fresh background subagent for every
+  PR, even a batch of one, so the main context stays small and several PRs fit in one conversation.
 - **Bookkeeping by tool, checked by tests** (version = changelog, doc sizes). Hand copying caused slips.
 - **Seeded bots for balance** (one line per bot), plus a novice bot. Real players beat bots.
 - **Dev tools in every build** (spawn, skip stage, set meters) make playtests fast.
@@ -48,11 +50,12 @@ is what carried over. Each Audit adds what it learned about working together und
   entries. Add a few lines below on working together.
 - **Learn** (end of some milestones): share with real players, collect what they did into `docs/inbox/`.
 
-## Subagent brief (one PR each)
+## Subagent brief (one per PR, every PR)
 "Read `CLAUDE.md` and `docs/PROGRESS.md`, then only the docs Next up names. Do the Next up step as one PR on a fresh
 branch from `origin/main`: build, run tests, record (VERSION, CHANGELOG, PROGRESS, LOG, decisions), push, open the PR.
 Reply in ≤ 10 lines: PR number, what changed, test count, Claude-led picks, next step." The main conversation checks
-the PR, merges per the merge rule, confirms the deploy and republishes the playtest.
+the PR (diff, tests, a screenshot), merges per the merge rule, confirms the deploy and republishes the playtest,
+then briefs the next PR's subagent (one at a time: each starts from the merged `main`).
 
 ## Since the last audit
 - Audit 10: the owner drops ideas mid-chat and asks for them to be filed later; an inbox note on a side branch

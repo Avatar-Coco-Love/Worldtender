@@ -22,7 +22,7 @@ arrive with their milestone.
 | audio | Web Audio synthesis: effects, ambience, music |
 | data | Scenario packs (map, stages, weather, events, creatures) plus blueprints, gear and resources as JSON |
 | save | Autosave to localStorage with `SAVE_FORMAT` and upgrade steps |
-| dev | Dev tools (`systems/devtools.md`): small always-on boot (log, frame times, ways in); the panel is its own lazy chunk |
+| dev | Dev tools (`systems/devtools.md`): small always-on boot (log, frame times, ways in); the panel is its own lazy chunk; the asset gallery is a second page (`tools/gallery.html`) |
 | telemetry | Anonymous play stats and the feedback button (no personal data; privacy page) |
 
 ## Rules

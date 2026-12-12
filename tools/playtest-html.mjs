@@ -19,3 +19,20 @@ export function rewritePlaytestHtml(html) {
     .replace(title, `<title>${PLAYTEST_TITLE}</title>\n    ${meta}`)
     .replace(/[ \t]*<link\b[^>]*\brel=["']?manifest["']?[^>]*>[ \t]*\r?\n?/gi, '');
 }
+
+export const GALLERY_SEARCH = 'Asset gallery for Worldtender, an early-development survival and terraforming game: ' +
+  'every code-made model on a turntable with lighting presets, triangle and draw-call budgets, and the palette.';
+
+/**
+ * The gallery page (dist/tools/gallery.html) moved to the top of its own Artifact as index.html: asset paths lose
+ * their `../`, and the claude:search meta is added after the title. Throws without a <title>.
+ * @param {string} html
+ * @returns {string}
+ */
+export function rewriteGalleryHtml(html) {
+  const title = /<title>[^<]*<\/title>/i;
+  if (!title.test(html)) throw new Error('gallery: gallery.html has no <title>');
+  return html
+    .replace(title, (t) => `${t}\n    <meta name="claude:search" content="${GALLERY_SEARCH}">`)
+    .replace(/(src|href)="\.\.\/assets\//g, '$1="./assets/');
+}

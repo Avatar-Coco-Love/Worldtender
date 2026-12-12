@@ -28,7 +28,12 @@ export default defineConfig({
   // Relative paths so the build works under /Worldtender/ on Pages and inside a playtest Artifact.
   base: './',
   define: { __WT_VERSION__: JSON.stringify(version) },
-  build: { target: 'es2022', chunkSizeWarningLimit: 1000 },
+  build: {
+    target: 'es2022',
+    chunkSizeWarningLimit: 1000,
+    // Two pages: the game, and the asset gallery (devtools.md, T2), which shares the viewer code with the dev panel.
+    rolldownOptions: { input: { index: 'index.html', gallery: 'tools/gallery.html' } },
+  },
   plugins: [serviceWorker()],
   test: {
     include: ['tests/**/*.test.ts'],

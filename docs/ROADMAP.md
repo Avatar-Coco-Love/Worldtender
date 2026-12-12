@@ -79,4 +79,5 @@ Scenario select and Scenario 2 (from `scenarios/future.md`), store builds and mo
   once a real phone has been measured (M7) (PR 11).
 - 1,156 draw calls and 807 geometries at HQ overview (seen in the new Performance tab): each coral branch and
   rock is its own mesh, drawn twice with shadows. Merge or instance them (Audit 20, or with M2 chunks) (PR 12).
+  The asset viewer shows one coral head at 40 draw calls, 10× its budget (PR 14).
 - The sim has no pause flag for a hidden page; add one with saves (M5.4) (Audit 10).
