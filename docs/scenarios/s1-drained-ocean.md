@@ -24,7 +24,7 @@ be skipped. Threshold numbers: Open (Shared reins; Claude proposes in a Design P
 | 6. Open Sea | 100% | The sea is whole again | Final machine and ending |
 
 Proposed: the drone is found broken near the crashed lander in Stage 1; repairing it is the first build goal and
-switches on hints (D-013).
+switches on hints (D-013). Proposed: a later upgrade lets Pip attach to your suit (D-051).
 
 ## Flooding rules (Confirmed)
 - A tile is flooded when the water level is above its height. Stage changes only move the water level.

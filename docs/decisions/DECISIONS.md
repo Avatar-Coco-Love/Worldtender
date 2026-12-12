@@ -95,3 +95,9 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - **D-049** Join codes through one tiny free server the owner sets up (may also serve Q-012). Not taken: a free
   public matchmaker; copy-paste codes with no server.
 - **D-050** Up to 4 players per world. Not taken: 2; up to 8.
+
+## Answered 2026-12-12 (owner, Pip)
+- **D-051** Pip has two modes once the tech for it exists: **following** (scout: flies ahead, finds salvage, scans,
+  warns of floods and storms, reaches spots you can't) and **attached** to your suit (lamp, scanner cone, a small
+  oxygen or power buffer, faster gathering). You trade seeing far for being stronger close up. Owner's idea. Not
+  taken: carry vs. hand tool; safe vs. exposed (can be knocked offline).
