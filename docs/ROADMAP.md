@@ -12,13 +12,15 @@ PR-sized and **Proposed**: a Design PR refines the next 3–5 before they're bui
 
 ## M2 Map (0.2.x)
 1. Test map format and loader in `world`; terrain chunks rendered from heights and biomes.
-2. Character (low-poly, code-made) with tap/click-to-move and pathing; WASD; camera follow; pinch/wheel zoom.
+2. Character (low-poly, code-made) with tap/click-to-move and pathing; WASD; camera follow; smooth zoom, 360° spin, small tilt, reset (D-038).
 3. Map reveal (fog of war) and zone boundaries.
 
 ## M3 Gather and build (0.3.x)
 1. Resource nodes, auto-gather on tap, the pack, node regrowth.
 2. Build mode overlay and placement on the grid; three starter blueprints; move by drag.
-3. Power: auto-links to nearby nodes; storage and auto-deposit.
+3. Modules snap together: corridor, door part, linked power; the cutaway when inside (D-040, D-041).
+4. Power: auto-links to nearby nodes; storage and auto-deposit.
+5. Stacked floors: stairs/ladders and the floor switch.
 
 ## M4 Survival (0.4.x)
 1. Suit charge and beacons; HUD v1 (four meters).

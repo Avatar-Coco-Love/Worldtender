@@ -21,3 +21,12 @@
   gallery and sound pages as Artifacts for art review; every v1? tag in `IDEAS.md`; where the new roadmap steps sit.
 - Owner answers (same PR): keep every idea, v1? tags as the plan (D-035); Claude merges on green (D-036); add the
   start-up hook (D-037). Scope map Artifact published for phone reading.
+
+## PR 2 / 0.0.2 (2026-12-12): camera and modular base
+- What changed: owner picks D-038 to D-041. Camera spins 360°, zooms smoothly, tilts a little, resets (supersedes
+  D-004's fixed angle); no first person; cutaway inside the base; snap-together modules with doors and stacked
+  floors. `controls-ui.md`, `building.md` and the M2/M3 roadmap steps updated.
+- Observed: free spin means every model must look right from all sides (the asset viewer should show 4+ angles).
+  Open for a Design PR: module piece list, and how a big linked base relocates in a flood.
+- PR type: counter says Build; this is a docs-only record of owner answers, like PR 1.
+- Claude-led picks: tilt range ~30°–60°, Q/E and Home keys, linked pieces share power and air, roadmap placement.

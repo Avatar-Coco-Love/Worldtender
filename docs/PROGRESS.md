@@ -1,7 +1,7 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 1
-Version: 0.0.1
+PR counter: 2
+Version: 0.0.2
 Milestone: M0 Design docs (done). Next: M1 Scaffold.
 Playtest: none yet (the first one comes with M1; republish the same link every PR)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
@@ -19,7 +19,7 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 2: the start-up hook in `.claude/` (D-037; use the `session-start-hook` skill). M1 Scaffold step 1 follows.
+Build 3: the start-up hook in `.claude/` (D-037; use the `session-start-hook` skill). M1 Scaffold step 1 follows.
 
 ## Waiting on the owner
 - **Your twists (Q-002):** the unique ideas you have beyond rising water and multiple scenarios. Fragments are fine.

@@ -1,8 +1,12 @@
 # Camera, controls and UI
 
-## Camera (Confirmed, D-004)
-- **Isometric-style** fixed angle, orthographic camera. No free rotation.
-- Pinch zoom (mouse wheel on PC) between two or three steps.
+## Camera (Confirmed, D-038; supersedes D-004's fixed angle)
+- **Isometric-style** default view, orthographic camera, low-poly flat look (D-004 still holds for the look).
+- **Spin 360°**: two-finger twist on phone; right-drag or Q/E on PC. **Smooth zoom**: pinch / mouse wheel.
+- **Small tilt range** (two-finger drag up/down; Proposed: about 30°–60° from the ground). Never so flat that the
+  ground, paths or HUD are hidden. A **reset view** button (and Home key) returns to the default.
+- **No first-person view** (D-039). Zoomed all the way in, the camera drops to a low angle just behind the player.
+- Inside the base, the **cutaway** shows the player's floor (D-040, `building.md`).
 - Portrait first, since one-handed phone play matters. Landscape is supported.
 
 ## Touch (Confirmed)
@@ -12,7 +16,7 @@
 - One-tap shortcuts for the pack, the map, and the current stage goals.
 
 ## PC (Confirmed, D-026: full parity)
-- Click to move and gather; WASD/arrows optional for movement; wheel zoom.
+- Click to move and gather; WASD/arrows optional for movement; wheel zoom; right-drag or Q/E to spin.
 - Keys for Build, Pack, Map, Goals, Journal, Pulse, Photo mode, Pause (Proposed: B, I, M, G, J, Space, P, Esc).
 - Every action reachable by touch, mouse and keyboard.
 

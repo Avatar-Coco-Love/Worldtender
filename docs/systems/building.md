@@ -9,6 +9,16 @@
 - **Beacons** extend the safe range (suit charge) and act as respawn points.
 - Machines feed the scenario's restoration meters (Scenario 1: Water, Current, Life).
 
+## Modular base (Confirmed, D-041)
+- The base is **snap-together modules** on the grid: rooms, corridors, stairs/ladders and floors. Pieces join where
+  their openings meet, so a base can grow big and **stack upward** (which also suits rising water: build high).
+- **Doors and windows** are parts placed in a wall opening; some rooms come with a door built in.
+- Linked pieces share power and air: a machine in any linked room is powered, and the whole link is a safe zone.
+- **Cutaway** (D-040): stepping inside fades the roof and the walls between camera and player, and hides the floors
+  above. Stairs/ladders change floors; a small floor switch (▲▼) peeks at other floors. Outside, the base looks whole.
+- Open for a Design PR: piece list and sizes, how a big linked base relocates in a flood (Proposed: per piece, with
+  the full refund of D-017).
+
 ## Floods and relocation (Confirmed, D-017)
 - Buildings below a new waterline are moved off, not destroyed: a **full refund** of materials.
 - The real cost is **downtime**: those machines stop until rebuilt on higher ground.

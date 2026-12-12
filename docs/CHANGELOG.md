@@ -1,5 +1,9 @@
 # Changelog (player-facing; newest first)
 
+## 0.0.2 (2026-12-12)
+- The plan for the camera and the base: spin the view all the way round, zoom smoothly, and build big bases from
+  linked rooms stacked floor on floor, with the roof cut away when you step inside. Still nothing to play yet.
+
 ## 0.0.1 (2026-12-12)
 - The plan grows: a full set of dev tools (an asset viewer for every model, a sound board, map and save tools) and a
   catalog of ideas for what else the first world could hold. Still nothing to play yet.
