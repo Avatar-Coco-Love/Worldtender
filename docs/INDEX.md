@@ -8,6 +8,8 @@
 | `SCOPE.md` | What's in v1, later, and never | Proposing anything new |
 | `ROADMAP.md` | Milestones split into PR steps | Picking the next step |
 | `TECH.md` | Stack, modules, data formats, performance, tests | Any code work |
+| `IDEAS.md` | Candidate features beyond SCOPE, tagged v1? / later / maybe | Proposing anything new; picking v1 |
+| `systems/devtools.md` | Dev tools: asset viewer, sound board, cheats, map, saves, bots | Any dev tools work |
 | `systems/survival.md` | Suit charge, food, water, health, death | Survival work |
 | `systems/building.md` | Base, power, blueprints, crafting, unlocks, repair | Building or progression work |
 | `systems/exploration.md` | Map reveal, zones, salvage, deep areas, water travel | Exploration work |
@@ -21,4 +23,5 @@
 | `LOG.md` | One entry per PR | Read the tail only |
 | `CHANGELOG.md` | Player-facing notes per version | Top entry only |
 | `inbox/` | Owner drops (feedback, ideas) | If anything besides README is there |
+| `archive/questions-answered.md` | Answered questions, word for word | Grep only |
 | `archive/` | Old material, word for word (incl. the original spec) | Grep only |

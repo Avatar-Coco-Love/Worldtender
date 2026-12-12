@@ -52,3 +52,16 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - **D-031** Scenarios unlock in order. Not taken: any order; first then any.
 - **D-032** Keep playing after a scenario's ending. Not taken: world archived (view only).
 - **D-033** Future scenario ideas: frozen world, scorched forest, poisoned marsh, shattered sky.
+
+## Tools
+- **D-034** (Claude-led, Proposed; owner may change) Dev tools are a lazy-loaded in-game panel with 12 tabs, plus
+  standalone gallery and sound pages that can be published as Artifacts for art review. Every dev action is a sim
+  command. Not taken: a minimal cheat menu only; a separate dev-only app outside the game build.
+
+## Answered 2026-12-12 (owner, in PR 1's conversation)
+- **D-035** (Q-013) Keep **every** idea in `IDEAS.md`; none is cut without the owner. The **v1?** tags are the
+  working plan; each is confirmed or moved when its milestone starts. Not taken: only "seeing change + feel";
+  only "comfort + safety nets".
+- **D-036** (Q-001) Claude merges its own PR once tests are green. Not taken: the owner merges every PR.
+- **D-037** (Q-011) Add a start-up hook (git sync, flag open PRs and unmerged branches) and pre-approved git/test
+  commands. Not taken: not yet.

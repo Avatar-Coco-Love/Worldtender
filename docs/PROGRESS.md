@@ -1,11 +1,12 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 0 (first commit: the design docs, before any code)
-Version: 0.0.0
+PR counter: 1
+Version: 0.0.1
 Milestone: M0 Design docs (done). Next: M1 Scaffold.
 Playtest: none yet (the first one comes with M1; republish the same link every PR)
+Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: none yet (GitHub Pages, set up in M1)
-Merge rule: **Proposed**: Claude merges its own PR once CI is green (as in Watershed). Confirm with the owner (Q-001).
+Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green.
 
 ## Reins
 | Area | Who leads | Notes |
@@ -18,13 +19,11 @@ Merge rule: **Proposed**: Claude merges its own PR once CI is green (as in Water
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Start of the next conversation: ask Q-001 (merge rule), Q-011 (start-up hook) and Q-002 (anything to add before code), then
-Build 1: M1 Scaffold step 1 (`docs/ROADMAP.md`): Vite + TypeScript + Three.js project, Vitest, an empty isometric
-scene, `VERSION`, the GitHub Pages workflow, and a docs-size test.
+Build 2: the start-up hook in `.claude/` (D-037; use the `session-start-hook` skill). M1 Scaffold step 1 follows.
 
 ## Waiting on the owner
 - **Your twists (Q-002):** the unique ideas you have beyond rising water and multiple scenarios. Fragments are fine.
 - **Names (Q-003, Q-004):** Scenario 1's name (Tidewright is taken by your Arcade game); the drone and the radio voice.
 - **Research station (Q-005):** in or out, and how it differs from salvage and stage unlocks.
-- **Start-up hook (Q-011):** OK to add the git-sync hook and pre-approved commands from your other repos?
+- **Feedback destination (Q-012):** needed by M7 only.
 - Not blocking: M1 needs none of these.
