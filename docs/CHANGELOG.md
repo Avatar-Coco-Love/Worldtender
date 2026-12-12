@@ -1,5 +1,12 @@
 # Changelog (player-facing; newest first)
 
+## 0.1.11 (2026-12-12)
+- The new look arrives: smooth sand dunes with fine ripples, soft shadows, a sky that fades into haze, a still
+  pool reflecting the sky, drifting dust, and your explorer standing on the old sea floor.
+- Zoom from the overview down to a low view right behind your explorer, with the horizon in sight: pinch, scroll
+  the mouse wheel, press + and −, or tap the + / − buttons. The HQ / LQ button switches the quality; LQ keeps
+  older phones cooler and smoother. The game remembers your choice.
+
 ## 0.1.10 (2026-12-12)
 - Behind the scenes: a check-up. The game no longer draws an unseen scene behind the title screen (less battery
   and heat), stays sharp after moving between screens, and a new update can no longer leave the offline copy blank.

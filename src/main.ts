@@ -1,6 +1,8 @@
 // § main: boots the game. Title screen first; Start shows the scene and runs the sim.
 import { createState, step, TICK_SECONDS, type GameState } from './sim/state';
-import { createScene } from './render/scene';
+import { createScene, type SceneHandle } from './render/scene';
+import { attachZoomInput } from './input/zoom-input';
+import { showViewControls } from './ui/view-controls';
 import { showTitle } from './ui/title';
 import { registerServiceWorker } from './pwa/register';
 import type { WebGLRenderer } from 'three';
@@ -24,25 +26,31 @@ view.renderer.domElement.style.visibility = 'hidden';
 
 // § debug handle: tests and dev tools read the game through this.
 declare global {
-  interface Window { __wt: { version: string; state: GameState; renderer: WebGLRenderer } }
+  interface Window { __wt: { version: string; state: GameState; renderer: WebGLRenderer; view: SceneHandle } }
 }
-window.__wt = { version: VERSION, state, renderer: view.renderer };
+// view.zoom.zoom / .target (0 overview … 1 close), view.quality, view.setZoom(), view.setQuality().
+window.__wt = { version: VERSION, state, renderer: view.renderer, view };
 
 let shown = false;
+attachZoomInput(view.renderer.domElement, view, () => shown);
+const controls = showViewControls(app, view);
+controls.hidden = true;
 showTitle(app, VERSION, () => {
   view.renderer.domElement.style.visibility = 'visible';
+  controls.hidden = false;
   shown = true;
   state.running = true;
 });
 
-// § loop: fixed-step sim, render every frame. Long gaps (hidden tab) are capped, not replayed.
+// § loop: fixed-step sim, render every frame (the water moves). Long gaps (hidden tab) are capped, not replayed.
 let last = performance.now();
 let acc = 0;
 function frame(now: number): void {
-  acc += Math.min(0.25, (now - last) / 1000);
+  const dt = Math.min(0.25, (now - last) / 1000);
+  acc += dt;
   last = now;
   while (acc >= TICK_SECONDS) { step(state); acc -= TICK_SECONDS; }
-  if (shown) view.render(); // nothing to draw behind the title: saves battery
+  if (shown) view.frame(dt); // nothing to draw behind the title: saves battery
   requestAnimationFrame(frame);
 }
 window.addEventListener('resize', view.resize);

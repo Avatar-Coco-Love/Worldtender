@@ -74,4 +74,7 @@ Scenario select and Scenario 2 (from `scenarios/future.md`), store builds and mo
 ## Debt
 - One 534 KB bundle (133 KB gzip): split three into its own chunk so it stays cached across deploys (Audit 10).
 - The scene redraws every frame even when nothing moves: render on change once Look v1 adds animation (Audit 10).
+  Look v1 animates the water every frame, so this stays until a still scene needs saving battery.
+- Quality defaults to high everywhere: pick it from the first seconds' measured frame time when nothing is stored,
+  once a real phone has been measured (M7) (PR 11).
 - The sim has no pause flag for a hidden page; add one with saves (M5.4) (Audit 10).

@@ -1,0 +1,26 @@
+// § browser: shared by the smoke and the frame-time tool. Serves dist/ with vite preview and launches headless
+// Chromium. Playwright is not a project dependency (pre-installed in cloud sessions; CI installs it, D-053).
+import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const FALLBACK_CHROMIUM = '/opt/pw-browsers/chromium';
+export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** vite preview on `port`; resolves with the server process once it answers. */
+export async function startServer(port) {
+  // Node runs vite's own script (not npx), so kill() stops the server itself and leaves no orphan.
+  const vite = fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url));
+  const server = spawn(process.execPath, [vite, 'preview', '--port', String(port), '--strictPort'], { stdio: 'ignore' });
+  for (let i = 0; i < 100; i++) {
+    try { if ((await fetch(`http://localhost:${port}/`)).ok) return server; } catch { /* not up yet */ }
+    await wait(100);
+  }
+  server.kill();
+  throw new Error(`vite preview did not answer on port ${port}`);
+}
+
+export async function launch() {
+  const { chromium } = createRequire(import.meta.url)('playwright');
+  try { return await chromium.launch(); } catch { return chromium.launch({ executablePath: FALLBACK_CHROMIUM }); }
+}

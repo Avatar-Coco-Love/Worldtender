@@ -1,37 +1,19 @@
 // § smoke: `npm run smoke` builds, serves dist/ with vite preview and plays the start of the game in headless
 // Chromium at phone size (390×844). One line per failure and a count. Playwright is not a project dependency:
 // it is pre-installed in cloud sessions, and CI installs it just for this step.
-import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { launch, startServer, wait } from './browser.mjs';
 
 const PORT = 4178;
 const URL_ = `http://localhost:${PORT}/`;
 const VERSION = readFileSync(new URL('../VERSION', import.meta.url), 'utf8').trim();
-const FALLBACK_CHROMIUM = '/opt/pw-browsers/chromium';
 const failures = [];
 let checks = 0;
 const check = (ok, line) => { checks++; if (!ok) failures.push(line); };
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-
-// § server: vite preview on a fixed port; resolved once it answers.
-async function startServer() {
-  // Node runs vite's own script (not npx), so kill() stops the server itself and leaves no orphan.
-  const vite = fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url));
-  const server = spawn(process.execPath, [vite, 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
-  for (let i = 0; i < 100; i++) {
-    try { if ((await fetch(URL_)).ok) return server; } catch { /* not up yet */ }
-    await wait(100);
-  }
-  server.kill();
-  throw new Error(`vite preview did not answer on port ${PORT}`);
-}
-
-async function launch() {
-  const { chromium } = createRequire(import.meta.url)('playwright');
-  try { return await chromium.launch(); } catch { return chromium.launch({ executablePath: FALLBACK_CHROMIUM }); }
-}
+// The screenshot goes outside the repo: WT_SHOTS=<folder>, or the system temp folder.
+const SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-close-view.png');
 
 // § checks
 async function run(browser) {
@@ -58,6 +40,7 @@ async function run(browser) {
   await wait(500);
   const tick = await page.evaluate(() => window.__wt?.state.tick ?? -1);
   check(tick > after.tick, `sim tick did not advance (${after.tick} -> ${tick})`);
+  await checkView(page);
 
   // § offline: the service worker takes control, then a reload with the network off still opens the game.
   const sw = await page.evaluate(() => Promise.race([
@@ -76,6 +59,49 @@ async function run(browser) {
 
   check(errors.length === 0, `console errors: ${errors.join(' | ')}`);
   await context.close();
+}
+
+// § view: zoom by key, button and wheel (D-055); the close-view screenshot; the quality switch is kept (D-054).
+async function checkView(page) {
+  const view = () => page.evaluate(() => ({ zoom: window.__wt.view?.zoom.zoom, target: window.__wt.view?.zoom.target,
+    quality: window.__wt.view?.quality, ratio: window.__wt.renderer.getPixelRatio() }));
+  const v0 = await view();
+  check(v0.zoom === 0 && v0.quality === 'high', `view starts at zoom ${v0.zoom}, quality ${v0.quality} (want 0, high)`);
+  for (let i = 0; i < 3; i++) await page.keyboard.press('+');
+  await wait(800);
+  const v1 = await view();
+  check(v1.target > 0.3 && v1.zoom > 0.3, `+ key did not zoom in (target ${v1.target}, zoom ${v1.zoom})`);
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Zoom out' }).click();
+  check((await view()).target === 0, 'Zoom out button did not zoom back out');
+  await page.mouse.move(195, 400);
+  await page.mouse.wheel(0, -300); // arrives as deltaY -150 at device scale 2
+  await wait(100);
+  check((await view()).target > 0.1, 'mouse wheel did not zoom in');
+
+  await page.evaluate(() => window.__wt.view.setZoom(1, true));
+  await wait(1200);
+  await page.screenshot({ path: SHOT });
+  const b64 = readFileSync(SHOT).toString('base64');
+  const look = await page.evaluate((src) => new Promise((done) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+      const avg = (y0, y1) => { const d = g.getImageData(0, img.height * y0, img.width, img.height * (y1 - y0)).data;
+        let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; }
+        const n = d.length / 4; return [r / n, gg / n, b / n]; };
+      done({ sky: avg(0, 0.12), ground: avg(0.75, 0.85) });
+    };
+    img.src = `data:image/png;base64,${src}`;
+  }), b64);
+  check(look.sky[2] > look.sky[0], `close view: no blue sky at the top (rgb ${look.sky.map(Math.round)})`);
+  check(look.ground[0] > look.ground[2] + 20, `close view: no sand below (rgb ${look.ground.map(Math.round)})`);
+
+  await page.getByRole('button', { name: /^Quality/ }).click();
+  const low = await view();
+  check(low.quality === 'low' && low.ratio === 1, `quality button: ${low.quality} at pixel ratio ${low.ratio} (want low, 1)`);
+  await page.reload({ waitUntil: 'load' });
+  check(await page.evaluate(() => window.__wt.view?.quality) === 'low', 'quality setting not kept after reload');
 }
 
 // § framed: inside a sandboxed iframe (like the playtest Artifact) the game runs and registers no worker.
@@ -97,7 +123,7 @@ async function runFramed(browser) {
   await context.close();
 }
 
-const server = await startServer();
+const server = await startServer(PORT);
 let browser;
 try {
   browser = await launch();

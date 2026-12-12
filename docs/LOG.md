@@ -47,3 +47,29 @@ PRs 0 to 7 moved word for word to `archive/log-2026-12.md`.
   render on change, sim pause flag). No B-xxx bugs seen in play; the blank-offline risk was found by reading.
 - Claude-led picks: orientation `any`, `cache: 'reload'` for precache and `no-cache` for the page, the bump script,
   which findings to fix now vs. Debt, CLAUDE.md module list now names `audio`, `telemetry`, `pwa`.
+
+## PR 11 / 0.1.11 (2026-12-12): Look v1
+- What changed: the scaffold scene in the realistic look (D-054), from mock-up A: smooth seeded terrain coloured by
+  height, slope and noise; sky gradient dome and haze; ACES tone mapping; sun with soft shadows; code-made tileable
+  normal maps (sand ripples, rock grain, water) that fade out by texels per screen pixel; welded smooth rocks,
+  pebbles, dead coral, dust motes, a pool reflecting the sky with moving ripples; the explorer stand-in. One
+  perspective camera zooms smoothly from the ~35° overview to a low close view behind the explorer with the horizon
+  (D-055): wheel, pinch, +/− keys, 48 px +/− buttons. HQ/LQ button (localStorage `wt.quality`, try/catch). New:
+  `src/world/` (noise, terrain, pure), `src/input/zoom-input.ts`, `src/ui/view-controls.ts`, `tools/browser.mjs`
+  (shared by smoke), `npm run frametime`. `window.__wt.view`: zoom state, quality, `setZoom`, `setQuality`.
+- Frame time (Playwright Chromium, 390×844, device scale 2, CPU throttled 4×, software WebGL), median / p95:
+  low 117 / 133 ms overview, 67 / 83 ms close; high 483 / 500 ms overview, 333 / 350 ms close. High draws 4× the
+  pixels (ratio 2 vs 1) plus soft shadows; software GL is fill-bound, so the gap is a worst case. A real phone
+  still needs measuring (M7); LQ is one tap away.
+- Observed: `onBeforeCompile` sees `#include` lines, so the first detail fade did nothing (overview streaks stayed);
+  it now swaps in a patched copy of the chunk and a test checks the hook line still exists in Three.js. Icospheres
+  are unwelded, so rocks shaded faceted; welded with `mergeVertices`. Low-quality terrain self-shadowing streaked;
+  on LQ the terrain receives shadows but does not cast them. Playwright's wheel of 300 arrives as deltaY 150.
+  New tests: `tests/look.test.ts` (rig angles and horizon, monotone zoom, easing, quality storage incl. blocked
+  storage, terrain, salts); smoke +6 checks (zoom by key, button, wheel; close-view screenshot has sky and sand;
+  quality button sets ratio 1 and survives reload). The new smoke failed on the old build (3 failures: no
+  `__wt.view`, + key did nothing, no Zoom out button). No B-xxx bugs.
+- Claude-led picks: overview 20° lens, 44 m across a phone, 35° down; close view 60° lens (50° landscape), 13°
+  down, 12 m back; zoom eased at rate 8/s, 8 key/button steps; quality default high; LQ = ratio 1, 1024 hard
+  shadows, 160-cell terrain, no detail maps, pebbles or dust; detail fade 0.8–2.4 texels per pixel; buttons
+  bottom-right, labels HQ/LQ; explorer faces away from the camera; no habitat in the scene (building comes later).
