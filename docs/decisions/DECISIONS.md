@@ -75,3 +75,16 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   Not taken: see-through circle around the player; a separate inside screen.
 - **D-041** Snap-together modules (rooms, corridors, stairs, floors; door and window parts), stacked floors.
   Not taken: whole buildings linked by corridors; free walls, floors and roofs.
+
+## Answered 2026-12-12 (owner, open-questions round)
+- **D-042** (Q-002) Twist directions: **creatures remember you** (wildlife you helped return reacts to you), **water
+  is a danger too** (rising water can flood your own base, so placement matters), **a mystery to uncover** (salvage
+  logs slowly reveal why the sea was drained). "Worlds connect" is parked until Scenario 2. Details: Design PRs.
+- **D-043** (Q-003) Scenario 1 is **The Dry Deep**. Not taken: Second Tide, Brinewake, Empty Basin.
+- **D-044** (Q-004) The radio voice is **one person, Wren**. Not taken: the contracting company, a guild, the world
+  itself; names Marlow, Ines.
+- **D-045** (Q-004) The drone is **Pip**. Not taken: Skiff, Moth, no name yet.
+- **D-046** (Q-005) Research station **in**: spend materials and time on upgrade tiers of known blueprints. Not
+  taken: study samples for new blueprints; out; decide later.
+- **D-047** (Q-010) Water rises in **small announced steps** within a stage. Not taken: only at stage changes;
+  smooth and continuous.

@@ -3,12 +3,12 @@
 ## Premise (Confirmed, D-010 to D-013)
 You are a **hired restorer**, a worldtender, sent on contract to broken worlds. Each **scenario** is one world and one
 contract: land, survive, build a base, and restore the world from bare ground to a living ecosystem. A small **drone**
-companion (it may start broken and need repairing) gives hints and warnings in short lines; a **radio voice** from
-whoever hired you speaks at key moments. Story is **light and found in the world**: short logs and signals at salvage
+companion, **Pip** (D-045; it may start broken and need repairing) gives hints and warnings in short lines; a **radio voice**, **Wren**, one
+person on the far end of the contract (D-044), speaks at key moments. Story is **light and found in the world**: short logs and signals at salvage
 sites, a brief intro and an ending per scenario, no cutscenes.
 
 Scenario 1 is a **drained ocean**: old machines of a past civilization pumped the sea out, and their wrecks are now the
-salvage sites. You bring the sea back. (Final scenario name: Open, Q-003.)
+salvage sites. You bring the sea back. Its name is **The Dry Deep** (D-043).
 
 ## Genre and the twist
 A survival, base-building and terraforming game in the genre Planet Crafter belongs to, played from an

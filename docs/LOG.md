@@ -30,3 +30,11 @@
   Open for a Design PR: module piece list, and how a big linked base relocates in a flood.
 - PR type: counter says Build; this is a docs-only record of owner answers, like PR 1.
 - Claude-led picks: tilt range ~30°–60°, Q/E and Home keys, linked pieces share power and air, roadmap placement.
+
+## PR 3 / 0.0.3 (2026-12-12): owner answers to open questions
+- What changed: D-042 to D-047. Names: The Dry Deep, Pip, Wren. Research station in (upgrade tiers). Water rises in
+  small steps within a stage. Twist directions recorded; "worlds connect" parked. Q-012 stays open until M7.
+- Observed: "creatures remember you" brushes the "no pets" line in `life.md`; the Design PR for creatures must say
+  how far it goes (reacting and helping, not following like a pet?).
+- PR type: counter says Build; this is a docs-only record of owner answers, like PRs 1 and 2. The hook moves to PR 4.
+- Claude-led picks: the option lists themselves (owner chose from them); where each answer lands in the docs.

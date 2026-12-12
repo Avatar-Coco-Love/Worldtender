@@ -1,5 +1,9 @@
 # Changelog (player-facing; newest first)
 
+## 0.0.3 (2026-12-12)
+- The first world has a name, **The Dry Deep**. Your drone is **Pip**, the voice on the radio is **Wren**, a research
+  station will upgrade your machines, and the sea comes back in small steps you can watch. Still nothing to play yet.
+
 ## 0.0.2 (2026-12-12)
 - The plan for the camera and the base: spin the view all the way round, zoom smoothly, and build big bases from
   linked rooms stacked floor on floor, with the roof cut away when you step inside. Still nothing to play yet.

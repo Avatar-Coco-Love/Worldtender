@@ -1,4 +1,4 @@
-# Scenario 1: the drained ocean (final name Open, Q-003)
+# Scenario 1: The Dry Deep (D-043)
 
 Old machines of a past civilization pumped this sea dry (D-012). You are contracted to bring it back. About
 **5–8 hours** to finish (D-028); you can keep playing after the ending (D-032).
@@ -32,8 +32,8 @@ switches on hints (D-013).
 - Buildings below the new waterline are moved off with a full refund; the cost is downtime (D-017).
 - Raised foundations unlock in Stage 3 so building high is always an available answer.
 - Storm surges (Stage 4+) raise the waterline for a while; surge gates and raised foundations counter them.
-- Proposed: within a stage the water rises in small announced steps as the Water meter grows, so the map changes
-  often, not only at stage changes. (Check against the "stage changes only move the water level" rule in a Design PR.)
+- **Confirmed** (D-047): within a stage the water rises in small announced steps as the Water meter grows, so the
+  map changes often, not only at stage changes. (Step sizes and the stage-change rule: Design PR.)
 
 ## Zones (Confirmed names from the original spec; renaming is the owner's call)
 Landing Basin (start), Salt Flats, Ridge Line (high ground), Drowned Canyon, Reef Shelf, Deep Trench (late game).
