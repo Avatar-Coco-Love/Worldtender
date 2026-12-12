@@ -1,9 +1,9 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 7
-Version: 0.1.7
+PR counter: 8
+Version: 0.1.8
 Milestone: M1 Scaffold (in progress)
-Playtest: none yet (the first one comes with M1; republish the same link every PR)
+Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/ (once Pages is switched on; see below)
 Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green.
@@ -19,7 +19,7 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 8: M1 Scaffold step 2 (`ROADMAP.md` M1.2; read `TECH.md`).
+Build 9: M1 Scaffold step 3, dev tools T1 (`ROADMAP.md` M1.3; read `systems/devtools.md`)
 
 ## Waiting on the owner
 - **Switch on GitHub Pages:** repo Settings → Pages → Source: "GitHub Actions" (Claude's API call was blocked).

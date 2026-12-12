@@ -2,7 +2,9 @@
 
 const CSS = `
 .wt-title { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
-  justify-content: center; gap: 16px; padding: 24px; box-sizing: border-box;
+  justify-content: center; gap: 16px; box-sizing: border-box;
+  padding: max(24px, var(--wt-safe-top)) max(24px, var(--wt-safe-right))
+    max(24px, var(--wt-safe-bottom)) max(24px, var(--wt-safe-left));
   background: linear-gradient(#1d2b3a, #34506a); color: #f3ead8; text-align: center;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; z-index: 10; }
 .wt-title h1 { margin: 0; font-size: clamp(36px, 11vw, 64px); font-weight: 700; letter-spacing: 0.02em; }
@@ -34,6 +36,10 @@ export function showTitle(parent: HTMLElement, version: string, onStart: () => v
 
   const hide = (): void => { root.hidden = true; root.style.display = 'none'; };
   start.addEventListener('click', () => { hide(); onStart(); });
-  start.focus();
+  // Keyboard players can press Enter at once. Not inside a frame (the playtest Artifact): browsers block
+  // focus there without a tap and log an error.
+  let framed = true;
+  try { framed = window.self !== window.top; } catch { /* cross-origin parent */ }
+  if (!framed) start.focus();
   return { root, hide };
 }

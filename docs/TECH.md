@@ -44,3 +44,11 @@ sessions) for the built game.
 ## Playtests
 `vite build` output is published as a private Artifact (multi-file publish of `dist/`) so the owner can play a PR on
 the phone before merging; same link every time.
+- `npm run playtest`: builds, copies `dist/` to `playtest/` (gitignored), retitles `index.html` "Worldtender playtest",
+  adds the `claude:search` meta, drops the manifest link, and prints the files to publish (relative to `playtest/`).
+  The service worker never registers inside the Artifact's sandboxed frame.
+- `npm run smoke`: builds, serves `dist/` on port 4178, and plays the start at 390×844 in headless Chromium
+  (version, Start, canvas, tick, offline reload, sandboxed iframe). Playwright is pre-installed locally; CI installs
+  it for this step only (D-053). Never add it to `package.json`.
+- PWA: `public/manifest.webmanifest`; icons from `node tools/make-icons.mjs` (run by hand, output committed);
+  `dist/sw.js` is generated at build time from `src/pwa/sw-source.ts`, cache named by `VERSION`.

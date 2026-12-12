@@ -1,5 +1,9 @@
 # Changelog (player-facing; newest first)
 
+## 0.1.8 (2026-12-12)
+- Add the game to your phone's home screen: it opens full screen with its own icon, and plays offline once
+  loaded. The title screen keeps clear of notches and rounded corners.
+
 ## 0.1.7 (2026-12-12)
 - The game opens for the first time: a title screen with a Start button, then a first look at the empty, sandy
   sea floor from above. Nothing to do there yet.

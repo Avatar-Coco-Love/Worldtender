@@ -25,7 +25,7 @@ describe('sizes', () => {
   });
 
   it('code files stay under 500 lines', () => {
-    const code = walk('src').filter((f) => /\.(ts|js|css|html|json)$/.test(f));
+    const code = [...walk('src'), ...walk('tools')].filter((f) => /\.(ts|js|mjs|css|html|json)$/.test(f));
     assertNone(codeProblems(Object.fromEntries(code.map((f) => [f, read(f).replace(/\n$/, '').split('\n').length]))));
   });
 });
