@@ -1,4 +1,5 @@
 // § title: the bare title screen, an HTML/CSS overlay. Name, version and a Start button.
+import { isFramed } from './framed';
 
 const CSS = `
 .wt-title { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
@@ -38,8 +39,6 @@ export function showTitle(parent: HTMLElement, version: string, onStart: () => v
   start.addEventListener('click', () => { hide(); onStart(); });
   // Keyboard players can press Enter at once. Not inside a frame (the playtest Artifact): browsers block
   // focus there without a tap and log an error.
-  let framed = true;
-  try { framed = window.self !== window.top; } catch { /* cross-origin parent */ }
-  if (!framed) start.focus();
+  if (!isFramed()) start.focus();
   return { root, hide };
 }

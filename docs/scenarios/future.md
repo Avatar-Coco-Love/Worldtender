@@ -22,4 +22,5 @@ stages, its own weather and life.
 
 ## Far future
 - A procedural generator producing the same grid format.
+- Rocket travel between worlds (later; `IDEAS.md` §15).
 - Co-op moved out of far future: see `systems/coop.md` (D-048).

@@ -1,7 +1,7 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 9
-Version: 0.1.9
+PR counter: 10
+Version: 0.1.10
 Milestone: M1 Scaffold (in progress)
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
@@ -19,7 +19,7 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Audit 10 (by the counter; `WORKFLOW.md`). After it, Build 11: M1 step 3, Look v1 (`ROADMAP.md`; D-054, D-055).
+Build 11: M1 step 3, Look v1 (`ROADMAP.md`; D-054, D-055; read `TECH.md`, `systems/controls-ui.md` camera part).
 
 ## Waiting on the owner
 - **Switch on GitHub Pages:** repo Settings → Pages → Source: "GitHub Actions" (Claude's API call was blocked).

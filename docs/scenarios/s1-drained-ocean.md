@@ -38,6 +38,9 @@ switches on hints (D-013). Proposed: a later upgrade lets Pip attach to your sui
 ## Zones (Confirmed names from the original spec; renaming is the owner's call)
 Landing Basin (start), Salt Flats, Ridge Line (high ground), Drowned Canyon, Reef Shelf, Deep Trench (late game).
 Deep zones from Stage 5 need upgraded pressure gear.
+Breath (Proposed, `IDEAS.md` §15): the surface is breathable; a breath bar shows only underwater or in
+sealed / bad-air caves (about 20–30 s without gear; tanks and suit upgrades extend it; running out = pushed to
+the surface with a penalty, not death).
 
 ## Map (Confirmed, from the spec)
 A **128 × 128** tile grid is the starting size to test; each tile stores height, biome and an optional resource node.

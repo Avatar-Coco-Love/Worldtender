@@ -72,4 +72,6 @@ milestone's steps or as their own small PR.
 Scenario select and Scenario 2 (from `scenarios/future.md`), store builds and money (Q-006), procedural maps.
 
 ## Debt
-(none yet)
+- One 534 KB bundle (133 KB gzip): split three into its own chunk so it stays cached across deploys (Audit 10).
+- The scene redraws every frame even when nothing moves: render on change once Look v1 adds animation (Audit 10).
+- The sim has no pause flag for a hidden page; add one with saves (M5.4) (Audit 10).

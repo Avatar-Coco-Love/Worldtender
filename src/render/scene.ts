@@ -71,6 +71,7 @@ export function createScene(container: HTMLElement): SceneHandle {
       camera.left = -half * aspect; camera.right = half * aspect;
     }
     camera.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // re-read: moving screens or zooming changes it
     renderer.setSize(w, h);
   }
 

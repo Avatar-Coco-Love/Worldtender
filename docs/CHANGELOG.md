@@ -1,5 +1,10 @@
 # Changelog (player-facing; newest first)
 
+## 0.1.10 (2026-12-12)
+- Behind the scenes: a check-up. The game no longer draws an unseen scene behind the title screen (less battery
+  and heat), stays sharp after moving between screens, and a new update can no longer leave the offline copy blank.
+  The installed app may now turn sideways. Taps no longer flash or select text.
+
 ## 0.1.9 (2026-12-12)
 - A new look is chosen: smooth, realistic ground with sand ripples, soft shadows, shimmering water and haze.
   Zoom out for an overview of your base, zoom in for a low view right behind your explorer. The game itself

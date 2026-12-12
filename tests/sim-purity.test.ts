@@ -1,9 +1,12 @@
 // § sim purity: `sim` never imports Three.js or touches the DOM, so tests and bots run it headless.
 import { describe, it } from 'vitest';
+import { posix } from 'node:path';
 import { assertNone, read, walk } from './files';
 
 const IMPORT = /\b(?:import|export)\b[^'"]*?from\s*['"]([^'"]+)['"]|\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)|\bimport\s+['"]([^'"]+)['"]|\brequire\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
-const DOM = /\b(document|window|navigator|localStorage|requestAnimationFrame|HTMLElement)\b/;
+// Browser globals, real time and unseeded randomness (sim uses its seeded RNG, TECH.md rules).
+const DOM = new RegExp('\\b(document|window|navigator|localStorage|sessionStorage|requestAnimationFrame|HTMLElement|' +
+  'globalThis|self|location|performance|setTimeout|setInterval|fetch|Date\\.now|Math\\.random)\\b');
 
 export function purityProblems(file: string, source: string): string[] {
   const problems: string[] = [];
@@ -12,7 +15,9 @@ export function purityProblems(file: string, source: string): string[] {
     const spec = m[1] ?? m[2] ?? m[3] ?? m[4];
     if (spec === 'three' || spec.startsWith('three/')) problems.push(`${file} imports ${spec}`);
     else if (!spec.startsWith('.')) problems.push(`${file} imports package ${spec} (sim imports only sim files)`);
-    else if (/\/(render|ui|input)\//.test(`/${spec}/`)) problems.push(`${file} imports ${spec}`);
+    else if (!posix.normalize(posix.join(posix.dirname(file), spec)).startsWith('src/sim/')) {
+      problems.push(`${file} imports ${spec} (outside src/sim)`);
+    }
   }
   code.split('\n').forEach((line, i) => {
     const hit = line.match(DOM);

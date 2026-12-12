@@ -8,6 +8,8 @@ Tests: **Vitest** for `sim`/`world`/`data`; a Playwright smoke test (headless Ch
 sessions) for the built game.
 
 ## Modules
+Built so far: `sim`, `render`, `ui`, `pwa`; the rest arrive with their milestone.
+
 | Module | Responsibility |
 | --- | --- |
 | sim | Pure game logic: water level, meters, power, survival, weather, day/night, events, creatures, stage checks, the tick. **No Three.js, no DOM.** |
@@ -15,6 +17,7 @@ sessions) for the built game.
 | render | Three.js scene, camera (isometric overview ↔ close view, D-055), terrain chunks, water plane, instanced buildings, lights for night |
 | input | Touch, mouse and keyboard: tap-to-move, build mode, pinch/wheel zoom, shortcuts |
 | ui | HUD and menus as an HTML/CSS overlay |
+| pwa | Service worker source and registration (offline play, install) |
 | audio | Web Audio synthesis: effects, ambience, music |
 | data | Scenario packs (map, stages, weather, events, creatures) plus blueprints, gear and resources as JSON |
 | save | Autosave to localStorage with `SAVE_FORMAT` and upgrade steps |
@@ -29,7 +32,9 @@ sessions) for the built game.
 - No asset files except tool-generated `share.png` and app icons.
 - Three.js is the only runtime dependency (D-002). Dev dependencies (Vite, TypeScript, Vitest) are fine.
 - Debug handle `window.__wt`; dev tools in every build (skip stage, set meters, spawn, weather, time of day).
-- `VERSION` constant shown on the title screen; must match the top `CHANGELOG.md` entry (test-checked).
+- `VERSION` constant shown on the title screen; must match the top `CHANGELOG.md` entry, `package.json`,
+  `package-lock.json`, the `PROGRESS.md` counter and the newest `LOG.md` entry (test-checked). Bump with
+  `npm run bump -- x.y.z`. `tests/repo-rules.test.ts` also checks INDEX, D-/Q- references, one dependency, no asset files.
 
 ## Map data
 - Grid of tiles (128 × 128 to start). Each tile: height, biome, optional resource node.
