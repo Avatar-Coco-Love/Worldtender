@@ -1,0 +1,54 @@
+# Decisions
+
+Settled decisions, newest last. Supersede with a new ID; never silently edit. Each lists the options not taken.
+All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conversation before the first commit.
+
+## How we work
+- **D-001** Reins shared, as in Watershed (table in `PROGRESS.md`). Not taken: owner leads everything (Gloamdeep);
+  Claude leads everything (Foldwork, Lumen Core).
+- **D-005** Only the Worldtender repo is used in its conversations. The owner's other repos were read once, for
+  learning (`WORKFLOW.md`).
+- **D-006** First share with real players after Stages 1–3 (end of M5). Not taken: after M3; only when Scenario 1 is done.
+- **D-007** No cap on open asks to the owner. Not taken: cap at 3; cap at 5.
+- **D-008** The whole scope goes into the docs before any code.
+
+## Tech and look
+- **D-002** TypeScript + Vite + Three.js with a build step, as the original spec says. Not taken: plain JS +
+  Three.js copied in, no build; plain JS with 2D canvas (fake isometric).
+- **D-004** Isometric-style fixed camera (not true top-down), low-poly, flat colours.
+- **D-022** Sound synthesized in code (Web Audio). Not taken: a licensed sound pack; a mix.
+- **D-026** Full PC parity (mouse and keyboard). Not taken: mouse only; phone only.
+
+## World and story
+- **D-003** Scenario 1 gets a new name; "Tidewright" is the owner's Emergent Arcade game. Not taken: keep Tidewright.
+- **D-010** The player is a hired restorer on contract. Not taken: returning native; lone volunteer; no backstory.
+- **D-011** Story is light and found in the world. Not taken: almost none; a full story thread.
+- **D-012** Old machines of a past civilization pumped the ocean out. Not taken: natural disaster; a mystery; decide later.
+- **D-013** A small drone companion that may need repairing, plus a radio voice in some moments. Not taken: radio
+  only; no companion.
+
+## Systems
+- **D-014** The world is fully paused while the app is closed. Not taken: paused with capped catch-up; keeps running.
+- **D-015** Day/night cycle of about 10 minutes with light gameplay. Not taken: looks only; none.
+- **D-016** Suit charge, food, water and health stay four separate meters. Not taken: merge food + water; suit +
+  health only.
+- **D-017** A flood gives a full refund; the cost is downtime. Not taken: partial refund; drowned but salvageable.
+- **D-018** Unlocks come from stages, salvage finds and tending life; a research station is still Open (Q-005).
+- **D-019** Hostile creatures and events can knock machines offline (repairable). Not taken: beacons only; no damage.
+- **D-020** Personal gear is crafted at the workshop. Not taken: upgrades menu only; no personal gear.
+- **D-021** Calm creatures produce materials, have a journal, settle and breed in habitats, and follow you to a
+  habitat site. No pets: the drone is the companion.
+- **D-023** Defense as in the spec: placed defenses do the work; the player flees or fires one recharging pulse.
+  Not taken: an aimable hand tool; avoid only.
+- **D-024** Water travel: wade, boat, dive, pressure gear for the deepest zones. Not taken: swim freely; boats only.
+- **D-025** In v1: accessibility basics, telemetry + feedback, photo mode. Co-op is a far-future idea only.
+
+## Scope and scenarios
+- **D-027** Free, no ads for now; money and store builds decided later (Q-006). Not taken: paid store build;
+  supporter extra; paid only.
+- **D-028** Scenario 1 takes about 5–8 hours. Not taken: 2–4 h; 10–20 h.
+- **D-029** Every stage needs thresholds on all three restoration meters. Not taken: water only; combined score.
+- **D-030** Contract perks carry over between scenarios. Not taken: nothing; gear and blueprints.
+- **D-031** Scenarios unlock in order. Not taken: any order; first then any.
+- **D-032** Keep playing after a scenario's ending. Not taken: world archived (view only).
+- **D-033** Future scenario ideas: frozen world, scorched forest, poisoned marsh, shattered sky.

@@ -1,0 +1,24 @@
+# Docs index: what each file holds and when to read it
+
+| File | Holds | Read when |
+| --- | --- | --- |
+| `PROGRESS.md` | Counter, Reins, Next up, waiting on the owner | Every conversation, first |
+| `WORKFLOW.md` | How the owner likes to work; PR types; subagent brief | Starting a batch, briefing a subagent, an Audit |
+| `VISION.md` | Premise, pillars, twists, originality rules | A design question, or unsure if an idea fits |
+| `SCOPE.md` | What's in v1, later, and never | Proposing anything new |
+| `ROADMAP.md` | Milestones split into PR steps | Picking the next step |
+| `TECH.md` | Stack, modules, data formats, performance, tests | Any code work |
+| `systems/survival.md` | Suit charge, food, water, health, death | Survival work |
+| `systems/building.md` | Base, power, blueprints, crafting, unlocks, repair | Building or progression work |
+| `systems/exploration.md` | Map reveal, zones, salvage, deep areas, water travel | Exploration work |
+| `systems/weather-events.md` | Weather, day/night, events | Weather, time or event work |
+| `systems/life.md` | Calm and hostile creatures, habitats, journal, defense | Creature work |
+| `systems/controls-ui.md` | Camera, touch/mouse/keys, HUD, accessibility, photo mode | Input or UI work |
+| `scenarios/s1-drained-ocean.md` | Scenario 1: meters, stages, zones, flooding | Scenario 1 content |
+| `scenarios/future.md` | Later scenario ideas and contract perks | Scenario framework work |
+| `QUESTIONS.md` | Open questions (Q-xxx) | Before asking the owner anything |
+| `decisions/DECISIONS.md` | Settled decisions (D-xxx) | Grep an ID; before changing a Confirmed line |
+| `LOG.md` | One entry per PR | Read the tail only |
+| `CHANGELOG.md` | Player-facing notes per version | Top entry only |
+| `inbox/` | Owner drops (feedback, ideas) | If anything besides README is there |
+| `archive/` | Old material, word for word (incl. the original spec) | Grep only |
