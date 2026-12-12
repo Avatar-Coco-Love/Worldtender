@@ -1,5 +1,9 @@
 # Changelog (player-facing; newest first)
 
+## 0.1.13 (2026-12-12)
+- Dev tools now open on iPhone too, also in the installed app: tap the version number on the title 5 times
+  quickly. From the second tap it counts down ("3 more taps for dev tools").
+
 ## 0.1.12 (2026-12-12)
 - Dev tools arrive, for testers: tap the version number on the title screen 5 times, add `?dev` to the address,
   or press the backtick key (`). A red DEV badge opens and closes the panel: a sheet from the bottom on phones,

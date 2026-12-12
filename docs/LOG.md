@@ -2,23 +2,6 @@
 
 PRs 0 to 9 moved word for word to `archive/log-2026-12.md`.
 
-## PR 10 / 0.1.10 (2026-12-12): Audit 10
-- What changed: inbox filed (breath underwater/in caves as Proposed v1? in `IDEAS.md` §15 and the Scenario 1 doc;
-  rocket travel as later, linked from `future.md`). Two subagent sweeps (code; docs vs code), each finding checked.
-  Fixed: service worker precache and page fetch skip the HTTP cache (Pages max-age=600 could precache an old
-  index.html → blank offline launch); no render behind the title; pixel ratio re-read on resize; clock reset when
-  the page is shown again; no tap highlight / text select / iOS callout; one `isFramed()` helper; manifest
-  orientation `any` (CLAUDE.md: landscape works). Version now in `package.json`/lock (`npm install` kept deleting
-  the lock's line because package.json had none) with `npm run bump`. New `tests/repo-rules.test.ts`: INDEX
-  complete, every D-/Q- reference defined, PROGRESS counter = VERSION = newest LOG entry, one Next up, only
-  `three` as dependency, no asset files. Sim purity is now an allow-list (imports only `src/sim`) and bans real
-  time and `Math.random`. Size checks also cover tests, hooks, root config, CLAUDE.md, README. LOG PRs 4–7 archived.
-- Observed: every new check failed once on bad input (lock without version; `src/sim` importing `../pwa` and
-  using `Math.random`; a made-up decision number in ROADMAP; the old PROGRESS counter). Debt logged in `ROADMAP.md` (bundle split,
-  render on change, sim pause flag). No B-xxx bugs seen in play; the blank-offline risk was found by reading.
-- Claude-led picks: orientation `any`, `cache: 'reload'` for precache and `no-cache` for the page, the bump script,
-  which findings to fix now vs. Debt, CLAUDE.md module list now names `audio`, `telemetry`, `pwa`.
-
 ## PR 11 / 0.1.11 (2026-12-12): Look v1
 - What changed: the scaffold scene in the realistic look (D-054), from mock-up A: smooth seeded terrain coloured by
   height, slope and noise; sky gradient dome and haze; ACES tone mapping; sun with soft shadows; code-made tileable
@@ -68,3 +51,15 @@ PRs 0 to 9 moved word for word to `archive/log-2026-12.md`.
   from 760 px wide; tab order Flags, Log, Performance; first flags `perfOverlay` and `safeArea`; 5 taps in 3 s;
   backtick toggles, Escape closes; dev mode remembered until "Leave dev mode" or `?dev=0`; log keeps 200 lines
   (300 characters each), shows 100; long frame = over 50 ms; graph top 66.7 ms with 60/30 fps lines; repaint 4×/s.
+
+## PR 13 / 0.1.13 (2026-12-12): Fix, dev tools would not open on the installed phone app
+- What changed: the owner installed the game on their phone and could not open the dev tools. Five taps on the
+  version now count `pointerup` instead of `click`; the version has `cursor: pointer` and `touch-action:
+  manipulation`; from the second tap it shows "3 more taps for dev tools" (clears after 3 s). `tapsLeft`, `tapHint`.
+- B-013: iPhone Safari sends no `click` to the page for a tap on plain text (a `<p>` with no click handler of its
+  own), so the document listener never counted taps; rapid taps could also be read as a double-tap zoom. Chromium
+  phone emulation tapped fine (5 taps opened the panel), so the bug is iOS-only; found by reading, not seen live.
+- Observed: smoke now taps with pointer events only (as iOS sends them) and checks the hint; it failed on the old
+  build (4 failures, panel never opened). Unit test for the countdown. Next up (asset viewer) moves to PR 14.
+- Claude-led picks: the hint wording and that it starts at the second tap; pointerup over touchend (one path for
+  touch, pen and mouse).

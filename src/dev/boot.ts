@@ -35,13 +35,23 @@ export interface DevHandle {
 /** The panel chunk's side: what boot calls once it has loaded. */
 export interface DevUi { open(): void; close(): void; isOpen(): boolean; remove(): void }
 
-/** True when the last `need` taps all fall within `withinMs` of the newest. Keeps `taps` short. */
-export function tapsReached(taps: number[], now: number, need = DEV_TAPS.need, withinMs = DEV_TAPS.withinMs): boolean {
+/** Taps still needed after this one (0 = open now): the last `need` taps must fall within `withinMs`. */
+export function tapsLeft(taps: number[], now: number, need = DEV_TAPS.need, withinMs = DEV_TAPS.withinMs): number {
   taps.push(now);
   while (taps.length && now - taps[0] > withinMs) taps.shift();
-  if (taps.length < need) return false;
+  if (taps.length < need) return need - taps.length;
   taps.length = 0;
-  return true;
+  return 0;
+}
+
+export function tapsReached(taps: number[], now: number, need = DEV_TAPS.need, withinMs = DEV_TAPS.withinMs): boolean {
+  return tapsLeft(taps, now, need, withinMs) === 0;
+}
+
+/** Shown on the version while tapping, from the second tap: "3 more taps for dev tools". */
+export function tapHint(left: number, need = DEV_TAPS.need): string {
+  if (left <= 0 || left >= need - 1) return '';
+  return `${left} more tap${left === 1 ? '' : 's'} for dev tools`;
 }
 
 /** `?dev`, `?dev=1` or `&dev` in the query turn dev mode on; `?dev=0` leaves it. */
@@ -125,10 +135,18 @@ export function startDev(ctx: DevContext): DevHandle {
     if (e.key === '`') { e.preventDefault(); void handle.toggle(); }
     else if (e.key === 'Escape' && ui?.isOpen()) handle.close();
   });
+  // pointerup, not click: iPhone Safari sends no click to the page for a tap on plain text (B-013).
   const taps: number[] = [];
-  document.addEventListener('click', (e) => {
-    const t = e.target as Element | null;
-    if (t?.closest?.('.wt-version') && tapsReached(taps, performance.now())) void handle.open();
+  let hintTimer = 0;
+  document.addEventListener('pointerup', (e) => {
+    if (e.button > 0) return;
+    const el = (e.target as Element | null)?.closest?.('.wt-version');
+    if (!el) return;
+    const left = tapsLeft(taps, performance.now());
+    el.setAttribute('data-hint', tapHint(left));
+    clearTimeout(hintTimer);
+    hintTimer = window.setTimeout(() => el.setAttribute('data-hint', ''), DEV_TAPS.withinMs);
+    if (left === 0) void handle.open();
   });
   return handle;
 }

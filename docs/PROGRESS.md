@@ -1,7 +1,7 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 12
-Version: 0.1.12
+PR counter: 13
+Version: 0.1.13
 Milestone: M1 Scaffold (in progress)
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
@@ -19,11 +19,12 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 13: M1 step 5, Dev tools T2: asset viewer v1 and the gallery page (`systems/devtools.md`).
+Build 14: M1 step 5, Dev tools T2: asset viewer v1 and the gallery page (`systems/devtools.md`).
 
 ## Waiting on the owner
 - **Look v1 on your phone:** does the new look feel right, and is HQ smooth on your phone? (LQ if not.)
-- **Dev tools on your phone (optional):** tap the version 5 times on the title; does the panel feel easy to use?
+- **Dev tools on your phone (optional):** fixed for iPhone (0.1.13). Open the app, tap the version 5 times
+  quickly (it counts down); does the panel feel easy to use?
 - **Feedback destination (Q-012):** you chose to decide at M7.
 - Co-op (M8) will need you to set up one small free server; Claude writes it and the steps.
 - Nothing else. The next answers come in Design PRs (twist details, research tiers, water step sizes).

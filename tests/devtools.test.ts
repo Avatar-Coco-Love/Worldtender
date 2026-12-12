@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createFlags, parseFlags, FLAGS, FLAGS_KEY, type FlagDef } from '../src/dev/flags';
 import { createLogStore, formatLog, LOG_TEXT_MAX } from '../src/dev/log-store';
 import { createPerfMeter, PERF } from '../src/dev/perf-meter';
-import { devFromQuery, tapsReached } from '../src/dev/boot';
+import { devFromQuery, tapHint, tapsLeft, tapsReached } from '../src/dev/boot';
 import { assertNone, read, walk } from './files';
 
 const DEFS: FlagDef[] = [{ id: 'a', label: 'A', about: '', default: false }, { id: 'b', label: 'B', about: '', default: true }];
@@ -89,6 +89,13 @@ describe('ways in', () => {
     expect(tapsReached(taps, 2000)).toBe(true);
     const slow: number[] = [];
     expect([0, 1000, 2000, 3000, 4000].some((t) => tapsReached(slow, t))).toBe(false);
+  });
+  it('counts down from the second tap, then resets', () => {
+    const taps: number[] = [];
+    const left = [0, 100, 200, 300, 400].map((t) => tapsLeft(taps, t));
+    expect(left).toEqual([4, 3, 2, 1, 0]);
+    expect(left.map((n) => tapHint(n))).toEqual(['', '3 more taps for dev tools', '2 more taps for dev tools', '1 more tap for dev tools', '']);
+    expect(taps.length).toBe(0);
   });
   it('?dev turns on, ?dev=0 off, nothing leaves it alone', () => {
     expect(devFromQuery('?dev')).toBe(true);
