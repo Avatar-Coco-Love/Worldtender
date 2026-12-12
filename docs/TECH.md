@@ -12,7 +12,7 @@ sessions) for the built game.
 | --- | --- |
 | sim | Pure game logic: water level, meters, power, survival, weather, day/night, events, creatures, stage checks, the tick. **No Three.js, no DOM.** |
 | world | Map data loading, tile grid, height and flood queries |
-| render | Three.js scene, orthographic camera, terrain chunks, water plane, instanced buildings, lights for night |
+| render | Three.js scene, camera (isometric overview ↔ close view, D-055), terrain chunks, water plane, instanced buildings, lights for night |
 | input | Touch, mouse and keyboard: tap-to-move, build mode, pinch/wheel zoom, shortcuts |
 | ui | HUD and menus as an HTML/CSS overlay |
 | audio | Web Audio synthesis: effects, ambience, music |
@@ -24,7 +24,8 @@ sessions) for the built game.
 - `sim` is deterministic: a fixed-step tick, seeded RNG with a separate salt per draw. Bots and tests drive it headless.
 - Co-op-ready (D-048): players are a list, every world change is a sim command with a player id, saves keep world
   and per-player state apart. Details: `systems/coop.md`.
-- Every model and texture generated in code: low-poly, flat colours, a few shared materials, instancing for repeats.
+- Every model and texture generated in code (D-054): smooth shading, code-made detail textures (normal maps),
+  a few shared materials, instancing for repeats. A quality setting (low/high) scales shadows, detail and pixel ratio.
 - No asset files except tool-generated `share.png` and app icons.
 - Three.js is the only runtime dependency (D-002). Dev dependencies (Vite, TypeScript, Vitest) are fine.
 - Debug handle `window.__wt`; dev tools in every build (skip stage, set meters, spawn, weather, time of day).

@@ -1,7 +1,7 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 8
-Version: 0.1.8
+PR counter: 9
+Version: 0.1.9
 Milestone: M1 Scaffold (in progress)
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
@@ -12,14 +12,14 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green
 | Area | Who leads | Notes |
 | --- | --- | --- |
 | World, story, names | Owner | Claude proposes options, never invents |
-| Feel and look (art direction) | Owner | Confirmed: isometric-style, low-poly, flat colours (D-004) |
+| Feel and look (art direction) | Owner | Confirmed: realistic and smooth look (D-054); overview ↔ close camera (D-055) |
 | Mechanics (what the player can do, what the systems do) | Shared | Claude offers options, owner picks |
 | Numbers that change play (balance) | Shared | Claude may tune within a range the owner approved |
 | Visual and sound details, wording, UI layout | Claude | Every pick listed in the PR |
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 9: M1 Scaffold step 3, dev tools T1 (`ROADMAP.md` M1.3; read `systems/devtools.md`)
+Audit 10 (by the counter; `WORKFLOW.md`). After it, Build 11: M1 step 3, Look v1 (`ROADMAP.md`; D-054, D-055).
 
 ## Waiting on the owner
 - **Switch on GitHub Pages:** repo Settings → Pages → Source: "GitHub Actions" (Claude's API call was blocked).
