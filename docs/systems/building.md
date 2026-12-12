@@ -1,0 +1,38 @@
+# Base building, crafting and unlocks
+
+## Building (Confirmed, from the original spec)
+- Place rooms and machines on grid tiles: tap **Build**, tap a tile, pick a blueprint, tap again to confirm.
+  Drag a placed building to move it.
+- Core rooms: **habitat** (safe zone, refills supplies), **power**, **storage**, **workshop**.
+- Machines connect to nearby power nodes automatically: no wiring screens.
+- Buildings can be moved and upgraded. Where a scenario requires it (floods), relocation is free.
+- **Beacons** extend the safe range (suit charge) and act as respawn points.
+- Machines feed the scenario's restoration meters (Scenario 1: Water, Current, Life).
+
+## Floods and relocation (Confirmed, D-017)
+- Buildings below a new waterline are moved off, not destroyed: a **full refund** of materials.
+- The real cost is **downtime**: those machines stop until rebuilt on higher ground.
+- Raised foundations (Scenario 1, Stage 3) always give a way to build high.
+
+## Damage and repair (Confirmed, D-019)
+- Hostile creatures and events can knock machines **offline**, never destroy them.
+- A tap-to-repair job brings them back (walk there, hold or tap; costs a little material). Defenses prevent it.
+- Machine failure events (`weather-events.md`) use the same repair job.
+
+## Unlocks (Confirmed: three sources, D-018)
+- **Stage unlocks:** each stage grants its set of blueprints, zones, weather and events.
+- **Salvage finds:** exploring salvage sites gives blueprints, rare materials and upgrades.
+- **Tending life:** caring for calm creatures unlocks organic blueprints (habitats, nurseries, feeders).
+- **Research station:** Open (Q-005). The owner may want it; it needs to differ from the three above.
+
+## Crafting (Confirmed, D-020)
+Personal gear is crafted at the **workshop**, separately from base buildings. Starting list (Proposed):
+suit battery, storm filters, wading boots, boat, diving gear, pressure gear (deep zones), repeller pulse charges,
+a better gathering tool. Names: Open until the owner picks them.
+
+## Materials (Proposed)
+Basics regrow slowly so a base never runs out: stone, metal scrap, salt, sand/glass, fibre. Rare materials come from
+salvage, deep areas and tended creatures. Full list and names in a Design PR (Shared reins; names are Owner).
+
+## Storage and pack
+- A limited **pack** you carry; storage rooms at base. Proposed: deposit is automatic when you walk into base.

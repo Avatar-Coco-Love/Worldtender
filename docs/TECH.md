@@ -1,0 +1,44 @@
+# Tech
+
+## Stack (Confirmed, D-002)
+TypeScript, Vite and Three.js. Installable as a PWA. Deployed to GitHub Pages by a GitHub Actions workflow on every
+push to `main`. This is a deliberate change from the owner's other games (plain JS, no build step): a real 3D
+isometric view makes rising water over terrain the centrepiece the pillars ask for, and types help a large sim.
+Tests: **Vitest** for `sim`/`world`/`data`; a Playwright smoke test (headless Chromium is pre-installed in cloud
+sessions) for the built game.
+
+## Modules
+| Module | Responsibility |
+| --- | --- |
+| sim | Pure game logic: water level, meters, power, survival, weather, day/night, events, creatures, stage checks, the tick. **No Three.js, no DOM.** |
+| world | Map data loading, tile grid, height and flood queries |
+| render | Three.js scene, orthographic camera, terrain chunks, water plane, instanced buildings, lights for night |
+| input | Touch, mouse and keyboard: tap-to-move, build mode, pinch/wheel zoom, shortcuts |
+| ui | HUD and menus as an HTML/CSS overlay |
+| audio | Web Audio synthesis: effects, ambience, music |
+| data | Scenario packs (map, stages, weather, events, creatures) plus blueprints, gear and resources as JSON |
+| save | Autosave to localStorage with `SAVE_FORMAT` and upgrade steps |
+| telemetry | Anonymous play stats and the feedback button (no personal data; privacy page) |
+
+## Rules
+- `sim` is deterministic: a fixed-step tick, seeded RNG with a separate salt per draw. Bots and tests drive it headless.
+- Every model and texture generated in code: low-poly, flat colours, a few shared materials, instancing for repeats.
+- No asset files except tool-generated `share.png` and app icons.
+- Three.js is the only runtime dependency (D-002). Dev dependencies (Vite, TypeScript, Vitest) are fine.
+- Debug handle `window.__wt`; dev tools in every build (skip stage, set meters, spawn, weather, time of day).
+- `VERSION` constant shown on the title screen; must match the top `CHANGELOG.md` entry (test-checked).
+
+## Map data
+- Grid of tiles (128 × 128 to start). Each tile: height, biome, optional resource node.
+- Flooded = water level above tile height; water depth = level − height. Plain data so a generator can produce it later.
+- Hand-authored maps: Proposed format is a small JSON header plus a heightmap/biome layer that a tool script builds
+  from a readable source (decided in M2).
+
+## Performance (Confirmed targets)
+- 60 fps on a mid-range phone, safe fallback to 30.
+- Terrain built in chunks; rebuild only chunks whose flooded state changes. The water is a plane moved in height.
+- Measure on a throttled CPU before deciding; a real mid-range phone check in M7.
+
+## Playtests
+`vite build` output is published as a private Artifact (multi-file publish of `dist/`) so the owner can play a PR on
+the phone before merging; same link every time.

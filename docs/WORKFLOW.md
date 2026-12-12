@@ -1,0 +1,58 @@
+# How we work
+
+Gathered on 2026-12-12 from the owner's earlier projects (Gloamdeep, Watershed, Foldwork, Lumen Core, Emergent
+Arcade, Animal Mail Route, the GDevelop game). Those repos are **not** used by Worldtender conversations; this page
+is what carried over. Each Audit adds what it learned about working together under "Since the last audit".
+
+## The owner
+- Works a full-time job and plays from the phone on breaks, in bursts, as much as from a PC. Don't assume continuity
+  between messages: re-anchor ("we were about to do X").
+- May message in fragments or out of order. Ask a short clarifying question rather than guessing big.
+- Short replies land better than walls of text. Break big answers into small pieces.
+- Repeated questions are normal: answer again plainly, never point out the repeat.
+- Learns best by seeing: when a text explanation fails once or twice, change medium (diagram, mock-up, playtest),
+  not just wording. Mock-ups made from the real game's own code worked best (Gloamdeep).
+- Picks fast from multiple choice with a recommendation, and often picks the recommended one. Always leave room for
+  their own answer, and read "Other" answers carefully: they often redirect.
+- A curious "what if…?" is curiosity, not a decision to pivot.
+- Wants the whole scope written down before building (2026-12-12), then small steps.
+
+## What worked across projects (keep)
+- **One small visible change per PR.** Never a new mechanic bundled with a new system.
+- **Repo docs are the memory.** `PROGRESS.md` read first with one Next up; small docs; archive, never delete.
+- **Decisions with rejected options** (D-xxx). Weeks later, "why is it like this?" has an answer, and the owner can
+  come back for a rejected option in one line.
+- **Playtest Artifact** for every playable PR, same link republished, so the owner can try it on the phone before merge.
+- **Start-up hook** that syncs git and flags open PRs and unmerged branches (old copies and stale branches cost whole
+  sessions before it existed).
+- **"continue" = a batch of up to 3 PRs**, then a fresh conversation. Long conversations reread too much.
+- **Bookkeeping by tool, checked by tests** (version = changelog, doc sizes). Hand copying caused slips.
+- **Seeded bots for balance** (one line per bot), plus a novice bot. Real players beat bots.
+- **Dev tools in every build** (spawn, skip stage, set meters) make playtests fast.
+
+## What went wrong before (avoid)
+- **Stalls after a pause** (Gloamdeep): the next step waited on the owner's own ideas and a pile of draft checks.
+  Fix: always keep a ready Claude-led step; when the owner returns, offer to approve the pile and move on.
+- **"Waiting on the owner" lists grow** to 8+ old playtest asks. Keep asks specific and current; move stale ones to
+  the archive rather than letting them pile up (no hard cap: owner's choice, 2026-12-12).
+- **Few players:** several projects built a lot and were played by few. Worldtender has a Learn step (real players)
+  after Stages 1–3 (M5) before building Stages 4–6.
+- **`main` behind a branch:** a fresh conversation starts from `main`; docs only on a branch were invisible. Merge.
+
+## PR types
+- **Build** (default): the next step in `ROADMAP.md`.
+- **Design** (n % 5 == 0): no gameplay code. Playtest with screenshots, settle Open items (with the owner where the
+  reins say so), write specs for the next 3–5 steps, cut what doesn't serve the pillars.
+- **Audit** (n % 10 == 0): parallel subagent sweeps (bugs, performance, mobile/touch UX, code health, docs vs code).
+  Verify each finding yourself; fix the top issues; log the rest under "Debt" in `ROADMAP.md`. Archive old `LOG.md`
+  entries. Add a few lines below on working together.
+- **Learn** (end of some milestones): share with real players, collect what they did into `docs/inbox/`.
+
+## Subagent brief (one PR each)
+"Read `CLAUDE.md` and `docs/PROGRESS.md`, then only the docs Next up names. Do the Next up step as one PR on a fresh
+branch from `origin/main`: build, run tests, record (VERSION, CHANGELOG, PROGRESS, LOG, decisions), push, open the PR.
+Reply in ≤ 10 lines: PR number, what changed, test count, Claude-led picks, next step." The main conversation checks
+the PR, merges per the merge rule, confirms the deploy and republishes the playtest.
+
+## Since the last audit
+- (none yet)
