@@ -9,17 +9,18 @@ export interface QualityPreset {
   /** Shadow map side in texels; 0 = no shadows. */
   shadowSize: number;
   softShadows: boolean;
-  /** Terrain grid cells per side. */
-  terrainSegments: number;
+  /** Terrain vertices per tile side (D-058: 2 high, 1 low). */
+  vertsPerTile: number;
   /** Code-made normal maps (sand ripples, rock grain, water ripples). */
   detail: boolean;
-  pebbles: number;
+  /** Pebbles scattered per 32×32-tile chunk. */
+  pebblesPerChunk: number;
   dust: number;
 }
 
 export const QUALITY: Record<Quality, QualityPreset> = {
-  low: { maxPixelRatio: 1, shadowSize: 1024, softShadows: false, terrainSegments: 160, detail: false, pebbles: 0, dust: 0 },
-  high: { maxPixelRatio: 2, shadowSize: 2048, softShadows: true, terrainSegments: 220, detail: true, pebbles: 900, dust: 500 },
+  low: { maxPixelRatio: 1, shadowSize: 1024, softShadows: false, vertsPerTile: 1, detail: false, pebblesPerChunk: 0, dust: 0 },
+  high: { maxPixelRatio: 2, shadowSize: 2048, softShadows: true, vertsPerTile: 2, detail: true, pebblesPerChunk: 220, dust: 500 },
 };
 
 export const QUALITY_KEY = 'wt.quality';

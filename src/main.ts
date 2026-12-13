@@ -5,6 +5,8 @@ import { attachZoomInput } from './input/zoom-input';
 import { showViewControls } from './ui/view-controls';
 import { showTitle } from './ui/title';
 import { registerServiceWorker } from './pwa/register';
+import { loadMap } from './world/maps';
+import type { GameMap } from './world/map-load';
 import { startDev, type DevHandle } from './dev/boot';
 import type { WebGLRenderer } from 'three';
 
@@ -21,13 +23,16 @@ base.textContent = ':root{--wt-safe-top:env(safe-area-inset-top,0px);--wt-safe-r
 document.head.appendChild(base);
 
 const app = document.getElementById('app') ?? document.body;
-const state: GameState = createState();
-const view = createScene(app);
+const map = loadMap('test');
+const state: GameState = createState(map.recipe.waterLevel);
+const view = createScene(app, map, () => state.water.level);
 view.renderer.domElement.style.visibility = 'hidden';
 
 // § debug handle: tests and dev tools read the game through this.
 declare global {
-  interface Window { __wt: { version: string; state: GameState; renderer: WebGLRenderer; view: SceneHandle; dev: DevHandle } }
+  interface Window {
+    __wt: { version: string; state: GameState; map: GameMap; renderer: WebGLRenderer; view: SceneHandle; dev: DevHandle };
+  }
 }
 // § dev tools: log and frame times from the start; the panel itself loads only in dev mode (systems/devtools.md).
 const dev = startDev({
@@ -35,8 +40,8 @@ const dev = startDev({
   snapshot: () => `tick ${state.tick} · ${state.running ? 'playing' : 'title'} · zoom ${view.zoom.zoom.toFixed(2)} · ${view.quality}`,
 });
 // view.zoom.zoom / .target (0 overview … 1 close), view.quality, view.setZoom(), view.setQuality().
-// dev: open(), close(), flags, log, perf (see src/dev/boot.ts).
-window.__wt = { version: VERSION, state, renderer: view.renderer, view, dev };
+// dev: open(), close(), flags, log, perf (see src/dev/boot.ts). map: the baked map (map.grid is the sim grid).
+window.__wt = { version: VERSION, state, map, renderer: view.renderer, view, dev };
 
 let shown = false;
 attachZoomInput(view.renderer.domElement, view, () => shown);

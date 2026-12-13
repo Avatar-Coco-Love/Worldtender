@@ -16,6 +16,8 @@ const check = (ok, line) => { checks++; if (!ok) failures.push(line); };
 const SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-close-view.png');
 const DEV_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'devtools-panel.png');
 const GALLERY_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'asset-gallery.png');
+/** Draw calls allowed at the HQ overview, shadow pass included (systems/map.md step 1; it was 1,156 before PR 16). */
+const MAX_DRAW_CALLS = 150;
 
 // § checks
 async function run(browser) {
@@ -69,6 +71,11 @@ async function checkView(page) {
     quality: window.__wt.view?.quality, ratio: window.__wt.renderer.getPixelRatio() }));
   const v0 = await view();
   check(v0.zoom === 0 && v0.quality === 'high', `view starts at zoom ${v0.zoom}, quality ${v0.quality} (want 0, high)`);
+  // Terrain and props are drawn per chunk, props instanced (D-058): the HQ overview stays within its draw-call budget.
+  const calls = await page.evaluate(() => window.__wt.renderer.info.render.calls);
+  check(calls > 0 && calls <= MAX_DRAW_CALLS, `HQ overview: ${calls} draw calls (budget ${MAX_DRAW_CALLS})`);
+  const chunks = await page.evaluate(() => window.__wt.view.chunks().length);
+  check(chunks === 16, `${chunks} terrain chunks (want 16: 128×128 tiles in 32×32 chunks)`);
   for (let i = 0; i < 3; i++) await page.keyboard.press('+');
   await wait(800);
   const v1 = await view();
@@ -208,7 +215,10 @@ async function runGallery(browser) {
     `controls: light ${s2.light}, mode ${s2.mode}, wireframe ${s2.wireframe}, spin ${s2.spin}`);
   await page.getByRole('switch', { name: 'Wireframe' }).click();
   await page.getByRole('button', { name: 'Dead coral' }).click();
-  check(await page.locator('.wt-av-budget[data-level="over"]').count() === 1, 'coral (known debt) does not show over budget');
+  const coral = await st();
+  check(coral.asset === 'coral' && coral.stats.drawCalls === 1 && coral.budget <= 1,
+    `coral: ${coral.stats.drawCalls} draw calls, budget ${coral.budget} (one merged mesh, within budget since PR 16)`);
+  check(await page.locator('.wt-av-budget[data-level="over"]').count() === 0, 'coral still shows over budget');
   await page.getByRole('button', { name: 'Rock' }).click();
   await page.getByRole('button', { name: 'Next random variant' }).click();
   check((await st()).seed !== s0.seed, 'Variant did not change the seed');

@@ -8,8 +8,8 @@ Tests: **Vitest** for `sim`/`world`/`data`; a Playwright smoke test (headless Ch
 sessions) for the built game.
 
 ## Modules
-Built so far: `sim`, `world` (seeded noise, the scaffold height field), `render`, `input` (zoom), `ui`, `pwa`; the rest
-arrive with their milestone.
+Built so far: `sim` (state, the map grid), `world` (seeded noise, map recipe bake, prop scatter), `render`, `input`
+(zoom), `ui`, `pwa`; the rest arrive with their milestone.
 
 | Module | Responsibility |
 | --- | --- |
@@ -43,6 +43,9 @@ arrive with their milestone.
 - Flooded = water level above tile height; water depth = level − height. Plain data so a generator can produce it later.
 - Hand-authored maps: a readable JSON recipe of shapes and rules, baked into the grid at load (D-058; format in
   `systems/map.md`). The grid is plain data in `sim/grid.ts` so pathing and flooding stay in `sim`.
+- Built (PR 16): `src/data/maps/<id>.json` → `world/map-load.ts` → `sim/grid.ts`; `groundAt` is a Catmull-Rom fit
+  through the corners (D-065), shared by the mesh, props and (later) feet. Shapes use metres from the map centre;
+  spawn and zones use tiles. The water height is `state.water.level`.
 
 ## Performance (Confirmed targets)
 - 60 fps on a mid-range phone, safe fallback to 30.

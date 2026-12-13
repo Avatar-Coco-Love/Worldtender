@@ -43,16 +43,6 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - **D-024** Water travel: wade, boat, dive, pressure gear for the deepest zones. Not taken: swim freely; boats only.
 - **D-025** In v1: accessibility basics, telemetry + feedback, photo mode. Co-op is a far-future idea only (co-op part superseded by D-048).
 
-## Scope and scenarios
-- **D-027** Free, no ads for now; money and store builds decided later (Q-006). Not taken: paid store build;
-  supporter extra; paid only.
-- **D-028** Scenario 1 takes about 5–8 hours. Not taken: 2–4 h; 10–20 h.
-- **D-029** Every stage needs thresholds on all three restoration meters. Not taken: water only; combined score.
-- **D-030** Contract perks carry over between scenarios. Not taken: nothing; gear and blueprints.
-- **D-031** Scenarios unlock in order. Not taken: any order; first then any.
-- **D-032** Keep playing after a scenario's ending. Not taken: world archived (view only).
-- **D-033** Future scenario ideas: frozen world, scorched forest, poisoned marsh, shattered sky.
-
 ## Tools
 - **D-034** (Claude-led, Proposed; owner may change) Dev tools are a lazy-loaded in-game panel with 12 tabs, plus
   standalone gallery and sound pages that can be published as Artifacts for art review. Every dev action is a sim
@@ -63,6 +53,7 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   `archive/decisions-2026-12.md`.
 - D-052 and D-053 (Builds 7 and 8: test reporter, service worker and smoke) moved there word for word in PR 14.
 - D-048 to D-051 (co-op, Pip) and D-056 (asset viewer v1) moved there word for word in PR 15.
+- D-027 to D-033 (scope and scenarios) moved there word for word in PR 16.
 
 ## Answered 2026-12-12 (owner, look mock-ups)
 - **D-054** Look: **realistic and smooth** (mock-up A on the looks page). Smooth-shaded terrain with fine detail
@@ -101,3 +92,11 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - **D-062** (Q-015) Unwalked land stays visible; only the map fills in, finds show once found. Not taken: dust haze; dark.
 - **D-063** (Q-016) Locked zones end at natural barriers a later stage opens. Not taken: fast suit drain; invisible edge.
 - **D-064** (Q-017) Map 256 m (128 tiles of 2 m), walk 3 m/s. Not taken: 384 m; 512 m.
+
+## Build 16 (Claude, M2 step 1: map format and terrain chunks)
+- **D-065** (Claude-led, Proposed) `groundAt` is a Catmull-Rom fit through the tile corners (smooth, exact at every
+  corner); the mesh samples it. Props are one `InstancedMesh` per chunk and shape variant (3 rock, 3 coral, 1
+  pebble); a coral head is one merged mesh. Steep faces turn to rock per pixel and the sand ripples and tint fade
+  there. Not taken: bilinear heights (a crease at every tile edge); a B-spline (misses the corners); one unique
+  merged rock mesh per chunk (no shape reuse); full triplanar rock grain (+20 % frame time in software GL, unseen
+  at overview).

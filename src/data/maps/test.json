@@ -1,0 +1,37 @@
+{
+  "about": "Test map (not the Scenario 1 map): today's seabed rebuilt from shapes, with two zones so later steps have a border. Shapes use metres from the map centre; spawn and zone polygons use tiles. Format: docs/systems/map.md step 1.",
+  "id": "test",
+  "format": 1,
+  "size": [128, 128],
+  "tile": 2,
+  "seed": 7,
+  "waterLevel": -5.6,
+  "spawn": [60.5, 61],
+  "height": [
+    { "shape": "noise", "salt": 1, "scale": 0.018, "amp": 7, "base": -3.5, "octaves": 5 },
+    { "shape": "dunes", "salt": 2, "amp": 0.9, "freq": [0.16, 0.05], "warp": 5, "warpScale": 0.03 },
+    { "shape": "noise", "salt": 3, "scale": 0.07, "amp": 0.6, "base": -0.3, "octaves": 3 },
+    { "shape": "trench", "depth": 7, "width": 10.5, "offset": 12, "wave": 12, "waveFreq": 0.045 },
+    { "shape": "ridge", "salt": 4, "scale": 0.035, "band": [0.74, 0.93], "height": 7,
+      "clear": { "at": [-6, -4], "from": 12, "to": 30 } },
+    { "shape": "rim", "salt": 5, "from": 92, "to": 124, "height": 16, "rough": 8, "roughScale": 0.05 }
+  ],
+  "biomes": ["sand", "salt", "rock", "silt"],
+  "biome": [
+    { "rule": "below level", "level": -5.0, "biome": "silt" },
+    { "rule": "slope above", "slope": 0.9, "biome": "rock" },
+    { "rule": "noise patch", "salt": 6, "scale": 0.05, "above": 0.64, "biome": "salt" }
+  ],
+  "zones": [
+    { "id": "landing-basin", "name": "Landing Basin",
+      "polygon": [[0, 0], [84, 0], [78, 40], [86, 80], [80, 128], [0, 128]] },
+    { "id": "salt-flats", "name": "Salt Flats",
+      "polygon": [[84, 0], [128, 0], [128, 128], [80, 128], [86, 80], [78, 40]] }
+  ],
+  "nodes": [],
+  "props": {
+    "clearSpawn": 4,
+    "rocks": { "perChunk": 9, "size": [0.6, 3.8], "aboveWater": 0.2, "maxSlope": 1.4 },
+    "coral": { "perChunk": 6, "size": [0.8, 2.1], "aboveWater": 0.3, "maxSlope": 0.5 }
+  }
+}

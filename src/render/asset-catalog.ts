@@ -3,12 +3,11 @@
 // (detail textures come in from the caller), so tests build every asset headless.
 import * as THREE from 'three';
 import { makeRng } from '../world/noise';
-import { TERRAIN } from '../world/terrain';
+import { loadMap } from '../world/maps';
 import { PALETTE, type DetailTextures } from './materials';
-import {
-  coralMaterial, coralModel, explorerModel, makeDust, makeWater, rockGeometry, rockMaterial, terrainGeometry,
-  terrainMaterial,
-} from './props';
+import { SHAPE_SEED, coralMaterial, coralModel, explorerModel, makeDust, makeWater, rockGeometry, rockMaterial } from './props';
+import { terrainPatch } from './terrain-chunks';
+import { terrainMaterial } from './terrain-material';
 import budgetData from '../data/asset-budgets.json';
 import lightData from '../data/light-presets.json';
 
@@ -43,8 +42,8 @@ export interface AssetDef {
 
 /** One salt per kind of draw, separate from the scene's (props.ts). */
 const SALT = { rock: 11, pebble: 12, coral: 13 };
-/** Patch of seabed shown as the terrain tile: where the dunes, salt crust and a slope meet. */
-const PATCH = { size: 16, segments: 48, x: 12, z: -8 };
+/** Patch of the test map shown as the terrain tile (in tiles): where dunes, salt crust and a slope meet. */
+const PATCH = { tx: 70, tz: 60, tiles: 8, vertsPerTile: 3 };
 
 function centred(o: THREE.Object3D): THREE.Object3D {
   const box = new THREE.Box3().setFromObject(o);
@@ -61,7 +60,10 @@ export const ASSETS: AssetDef[] = [
     id: 'sand-patch', label: 'Seabed tile', category: 'terrain', variants: false,
     vertexPalette: ['sand', 'sand2', 'salt', 'algae', 'wet', 'rock', 'rock2', 'band'],
     build: ({ tex }) => {
-      const m = new THREE.Mesh(terrainGeometry(PATCH.size, PATCH.segments, PATCH.x, PATCH.z), terrainMaterial(tex));
+      const map = loadMap('test');
+      const geo = terrainPatch(map, PATCH.tx, PATCH.tz, PATCH.tiles, PATCH.tiles,
+        { vertsPerTile: PATCH.vertsPerTile, level: map.recipe.waterLevel });
+      const m = new THREE.Mesh(geo, terrainMaterial(tex));
       m.receiveShadow = m.castShadow = true;
       return centred(m);
     },
@@ -69,9 +71,7 @@ export const ASSETS: AssetDef[] = [
   {
     id: 'water', label: 'Pool water', category: 'terrain', variants: false,
     build: ({ tex, env }) => {
-      const w = makeWater(tex, env, 8);
-      w.position.y = 0;
-      return w;
+      return makeWater(tex, env, 8);
     },
   },
   { id: 'explorer', label: 'Explorer', category: 'character', variants: false, build: () => centred(explorerModel()) },
@@ -102,7 +102,7 @@ export const ASSETS: AssetDef[] = [
 ];
 
 export const assetById = (id: string): AssetDef | undefined => ASSETS.find((a) => a.id === id);
-export const DEFAULT_SEED = TERRAIN.seed;
+export const DEFAULT_SEED = SHAPE_SEED;
 
 // § stats: what one copy of the model costs to draw.
 export interface AssetStats {
