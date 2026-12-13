@@ -13,10 +13,13 @@ PR-sized and **Proposed**: a Design PR refines the next 3–5 before they're bui
 4. Dev tools T1: the panel shell, opening, flags, log, performance overlay (`systems/devtools.md`).
 5. Dev tools T2: asset viewer v1 and the gallery page (the owner's art review tool).
 
-## M2 Map (0.2.x)
-1. Test map format and loader in `world`; terrain chunks rendered from heights and biomes.
-2. Character (code-made, D-054 look) with tap/click-to-move and pathing; WASD; camera follow; smooth zoom, 360° spin, small tilt, reset (D-038).
-3. Map reveal (fog of war) and zone boundaries.
+## M2 Map (0.2.x): spec in `systems/map.md` (Design 15, D-059)
+1. Map format (a readable recipe baked at load, D-058), grid in `sim`, terrain chunks with instanced props.
+2. Walk: tap/click-to-move with pathing, WASD, camera follow, a findable explorer at overview (D-060).
+3. Camera: 360° spin, small tilt, reset (D-038); gestures that never fight each other.
+4. Dev tools T3: the Map tab (layers, tile inspector, water-level slider, chunk borders).
+5. Map reveal and zone boundaries (D-062, D-063).
+6. Explorer look: 3 code-made mock-ups in the asset gallery (D-061); the owner picks, then it goes in game.
 
 ## M3 Gather and build (0.3.x)
 1. Resource nodes, auto-gather on tap, the pack, node regrowth.
@@ -79,5 +82,6 @@ Scenario select and Scenario 2 (from `scenarios/future.md`), store builds and mo
   once a real phone has been measured (M7) (PR 11).
 - 1,156 draw calls and 807 geometries at HQ overview (seen in the new Performance tab): each coral branch and
   rock is its own mesh, drawn twice with shadows. Merge or instance them (Audit 20, or with M2 chunks) (PR 12).
+  Scheduled: M2 step 1 instances props per chunk, target ≤ 150 calls (Design 15).
   The asset viewer shows one coral head at 40 draw calls, 10× its budget (PR 14).
 - The sim has no pause flag for a hidden page; add one with saves (M5.4) (Audit 10).

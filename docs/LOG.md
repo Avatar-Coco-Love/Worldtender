@@ -57,3 +57,23 @@ PRs 0 to 11 moved word for word to `archive/log-2026-12.md`.
   terrain 12k tris / 2 calls, character 10k / 8, props 4k / 4, effects 2k / 1 (points = 2 tris); preset colours;
   amber from 80 % of budget; stage 40 vh (30 vh in the panel); thumbnails 84 px at the game angle in day light;
   spin 0.45 rad/s; palette "low" under 3:1; seabed tile 16 m at (12, −8); gallery page path `tools/gallery.html`.
+
+## PR 15 / 0.1.15 (2026-12-12): Design 15, M1 wrap-up and the M2 spec
+- What changed: no gameplay code. New `systems/map.md`: M2 in five steps (map format and chunks, walk, camera
+  spin/tilt/reset, dev tools T3, reveal and zones) with step 1–4 specs and tests; ROADMAP M2 rewritten; TECH map
+  format settled; T3 row points to the spec. D-058 to D-060. Q-014 to Q-017 queued for the owner. D-048 to D-051
+  and D-056 moved word for word to `archive/decisions-2026-12.md` (DECISIONS.md was near 8 KB). M1 marked done.
+- Observed (screenshots at 390×844, HQ, 0.1.14 build): the overview reads well, but the explorer is a few pixels
+  tall there (→ a ring under it, step 2); sand stretches down steep cliff walls in streaks (→ rock blend on steep
+  faces, step 1); the pool is very dark at overview (left to the owner's look review); 1,156 draw calls and 407k
+  triangles at HQ overview (→ instanced props, ≤ 150 calls, step 1). The close view and dev Assets tab look as
+  in PR 14. No console errors. No B-xxx bugs.
+- Settled: the map format (TECH said "decided in M2"), the grid's home (`sim`, so pathing stays pure), the M2
+  order, and when the draw-call debt is paid (step 1).
+- Claude-led picks: recipe shapes (noise, dunes, trench, ridge, rim, basin, plateau); corner heights; 32×32-tile
+  chunks with 2 (HQ) / 1 (LQ) vertices per tile side; test map with two zones; A* 8-way, no corner cutting,
+  4,000-node cap, line-of-sight smoothing; gestures lock after ~12 px or 6°; Shift + right-drag and R/F tilt;
+  reset eases in 0.4 s; T3 map drawn on a 2D canvas. Proposed numbers (Q-017): 2 m tiles, walk 3 m/s, slope cost
+  from 0.6 m rise per tile, step limit 1.4 m.
+- Owner answered Q-014 to Q-017 before merge (all recommended): D-061 to D-064. Q-014 adds M2 step 6 (three
+  explorer mock-ups). D-004 (superseded) moved to the archive to keep DECISIONS.md under the cap.

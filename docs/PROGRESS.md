@@ -1,8 +1,8 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 14
-Version: 0.1.14
-Milestone: M1 Scaffold (in progress)
+PR counter: 15
+Version: 0.1.15
+Milestone: M1 Scaffold done (PR 15); next M2 Map (0.2.x, spec in `systems/map.md`)
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/
@@ -19,15 +19,10 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Design 15: M1 wrap-up. Playtest screenshots of M1, settle Open items, spec M2 steps 1–3 and dev tools T3
-(`WORKFLOW.md` Design type, `ROADMAP.md` M2, `systems/devtools.md` T3).
+Build 16: M2 step 1, map format and terrain chunks (`systems/map.md` step 1, D-058; `TECH.md`). Version 0.2.16.
 
 ## Waiting on the owner
-- **Look v1 on your phone:** does the new look feel right, and is HQ smooth on your phone? (LQ if not.)
-- **Dev tools on your phone (optional):** fixed for iPhone (0.1.13). Open the app, tap the version 5 times
-  quickly (it counts down); does the panel feel easy to use?
-- **Asset gallery (new, look is your call):** Dev tools → Assets, or the gallery page. Does each model look
-  right in each light? Tell me any that feel off.
+- **Look v1 on your phone:** does the look feel right, and is HQ smooth on your phone? (LQ if not.)
+- **Asset gallery (look is your call):** Dev tools → Assets. Tell me any model that feels off.
 - **Feedback destination (Q-012):** you chose to decide at M7.
 - Co-op (M8) will need you to set up one small free server; Claude writes it and the steps.
-- Nothing else. The next answers come in Design PRs (twist details, research tiers, water step sizes).

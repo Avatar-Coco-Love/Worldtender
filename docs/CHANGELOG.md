@@ -1,5 +1,9 @@
 # Changelog (player-facing; newest first)
 
+## 0.1.15 (2026-12-12)
+- Behind the scenes: the first milestone (the scaffold) is done. The plan for the next one is written: a real
+  map in pieces, walking by tap, click or keys with the camera following, and turning and tilting the view.
+
 ## 0.1.14 (2026-12-12)
 - Dev tools get an **Assets** tab: every model in the game (seabed, water, explorer, rocks, coral, dust) as a
   picture grid. Pick one to turn it on a turntable (drag, pinch or scroll), light it as day, dusk, night, dust
