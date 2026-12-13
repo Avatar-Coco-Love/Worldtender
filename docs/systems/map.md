@@ -11,7 +11,7 @@ D-060); map size is Confirmed (D-064); reveal and zone edges are Confirmed (D-06
 5. Map reveal and zone boundaries (D-062, D-063). The explorer's new look (D-061, after mock-ups) lands in
    whichever PR follows the owner's answer; until then the current explorer walks.
 
-## Step 1: map format and terrain chunks (D-058)
+## Step 1: map format and terrain chunks (D-058; built in PR 16, picks in D-065)
 - **Source:** `src/data/maps/<id>.json`, a readable recipe, never a baked blob: `id`, `format: 1`, `size` [128, 128]
   tiles, `tile` (metres per tile, 2, D-064), `seed`, `waterLevel`, `spawn` [x, z], `height` (a list of shape steps:
   `noise`, `dunes`, `trench`, `ridge`, `rim`, `basin`, `plateau`, each with its numbers), `biome` (rules in order:

@@ -1,5 +1,13 @@
 # Changelog (player-facing; newest first)
 
+## 0.2.16 (2026-12-13)
+- The seabed is now a real map: 256 m across, built from a readable recipe, with two areas (the Landing Basin
+  and the Salt Flats) ready for walking and exploring in the next updates.
+- Cliffs and steep slopes now look like rock instead of sand stretched down the wall.
+- Much lighter to draw: about 1,150 draw calls down to about 100 at the overview, so it runs smoother, most of
+  all on low quality.
+- Dead coral is lighter to draw too (one piece instead of forty), and there are three coral and three rock shapes.
+
 ## 0.1.15 (2026-12-12)
 - Behind the scenes: the first milestone (the scaffold) is done. The plan for the next one is written: a real
   map in pieces, walking by tap, click or keys with the camera following, and turning and tilting the view.

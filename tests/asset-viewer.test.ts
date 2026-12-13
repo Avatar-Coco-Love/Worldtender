@@ -11,8 +11,8 @@ import { rewriteGalleryHtml } from '../tools/playtest-html.mjs';
 
 const build = (id: string, seed = DEFAULT_SEED): THREE.Object3D =>
   ASSETS.find((a) => a.id === id)!.build({ tex: null, env: null, seed, dot: null });
-/** Assets known to be over budget: each is a Debt line in ROADMAP.md. Fixing one means removing it here. */
-const KNOWN_OVER = ['coral'];
+/** Assets known to be over budget: each is a Debt line in ROADMAP.md. Fixing one means removing it here (coral: PR 16). */
+const KNOWN_OVER: string[] = [];
 
 describe('asset catalog', () => {
   it('every asset builds, has a category with a budget, stands on the ground and is centred', () => {

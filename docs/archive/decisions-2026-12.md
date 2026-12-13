@@ -71,3 +71,13 @@
 
 - **D-004** Isometric-style fixed camera (not true top-down), low-poly, flat colours. *Look superseded by D-054;
   camera by D-038 and D-055.*
+
+## Scope and scenarios
+- **D-027** Free, no ads for now; money and store builds decided later (Q-006). Not taken: paid store build;
+  supporter extra; paid only.
+- **D-028** Scenario 1 takes about 5–8 hours. Not taken: 2–4 h; 10–20 h.
+- **D-029** Every stage needs thresholds on all three restoration meters. Not taken: water only; combined score.
+- **D-030** Contract perks carry over between scenarios. Not taken: nothing; gear and blueprints.
+- **D-031** Scenarios unlock in order. Not taken: any order; first then any.
+- **D-032** Keep playing after a scenario's ending. Not taken: world archived (view only).
+- **D-033** Future scenario ideas: frozen world, scorched forest, poisoned marsh, shattered sky.

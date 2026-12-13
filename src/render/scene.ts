@@ -1,11 +1,15 @@
-// § scene: the scaffold seabed in the realistic look (D-054), seen through the zooming camera rig (D-055).
-// Owns the renderer, the world meshes and the low/high quality setting; input and UI only call its methods.
+// § scene: the baked map in the realistic look (D-054), seen through the zooming camera rig (D-055). Terrain and
+// props are drawn per 32×32-tile chunk (D-058). Owns the renderer, the world meshes and the low/high quality
+// setting; input and UI only call its methods. The water height is read from the sim every frame.
 import * as THREE from 'three';
-import { TERRAIN, heightAt } from '../world/terrain';
-import { clampZoom, easeZoom, poseFor, type ZoomState } from './camera-rig';
+import { groundAt } from '../sim/grid';
+import type { GameMap } from '../world/map-load';
+import { CAMERA, clampZoom, easeZoom, poseFor, type ZoomState } from './camera-rig';
+import { makeChunkProps, type ChunkProps } from './chunk-props';
 import { PALETTE, makeDetailTextures, makeEnvironment, makeSky, type DetailTextures } from './materials';
-import { makeCoral, makeDust, makeExplorer, makeRocks, makeTerrain, makeWater } from './props';
+import { SHAPE_SEED, explorerModel, makeDust, makeWater } from './props';
 import { QUALITY, loadQuality, saveQuality, type Quality } from './quality';
+import { makeTerrainChunks, type TerrainChunks } from './terrain-chunks';
 
 export interface SceneHandle {
   renderer: THREE.WebGLRenderer;
@@ -20,11 +24,14 @@ export interface SceneHandle {
   resize(): void;
   /** Advance animations by `dt` seconds and draw. */
   frame(dt: number): void;
+  /** The terrain chunk meshes (one per chunk; tests and, later, the tap raycast read them). */
+  chunks(): THREE.Mesh[];
 }
 
 const SUN = { position: [-60, 38, 30] as const, intensity: 3.2, shadowHalf: 55 };
 
-export function createScene(container: HTMLElement): SceneHandle {
+/** `map`: the baked map to draw. `waterLevel`: the sim's water height (state.water.level), read every frame. */
+export function createScene(container: HTMLElement, map: GameMap, waterLevel: () => number): SceneHandle {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -48,8 +55,9 @@ export function createScene(container: HTMLElement): SceneHandle {
   scene.add(sun, sun.target);
 
   const camera = new THREE.PerspectiveCamera(20, 1, 0.1, 1000);
-  const { x: ex, z: ez } = TERRAIN.explorer;
-  const focus: [number, number, number] = [ex, heightAt(ex, ez) + 1, ez];
+  const { x: ex, z: ez } = map.spawn;
+  const focus: [number, number, number] = [ex, groundAt(map.grid, ex, ez) + 1, ez];
+  const mapSize = map.grid.w * map.grid.tile;
   const zoom: ZoomState = { zoom: 0, target: 0 };
 
   // § world: rebuilt whenever the quality changes (detail, shadows and counts all depend on it)
@@ -57,23 +65,39 @@ export function createScene(container: HTMLElement): SceneHandle {
   let water: THREE.Mesh | null = null;
   let dust: THREE.Points | null = null;
   let tex: DetailTextures | null = null;
+  let terrain: TerrainChunks | null = null;
+  let props: ChunkProps | null = null;
+  let builtLevel = waterLevel();
   function build(q: Quality): void {
     const preset = QUALITY[q];
     scene.remove(world);
+    terrain?.dispose();
+    props?.dispose();
     (water?.material as THREE.MeshPhysicalMaterial | undefined)?.normalMap?.dispose(); // its own clone
     world.traverse((o) => {
       const mesh = o as THREE.Mesh;
+      if (mesh.name.startsWith('chunk ') || (o as THREE.InstancedMesh).isInstancedMesh) {
+        (o as THREE.InstancedMesh).dispose?.(); // instance buffers; shared shapes and materials go with their owner
+        return;
+      }
       mesh.geometry?.dispose();
       const mats = mesh.material ? ([] as THREE.Material[]).concat(mesh.material) : [];
       mats.forEach((m) => m.dispose());
     });
-    if (preset.detail && !tex) tex = makeDetailTextures(TERRAIN.seed);
+    if (preset.detail && !tex) tex = makeDetailTextures(SHAPE_SEED);
     const t = preset.detail ? tex : null;
     world = new THREE.Group();
-    water = makeWater(t, scene.environment as THREE.Texture);
+    builtLevel = waterLevel();
+    water = makeWater(t, scene.environment as THREE.Texture, mapSize, builtLevel);
     dust = preset.dust > 0 ? makeDust(preset.dust) : null;
-    world.add(makeTerrain(preset, t), water, makeRocks(preset, t), makeCoral(), makeExplorer());
-    if (dust) world.add(dust);
+    // Coarse low-quality shadow maps streak where hills shadow themselves, so low terrain casts none.
+    terrain = makeTerrainChunks(map, preset.vertsPerTile, builtLevel, t, preset.softShadows);
+    props = makeChunkProps(map, { tex: t, rockDetail: preset.detail ? 4 : 2, pebblesPerChunk: preset.pebblesPerChunk });
+    const explorer = explorerModel();
+    explorer.position.set(ex, groundAt(map.grid, ex, ez), ez);
+    explorer.rotation.y = CAMERA.azimuth + Math.PI; // back to the camera: the close view is from behind (D-055)
+    world.add(terrain.group, water, props.group, explorer);
+    if (dust) { dust.position.set(ex, 0, ez); world.add(dust); }
     scene.add(world);
     renderer.shadowMap.type = preset.softShadows ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
     sun.shadow.mapSize.set(preset.shadowSize, preset.shadowSize);
@@ -121,14 +145,17 @@ export function createScene(container: HTMLElement): SceneHandle {
       time += dt;
       easeZoom(zoom, dt);
       placeCamera();
+      const level = waterLevel();
+      if (level !== builtLevel && terrain) { terrain.refresh(level); builtLevel = level; }
       if (water) {
-        water.position.y = TERRAIN.waterLevel + Math.sin(time * 0.6) * 0.04;
+        water.position.y = level + Math.sin(time * 0.6) * 0.04;
         const nm = (water.material as THREE.MeshPhysicalMaterial).normalMap;
         if (nm) { nm.offset.x = time * 0.01; nm.offset.y = time * 0.006; }
       }
       if (dust) { dust.rotation.y = time * 0.01; dust.position.y = Math.sin(time * 0.3) * 0.3; }
       renderer.render(scene, camera);
     },
+    chunks: () => terrain?.meshes ?? [],
   };
   build(handle.quality);
   resize();

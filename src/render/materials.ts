@@ -10,9 +10,9 @@ export const PALETTE = {
 };
 
 /** Detail texture side in texels; normal maps tile seamlessly. */
-const TEX = 256;
+export const TEX = 256;
 /** Detail fades out between these texels-per-screen-pixel (more texels per pixel = farther or more slanted). */
-const FADE = { start: 0.8, end: 2.4 };
+export const FADE = { start: 0.8, end: 2.4 };
 
 // § tileable noise: lattice wraps every `period` cells, so the texture edges meet without a seam.
 function tnoise(x: number, y: number, period: number, seed: number): number {

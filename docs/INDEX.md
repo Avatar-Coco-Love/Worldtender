@@ -25,7 +25,7 @@
 | `LOG.md` | One entry per PR | Read the tail only |
 | `CHANGELOG.md` | Player-facing notes per version | Top entry only |
 | `inbox/` | Owner drops (feedback, ideas) | If anything besides README is there |
-| `archive/decisions-2026-12.md` | D-035 to D-053 and D-056, word for word | Grep only |
-| `archive/log-2026-12.md` | LOG entries for PRs 0 to 11, word for word | Grep only |
+| `archive/decisions-2026-12.md` | D-004, D-027 to D-033, D-035 to D-053 and D-056, word for word | Grep only |
+| `archive/log-2026-12.md` | LOG entries for PRs 0 to 13, word for word | Grep only |
 | `archive/questions-answered.md` | Answered questions, word for word | Grep only |
 | `archive/` | Old material, word for word (incl. the original spec) | Grep only |

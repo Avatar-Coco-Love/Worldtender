@@ -1,42 +1,6 @@
 # Log (one entry per PR; read the tail only)
 
-PRs 0 to 11 moved word for word to `archive/log-2026-12.md`.
-
-## PR 12 / 0.1.12 (2026-12-12): Dev tools T1
-- What changed: `src/dev/`. Always loaded (`boot.ts`, small): captures console warnings/errors, uncaught errors and
-  rejections into a 200-line ring with a state summary (tick, title/playing, zoom, quality); the game loop records
-  frame, sim and render ms into a 240-frame ring (`perf-meter.ts`); ways in: `?dev`, 5 taps on the version within
-  3 s, backtick (toggles), Escape closes. The panel (`panel.ts`, `tab-flags/log/perf.ts`, `style.ts`) is its own
-  9.8 KB chunk loaded by `import()` only in dev mode. Phone: bottom sheet 58 vh; ≥ 760 px wide: 380 px right dock.
-  DEV badge top-left toggles it. Flags from `src/data/flags.json` (`perfOverlay`, `safeArea`), stored in
-  `wt.flags`; dev mode kept in `wt.dev` (try/catch). Perf tab: median/p95/fps, sim vs render ms, draw calls,
-  triangles, geometries, textures, memory, pixel ratio, long frames, quality switch (the HQ/LQ button now
-  re-labels on a `wt:quality` event). Overlays repaint 4×/s only while shown. `window.__wt.dev`.
-- Observed: the Performance tab shows 1,156 draw calls and 807 geometries at HQ overview (corals and rocks are
-  separate meshes, plus the shadow pass): added to Debt. Render ms (CPU submit, ~9 ms) is far below frame time in
-  software GL (GPU-bound). `npm run frametime` after: low 117/100 ms, high 500/333 ms median (overview/close), same
-  as PR 11 within noise (low close was 67). The DEV badge first drew in a serif font (its `font: inherit` reached
-  the page default); fixed. Tests: `tests/devtools.test.ts` (flags incl. junk and blocked storage, log ring,
-  perf stats and pause gaps, taps, `?dev`, panel never imported statically); smoke +18 checks at 390×844 (37 total) (chunk
-  not loaded before, 5 taps open, badge, bottom sheet, Escape, backtick, flag shows the overlay with numbers, log
-  has "Game started" and a warning, perf has draw calls, all dev buttons ≥ 44 px, kept after reload, Leave dev
-  mode). The new smoke failed on the old build (4 failures, then crashed on the missing panel). No B-xxx bugs.
-- Claude-led picks: badge top-left in red with a gold edge; overlay top-right; sheet height 58 vh, dock 380 px
-  from 760 px wide; tab order Flags, Log, Performance; first flags `perfOverlay` and `safeArea`; 5 taps in 3 s;
-  backtick toggles, Escape closes; dev mode remembered until "Leave dev mode" or `?dev=0`; log keeps 200 lines
-  (300 characters each), shows 100; long frame = over 50 ms; graph top 66.7 ms with 60/30 fps lines; repaint 4×/s.
-
-## PR 13 / 0.1.13 (2026-12-12): Fix, dev tools would not open on the installed phone app
-- What changed: the owner installed the game on their phone and could not open the dev tools. Five taps on the
-  version now count `pointerup` instead of `click`; the version has `cursor: pointer` and `touch-action:
-  manipulation`; from the second tap it shows "3 more taps for dev tools" (clears after 3 s). `tapsLeft`, `tapHint`.
-- B-013: iPhone Safari sends no `click` to the page for a tap on plain text (a `<p>` with no click handler of its
-  own), so the document listener never counted taps; rapid taps could also be read as a double-tap zoom. Chromium
-  phone emulation tapped fine (5 taps opened the panel), so the bug is iOS-only; found by reading, not seen live.
-- Observed: smoke now taps with pointer events only (as iOS sends them) and checks the hint; it failed on the old
-  build (4 failures, panel never opened). Unit test for the countdown. Next up (asset viewer) moves to PR 14.
-- Claude-led picks: the hint wording and that it starts at the second tap; pointerup over touchend (one path for
-  touch, pen and mouse).
+PRs 0 to 13 moved word for word to `archive/log-2026-12.md`.
 
 ## PR 14 / 0.1.14 (2026-12-12): Dev tools T2, asset viewer v1 and the gallery page
 - What changed: `src/render/asset-catalog.ts` (7 models in 4 categories, `assetStats`: triangles, points, draw
@@ -77,3 +41,22 @@ PRs 0 to 11 moved word for word to `archive/log-2026-12.md`.
   from 0.6 m rise per tile, step limit 1.4 m.
 - Owner answered Q-014 to Q-017 before merge (all recommended): D-061 to D-064. Q-014 adds M2 step 6 (three
   explorer mock-ups). D-004 (superseded) moved to the archive to keep DECISIONS.md under the cap.
+
+## PR 16 / 0.2.16 (2026-12-13): Build 16, M2 step 1: map format and terrain chunks
+- What changed: `src/data/maps/test.json` (recipe: today's seabed as shapes, 128×128 tiles of 2 m, 4 biomes, 2
+  zones, a `props` block); `world/map-load.ts` bakes it (`recipeProblems` names bad recipes); `world/maps.ts`;
+  `sim/grid.ts` (corner heights, biome/zone per tile, `tileOf`, `groundAt`, `slopeAt`, `isFlooded`, `depthAt`,
+  `chunkOf`, chunk bounds, flooded count per chunk); `state.water.level` (the water plane reads it every frame);
+  `world/scatter.ts` (seeded per chunk and kind); `render/terrain-chunks.ts` (16 chunk meshes, rebuilt only when
+  their flooded count changes), `terrain-material.ts`, `chunk-props.ts`. Coral head merged into one mesh (D-065).
+  `world/terrain.ts` removed; `window.__wt.map`, `view.chunks()`.
+- Observed (390×844, renderer.info at overview): HQ 1,156 → 107 draw calls, 807 → 30 geometries, 407k → 546k
+  triangles (more ground, culled per chunk); LQ 1,152 → 71. `npm run frametime` medians, overview/close, old →
+  new: low 133/83 → 83/67 ms, high 600/410 → 533/333 ms. Bake about 20 ms warm in Node (50 ms first, cold JIT).
+  First chunks showed light/dark teeth on slopes (per-vertex rock blend on 1 m triangles): fixed by blending rock
+  per pixel and splitting quads on the flatter diagonal. Full triplanar rock grain cost +20 % HQ frame time and
+  only showed up close: left out. Tests: `map.test.ts` (15; 58 in all); the coral budget test failed on the old code; smoke
+  +2 (draw calls ≤ 150, 16 chunks; the old build gives 1,156). No B-xxx bugs.
+- Claude-led picks: shapes in metres from the map centre, spawn and zones in tiles; biomes sand/salt/rock/silt;
+  rim moved out to 92–124 m for the wider map; Catmull-Rom ground fit; 3 rock and 3 coral shapes; per chunk 9 rocks,
+  6 coral, 220 pebbles (HQ); rock from normal-y 0.86 to 0.66; zone border near tile x 80.

@@ -9,10 +9,12 @@ export interface GameState {
   time: number;
   /** Whether the sim advances (false on the title screen). */
   running: boolean;
+  /** The water's surface height in metres: one number that the water plane, flooding and (later) the rise read. */
+  water: { level: number };
 }
 
-export function createState(): GameState {
-  return { tick: 0, time: 0, running: false };
+export function createState(waterLevel = 0): GameState {
+  return { tick: 0, time: 0, running: false, water: { level: waterLevel } };
 }
 
 // § tick

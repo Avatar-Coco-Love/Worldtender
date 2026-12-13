@@ -1,9 +1,9 @@
-// § look: the camera rig (D-055), the quality setting (D-054) and the seabed's height field, all headless.
+// § look: the camera rig (D-055), the quality setting (D-054), the terrain shader hooks and salted RNG, headless.
 import { describe, expect, it } from 'vitest';
 import { CAMERA, clampZoom, easeZoom, horizonMargin, overviewDistance, poseFor } from '../src/render/camera-rig';
 import { QUALITY_KEY, loadQuality, saveQuality } from '../src/render/quality';
 import { detailFadeHooked } from '../src/render/materials';
-import { TERRAIN, heightAt } from '../src/world/terrain';
+import { terrainHooked } from '../src/render/terrain-material';
 import { makeRng } from '../src/world/noise';
 
 const PHONE = 390 / 844;
@@ -76,20 +76,13 @@ describe('quality setting', () => {
     expect(() => saveQuality('low', blocked)).not.toThrow();
     expect(loadQuality(null)).toBe('high');
   });
-  it('the detail fade still hooks into this Three.js version', () => {
+  it('the detail fade and the terrain material still hook into this Three.js version', () => {
     expect(detailFadeHooked()).toBe(true);
+    expect(terrainHooked()).toBe(true);
   });
 });
 
-describe('seabed', () => {
-  it('is deterministic, the explorer stands on dry ground, and the pool exists', () => {
-    expect(heightAt(12.3, -4.5)).toBe(heightAt(12.3, -4.5));
-    const { x, z } = TERRAIN.explorer;
-    expect(heightAt(x, z)).toBeGreaterThan(TERRAIN.waterLevel + 1);
-    let wet = 0;
-    for (let i = -40; i <= 40; i += 4) for (let j = -40; j <= 40; j += 4) if (heightAt(i, j) < TERRAIN.waterLevel) wet++;
-    expect(wet).toBeGreaterThan(0);
-  });
+describe('seeded randomness', () => {
   it('each salt draws its own sequence', () => {
     expect(makeRng(7, 1)()).not.toBe(makeRng(7, 2)());
     expect(makeRng(7, 1)()).toBe(makeRng(7, 1)());

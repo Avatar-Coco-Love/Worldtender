@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { CAMERA } from '../render/camera-rig';
 import { makeDetailTextures, makeEnvironment, makeSky, type DetailTextures } from '../render/materials';
 import { assetStats, lightById, type AssetDef, type AssetStats, type LightPreset } from '../render/asset-catalog';
-import { TERRAIN } from '../world/terrain';
+import { SHAPE_SEED } from '../render/props';
 
 export type CameraMode = 'orbit' | 'game';
 const ORBIT = { fov: 35, spin: 0.45, drag: 0.008, wheel: 0.0015, minZoom: 0.35, maxZoom: 3, minEl: 0.04, maxEl: 1.45 };
@@ -124,7 +124,7 @@ export function createStage(host: HTMLElement): Stage {
   canvas.tabIndex = 0;
   canvas.setAttribute('aria-label', 'Asset turntable: drag to turn, pinch or scroll to zoom, arrow keys turn');
   host.appendChild(canvas);
-  const tex: DetailTextures = makeDetailTextures(TERRAIN.seed);
+  const tex: DetailTextures = makeDetailTextures(SHAPE_SEED);
   const keep = new Set<THREE.Texture>(Object.values(tex));
   const env = makeEnvironment(renderer);
   const rig = makeRig(env);
@@ -260,7 +260,7 @@ export async function renderThumbnails(defs: AssetDef[], px: number, seed: numbe
   const renderer = newRenderer(undefined, true);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(px, px, false);
-  const tex = makeDetailTextures(TERRAIN.seed), keep = new Set<THREE.Texture>(Object.values(tex));
+  const tex = makeDetailTextures(SHAPE_SEED), keep = new Set<THREE.Texture>(Object.values(tex));
   const env = makeEnvironment(renderer);
   const rig = makeRig(env);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 1500);
