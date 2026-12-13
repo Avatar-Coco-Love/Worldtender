@@ -22,8 +22,6 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green
 Build 16: M2 step 1, map format and terrain chunks (`systems/map.md` step 1, D-058; `TECH.md`). Version 0.2.16.
 
 ## Waiting on the owner
-- **Four M2 questions** (`QUESTIONS.md`): the explorer's look (Q-014), land you haven't walked yet (Q-015), the
-  edge of a locked zone (Q-016), map size and walking speed (Q-017). Steps 1–4 don't need them; step 5 does.
 - **Look v1 on your phone:** does the look feel right, and is HQ smooth on your phone? (LQ if not.)
 - **Asset gallery (look is your call):** Dev tools → Assets. Tell me any model that feels off.
 - **Feedback destination (Q-012):** you chose to decide at M7.

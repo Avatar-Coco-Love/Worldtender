@@ -18,7 +18,8 @@ PR-sized and **Proposed**: a Design PR refines the next 3–5 before they're bui
 2. Walk: tap/click-to-move with pathing, WASD, camera follow, a findable explorer at overview (D-060).
 3. Camera: 360° spin, small tilt, reset (D-038); gestures that never fight each other.
 4. Dev tools T3: the Map tab (layers, tile inspector, water-level slider, chunk borders).
-5. Map reveal and zone boundaries (after Q-015, Q-016). The explorer's look (Q-014) lands after the owner's pick.
+5. Map reveal and zone boundaries (D-062, D-063).
+6. Explorer look: 3 code-made mock-ups in the asset gallery (D-061); the owner picks, then it goes in game.
 
 ## M3 Gather and build (0.3.x)
 1. Resource nodes, auto-gather on tap, the pack, node regrowth.

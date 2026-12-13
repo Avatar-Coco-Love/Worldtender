@@ -1,19 +1,19 @@
 # Map, movement and the camera: M2 spec
 
 Written in Design 15 (PR 15). Everything is **Proposed** unless marked. Code and tools are Claude-led (D-058 to
-D-060); numbers that change play are Shared (Q-017); looks are the owner's (Q-014 to Q-016).
+D-060); map size is Confirmed (D-064); reveal and zone edges are Confirmed (D-062, D-063); the explorer's look waits on 3 mock-ups (D-061).
 
 ## M2 order (D-059)
 1. Map format, loader and terrain chunks (replaces the scaffold height field).
 2. Walk: tap/click-to-move with pathing, WASD and arrows, camera follow.
 3. Camera spin, tilt and reset (D-038).
 4. Dev tools T3: the Map tab (below).
-5. Map reveal and zone boundaries, once Q-015 and Q-016 are answered. The explorer's new look (Q-014) lands in
+5. Map reveal and zone boundaries (D-062, D-063). The explorer's new look (D-061, after mock-ups) lands in
    whichever PR follows the owner's answer; until then the current explorer walks.
 
 ## Step 1: map format and terrain chunks (D-058)
 - **Source:** `src/data/maps/<id>.json`, a readable recipe, never a baked blob: `id`, `format: 1`, `size` [128, 128]
-  tiles, `tile` (metres per tile, 2, Q-017), `seed`, `waterLevel`, `spawn` [x, z], `height` (a list of shape steps:
+  tiles, `tile` (metres per tile, 2, D-064), `seed`, `waterLevel`, `spawn` [x, z], `height` (a list of shape steps:
   `noise`, `dunes`, `trench`, `ridge`, `rim`, `basin`, `plateau`, each with its numbers), `biome` (rules in order:
   `slope above`, `below level`, `noise patch`), `zones` (id + polygon in tiles), `nodes` (empty until M3).
 - **Bake at load:** `world/map-load.ts` turns the recipe into a grid in a few ms (measure: < 30 ms for 128×128 in
@@ -49,7 +49,7 @@ D-060); numbers that change play are Shared (Q-017); looks are the owner's (Q-01
   `moveTo`; a destination ring shows where. WASD/arrows walk relative to the camera's facing.
 - **Camera follow:** the focus eases to the explorer at every zoom. At overview a soft ring under the explorer keeps
   it findable (in the screenshot it is a few pixels tall).
-- **Numbers** in `src/data/movement.json` (Q-017): walk 3 m/s, slope penalty starting at a 0.6 m rise per tile,
+- **Numbers** in `src/data/movement.json` (D-064): walk 3 m/s, slope penalty starting at a 0.6 m rise per tile,
   `maxStep` 1.4 m per tile.
 - **Tests:** A* finds the known shortest route, avoids a wall, never cuts a blocked corner, gives up within its cap;
   the same commands give the same positions (determinism); smoke: tap the ground and the explorer arrives, WASD
@@ -75,6 +75,6 @@ D-060); numbers that change play are Shared (Q-017); looks are the owner's (Q-01
 - **Chunk borders** drawn in 3D (a flag), with a short flash when a chunk rebuilds.
 - **Tests:** the dev command has a sim test; smoke opens the Map tab, taps a tile, moves the slider; buttons ≥ 44 px.
 
-## Step 5: reveal and zones (sketch, waits on Q-015 and Q-016)
+## Step 5: reveal and zones (sketch; D-062: world visible, map fills in; D-063: natural barriers)
 Revealed tiles are a per-player bit grid in sim (saved per player, co-op rule), revealed in a radius as you walk.
-A locked zone's border behaves as the owner picks. The map layer and the "reveal all" cheat (T4) use the same grid.
+A locked zone ends at a natural barrier (dust wall, dry waterfall, fallen rock) that a later stage opens. The map layer and the "reveal all" cheat (T4) use the same grid.

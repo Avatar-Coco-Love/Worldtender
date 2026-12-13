@@ -75,3 +75,5 @@ PRs 0 to 11 moved word for word to `archive/log-2026-12.md`.
   4,000-node cap, line-of-sight smoothing; gestures lock after ~12 px or 6°; Shift + right-drag and R/F tilt;
   reset eases in 0.4 s; T3 map drawn on a 2D canvas. Proposed numbers (Q-017): 2 m tiles, walk 3 m/s, slope cost
   from 0.6 m rise per tile, step limit 1.4 m.
+- Owner answered Q-014 to Q-017 before merge (all recommended): D-061 to D-064. Q-014 adds M2 step 6 (three
+  explorer mock-ups). D-004 (superseded) moved to the archive to keep DECISIONS.md under the cap.

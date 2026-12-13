@@ -68,3 +68,6 @@
   them. Not taken: drawing in the game's own renderer (disturbs its camera and shadow maps); three's OrbitControls
   addon (no pinch-to-zoom tuning, a 1 kB win at most); thumbnail image files (no asset files rule); the whole T2
   list in one PR.
+
+- **D-004** Isometric-style fixed camera (not true top-down), low-poly, flat colours. *Look superseded by D-054;
+  camera by D-038 and D-055.*

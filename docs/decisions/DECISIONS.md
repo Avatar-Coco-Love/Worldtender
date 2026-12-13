@@ -15,8 +15,7 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 ## Tech and look
 - **D-002** TypeScript + Vite + Three.js with a build step, as the original spec says. Not taken: plain JS +
   Three.js copied in, no build; plain JS with 2D canvas (fake isometric).
-- **D-004** Isometric-style fixed camera (not true top-down), low-poly, flat colours. *Look superseded by D-054;
-  camera by D-038 and D-055.*
+- D-004 (superseded by D-038, D-054, D-055): moved to `archive/decisions-2026-12.md`.
 - **D-022** Sound synthesized in code (Web Audio). Not taken: a licensed sound pack; a mix.
 - **D-026** Full PC parity (mouse and keyboard). Not taken: mouse only; phone only.
 
@@ -95,3 +94,10 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   grid with 8 neighbours, slope cost, a step limit and line-of-sight smoothing; render interpolates between ticks.
   Not taken: a navigation mesh (more code, no gain on a grid); free physics movement (not deterministic for bots
   and co-op); walking in render only (bots and co-op could not see it).
+
+## Owner answers to Design 15 (2026-12-13, all the recommended options)
+- **D-061** (Q-014) The explorer's look: Claude builds 3 code-made mock-ups in the asset gallery; the owner picks.
+  Not taken: work suit, slim light suit, diving-style suit chosen blind.
+- **D-062** (Q-015) Unwalked land stays visible; only the map fills in, finds show once found. Not taken: dust haze; dark.
+- **D-063** (Q-016) Locked zones end at natural barriers a later stage opens. Not taken: fast suit drain; invisible edge.
+- **D-064** (Q-017) Map 256 m (128 tiles of 2 m), walk 3 m/s. Not taken: 384 m; 512 m.
