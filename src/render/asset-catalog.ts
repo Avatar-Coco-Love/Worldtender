@@ -6,14 +6,16 @@ import { makeRng } from '../world/noise';
 import { loadMap } from '../world/maps';
 import { PALETTE, type DetailTextures } from './materials';
 import { SHAPE_SEED, coralMaterial, coralModel, explorerModel, makeDust, makeWater, rockGeometry, rockMaterial } from './props';
+import { LINEUP_GAP, MOCKUPS, explorerLineup } from './explorer-mockups';
 import { terrainPatch } from './terrain-chunks';
 import { terrainMaterial } from './terrain-material';
 import budgetData from '../data/asset-budgets.json';
 import lightData from '../data/light-presets.json';
 
-export type AssetCategory = 'terrain' | 'character' | 'props' | 'effects';
+export type AssetCategory = 'terrain' | 'character' | 'mockups' | 'props' | 'effects';
 export const CATEGORIES: { id: AssetCategory; label: string }[] = [
   { id: 'terrain', label: 'Terrain' }, { id: 'character', label: 'Character' },
+  { id: 'mockups', label: 'Explorer mock-ups (pick one, D-061)' },
   { id: 'props', label: 'Props' }, { id: 'effects', label: 'Effects' },
 ];
 
@@ -34,6 +36,10 @@ export interface AssetDef {
   category: AssetCategory;
   /** True when the seed changes the shape (the viewer shows a Variant button). */
   variants: boolean;
+  /** One plain line shown under the model (the mock-ups say what sets each apart). */
+  note?: string;
+  /** Copies of the category budget it may use (a side-by-side of three models: 3). Default 1. */
+  budgetScale?: number;
   /** Palette names coloured per vertex (they do not show up as a material colour). */
   vertexPalette?: (keyof typeof PALETTE)[];
   /** Built standing on y = 0, centred on x = z = 0. */
@@ -75,6 +81,16 @@ export const ASSETS: AssetDef[] = [
     },
   },
   { id: 'explorer', label: 'Explorer', category: 'character', variants: false, build: () => centred(explorerModel()) },
+  // § mock-ups: candidates for the explorer's look (D-061); the owner picks, then the pick replaces `explorerModel`.
+  ...MOCKUPS.map((m): AssetDef => ({
+    id: m.id, label: `Mock-up ${m.letter}`, category: 'mockups', variants: false, note: `${m.letter}. ${m.note}`,
+    build: () => centred(m.build()),
+  })),
+  {
+    id: 'explorer-lineup', label: 'A, B, C side by side', category: 'mockups', variants: false, budgetScale: MOCKUPS.length,
+    note: `Left to right: A, B, C, ${LINEUP_GAP} m apart, at the same scale as today's explorer.`,
+    build: () => centred(explorerLineup()),
+  },
   {
     id: 'rock', label: 'Rock', category: 'props', variants: true,
     build: ({ tex, seed }) => {
@@ -142,6 +158,12 @@ export function assetStats(root: THREE.Object3D): AssetStats {
 // § budget
 export interface Budget { triangles: number; drawCalls: number }
 export const BUDGETS = budgetData.budgets as Record<AssetCategory, Budget>;
+
+/** The budget one asset is held to: its category's, times `budgetScale`. */
+export function budgetFor(def: AssetDef): Budget {
+  const b = BUDGETS[def.category], k = def.budgetScale ?? 1;
+  return { triangles: b.triangles * k, drawCalls: b.drawCalls * k };
+}
 
 /** Share of the budget used (1 = exactly at the limit): the larger of triangles and draw calls. */
 export function budgetUse(s: AssetStats, b: Budget): number {

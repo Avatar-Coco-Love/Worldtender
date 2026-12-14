@@ -56,3 +56,16 @@ PRs 0 to 18 moved word for word to `archive/log-2026-12.md`.
 - Claude-led picks: D-069; reveal radius 24 m (Proposed, tune freely); rockfall look (3 boulders a tile, 1.5–3.1 m,
   tipped, the last stacked; HQ shape detail 3, LQ 1); unseen tiles #14181e and closed zones darkened 60 % on the
   map (dev only); smoke picks tile 110, 60 inside the Salt Flats. D-066 moved word for word to the archive (cap).
+
+## PR 22 / 0.2.22 (2026-12-14): Build 22, M2 step 6: explorer mock-ups (D-061)
+- What changed: `render/explorer-mockups.ts`: three candidate explorers, merged per material: **A** sturdy work
+  suit (orange, grey joints, wide visor, two tanks), **B** slim light suit (pale, teal bands, small helmet), **C**
+  diving-style suit (bronze helmet with windows on a bolted collar, canvas suit, hose). Gallery and Assets tab: new
+  group "Explorer mock-ups" with each one and "A, B, C side by side"; a plain note line per asset; a **Front**
+  button. The game still walks today's explorer. Q-018 queued for the owner.
+- Observed: 390×844 shot of the side by side in day light, all three about 2 m tall (A 1.98, B 2.02, C 2.09; today
+  2.07). Per model under 9,500 triangles and 4–5 draw calls (budget 10,000 / 8). Tests: `explorer-mockups.test.ts`
+  (5; 105 in all), 4 failed on the old code. Smoke +2 (103): side by side within budget with its note, Front stops
+  the spin. No B-xxx bugs.
+- Claude-led picks: D-070; colours, proportions and parts of each mock-up (owner may change any); Front view 0.38 rad
+  off straight on, 0.16 rad up; lineup 1.15 m apart; D-067 and CHANGELOG 0.0.x moved word for word to the archive (caps).

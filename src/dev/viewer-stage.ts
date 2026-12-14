@@ -8,6 +8,8 @@ import { assetStats, lightById, type AssetDef, type AssetStats, type LightPreset
 import { SHAPE_SEED } from '../render/props';
 
 export type CameraMode = 'orbit' | 'game';
+/** The Front button's view: a little to the side of straight on, just above chest height (radians). */
+const FRONT = { az: 0.38, el: 0.16 };
 const ORBIT = { fov: 35, spin: 0.45, drag: 0.008, wheel: 0.0015, minZoom: 0.35, maxZoom: 3, minEl: 0.04, maxEl: 1.45 };
 /** The sun's compass direction (radians): the game's own sun (scene.ts), from the front left of the game camera. */
 const SUN_AZIMUTH = Math.atan2(-60, 30);
@@ -111,6 +113,8 @@ export interface Stage {
   setMode(m: CameraMode): void;
   setSpin(on: boolean): void;
   zoomBy(factor: number): void;
+  /** Stops the spin and turns to a slightly-turned front view (comparing figures). */
+  front(): void;
   dispose(): void;
   /** Called when a drag leaves the game angle or stops the spin, so buttons can re-label. */
   onChange: () => void;
@@ -238,6 +242,7 @@ export function createStage(host: HTMLElement): Stage {
     },
     setMode(m) { mode = m; if (m === 'game') spin = false; },
     setSpin(on) { spin = on; if (on) mode = 'orbit'; },
+    front() { mode = 'orbit'; spin = false; az = FRONT.az; el = FRONT.el; handle.onChange(); },
     zoomBy(f) { zoom = Math.min(ORBIT.maxZoom, Math.max(ORBIT.minZoom, zoom * f)); },
     dispose() {
       cancelAnimationFrame(raf);

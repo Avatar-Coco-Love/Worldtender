@@ -12,3 +12,7 @@ decision (D-xxx) and move to `archive/questions-answered.md`.
   somewhere to send to. Options: (a) a tiny free serverless endpoint the owner sets up (recommended once players
   arrive); (b) feedback opens a pre-filled GitHub issue or email, no stats; (c) stats stay on the device and the
   feedback button copies a report to paste. Needed by M7.
+- **Q-018 The explorer's look (D-061; Owner).** Asset gallery → Explorer mock-ups → "A, B, C side by side", then
+  each one with Front and Spin. Options: (A) sturdy work suit, recommended: reads best from the overview and fits a
+  worker who builds; (B) slim light suit; (C) diving-style suit with a bronze helmet; (mix) name the parts you want
+  from each (say "A's body with C's helmet"). The pick replaces today's explorer in the next PR after the answer.

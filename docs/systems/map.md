@@ -10,6 +10,7 @@ D-060); map size is Confirmed (D-064); reveal and zone edges are Confirmed (D-06
 4. Dev tools T3: the Map tab (below).
 5. Map reveal and zone boundaries (D-062, D-063). The explorer's new look (D-061, after mock-ups) lands in
    whichever PR follows the owner's answer; until then the current explorer walks.
+6. Explorer look: mock-ups A, B, C built in PR 22 (`render/explorer-mockups.ts`, D-070); the owner picks (Q-018).
 
 ## Step 1: map format and terrain chunks (D-058; built in PR 16, picks in D-065)
 - **Source:** `src/data/maps/<id>.json`, a readable recipe, never a baked blob: `id`, `format: 1`, `size` [128, 128]

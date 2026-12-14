@@ -1,0 +1,28 @@
+# Changelog archive (word for word from `CHANGELOG.md`; grep only)
+
+## 0.0.6 (2026-12-12)
+- Behind the scenes: each work session now starts by syncing with the latest game and listing unfinished work,
+  so nothing gets lost between sessions. Still nothing to play yet.
+
+## 0.0.5 (2026-12-12)
+- Pip will have two modes: let it fly ahead to scout and warn you, or attach it to your suit for a lamp, a scanner
+  and a little extra air and speed. Still nothing to play yet.
+
+## 0.0.4 (2026-12-12)
+- Co-op is coming: up to four friends in one world, joining with a short code you share. It arrives after the solo
+  game is complete, and the game is built from the start to make room for it. Still nothing to play yet.
+
+## 0.0.3 (2026-12-12)
+- The first world has a name, **The Dry Deep**. Your drone is **Pip**, the voice on the radio is **Wren**, a research
+  station will upgrade your machines, and the sea comes back in small steps you can watch. Still nothing to play yet.
+
+## 0.0.2 (2026-12-12)
+- The plan for the camera and the base: spin the view all the way round, zoom smoothly, and build big bases from
+  linked rooms stacked floor on floor, with the roof cut away when you step inside. Still nothing to play yet.
+
+## 0.0.1 (2026-12-12)
+- The plan grows: a full set of dev tools (an asset viewer for every model, a sound board, map and save tools) and a
+  catalog of ideas for what else the first world could hold. Still nothing to play yet.
+
+## 0.0.0 (2026-12-12)
+- Worldtender is designed: the plan for the first world, a drained ocean you refill. Nothing to play yet.

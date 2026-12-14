@@ -2,7 +2,7 @@
 // game angle, triangle and draw-call counts with a budget bar, size, palette swatches, and the palette page.
 // Mounted by the dev panel's Assets tab and by the standalone gallery page (tools/gallery.html).
 import {
-  ASSETS, BUDGETS, CATEGORIES, DEFAULT_SEED, LIGHTS, assetById, budgetUse, paletteName, type AssetStats,
+  ASSETS, CATEGORIES, DEFAULT_SEED, LIGHTS, assetById, budgetFor, budgetUse, paletteName, type AssetStats,
 } from '../render/asset-catalog';
 import { PALETTE } from '../render/materials';
 import { MIN_SHAPE_CONTRAST, UI_DARK, contrastRatio, hexString } from '../render/contrast';
@@ -69,6 +69,7 @@ export function createViewer(root: HTMLElement, opts: { compact?: boolean } = {}
   budget.append(fill, budgetText);
   budget.setAttribute('role', 'meter');
   const facts = el('div', 'wt-av-facts');
+  const note = el('p', 'wt-av-note');
   const swatches = el('div', 'wt-av-swatches');
   const lights = el('div', 'wt-av-row wt-av-lights');
   lights.setAttribute('role', 'radiogroup');
@@ -77,7 +78,7 @@ export function createViewer(root: HTMLElement, opts: { compact?: boolean } = {}
   const grid = el('div', 'wt-av-grid');
   const palette = el('div', 'wt-av-palette');
   palette.hidden = true;
-  wrap.append(stageBox, title, budget, facts, swatches, lights, tools, grid, palette);
+  wrap.append(stageBox, title, budget, facts, note, swatches, lights, tools, grid, palette);
   root.appendChild(wrap);
 
   const stage: Stage = createStage(stageBox);
@@ -97,7 +98,7 @@ export function createViewer(root: HTMLElement, opts: { compact?: boolean } = {}
   const variant = button('Variant', () => { seed += 1; show(); }, 'Next random variant');
   const pal = toggle('Palette', (on) => { palette.hidden = !on; if (on) palette.scrollIntoView({ block: 'nearest' }); });
   tools.append(button('−', () => stage.zoomBy(1.2), 'Zoom out'), button('+', () => stage.zoomBy(1 / 1.2), 'Zoom in'),
-    spin.b, game.b, wire.b, variant, pal.b);
+    spin.b, game.b, button('Front', () => stage.front(), 'Front view'), wire.b, variant, pal.b);
   const sync = (): void => { spin.set(stage.spin); game.set(stage.mode === 'game'); };
   stage.onChange = sync;
 
@@ -139,7 +140,7 @@ export function createViewer(root: HTMLElement, opts: { compact?: boolean } = {}
   function show(): void {
     const def = assetById(asset) ?? ASSETS[0];
     stats = stage.show(def, seed);
-    const b = BUDGETS[def.category];
+    const b = budgetFor(def);
     use = budgetUse(stats, b);
     title.textContent = `${def.label} · ${CATEGORIES.find((c) => c.id === def.category)?.label ?? def.category}` +
       (def.variants ? ` · variant ${seed - DEFAULT_SEED + 1}` : '');
@@ -152,6 +153,8 @@ export function createViewer(root: HTMLElement, opts: { compact?: boolean } = {}
     const [w, h, dd] = stats.size;
     facts.textContent = `Size ${w.toFixed(2)} × ${h.toFixed(2)} × ${dd.toFixed(2)} m` +
       (stats.points ? ` · ${stats.points} points` : '');
+    note.textContent = def.note ?? '';
+    note.hidden = !def.note;
     const names = [...stats.colors.map((c) => ({ hex: c, name: paletteName(c) })),
       ...(def.vertexPalette ?? []).map((k) => ({ hex: PALETTE[k], name: k as string }))];
     swatches.replaceChildren(...names.map(({ hex, name }) => {

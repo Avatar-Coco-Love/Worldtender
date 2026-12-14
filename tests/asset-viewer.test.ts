@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import {
-  ASSETS, BUDGETS, CATEGORIES, DEFAULT_SEED, LIGHTS, assetStats, budgetUse, paletteName,
+  ASSETS, BUDGETS, CATEGORIES, DEFAULT_SEED, LIGHTS, assetStats, budgetFor, budgetUse, paletteName,
 } from '../src/render/asset-catalog';
 import { contrastRatio, parseHex } from '../src/render/contrast';
 import { PALETTE } from '../src/render/materials';
@@ -31,7 +31,7 @@ describe('asset catalog', () => {
   });
 
   it('only the known debt is over budget', () => {
-    const over = ASSETS.filter((a) => budgetUse(assetStats(build(a.id)), BUDGETS[a.category]) > 1).map((a) => a.id);
+    const over = ASSETS.filter((a) => budgetUse(assetStats(build(a.id)), budgetFor(a)) > 1).map((a) => a.id);
     expect(over).toEqual(KNOWN_OVER);
   });
 
