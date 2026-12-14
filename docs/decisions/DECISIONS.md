@@ -59,20 +59,8 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   batch has more than one PR (the old rule); the main conversation builds each PR itself, using subagents only for
   wide reading.
 
-## Design 15 (Claude, M1 wrap-up, M2 spec in `systems/map.md`)
-- **D-058** (Claude-led, Proposed) Maps are a readable JSON recipe (shape steps, biome rules, zone polygons) baked
-  into the grid at load; heights on tile corners; the grid is plain data in `sim/grid.ts`, baked by `world`, drawn
-  by `render` in 32×32-tile chunks with props instanced per chunk. Not taken: baked layers committed as base64
-  (unreadable diffs); a heightmap image (no asset files); a hand-typed number grid (128² numbers); the grid in
-  `world` (pathing and flooding in `sim` could not read it).
-- **D-059** (Claude-led, Proposed) M2 order: map, walk, camera spin/tilt/reset, dev tools T3, then reveal and zones;
-  the explorer's new look whenever the owner picks (Q-014). The questions that shape reveal and zones (Q-015,
-  Q-016) get two PRs to come back, so nothing stalls. Not taken: the roadmap's three big steps (step 2 held
-  character, pathing and the whole camera); T3 last in M2 (pathing and flooding would be debugged blind).
-- **D-060** (Claude-led, Proposed) Walking is sim commands (`moveTo`, `walk`) with a player id; A* on the tile
-  grid with 8 neighbours, slope cost, a step limit and line-of-sight smoothing; render interpolates between ticks.
-  Not taken: a navigation mesh (more code, no gain on a grid); free physics movement (not deterministic for bots
-  and co-op); walking in render only (bots and co-op could not see it).
+## Design 15 (Claude, M1 wrap-up)
+- D-058 to D-060 moved word for word to `archive/decisions-2026-12.md`.
 
 ## Owner answers to Design 15 (2026-12-13, all the recommended options)
 - **D-061** (Q-014) The explorer's look: Claude builds 3 code-made mock-ups in the asset gallery; the owner picks.
@@ -96,3 +84,12 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   walkable step; a held direction slides along a blocked wall; `walk` with zero also stops a tap route. Not taken:
   water never blocks (the explorer would walk the pool's floor); corner-to-corner rise checks (twice the work,
   same routes on this map); a stop command of its own (one more command for the same thing).
+
+## Build 18 (Claude, M2 step 3: camera spin, tilt and reset)
+- **D-067** (Claude-led, Proposed) Spin and tilt are view state in the camera rig (never sim, never saved); tilt is
+  the overview's angle (30°–60°, default 35.5°) and fades into the close view's fixed low angle; Reset eases spin
+  and tilt (not zoom) back the short way in 0.4 s. Gestures: whichever of spread 12 px, turn 6° or shared vertical
+  travel 12 px is passed first, relative to its threshold, locks until a finger lifts; the deciding motion counts.
+  Twist turns the ground with the fingers; right-drag grabs the ground (drag right turns it anticlockwise); drag up
+  flattens. Not taken: easing spin toward a target (lags under the fingers); Reset also zooming out (zoom has
+  its own buttons); switching gesture mid-touch (the jitter D-038 rules out).

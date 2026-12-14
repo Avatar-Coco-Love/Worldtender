@@ -55,7 +55,7 @@ D-060); map size is Confirmed (D-064); reveal and zone edges are Confirmed (D-06
   the same commands give the same positions (determinism); smoke: tap the ground and the explorer arrives, WASD
   moves it, Start → walk → page hidden → shown does not jump.
 
-## Step 3: camera spin, tilt and reset (D-038)
+## Step 3: camera spin, tilt and reset (D-038; built in PR 18, picks in D-067)
 - Phone: two-finger **twist** spins 360°, two-finger **drag up/down** tilts, pinch zooms. The first ~12 px or 6° of a
   two-finger gesture decide which one it is, then it locks (no jitter between them).
 - PC: right-drag or Q/E spins, Shift + right-drag or R/F tilts, wheel zooms.

@@ -24,8 +24,11 @@ export function keyDirection(held: Iterable<string>, fwd: { x: number; z: number
   return { dx: fwd.x * f - fwd.z * r, dz: fwd.z * f + fwd.x * r };
 }
 
-/** Wires taps on `surface` and walking keys on the window. `active()` is false on the title screen. */
-export function attachWalkInput(surface: HTMLElement, view: WalkTarget, sink: WalkSink, active: () => boolean): void {
+/** Wires taps on `surface` and walking keys on the window. `active()` is false on the title screen. Returns
+ * `refresh()`, which the frame loop calls so a held key keeps walking camera-relative while the view spins. */
+export function attachWalkInput(
+  surface: HTMLElement, view: WalkTarget, sink: WalkSink, active: () => boolean,
+): () => void {
   // § tap: one pointer down and up again soon, barely moved, with no second pointer in between.
   const down = new Map<number, { x: number; y: number; t: number }>();
   let spoiled = false;
@@ -74,4 +77,5 @@ export function attachWalkInput(surface: HTMLElement, view: WalkTarget, sink: Wa
   const release = (): void => { if (held.size) { held.clear(); send(); } };
   window.addEventListener('blur', release);
   document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
+  return () => { if (held.size) send(); };
 }

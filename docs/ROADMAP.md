@@ -16,7 +16,7 @@ PR-sized and **Proposed**: a Design PR refines the next 3–5 before they're bui
 ## M2 Map (0.2.x): spec in `systems/map.md` (Design 15, D-059)
 1. Map format (a readable recipe baked at load, D-058), grid in `sim`, terrain chunks with instanced props. Done (PR 16).
 2. Walk: tap/click-to-move with pathing, WASD, camera follow, a findable explorer at overview (D-060). Done (PR 17).
-3. Camera: 360° spin, small tilt, reset (D-038); gestures that never fight each other.
+3. Camera: 360° spin, small tilt, reset (D-038); gestures that never fight each other. Done (PR 18).
 4. Dev tools T3: the Map tab (layers, tile inspector, water-level slider, chunk borders).
 5. Map reveal and zone boundaries (D-062, D-063).
 6. Explorer look: 3 code-made mock-ups in the asset gallery (D-061); the owner picks, then it goes in game.

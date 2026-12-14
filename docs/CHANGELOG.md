@@ -1,5 +1,12 @@
 # Changelog (player-facing; newest first)
 
+## 0.2.18 (2026-12-14)
+- Turn and tilt the view. On a phone, twist two fingers to spin all the way round and drag two fingers up or down
+  to tilt; pinch still zooms, and each gesture sticks once it starts, so they never fight.
+- On a PC, right-drag spins (Shift + right-drag tilts), or hold Q/E to spin and R/F to tilt.
+- A new compass-needle button under the zoom buttons shows how far the view is turned; tap it (or press Home) to
+  glide back to the usual view. Walking with WASD follows the way the camera faces.
+
 ## 0.2.17 (2026-12-14)
 - You can walk. Tap or click the ground and the explorer finds a way there, around cliffs and deep water; a ring
   marks the spot. On a keyboard, WASD or the arrow keys walk too.

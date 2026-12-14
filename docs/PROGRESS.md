@@ -1,8 +1,8 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 17
-Version: 0.2.17
-Milestone: M2 Map (0.2.x, spec in `systems/map.md`): steps 1–2 done (PRs 16–17)
+PR counter: 18
+Version: 0.2.18
+Milestone: M2 Map (0.2.x, spec in `systems/map.md`): steps 1–3 done (PRs 16–18)
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/
@@ -19,10 +19,12 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 18: M2 step 3, camera spin, tilt and reset (`systems/map.md` step 3, D-038, D-055; `systems/controls-ui.md`).
-Version 0.2.18.
+Build 19: M2 step 4, dev tools T3 Map tab (`systems/map.md` step 4, `systems/devtools.md` tab 4).
+Version 0.2.19.
 
 ## Waiting on the owner
+- **Turn the view on your phone (PR 18):** twist two fingers to spin, drag two up/down to tilt, needle button
+  resets. Do the gestures feel right, and is 30°–60° enough tilt?
 - **Walk on your phone (PR 17):** tap the ground to walk there (WASD on PC). Is 3 m/s a good pace?
 - **New map on your phone (PR 16):** the seabed is now a 256 m map in chunks; cliffs read as rock. Feels right?
 - **Look v1 on your phone:** does the look feel right, and is HQ smooth on your phone? (LQ if not.)
