@@ -64,7 +64,7 @@ D-060); map size is Confirmed (D-064); reveal and zone edges are Confirmed (D-06
 - WASD follows the spun camera. Spin and tilt are view only: never sim state, never saved in the world.
 - **Tests:** the gesture classifier on recorded touch tracks; angle clamps; smoke: twist, tilt, reset with touch.
 
-## Step 4: dev tools T3, the Map tab (`devtools.md` tab 4)
+## Step 4: dev tools T3, the Map tab (`devtools.md` tab 4; built in PR 19, picks in D-068)
 - A flat 2D map of the grid on a canvas (cheap; no second 3D renderer). Layers: height, biome, zone, water depth,
   walk cost; "revealed" joins in step 5, power and beacon range with M3–M4.
 - **Tile inspector:** tap a tile for x, z, height, biome, zone, flooded, depth, walk cost, chunk. "Look here" moves

@@ -1,8 +1,8 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 18
-Version: 0.2.18
-Milestone: M2 Map (0.2.x, spec in `systems/map.md`): steps 1–3 done (PRs 16–18)
+PR counter: 19
+Version: 0.2.19
+Milestone: M2 Map (0.2.x, spec in `systems/map.md`): steps 1–4 done (PRs 16–19)
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/
@@ -19,10 +19,11 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 19: M2 step 4, dev tools T3 Map tab (`systems/map.md` step 4, `systems/devtools.md` tab 4).
-Version 0.2.19.
+Audit 20 (n % 10 == 0; `WORKFLOW.md` PR types): bugs, performance, mobile/touch UX, code health, docs vs code
+over M2 so far; fix the top issues, log the rest under Debt. Version 0.2.20.
 
 ## Waiting on the owner
+- **Map tab on your phone (PR 19):** Dev tools → Map. Tap a spot, try "Look here", slide the water. Useful?
 - **Turn the view on your phone (PR 18):** twist two fingers to spin, drag two up/down to tilt, needle button
   resets. Do the gestures feel right, and is 30°–60° enough tilt?
 - **Walk on your phone (PR 17):** tap the ground to walk there (WASD on PC). Is 3 m/s a good pace?

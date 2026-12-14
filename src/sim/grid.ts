@@ -92,6 +92,20 @@ export function tileHeight(g: Grid, tx: number, tz: number): number {
 /** Flooded = the water level is above the tile's height (TECH.md "Map data"). */
 export const isFlooded = (g: Grid, tx: number, tz: number, level: number): boolean => level > tileHeight(g, tx, tz);
 
+/** How many tiles are flooded at a water level (the Map tab shows it beside the water slider). */
+export function floodedCount(g: Grid, level: number): number {
+  let n = 0;
+  for (let tz = 0; tz < g.h; tz++) for (let tx = 0; tx < g.w; tx++) if (isFlooded(g, tx, tz, level)) n++;
+  return n;
+}
+
+/** The lowest and highest corner heights. */
+export function cornerHeightRange(g: Grid): { min: number; max: number } {
+  let min = Infinity, max = -Infinity;
+  for (const v of g.heights) { if (v < min) min = v; if (v > max) max = v; }
+  return { min, max };
+}
+
 /** Water depth over the ground at (x, z) for a water level (0 when dry). */
 export const depthAt = (g: Grid, x: number, z: number, level: number): number => Math.max(0, level - groundAt(g, x, z));
 

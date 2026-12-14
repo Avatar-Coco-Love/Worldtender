@@ -48,6 +48,8 @@ Built so far: `sim` (state, the map grid, players, pathing), `world` (seeded noi
   spawn and zones use tiles. The water height is `state.water.level`.
 - Built (PR 17): `sim/path.ts` (A*) and `sim/walk.ts` (players, `moveTo`/`walk`); sim never imports `data`, so the
   caller passes `movement.json`'s numbers in. Bots and tests send commands with `window.__wt.command()`.
+- Built (PR 19): dev commands live in `sim/dev.ts` (`setWaterLevel`); they run on the title screen too and set
+  `state.devUsed`.
 
 ## Performance (Confirmed targets)
 - 60 fps on a mid-range phone, safe fallback to 30.

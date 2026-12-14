@@ -111,3 +111,11 @@
   grid with 8 neighbours, slope cost, a step limit and line-of-sight smoothing; render interpolates between ticks.
   Not taken: a navigation mesh (more code, no gain on a grid); free physics movement (not deterministic for bots
   and co-op); walking in render only (bots and co-op could not see it).
+
+## Build 16 (Claude, M2 step 1: map format and terrain chunks)
+- **D-065** (Claude-led, Proposed) `groundAt` is a Catmull-Rom fit through the tile corners (smooth, exact at every
+  corner); the mesh samples it. Props are one `InstancedMesh` per chunk and shape variant (3 rock, 3 coral, 1
+  pebble); a coral head is one merged mesh. Steep faces turn to rock per pixel and the sand ripples and tint fade
+  there. Not taken: bilinear heights (a crease at every tile edge); a B-spline (misses the corners); one unique
+  merged rock mesh per chunk (no shape reuse); full triplanar rock grain (+20 % frame time in software GL, unseen
+  at overview).

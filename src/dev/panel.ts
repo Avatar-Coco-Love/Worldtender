@@ -1,10 +1,11 @@
 // § dev panel: the shell (badge, sheet/dock, tabs) and the flag-driven overlays. Its own Vite chunk: boot.ts loads
-// it with import() only in dev mode. Tabs: Flags, Log, Performance (T1), Assets (T2); later steps add to TABS.
+// it with import() only in dev mode. Tabs: Flags, Log, Performance (T1), Assets (T2), Map (T3); later steps add to TABS.
 import { DEV_CSS } from './style';
 import { flagsTab } from './tab-flags';
 import { logTab } from './tab-log';
 import { perfTab, createPerfOverlay } from './tab-perf';
 import { assetsTab } from './tab-assets';
+import { mapTab } from './tab-map';
 import type { DevContext, DevHandle, DevUi } from './boot';
 
 export interface DevTab {
@@ -14,7 +15,7 @@ export interface DevTab {
   mount(body: HTMLElement, ctx: DevContext, dev: DevHandle): () => void;
 }
 
-export const TABS: DevTab[] = [flagsTab, logTab, perfTab, assetsTab];
+export const TABS: DevTab[] = [flagsTab, logTab, perfTab, assetsTab, mapTab];
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -87,7 +88,11 @@ export function mountDev(ctx: DevContext, dev: DevHandle): DevUi {
   // § overlays switched by flags
   const overlay = createPerfOverlay(dev);
   const safe = el('div', 'wt-dev-safe');
-  const apply = (): void => { overlay.show(dev.flags.on('perfOverlay')); safe.hidden = !dev.flags.on('safeArea'); };
+  const apply = (): void => {
+    overlay.show(dev.flags.on('perfOverlay'));
+    safe.hidden = !dev.flags.on('safeArea');
+    ctx.view.setChunkBorders(dev.flags.on('chunkBorders'));
+  };
   const unlisten = dev.flags.listen(apply);
   apply();
 
@@ -95,6 +100,6 @@ export function mountDev(ctx: DevContext, dev: DevHandle): DevUi {
   return {
     open, close,
     isOpen: () => !panel.hidden,
-    remove() { close(); unlisten(); overlay.show(false); for (const n of [safe, overlay.root, badge, panel, style]) n.remove(); },
+    remove() { close(); unlisten(); overlay.show(false); ctx.view.setChunkBorders(false); for (const n of [safe, overlay.root, badge, panel, style]) n.remove(); },
   };
 }
