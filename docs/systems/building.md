@@ -1,5 +1,7 @@
 # Base building, crafting and unlocks
 
+M3 steps 2–4 (build mode, modules, power, storage) are specified in `build-mode.md`.
+
 ## Building (Confirmed, from the original spec)
 - Place rooms and machines on grid tiles: tap **Build**, tap a tile, pick a blueprint, tap again to confirm.
   Drag a placed building to move it.
@@ -16,8 +18,8 @@
 - Linked pieces share power and air: a machine in any linked room is powered, and the whole link is a safe zone.
 - **Cutaway** (D-040): stepping inside fades the roof and the walls between camera and player, and hides the floors
   above. Stairs/ladders change floors; a small floor switch (▲▼) peeks at other floors. Outside, the base looks whole.
-- Open for a Design PR: piece list and sizes, how a big linked base relocates in a flood (Proposed: per piece, with
-  the full refund of D-017).
+- Piece list, sizes, snapping and power reach: specified in `build-mode.md` (Design 25; Proposed, Q-020 to Q-024).
+  A big linked base relocates per piece, with the full refund of D-017 (Proposed).
 
 ## Floods and relocation (Confirmed, D-017)
 - Buildings below a new waterline are moved off, not destroyed: a **full refund** of materials.

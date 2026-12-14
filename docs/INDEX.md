@@ -13,6 +13,7 @@
 | `systems/devtools.md` | Dev tools: asset viewer, sound board, cheats, map, saves, bots | Any dev tools work |
 | `systems/survival.md` | Suit charge, food, water, health, death | Survival work |
 | `systems/building.md` | Base, power, blueprints, crafting, unlocks, repair | Building or progression work |
+| `systems/build-mode.md` | M3 steps 2–4 spec: build mode, placing, moving, snapping, cutaway, power, storage | M3 building work |
 | `systems/coop.md` | Co-op: join codes, host and guests, co-op-ready code rules | Any sim, save or co-op work |
 | `systems/exploration.md` | Map reveal, zones, salvage, deep areas, water travel | Exploration work |
 | `systems/weather-events.md` | Weather, day/night, events | Weather, time or event work |
@@ -29,4 +30,5 @@
 | `archive/log-2026-12.md` | LOG entries for PRs 0 to 13, word for word | Grep only |
 | `archive/questions-answered.md` | Answered questions, word for word | Grep only |
 | `archive/changelog-2026-12.md` | CHANGELOG entries 0.0.0 to 0.0.6, word for word | Grep only |
+| `archive/progress-asks.md` | Older asks to the owner from PROGRESS.md, word for word | Grep only |
 | `archive/` | Old material, word for word (incl. the original spec) | Grep only |

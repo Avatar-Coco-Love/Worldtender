@@ -154,3 +154,10 @@
   shapes, rebuilt only when a zone opens or closes. Dev: `revealAll` and `setZoneOpen` commands; Map tab Seen layer.
   Not taken: seen state in a byte per tile (8× the size to save); zone locks in `GameState` (every path query would
   need a new argument; saves store the open list either way, M5); one barrier mesh merged per zone (no shape reuse).
+
+## Build 22 (Claude, M2 step 6: explorer mock-ups)
+- **D-070** (Claude-led, Proposed) The three mock-ups follow D-061's three directions: A sturdy work suit, B slim
+  light suit, C diving-style suit; each about 2 m like today's explorer, merged per material (4–5 draw calls,
+  under 9,500 triangles), in a new gallery group "Explorer mock-ups" with a side-by-side view and a Front button.
+  The game keeps today's explorer until the owner answers Q-018. Not taken: three colour variants of one body
+  (too alike to choose between); putting them in the game behind a dev flag (look is the owner's call first).
