@@ -28,7 +28,11 @@
     { "id": "salt-flats", "name": "Salt Flats", "locked": true, "barrier": "rockfall",
       "polygon": [[84, 0], [128, 0], [128, 128], [80, 128], [86, 80], [78, 40]] }
   ],
-  "nodes": [],
+  "nodes": [
+    { "type": "stone", "salt": 31, "perChunk": 5, "aboveWater": 0.3, "maxSlope": 0.7 },
+    { "type": "metal", "salt": 32, "perChunk": 3, "aboveWater": 0.3, "maxSlope": 0.5 },
+    { "type": "fibre", "salt": 33, "perChunk": 5, "aboveWater": 0.2, "maxSlope": 0.4 }
+  ],
   "props": {
     "clearSpawn": 4,
     "rocks": { "perChunk": 9, "size": [0.6, 3.8], "aboveWater": 0.2, "maxSlope": 1.4 },

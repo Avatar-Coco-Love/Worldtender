@@ -1,8 +1,8 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 23
-Version: 0.2.23
-Milestone: M2 Map (0.2.x, spec in `systems/map.md`): steps 1–6 done (PRs 16–19, 21–23), Audit 20 done; explorer is mock-up A (D-071)
+PR counter: 24
+Version: 0.3.24
+Milestone: M3 Gather and build (0.3.x): step 1 done (PR 24, D-072). M2 Map done (PRs 16–23)
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/
@@ -19,10 +19,13 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 24: M3 step 1, resource nodes, auto-gather on tap, the pack, node regrowth (`ROADMAP.md`). Neutral working
-names only (Q-009). Version 0.3.24. Design 25 comes after.
+Design 25: playtest M3 step 1 with screenshots, settle Open items, write specs for M3 steps 2–4 (build mode,
+blueprints, snapping).
 
 ## Waiting on the owner
+- **Try gathering on your phone (PR 24):** tap a pale stone pile, a rusty scrap heap or a dry fibre clump near the
+  start. The explorer walks over and fills the pack (top of the screen). Do the three read at a glance, and does
+  the pace feel right (about a second a piece, 30 to fill)?
 - **Walk with the new explorer (PR 23):** your pick, A, the sturdy work suit, is now the explorer. Walk around on
   your phone at the overview and up close: does it read well, and does it feel like yours?
 - **Map reveal and the closed zone (PR 21):** walk east from the start: a long fall of boulders closes off the Salt

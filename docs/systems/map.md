@@ -17,7 +17,7 @@ D-060); map size is Confirmed (D-064); reveal and zone edges are Confirmed (D-06
 - **Source:** `src/data/maps/<id>.json`, a readable recipe, never a baked blob: `id`, `format: 1`, `size` [128, 128]
   tiles, `tile` (metres per tile, 2, D-064), `seed`, `waterLevel`, `spawn` [x, z], `height` (a list of shape steps:
   `noise`, `dunes`, `trench`, `ridge`, `rim`, `basin`, `plateau`, each with its numbers), `biome` (rules in order:
-  `slope above`, `below level`, `noise patch`), `zones` (id + polygon in tiles), `nodes` (empty until M3).
+  `slope above`, `below level`, `noise patch`), `zones` (id + polygon in tiles), `nodes` (placement rules, M3, D-072).
 - **Bake at load:** `world/map-load.ts` turns the recipe into a grid in a few ms (measure: < 30 ms for 128×128 in
   Node). The same recipe always gives the same grid (seeded, salt per shape). A later generator writes recipes too.
 - **The grid is plain data in `sim/grid.ts`** (typed arrays and pure queries), because pathing and flooding run in

@@ -1,0 +1,12 @@
+{
+  "about": "Gathering numbers (M3 step 1, D-072). Names are neutral working names until the owner names Scenario 1's materials (Q-009). sim reads `nodes`, `pack` and `reach`; render and UI read `label`, `pickPx`. Node amounts are units; times are sim seconds. Proposed; tune here.",
+  "nodes": {
+    "stone": { "label": "Stone", "amount": 4, "gatherSeconds": 1.2, "regrowSeconds": 45 },
+    "metal": { "label": "Metal scrap", "amount": 3, "gatherSeconds": 1.8, "regrowSeconds": 75 },
+    "fibre": { "label": "Fibre", "amount": 5, "gatherSeconds": 0.8, "regrowSeconds": 30 }
+  },
+  "pack": { "capacity": 30 },
+  "reach": 2.4,
+  "standOff": 1.7,
+  "pickPx": 30
+}

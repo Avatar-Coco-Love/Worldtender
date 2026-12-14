@@ -1,7 +1,8 @@
 // § map tab (dev T3, systems/map.md step 4): the grid as a flat map with layers, a tile inspector with "Look here",
 // the water-level slider (the `setWaterLevel` sim command; the 3D water and the map follow) and the chunk-border
 // flag. Tap, click or arrow keys pick a tile; Enter looks there. Step 5 (D-062, D-063): the Seen layer, "Reveal all"
-// (the T4 cheat) and opening or closing the picked tile's zone, all sim commands.
+// (the T4 cheat) and opening or closing the picked tile's zone, all sim commands. M3 step 1 (D-072): resource nodes
+// drawn as dots (dim when empty), and Fill pack, Empty pack, Regrow all.
 import { CHUNK, floodedCount, isClosed, tileOf } from '../sim/grid';
 import { seenCount } from '../sim/reveal';
 import { waterRange } from '../sim/dev';
@@ -11,6 +12,8 @@ import type { DevTab } from './panel';
 /** Picture size in canvas pixels (the grid is scaled up without smoothing, then lines drawn over it). */
 const SIZE = 384;
 const ME = 'p1';
+/** Node dot colours on the map (dev-only picks, D-072). */
+const NODE_DOT: Record<string, string> = { stone: '#d9dcd6', metal: '#d0703f', fibre: '#c9e07a' };
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -97,7 +100,10 @@ export const mapTab: DevTab = {
       send({ type: 'setZoneOpen', player: ME, zone: z, open });
       dev.note('info', `${open ? 'Opened' : 'Closed'} ${map.recipe.zones[z - 1]?.name ?? `zone ${z}`}`);
     });
-    cheats.append(revealBtn, zoneBtn);
+    const fillBtn = button('Fill pack', () => { send({ type: 'fillPack', player: ME }); dev.note('info', 'Fill pack'); });
+    const emptyBtn = button('Empty pack', () => { send({ type: 'emptyPack', player: ME }); dev.note('info', 'Empty pack'); });
+    const regrowBtn = button('Regrow all', () => { send({ type: 'regrowAll', player: ME }); dev.note('info', 'Regrow all nodes'); });
+    cheats.append(revealBtn, zoneBtn, fillBtn, emptyBtn, regrowBtn);
     root.append(layers, row, info, cheats);
     body.appendChild(root);
 
@@ -151,6 +157,12 @@ export const mapTab: DevTab = {
       for (let t = CHUNK; t < g.w; t += CHUNK) { c2.moveTo(t * sx, 0); c2.lineTo(t * sx, SIZE); }
       for (let t = CHUNK; t < g.h; t += CHUNK) { c2.moveTo(0, t * sz); c2.lineTo(SIZE, t * sz); }
       c2.stroke();
+      for (const n of state.nodes) {
+        c2.fillStyle = NODE_DOT[n.type] ?? '#fff';
+        c2.globalAlpha = n.amount > 0 ? 1 : 0.35;
+        c2.fillRect((n.x - g.x0) / g.tile * sx - 2, (n.z - g.z0) / g.tile * sz - 2, 4, 4);
+      }
+      c2.globalAlpha = 1;
       for (const p of state.players) {
         const at = tileOf(g, p.x, p.z);
         c2.fillStyle = '#ff5a3c';

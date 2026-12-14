@@ -3,6 +3,7 @@
 // (telemetry and balance stats will leave such a world out; save marks arrive with saves, M5).
 import { cornerHeightRange, type Grid } from './grid';
 import { revealAll } from './reveal';
+import type { GatherConfig, ResourceNode } from './gather';
 import type { Player } from './walk';
 
 /** How far past the lowest and highest ground the water-level slider may go (metres). */
@@ -13,12 +14,16 @@ export type DevCommand =
   /** T4 cheat: the player's whole map is seen (D-062). */
   | { type: 'revealAll'; player: string }
   /** Open or close zone number `zone` (1 = the map's first zone): what a stage will do (D-063). */
-  | { type: 'setZoneOpen'; player: string; zone: number; open: boolean };
+  | { type: 'setZoneOpen'; player: string; zone: number; open: boolean }
+  /** T4 cheats (M3 step 1): fill the player's pack (an even share of every resource), empty it, regrow every node. */
+  | { type: 'fillPack'; player: string }
+  | { type: 'emptyPack'; player: string }
+  | { type: 'regrowAll'; player: string };
 
-export const DEV_COMMANDS: readonly string[] = ['setWaterLevel', 'revealAll', 'setZoneOpen'];
+export const DEV_COMMANDS: readonly string[] = ['setWaterLevel', 'revealAll', 'setZoneOpen', 'fillPack', 'emptyPack', 'regrowAll'];
 
-/** What dev commands change: the water, the players (their seen maps) and the grid (zones). */
-export interface DevTarget { water: { level: number }; players: Player[] }
+/** What dev commands change: the water, the players (seen maps, packs), the nodes and the grid (zones). */
+export interface DevTarget { water: { level: number }; players: Player[]; nodes?: ResourceNode[] }
 
 /** The range a dev water level is held in: just below the lowest corner to just above the highest. */
 export function waterRange(g: Grid): { min: number; max: number } {
@@ -28,7 +33,7 @@ export function waterRange(g: Grid): { min: number; max: number } {
 
 /** Apply a dev command; false when it changed nothing it could (bad numbers, unknown player or zone). A level is
  * held within `waterRange`. */
-export function applyDev(t: DevTarget, g: Grid, cmd: DevCommand): boolean {
+export function applyDev(t: DevTarget, g: Grid, cmd: DevCommand, gather?: GatherConfig): boolean {
   if (cmd.type === 'setWaterLevel') {
     if (!Number.isFinite(cmd.level)) return false;
     const r = waterRange(g);
@@ -44,6 +49,22 @@ export function applyDev(t: DevTarget, g: Grid, cmd: DevCommand): boolean {
   if (cmd.type === 'setZoneOpen') {
     if (!Number.isInteger(cmd.zone) || cmd.zone < 1 || cmd.zone > 255) return false;
     g.closed[cmd.zone] = cmd.open ? 0 : 1;
+    return true;
+  }
+  if (cmd.type === 'regrowAll') {
+    if (!t.nodes?.length) return false;
+    for (const n of t.nodes) { n.amount = n.max; n.regrow = 0; }
+    return true;
+  }
+  const p = t.players.find((q) => q.id === cmd.player);
+  if (!p) return false;
+  if (cmd.type === 'emptyPack') { p.pack = {}; p.note = ''; return true; }
+  if (cmd.type === 'fillPack') {
+    const kinds = Object.keys(gather?.nodes ?? {});
+    if (!gather || !kinds.length) return false;
+    const cap = gather.pack.capacity;
+    p.pack = {};
+    kinds.forEach((k, i) => { p.pack[k] = Math.floor(cap / kinds.length) + (i < cap % kinds.length ? 1 : 0); });
     return true;
   }
   return false;

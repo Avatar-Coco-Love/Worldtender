@@ -1,5 +1,13 @@
 # Changelog (player-facing; newest first)
 
+## 0.3.24 (2026-12-14)
+- Things to gather lie around the seabed now: pale stone piles, rusty metal scrap and clumps of dry fibre (working
+  names until you name them). Tap one: the explorer walks over and gathers it, a piece at a time.
+- Your pack shows at the top of the screen: how much you carry out of 30, what it is, and a bar while gathering.
+  It says so when the pack is full or a spot is used up.
+- Used-up spots shrink, then slowly grow back.
+- Dev tools: the Map tab shows the spots as dots and has **Fill pack**, **Empty pack** and **Regrow all**.
+
 ## 0.2.23 (2026-12-14)
 - The explorer wears the sturdy work suit now (look A, your pick): a padded orange suit with grey joints, a
   rounded helmet with a wide visor, and a pack with two tanks. It turns and bobs as it walks, as before.

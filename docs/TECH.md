@@ -52,6 +52,9 @@ Built so far: `sim` (state, the map grid, players, pathing), `world` (seeded noi
   `state.devUsed`. PR 21 adds `revealAll` and `setZoneOpen`.
 - Built (PR 21): each player's seen map is a bit grid (`sim/reveal.ts`); `grid.closed` (per zone) is the one part
   of the grid that changes in play. Both join the save in M5 (`SAVE_FORMAT`).
+- Built (PR 24): `world/nodes.ts` places nodes from the recipe's `nodes` rules; `sim/gather.ts` (`gatherAt`, the
+  pack, regrowth) takes its numbers from `data/resources.json` via `World.gather`. `state.nodes` and each
+  player's `pack` join the save in M5 too (no save yet, so no `SAVE_FORMAT` change now).
 
 ## Performance (Confirmed targets)
 - 60 fps on a mid-range phone, safe fallback to 30.
