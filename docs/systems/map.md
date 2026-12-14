@@ -37,7 +37,7 @@ D-060); map size is Confirmed (D-064); reveal and zone edges are Confirmed (D-06
   and depth on known tiles; chunk count and bounds; every prop sits on the ground; draw calls ≤ 150 (renderer
   info in smoke); `npm run frametime` no worse than 0.1.14 at both qualities.
 
-## Step 2: walk (D-060)
+## Step 2: walk (D-060; built in PR 17, picks in D-066)
 - **Players are a list** (`state.players`, one entry now; co-op rule). Every move is a sim command with a player id:
   `moveTo {player, x, z}` and `walk {player, dx, dz}` (held direction; zero stops).
 - **Pathing:** A* on the tile grid, 8 neighbours, no corner cutting. Cost = distance × (1 + slope penalty); a rise
@@ -50,7 +50,7 @@ D-060); map size is Confirmed (D-064); reveal and zone edges are Confirmed (D-06
 - **Camera follow:** the focus eases to the explorer at every zoom. At overview a soft ring under the explorer keeps
   it findable (in the screenshot it is a few pixels tall).
 - **Numbers** in `src/data/movement.json` (D-064): walk 3 m/s, slope penalty starting at a 0.6 m rise per tile,
-  `maxStep` 1.4 m per tile.
+  `maxStep` 1.4 m per tile; water over 0.8 m deep blocks (D-066).
 - **Tests:** A* finds the known shortest route, avoids a wall, never cuts a blocked corner, gives up within its cap;
   the same commands give the same positions (determinism); smoke: tap the ground and the explorer arrives, WASD
   moves it, Start → walk → page hidden → shown does not jump.

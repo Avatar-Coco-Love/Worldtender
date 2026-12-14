@@ -1,26 +1,6 @@
 # Log (one entry per PR; read the tail only)
 
-PRs 0 to 13 moved word for word to `archive/log-2026-12.md`.
-
-## PR 14 / 0.1.14 (2026-12-12): Dev tools T2, asset viewer v1 and the gallery page
-- What changed: `src/render/asset-catalog.ts` (7 models in 4 categories, `assetStats`: triangles, points, draw
-  calls, size, colours; `budgetUse`), budgets and 7 light presets as JSON in `src/data/`, `contrast.ts` (WCAG).
-  `props.ts` split into reusable builders (terrain patch, rock/coral material, coral head, explorer at the origin);
-  the game scene draws the same as before. `src/dev/viewer*.ts`: turntable with spin, drag/pinch/wheel/arrow orbit,
-  game angle, zoom, wireframe, variant seed, budget bar, size, swatches, palette page; thumbnails from a short-lived
-  second renderer. New **Assets** dev tab and `tools/gallery.html` (second Vite input, `window.__wtGallery`);
-  `npm run gallery` writes `gallery-out/` for its own Artifact. Owner rule: a subagent for every PR (D-057).
-- Observed: first screenshot had the explorer backlit (sun opposite the camera); the viewer now uses the game's sun
-  direction. One coral head is 40 draw calls (budget 4): shown red, kept as known debt in the test. Shadows read
-  near-black under ACES. The viewer chunk is 17 kB and never loads with the game. Tests: `asset-viewer.test.ts`
-  (every asset builds headless, sits on y 0, centred; only coral over budget; seeds; stats on known shapes;
-  presets; contrast; gallery rewrite) and the lazy-chunk check now covers the viewer. Smoke +14 (51 total): Assets
-  tab thumbnails and budget line, gallery page controls, coral shows over budget, palette, buttons ≥ 44 px, no
-  sideways scroll. The new smoke failed on the old build (crashed at the missing Assets tab). No B-xxx bugs.
-- Claude-led picks: Assets tab last (Flags stays the default, so opening the panel draws nothing heavy); budgets
-  terrain 12k tris / 2 calls, character 10k / 8, props 4k / 4, effects 2k / 1 (points = 2 tris); preset colours;
-  amber from 80 % of budget; stage 40 vh (30 vh in the panel); thumbnails 84 px at the game angle in day light;
-  spin 0.45 rad/s; palette "low" under 3:1; seabed tile 16 m at (12, −8); gallery page path `tools/gallery.html`.
+PRs 0 to 14 moved word for word to `archive/log-2026-12.md`.
 
 ## PR 15 / 0.1.15 (2026-12-12): Design 15, M1 wrap-up and the M2 spec
 - What changed: no gameplay code. New `systems/map.md`: M2 in five steps (map format and chunks, walk, camera
@@ -60,3 +40,24 @@ PRs 0 to 13 moved word for word to `archive/log-2026-12.md`.
 - Claude-led picks: shapes in metres from the map centre, spawn and zones in tiles; biomes sand/salt/rock/silt;
   rim moved out to 92–124 m for the wider map; Catmull-Rom ground fit; 3 rock and 3 coral shapes; per chunk 9 rocks,
   6 coral, 220 pebbles (HQ); rock from normal-y 0.86 to 0.66; zone border near tile x 80.
+
+## PR 17 / 0.2.17 (2026-12-14): Build 17, M2 step 2: walk
+- What changed: `sim/path.ts` (A* on tiles, 8 neighbours, no corner cutting, slope cost, `maxStep` and deep water
+  block, capped at 4,000 tiles, nearest reachable tile when the goal is not, line-of-sight smoothing); `sim/walk.ts`
+  (`state.players`, commands `moveTo` and `walk` with a player id, movement in the tick); `sim/state.ts` `command()`;
+  numbers in `src/data/movement.json`. `render/walker-view.ts`: explorer turns smoothly, bobs, destination ring,
+  soft ring under it at the overview (both follow the ground); camera focus and the sun's shadow box follow the
+  explorer. `input/walk-input.ts`: short tap or click → raycast on the chunks → `moveTo`; WASD/arrows → `walk`
+  relative to the camera; keys let go on blur or hide. `__wt.command()`, `view.toScreen/groundPoint/explorer()`.
+- Observed: frametime (software GL, 4× throttle), overview/close, 0.2.16 → 0.2.17: low 83/50 → 83/50 ms, high
+  433/283 → 450/283 ms (noise). In the headless browser one frame takes ~300 ms at HQ, so the 0.25 s gap cap makes
+  the sim run slower than real time there; a real phone is not affected. On show after hide, the part-tick is now
+  kept (it used to reset to 0, which would pull the explorer back up to 0.3 m). Tests: `walk.test.ts` (11; 69 in
+  all), failed on the old code (no `sim/path`). Smoke +4 (58): W walks forward, tap arrives, a frozen then resumed
+  page does not jump. Screenshot at 390×844 mid-walk. No B-xxx bugs.
+- Claude-led picks: D-066; turn rate 12/s, bob 5 cm per 1.1 m stride, camera follow 5/s; destination ring 0.9 m
+  warm white with a short pulse, overview ring 1.6 m white fading out by zoom 0.5; tap = under 350 ms and 12 px;
+  sun's shadow box snaps to whole tiles; player id "p1".
+- The owner asked for a batch of 6 PRs this conversation (one-off, above the usual 3).
+- CI review fix: the smoke W check waited a fixed 700 ms and failed in CI (0.9 m walked; software WebGL runs the
+  game slower than real time). It now holds W until 1.2 m or 5 s; arrival waits up to 20 s. Rule in `TECH.md`.

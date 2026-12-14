@@ -16,6 +16,7 @@ const check = (ok, line) => { checks++; if (!ok) failures.push(line); };
 const SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-close-view.png');
 const DEV_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'devtools-panel.png');
 const GALLERY_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'asset-gallery.png');
+const WALK_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-walk.png');
 /** Draw calls allowed at the HQ overview, shadow pass included (systems/map.md step 1; it was 1,156 before PR 16). */
 const MAX_DRAW_CALLS = 150;
 
@@ -44,6 +45,7 @@ async function run(browser) {
   await wait(500);
   const tick = await page.evaluate(() => window.__wt?.state.tick ?? -1);
   check(tick > after.tick, `sim tick did not advance (${after.tick} -> ${tick})`);
+  await checkWalk(page, context);
   await checkView(page);
 
   // § offline: the service worker takes control, then a reload with the network off still opens the game.
@@ -63,6 +65,63 @@ async function run(browser) {
 
   check(errors.length === 0, `console errors: ${errors.join(' | ')}`);
   await context.close();
+}
+
+// § walk (systems/map.md step 2): a tap on the ground walks there; W walks away from the camera; a frozen then
+// resumed page (like a phone's hidden tab) does not make the explorer jump. One screenshot mid-walk.
+async function checkWalk(page, context) {
+  const me = () => page.evaluate(() => { const p = window.__wt.state.players[0]; const e = window.__wt.view.explorer();
+    return { x: p.x, z: p.z, target: p.target, ex: e.x, ez: e.z }; });
+  const fwd = await page.evaluate(() => window.__wt.view.forward());
+  const p0 = await me();
+  // Hold W until it has walked a metre or 5 s pass: a slow CI browser runs the game slower than real time.
+  await page.keyboard.down('w');
+  for (let t = 0; t < 5000; t += 100) {
+    await wait(100);
+    const p = await me();
+    if ((p.x - p0.x) * fwd.x + (p.z - p0.z) * fwd.z > 1.2) break;
+  }
+  await page.keyboard.up('w');
+  await wait(150);
+  const p1 = await me();
+  const along = (p1.x - p0.x) * fwd.x + (p1.z - p0.z) * fwd.z;
+  check(along > 1, `W did not walk away from the camera (${along.toFixed(2)} m)`);
+
+  await page.evaluate(() => window.__wt.view.setZoom(0.55, true));
+  await wait(400);
+  const goal = { x: p1.x + fwd.z * -5 + fwd.x * 3, z: p1.z + fwd.x * 5 + fwd.z * 3 }; // right and ahead
+  const at = await page.evaluate(({ x, z }) => window.__wt.view.toScreen(x, z), goal);
+  await page.touchscreen.tap(at.x, at.y);
+  await wait(100);
+  const p2 = await me();
+  check(p2.target && Math.hypot(p2.target.x - goal.x, p2.target.z - goal.z) < 3,
+    `tap did not set a destination near the tapped ground (${JSON.stringify(p2.target)})`);
+  await wait(900);
+  await page.screenshot({ path: WALK_SHOT });
+  const arrived = await page.waitForFunction(() => window.__wt.state.players[0].target === null, null, { timeout: 20000 })
+    .then(() => true, () => false);
+  const p3 = await me();
+  check(arrived && p2.target && Math.hypot(p3.x - p2.target.x, p3.z - p2.target.z) < 0.05,
+    `explorer did not arrive at the tapped spot (at ${p3.x.toFixed(1)}, ${p3.z.toFixed(1)})`);
+
+  const far = { x: p3.x - fwd.x * 20, z: p3.z - fwd.z * 20 }; // back toward the camera
+  await page.evaluate((c) => window.__wt.command({ type: 'moveTo', player: 'p1', ...c }), far);
+  await wait(300);
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Page.setWebLifecycleState', { state: 'frozen' });
+  await wait(1500);
+  await cdp.send('Page.setWebLifecycleState', { state: 'active' });
+  const steps = await page.evaluate(() => new Promise((done) => {
+    const out = []; let prev = window.__wt.view.explorer(); const end = performance.now() + 600;
+    const tick = (now) => { const e = window.__wt.view.explorer(); out.push(Math.hypot(e.x - prev.x, e.z - prev.z)); prev = e;
+      if (now < end) requestAnimationFrame(tick); else done(out); };
+    requestAnimationFrame(tick);
+  }));
+  const jump = Math.max(...steps);
+  check(jump < 1, `explorer jumped ${jump.toFixed(2)} m in one frame after the page was frozen and resumed`);
+  await page.evaluate(() => { window.__wt.command({ type: 'walk', player: 'p1', dx: 0, dz: 0 });
+    window.__wt.view.setZoom(0, true); });
+  await wait(200);
 }
 
 // § view: zoom by key, button and wheel (D-055); the close-view screenshot; the quality switch is kept (D-054).

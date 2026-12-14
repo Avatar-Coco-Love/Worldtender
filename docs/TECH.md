@@ -8,8 +8,8 @@ Tests: **Vitest** for `sim`/`world`/`data`; a Playwright smoke test (headless Ch
 sessions) for the built game.
 
 ## Modules
-Built so far: `sim` (state, the map grid), `world` (seeded noise, map recipe bake, prop scatter), `render`, `input`
-(zoom), `ui`, `pwa`; the rest arrive with their milestone.
+Built so far: `sim` (state, the map grid, players, pathing), `world` (seeded noise, map recipe bake, prop scatter),
+`render`, `input` (zoom, tap-to-move, walking keys), `ui`, `pwa`; the rest arrive with their milestone.
 
 | Module | Responsibility |
 | --- | --- |
@@ -46,6 +46,8 @@ Built so far: `sim` (state, the map grid), `world` (seeded noise, map recipe bak
 - Built (PR 16): `src/data/maps/<id>.json` → `world/map-load.ts` → `sim/grid.ts`; `groundAt` is a Catmull-Rom fit
   through the corners (D-065), shared by the mesh, props and (later) feet. Shapes use metres from the map centre;
   spawn and zones use tiles. The water height is `state.water.level`.
+- Built (PR 17): `sim/path.ts` (A*) and `sim/walk.ts` (players, `moveTo`/`walk`); sim never imports `data`, so the
+  caller passes `movement.json`'s numbers in. Bots and tests send commands with `window.__wt.command()`.
 
 ## Performance (Confirmed targets)
 - 60 fps on a mid-range phone, safe fallback to 30.
@@ -61,6 +63,8 @@ the phone before merging; same link every time.
 - `npm run smoke`: builds, serves `dist/` on port 4178, and plays the start at 390×844 in headless Chromium
   (version, Start, canvas, tick, offline reload, sandboxed iframe). Playwright is pre-installed locally; CI installs
   it for this step only (D-053). Never add it to `package.json`.
+  Smoke checks wait for a state (poll, `waitForFunction`), never a fixed time: CI's software WebGL runs the game
+  slower than real time (PR 17's W check failed in CI after 700 ms).
 - `npm run frametime`: median and p95 frame time at 390×844, CPU throttled 4× (CDP), both qualities, both zoom ends.
   Headless Chromium draws WebGL in software, so compare builds with it; it is not a phone's frame rate.
 - PWA: `public/manifest.webmanifest`; icons from `node tools/make-icons.mjs` (run by hand, output committed);

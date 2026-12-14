@@ -81,3 +81,18 @@
 - **D-031** Scenarios unlock in order. Not taken: any order; first then any.
 - **D-032** Keep playing after a scenario's ending. Not taken: world archived (view only).
 - **D-033** Future scenario ideas: frozen world, scorched forest, poisoned marsh, shattered sky.
+
+# Moved from DECISIONS.md in PR 17 (word for word)
+
+## World and story
+- **D-003** Scenario 1 gets a new name; "Tidewright" is the owner's Emergent Arcade game. Not taken: keep Tidewright.
+- **D-010** The player is a hired restorer on contract. Not taken: returning native; lone volunteer; no backstory.
+- **D-011** Story is light and found in the world. Not taken: almost none; a full story thread.
+- **D-012** Old machines of a past civilization pumped the ocean out. Not taken: natural disaster; a mystery; decide later.
+- **D-013** A small drone companion that may need repairing, plus a radio voice in some moments. Not taken: radio
+  only; no companion.
+
+## Tools
+- **D-034** (Claude-led, Proposed; owner may change) Dev tools are a lazy-loaded in-game panel with 12 tabs, plus
+  standalone gallery and sound pages that can be published as Artifacts for art review. Every dev action is a sim
+  command. Not taken: a minimal cheat menu only; a separate dev-only app outside the game build.

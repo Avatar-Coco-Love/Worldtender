@@ -19,14 +19,6 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - **D-022** Sound synthesized in code (Web Audio). Not taken: a licensed sound pack; a mix.
 - **D-026** Full PC parity (mouse and keyboard). Not taken: mouse only; phone only.
 
-## World and story
-- **D-003** Scenario 1 gets a new name; "Tidewright" is the owner's Emergent Arcade game. Not taken: keep Tidewright.
-- **D-010** The player is a hired restorer on contract. Not taken: returning native; lone volunteer; no backstory.
-- **D-011** Story is light and found in the world. Not taken: almost none; a full story thread.
-- **D-012** Old machines of a past civilization pumped the ocean out. Not taken: natural disaster; a mystery; decide later.
-- **D-013** A small drone companion that may need repairing, plus a radio voice in some moments. Not taken: radio
-  only; no companion.
-
 ## Systems
 - **D-014** The world is fully paused while the app is closed. Not taken: paused with capped catch-up; keeps running.
 - **D-015** Day/night cycle of about 10 minutes with light gameplay. Not taken: looks only; none.
@@ -43,17 +35,13 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - **D-024** Water travel: wade, boat, dive, pressure gear for the deepest zones. Not taken: swim freely; boats only.
 - **D-025** In v1: accessibility basics, telemetry + feedback, photo mode. Co-op is a far-future idea only (co-op part superseded by D-048).
 
-## Tools
-- **D-034** (Claude-led, Proposed; owner may change) Dev tools are a lazy-loaded in-game panel with 12 tabs, plus
-  standalone gallery and sound pages that can be published as Artifacts for art review. Every dev action is a sim
-  command. Not taken: a minimal cheat menu only; a separate dev-only app outside the game build.
-
 ## Archived
 - D-035 to D-041 (answered in PR 1 and the camera and base conversation) moved word for word to
   `archive/decisions-2026-12.md`.
 - D-052 and D-053 (Builds 7 and 8: test reporter, service worker and smoke) moved there word for word in PR 14.
 - D-048 to D-051 (co-op, Pip) and D-056 (asset viewer v1) moved there word for word in PR 15.
 - D-027 to D-033 (scope and scenarios) moved there word for word in PR 16.
+- D-003, D-010 to D-013 (world and story) and D-034 (dev tools) moved there word for word in PR 17.
 
 ## Answered 2026-12-12 (owner, look mock-ups)
 - **D-054** Look: **realistic and smooth** (mock-up A on the looks page). Smooth-shaded terrain with fine detail
@@ -100,3 +88,11 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   there. Not taken: bilinear heights (a crease at every tile edge); a B-spline (misses the corners); one unique
   merged rock mesh per chunk (no shape reuse); full triplanar rock grain (+20 % frame time in software GL, unseen
   at overview).
+
+## Build 17 (Claude, M2 step 2: walk)
+- **D-066** (Claude-led, Proposed) Walking details: a tile's height is the mean of its corners; a step's rise is
+  per tile of distance (a diagonal may rise √2 × as much); a diagonal needs both side tiles open from both ends;
+  water deeper than 0.8 m blocks (wading, D-024, until boats and diving); cost rises up to 3× at the steepest
+  walkable step; a held direction slides along a blocked wall; `walk` with zero also stops a tap route. Not taken:
+  water never blocks (the explorer would walk the pool's floor); corner-to-corner rise checks (twice the work,
+  same routes on this map); a stop command of its own (one more command for the same thing).

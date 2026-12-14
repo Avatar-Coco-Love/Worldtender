@@ -1,5 +1,9 @@
 // § main: boots the game. Title screen first; Start shows the scene and runs the sim.
-import { createState, step, TICK_SECONDS, type GameState } from './sim/state';
+import { command, createState, step, TICK_SECONDS, type Command, type GameState } from './sim/state';
+import type { MoveConfig } from './sim/path';
+import type { WalkWorld } from './sim/walk';
+import { attachWalkInput } from './input/walk-input';
+import movement from './data/movement.json';
 import { createScene, type SceneHandle } from './render/scene';
 import { attachZoomInput } from './input/zoom-input';
 import { showViewControls } from './ui/view-controls';
@@ -24,14 +28,25 @@ document.head.appendChild(base);
 
 const app = document.getElementById('app') ?? document.body;
 const map = loadMap('test');
-const state: GameState = createState(map.recipe.waterLevel);
-const view = createScene(app, map, () => state.water.level);
+const state: GameState = createState(map.recipe.waterLevel, map.spawn);
+const world: WalkWorld = { grid: map.grid, move: movement.walk as MoveConfig };
+const ME = 'p1'; // the local player (co-op adds more, D-048)
+let acc = 0; // time since the last tick: render blends players between ticks by acc / TICK_SECONDS
+const view = createScene(app, map, () => state.water.level, () => {
+  const p = state.players[0];
+  const t = Math.min(1, acc / TICK_SECONDS);
+  return { x: p.prevX + (p.x - p.prevX) * t, z: p.prevZ + (p.z - p.prevZ) * t, heading: p.heading, moving: p.moving, target: p.target };
+});
 view.renderer.domElement.style.visibility = 'hidden';
 
 // § debug handle: tests and dev tools read the game through this.
 declare global {
   interface Window {
-    __wt: { version: string; state: GameState; map: GameMap; renderer: WebGLRenderer; view: SceneHandle; dev: DevHandle };
+    __wt: {
+      version: string; state: GameState; map: GameMap; renderer: WebGLRenderer; view: SceneHandle; dev: DevHandle;
+      /** Send a sim command (bots and tests): e.g. { type: 'moveTo', player: 'p1', x, z }. */
+      command(cmd: Command): void;
+    };
   }
 }
 // § dev tools: log and frame times from the start; the panel itself loads only in dev mode (systems/devtools.md).
@@ -41,10 +56,15 @@ const dev = startDev({
 });
 // view.zoom.zoom / .target (0 overview … 1 close), view.quality, view.setZoom(), view.setQuality().
 // dev: open(), close(), flags, log, perf (see src/dev/boot.ts). map: the baked map (map.grid is the sim grid).
-window.__wt = { version: VERSION, state, map, renderer: view.renderer, view, dev };
+const send = (cmd: Command): void => command(state, world, cmd);
+window.__wt = { version: VERSION, state, map, renderer: view.renderer, view, dev, command: send };
 
 let shown = false;
 attachZoomInput(view.renderer.domElement, view, () => shown);
+attachWalkInput(view.renderer.domElement, view, {
+  moveTo: (x, z) => send({ type: 'moveTo', player: ME, x, z }),
+  walk: (dx, dz) => send({ type: 'walk', player: ME, dx, dz }),
+}, () => shown);
 const controls = showViewControls(app, view);
 controls.hidden = true;
 showTitle(app, VERSION, () => {
@@ -57,23 +77,23 @@ showTitle(app, VERSION, () => {
 
 // § loop: fixed-step sim, render every frame (the water moves). Long gaps (hidden tab) are capped, not replayed.
 let last = performance.now();
-let acc = 0;
 function frame(now: number): void {
   const gap = now - last;
   const dt = Math.min(0.25, gap / 1000);
   acc += dt;
   last = now;
   const t0 = performance.now();
-  while (acc >= TICK_SECONDS) { step(state); acc -= TICK_SECONDS; }
+  while (acc >= TICK_SECONDS) { step(state, world); acc -= TICK_SECONDS; }
   const t1 = performance.now();
   if (shown) view.frame(dt); // nothing to draw behind the title: saves battery
   dev.perf.record(gap, t1 - t0, performance.now() - t1, now / 1000);
   requestAnimationFrame(frame);
 }
 window.addEventListener('resize', view.resize);
-// § hidden page: frames stop while hidden; on show, restart the clock so the gap is not simulated at all.
+// § hidden page: frames stop while hidden; on show, restart the clock so the gap is not simulated at all. The
+// part-tick in `acc` is kept, so the explorer's blended position does not jump back (systems/map.md step 2).
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) { last = performance.now(); acc = 0; }
+  if (!document.hidden) last = performance.now();
 });
 requestAnimationFrame(frame);
 

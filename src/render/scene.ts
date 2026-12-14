@@ -10,6 +10,7 @@ import { PALETTE, makeDetailTextures, makeEnvironment, makeSky, type DetailTextu
 import { SHAPE_SEED, explorerModel, makeDust, makeWater } from './props';
 import { QUALITY, loadQuality, saveQuality, type Quality } from './quality';
 import { makeTerrainChunks, type TerrainChunks } from './terrain-chunks';
+import { LOOK, makeWalkerView, type WalkerPose } from './walker-view';
 
 export interface SceneHandle {
   renderer: THREE.WebGLRenderer;
@@ -24,14 +25,25 @@ export interface SceneHandle {
   resize(): void;
   /** Advance animations by `dt` seconds and draw. */
   frame(dt: number): void;
-  /** The terrain chunk meshes (one per chunk; tests and, later, the tap raycast read them). */
+  /** The terrain chunk meshes (one per chunk; the tap raycast and tests read them). */
   chunks(): THREE.Mesh[];
+  /** The ground point under a screen point (CSS pixels), or null (sky, off the map). */
+  groundPoint(clientX: number, clientY: number): { x: number; z: number } | null;
+  /** Where world (x, z) on the ground is on screen, in CSS pixels (tests tap there). */
+  toScreen(x: number, z: number): { x: number; y: number };
+  /** The camera's facing on the ground (unit x, z away from the viewer): WASD walks relative to it. */
+  forward(): { x: number; z: number };
+  /** The explorer as drawn: position and facing (tests read it). */
+  explorer(): { x: number; y: number; z: number; heading: number };
 }
 
 const SUN = { position: [-60, 38, 30] as const, intensity: 3.2, shadowHalf: 55 };
 
-/** `map`: the baked map to draw. `waterLevel`: the sim's water height (state.water.level), read every frame. */
-export function createScene(container: HTMLElement, map: GameMap, waterLevel: () => number): SceneHandle {
+/** `map`: the baked map to draw. `waterLevel`: the sim's water height (state.water.level), read every frame.
+ * `pose`: the local player, blended between ticks, read every frame (the camera follows it). */
+export function createScene(
+  container: HTMLElement, map: GameMap, waterLevel: () => number, pose: () => WalkerPose,
+): SceneHandle {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -53,12 +65,23 @@ export function createScene(container: HTMLElement, map: GameMap, waterLevel: ()
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.04;
   scene.add(sun, sun.target);
+  /** Keep the shadow box and sun centred on the focus, snapped to whole tiles so shadows do not crawl. */
+  function placeSun(): void {
+    const sx = Math.round(focus[0] / map.grid.tile) * map.grid.tile, sz = Math.round(focus[2] / map.grid.tile) * map.grid.tile;
+    sun.position.set(sx + SUN.position[0], SUN.position[1], sz + SUN.position[2]);
+    sun.target.position.set(sx, 0, sz);
+    sun.target.updateMatrixWorld();
+  }
 
   const camera = new THREE.PerspectiveCamera(20, 1, 0.1, 1000);
   const { x: ex, z: ez } = map.spawn;
   const focus: [number, number, number] = [ex, groundAt(map.grid, ex, ez) + 1, ez];
   const mapSize = map.grid.w * map.grid.tile;
   const zoom: ZoomState = { zoom: 0, target: 0 };
+  const walker = makeWalkerView(map.grid, CAMERA.azimuth + Math.PI); // back to the camera: the close view is from behind (D-055)
+  scene.add(walker.group);
+  let explorer = new THREE.Object3D();
+  placeSun();
 
   // § world: rebuilt whenever the quality changes (detail, shadows and counts all depend on it)
   let world = new THREE.Group();
@@ -93,9 +116,10 @@ export function createScene(container: HTMLElement, map: GameMap, waterLevel: ()
     // Coarse low-quality shadow maps streak where hills shadow themselves, so low terrain casts none.
     terrain = makeTerrainChunks(map, preset.vertsPerTile, builtLevel, t, preset.softShadows);
     props = makeChunkProps(map, { tex: t, rockDetail: preset.detail ? 4 : 2, pebblesPerChunk: preset.pebblesPerChunk });
-    const explorer = explorerModel();
-    explorer.position.set(ex, groundAt(map.grid, ex, ez), ez);
-    explorer.rotation.y = CAMERA.azimuth + Math.PI; // back to the camera: the close view is from behind (D-055)
+    const was = explorer;
+    explorer = explorerModel();
+    explorer.position.copy(was.position);
+    explorer.rotation.y = walker.heading();
     world.add(terrain.group, water, props.group, explorer);
     if (dust) { dust.position.set(ex, 0, ez); world.add(dust); }
     scene.add(world);
@@ -144,6 +168,15 @@ export function createScene(container: HTMLElement, map: GameMap, waterLevel: ()
     frame(dt) {
       time += dt;
       easeZoom(zoom, dt);
+      const p = pose();
+      walker.update(explorer, p, dt, zoom.zoom);
+      // § follow: the focus eases to the explorer at every zoom (systems/map.md step 2).
+      const k = 1 - Math.exp(-LOOK.cameraFollow * dt);
+      focus[0] += (p.x - focus[0]) * k;
+      focus[1] += (groundAt(map.grid, p.x, p.z) + 1 - focus[1]) * k;
+      focus[2] += (p.z - focus[2]) * k;
+      placeSun();
+      if (dust) { dust.position.x = focus[0]; dust.position.z = focus[2]; }
       placeCamera();
       const level = waterLevel();
       if (level !== builtLevel && terrain) { terrain.refresh(level); builtLevel = level; }
@@ -156,7 +189,26 @@ export function createScene(container: HTMLElement, map: GameMap, waterLevel: ()
       renderer.render(scene, camera);
     },
     chunks: () => terrain?.meshes ?? [],
+    groundPoint(clientX, clientY) {
+      const r = renderer.domElement.getBoundingClientRect();
+      ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      const hit = ray.intersectObjects(handle.chunks(), false)[0];
+      return hit ? { x: hit.point.x, z: hit.point.z } : null;
+    },
+    toScreen(x, z) {
+      const v = new THREE.Vector3(x, groundAt(map.grid, x, z), z).project(camera);
+      const r = renderer.domElement.getBoundingClientRect();
+      return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
+    },
+    forward() {
+      const a = CAMERA.azimuth;
+      return { x: -Math.sin(a), z: -Math.cos(a) };
+    },
+    explorer: () => ({ x: explorer.position.x, y: explorer.position.y, z: explorer.position.z, heading: walker.heading() }),
   };
+  const ray = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
   build(handle.quality);
   resize();
   return handle;
