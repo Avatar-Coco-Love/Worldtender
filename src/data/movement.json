@@ -1,0 +1,21 @@
+{
+  "about": "Walking numbers (systems/map.md step 2, D-060, D-064). sim reads `walk`; render reads `look`.",
+  "walk": {
+    "walkSpeed": 3,
+    "slopeFrom": 0.6,
+    "maxStep": 1.4,
+    "slopeWeight": 2,
+    "maxWade": 0.8,
+    "searchCap": 4000
+  },
+  "look": {
+    "turnRate": 12,
+    "bobHeight": 0.05,
+    "stride": 1.1,
+    "cameraFollow": 5,
+    "ringRadius": 0.9,
+    "overviewRingRadius": 1.6,
+    "tapMaxMs": 350,
+    "tapMaxPx": 12
+  }
+}

@@ -1,5 +1,11 @@
 # Changelog (player-facing; newest first)
 
+## 0.2.17 (2026-12-14)
+- You can walk. Tap or click the ground and the explorer finds a way there, around cliffs and deep water; a ring
+  marks the spot. On a keyboard, WASD or the arrow keys walk too.
+- The camera follows the explorer at every zoom, and a soft ring under them keeps them easy to find when zoomed out.
+- The explorer turns to face where they walk, with a small bob in their step.
+
 ## 0.2.16 (2026-12-13)
 - The seabed is now a real map: 256 m across, built from a readable recipe, with two areas (the Landing Basin
   and the Salt Flats) ready for walking and exploring in the next updates.
