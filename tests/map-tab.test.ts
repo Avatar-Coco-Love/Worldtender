@@ -100,7 +100,7 @@ describe('map layers and inspector', () => {
   it('inspector lists every field the spec names', () => {
     const { tx, tz } = tileOf(g, map.spawn.x, map.spawn.z);
     const keys = tileInfo(map, MOVE, W, tx, tz).map(([k]) => k);
-    expect(keys).toEqual(['Tile', 'World', 'Height', 'Biome', 'Zone', 'Flooded', 'Depth', 'Walk cost', 'Chunk']);
+    expect(keys).toEqual(['Tile', 'World', 'Height', 'Biome', 'Zone', 'Seen', 'Flooded', 'Depth', 'Walk cost', 'Chunk']);
     const flooded = tileInfo(map, MOVE, waterRange(g).max, tx, tz);
     expect(flooded.find(([k]) => k === 'Flooded')?.[1]).toBe('yes');
     expect(flooded.find(([k]) => k === 'Walk cost')?.[1]).toBe('blocked');

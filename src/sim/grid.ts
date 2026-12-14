@@ -20,12 +20,16 @@ export interface Grid {
   biome: Uint8Array;
   /** Zone per tile: 0 = none, k = the map's zone k - 1. */
   zone: Uint8Array;
+  /** Per zone number (index 0 = no zone): 1 while the zone is closed behind its barrier (D-063). The one part of the
+   * grid that changes in play: a stage (or the dev `setZoneOpen` command) opens it; saves keep it (M5). */
+  closed: Uint8Array;
 }
 
 export function createGrid(w: number, h: number, tile: number): Grid {
   return {
     w, h, tile, x0: (-w * tile) / 2, z0: (-h * tile) / 2,
     heights: new Float32Array((w + 1) * (h + 1)), biome: new Uint8Array(w * h), zone: new Uint8Array(w * h),
+    closed: new Uint8Array(256),
   };
 }
 
@@ -41,6 +45,9 @@ export function cornerHeight(g: Grid, cx: number, cz: number): number {
 }
 
 export const inMap = (g: Grid, tx: number, tz: number): boolean => tx >= 0 && tz >= 0 && tx < g.w && tz < g.h;
+
+/** Is tile (tx, tz) inside a zone that is still closed (D-063)? Its tiles cannot be walked on. */
+export const isClosed = (g: Grid, tx: number, tz: number): boolean => g.closed[g.zone[tz * g.w + tx]] === 1;
 
 /** The tile under world (x, z), clamped to the map. */
 export function tileOf(g: Grid, x: number, z: number): { tx: number; tz: number } {

@@ -36,13 +36,19 @@ export interface MapRecipe {
   height: Shape[];
   biomes: string[];
   biome: BiomeRule[];
-  /** Zone polygons in tiles. */
-  zones: { id: string; name: string; polygon: XZ[] }[];
+  /** Zone polygons in tiles. A `locked` zone starts closed behind a natural `barrier` that a stage opens (D-063). */
+  zones: Zone[];
   /** Resource nodes (M3). */
   nodes: unknown[];
   /** Scattered props per chunk; none within `clearSpawn` metres of the spawn. */
   props: { clearSpawn: number; rocks: PropRule; coral: PropRule };
 }
+
+/** Natural barriers a closed zone can end at (D-063). Only rockfall is drawn so far (dust wall, dry waterfall: later). */
+export const BARRIERS = ['rockfall'] as const;
+export type BarrierKind = (typeof BARRIERS)[number];
+
+export interface Zone { id: string; name: string; polygon: XZ[]; locked?: boolean; barrier?: BarrierKind }
 
 export interface GameMap { recipe: MapRecipe; grid: Grid; spawn: { x: number; z: number } }
 
@@ -94,6 +100,9 @@ export function recipeProblems(r: MapRecipe): string[] {
     if (!r.biomes.includes(b.biome)) out.push(`${r.id}: biome rule ${i + 1} names unknown biome "${b.biome}"`);
   });
   if (r.zones.length > 254) out.push(`${r.id}: more than 254 zones`);
+  r.zones.forEach((z) => {
+    if (z.locked && !BARRIERS.includes(z.barrier as BarrierKind)) out.push(`${r.id}: locked zone ${z.id} needs a barrier (${BARRIERS.join(', ')})`);
+  });
   const [sx, sz] = r.spawn;
   if (!(sx >= 0 && sz >= 0 && sx < r.size[0] && sz < r.size[1])) out.push(`${r.id}: spawn is off the map`);
   return out;
@@ -132,5 +141,8 @@ export function bakeMap(r: MapRecipe): GameMap {
     const zone = r.zones.findIndex((zn) => inPolygon(tx + 0.5, tz + 0.5, zn.polygon));
     g.zone[i] = zone + 1;
   }
+  r.zones.forEach((z, k) => { g.closed[k + 1] = z.locked ? 1 : 0; });
+  const st = Math.floor(r.spawn[1]) * g.w + Math.floor(r.spawn[0]);
+  if (g.closed[g.zone[st]]) throw new Error(`${r.id}: spawn is in a locked zone`);
   return { recipe: r, grid: g, spawn: { x: g.x0 + r.spawn[0] * g.tile, z: g.z0 + r.spawn[1] * g.tile } };
 }

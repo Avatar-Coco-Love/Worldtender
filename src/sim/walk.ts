@@ -3,6 +3,7 @@
 // render interpolates between `prev` and the current position.
 import { canStep, findPath, type MoveConfig } from './path';
 import { tileOf, type Grid } from './grid';
+import { revealAround } from './reveal';
 
 export interface Player {
   id: string;
@@ -21,6 +22,10 @@ export interface Player {
   dir: { x: number; z: number };
   /** True if a step happened in the last tick (render bobs and turns). */
   moving: boolean;
+  /** Tiles this player has seen: one bit per tile (D-062; sim/reveal.ts). Empty until the first tick. */
+  seen: Uint8Array;
+  /** The tile index the map was last revealed around (-1: not yet). */
+  seenAt: number;
 }
 
 export type WalkCommand =
@@ -31,7 +36,8 @@ export type WalkCommand =
 export interface WalkWorld { grid: Grid; move: MoveConfig }
 
 export function makePlayer(id: string, x: number, z: number): Player {
-  return { id, x, z, prevX: x, prevZ: z, heading: 0, path: [], target: null, dir: { x: 0, z: 0 }, moving: false };
+  return { id, x, z, prevX: x, prevZ: z, heading: 0, path: [], target: null, dir: { x: 0, z: 0 }, moving: false,
+    seen: new Uint8Array(0), seenAt: -1 };
 }
 
 /** Apply one walking command. Unknown player ids are ignored (a late co-op message must not crash the sim). */
@@ -71,6 +77,9 @@ export function stepPlayers(players: Player[], world: WalkWorld, level: number, 
     const mx = p.x - sx, mz = p.z - sz;
     p.moving = Math.hypot(mx, mz) > 1e-6;
     if (p.moving) p.heading = Math.atan2(mx, mz);
+    // § reveal: the map fills in around the walker each time they reach a new tile (D-062).
+    const t = tileOf(world.grid, p.x, p.z), ti = t.tz * world.grid.w + t.tx;
+    if (ti !== p.seenAt) { revealAround(p, world.grid, p.x, p.z, world.move.revealRadius); p.seenAt = ti; }
   }
 }
 

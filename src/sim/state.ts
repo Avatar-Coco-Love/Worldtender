@@ -1,5 +1,5 @@
 // § state: pure game state and the fixed-step tick. No Three.js, no DOM (checked by tests/sim-purity.test.ts).
-import { applyDev, type DevCommand } from './dev';
+import { DEV_COMMANDS, applyDev, type DevCommand } from './dev';
 import { applyWalk, makePlayer, stepPlayers, type Player, type WalkCommand, type WalkWorld } from './walk';
 
 export const TICK_SECONDS = 0.1;
@@ -27,11 +27,11 @@ export function createState(waterLevel = 0, spawn?: { x: number; z: number }): G
 /** Every sim command: walking and dev. Each carries the player id that issued it. */
 export type Command = WalkCommand | DevCommand;
 
-const isDev = (cmd: Command): cmd is DevCommand => cmd.type === 'setWaterLevel';
+const isDev = (cmd: Command): cmd is DevCommand => DEV_COMMANDS.includes(cmd.type);
 
 /** Apply a command now (between ticks). Walking is ignored while the sim is not running; dev commands are not. */
 export function command(state: GameState, world: WalkWorld, cmd: Command): void {
-  if (isDev(cmd)) { if (applyDev(state.water, world.grid, cmd)) state.devUsed = true; return; }
+  if (isDev(cmd)) { if (applyDev(state, world.grid, cmd)) state.devUsed = true; return; }
   if (!state.running) return;
   applyWalk(state.players, world, state.water.level, cmd);
 }

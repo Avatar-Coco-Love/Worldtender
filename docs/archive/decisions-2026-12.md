@@ -119,3 +119,11 @@
   there. Not taken: bilinear heights (a crease at every tile edge); a B-spline (misses the corners); one unique
   merged rock mesh per chunk (no shape reuse); full triplanar rock grain (+20 % frame time in software GL, unseen
   at overview).
+
+## Build 17 (Claude, M2 step 2: walk)
+- **D-066** (Claude-led, Proposed) Walking details: a tile's height is the mean of its corners; a step's rise is
+  per tile of distance (a diagonal may rise √2 × as much); a diagonal needs both side tiles open from both ends;
+  water deeper than 0.8 m blocks (wading, D-024, until boats and diving); cost rises up to 3× at the steepest
+  walkable step; a held direction slides along a blocked wall; `walk` with zero also stops a tap route. Not taken:
+  water never blocks (the explorer would walk the pool's floor); corner-to-corner rise checks (twice the work,
+  same routes on this map); a stop command of its own (one more command for the same thing).

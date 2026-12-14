@@ -1,7 +1,7 @@
 // § path: A* on the tile grid (D-060). 8 neighbours, no corner cutting, cost = distance × (1 + slope penalty),
 // a rise over `maxStep` per tile blocks, deep water blocks. The search is capped so a far tap never stalls a frame;
 // when the goal cannot be reached it walks to the nearest reachable tile it found. Then line-of-sight smoothing.
-import { inMap, tileCentre, tileHeight, tileOf, type Grid } from './grid';
+import { inMap, isClosed, tileCentre, tileHeight, tileOf, type Grid } from './grid';
 
 /** Walking numbers, from `src/data/movement.json` (sim never imports data; the caller passes them in). */
 export interface MoveConfig {
@@ -17,6 +17,8 @@ export interface MoveConfig {
   maxWade: number;
   /** Most tiles one search may expand. */
   searchCap: number;
+  /** The map fills in around the walker out to this many metres (D-062). */
+  revealRadius: number;
 }
 
 export interface PathResult {
@@ -31,9 +33,9 @@ export interface PathResult {
 const SQRT2 = Math.SQRT2;
 const DIRS: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 
-/** Can the walker stand on this tile at this water level? */
+/** Can the walker stand on this tile at this water level? Not in a zone still closed behind its barrier (D-063). */
 export function standable(g: Grid, cfg: MoveConfig, level: number, tx: number, tz: number): boolean {
-  return inMap(g, tx, tz) && level - tileHeight(g, tx, tz) <= cfg.maxWade;
+  return inMap(g, tx, tz) && !isClosed(g, tx, tz) && level - tileHeight(g, tx, tz) <= cfg.maxWade;
 }
 
 /** Rise in metres per tile between two neighbouring tiles (for a diagonal, per tile of distance). */
