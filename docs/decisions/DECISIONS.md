@@ -73,13 +73,7 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - **D-064** (Q-017) Map 256 m (128 tiles of 2 m), walk 3 m/s. Not taken: 384 m; 512 m.
 
 ## Build 19 (Claude, M2 step 4: dev tools T3, the Map tab)
-- **D-068** (Claude-led, Proposed) Dev commands (`setWaterLevel`, `sim/dev.ts`) work on the title screen too, hold
-  the level within the ground range ± 2 m, and set `state.devUsed`. The Map tab paints one pixel per tile on a 2D
-  canvas (no second renderer); a tile's walk cost is the mean cost factor of its open straight steps; flooded
-  tiles are tinted blue on every layer but Depth. "Look here" holds the camera on a tile until the explorer walks.
-  Chunk borders are one line set (one draw call, only while the flag is on). Not taken: dev commands only while
-  playing (the panel opens on the title too); walk cost from a full A* flood (slow, and the step cost already
-  says how hard a tile is); a 3D mini-map render (a second renderer on a phone).
+- D-068 moved word for word to `archive/decisions-2026-12.md`.
 
 ## Build 21 (Claude, M2 step 5: reveal and zones)
 - **D-069** (Claude-led, Proposed) The seen map is a bit grid per player (`sim/reveal.ts`), filled in a 24 m radius
@@ -96,3 +90,8 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   under 9,500 triangles), in a new gallery group "Explorer mock-ups" with a side-by-side view and a Front button.
   The game keeps today's explorer until the owner answers Q-018. Not taken: three colour variants of one body
   (too alike to choose between); putting them in the game behind a dev flag (look is the owner's call first).
+
+## Owner answer to Q-018 (2026-12-14)
+- **D-071** (Q-018) The explorer is mock-up **A, the sturdy work suit** (recommended). Closes D-061's pick and
+  D-070's wait: `explorerModel` builds A in the game; B and C stay in the gallery as history. Not taken: B, slim
+  light suit; C, diving-style suit; a mix of parts.

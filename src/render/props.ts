@@ -1,9 +1,10 @@
 // § props: the seabed's models. The last pool's water; rock, pebble and dead-coral shapes (placed per chunk in
-// chunk-props.ts); drifting dust; the explorer (stand-in until the player model, M3).
+// chunk-props.ts); drifting dust; the explorer (mock-up A, D-071).
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { fbm, makeRng } from '../world/noise';
 import { PALETTE, fadeDetail, makeDotTexture, type DetailTextures } from './materials';
+import { explorerMockupA } from './explorer-mockups';
 
 /** Seed for the shapes' own noise (rock lumps, dust); placement uses the map's seed (world/scatter.ts). */
 export const SHAPE_SEED = 7;
@@ -111,23 +112,10 @@ export function makeDust(count: number, span = 80, height = 12, dot?: THREE.Text
     opacity: 0.5, depthWrite: false }));
 }
 
-// § explorer: suit, legs, helmet with visor, backpack. `explorerModel` stands at the origin facing +z.
+// § explorer: mock-up A, the sturdy work suit (Q-018 → D-071). One mesh per material (5 draw calls); the walker
+// view turns and bobs the whole group, as it did the stand-in. `explorerModel` stands at the origin facing +z.
 export function explorerModel(): THREE.Group {
-  const g = new THREE.Group();
-  const std = (color: number, roughness: number, metalness = 0): THREE.MeshStandardMaterial =>
-    new THREE.MeshStandardMaterial({ color, roughness, metalness });
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.75, 6, 20), std(PALETTE.suit, 0.7));
-  body.position.y = 0.95;
-  const legs = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.4, 4, 20), std(PALETTE.dark, 0.8));
-  legs.position.y = 0.45;
-  const helm = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 20), std(0xeeeeee, 0.4));
-  helm.position.y = 1.68;
-  const visor = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 20, -0.9, 1.8, 0.9, 1.1), std(0x10263a, 0.08, 0.6));
-  visor.position.set(0, 1.7, 0.08);
-  visor.rotation.y = Math.PI / 2;
-  const pack = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.7, 0.3), std(PALETTE.metal, 0.4, 0.4));
-  pack.position.set(0, 1.05, -0.36);
-  g.add(body, legs, helm, visor, pack);
-  g.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; });
+  const g = explorerMockupA();
+  g.name = 'explorer';
   return g;
 }

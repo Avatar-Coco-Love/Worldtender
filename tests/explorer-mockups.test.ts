@@ -1,5 +1,5 @@
 // § explorer mock-ups (D-061): three candidates in the asset gallery, each within the character budget, about as
-// tall as today's explorer, clearly different in shape, labelled neutrally; the game still walks today's explorer.
+// tall as the explorer, clearly different in shape, labelled neutrally; the game walks A (Q-018, D-071).
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { ASSETS, BUDGETS, DEFAULT_SEED, assetStats, budgetUse } from '../src/render/asset-catalog';
@@ -49,9 +49,12 @@ describe('explorer mock-ups', () => {
     expect(s.triangles).toBe(IDS.reduce((n, id) => n + assetStats(build(id)).triangles, 0));
   });
 
-  it('the game still walks today\'s explorer until the owner picks', () => {
-    const scene = readFileSync('src/render/scene.ts', 'utf8');
-    expect(scene).toMatch(/explorer = explorerModel\(\)/);
-    expect(scene).not.toMatch(/explorer-mockups/);
+  it('the game walks mock-up A, the owner\'s pick (Q-018, D-071), within the character budget', () => {
+    const game = assetStats(explorerModel()), a = assetStats(build('explorer-a'));
+    expect(game.triangles).toBe(a.triangles);
+    expect(game.drawCalls).toBe(a.drawCalls);
+    expect(game.colors).toEqual(a.colors);
+    expect(budgetUse(game, BUDGETS.character)).toBeLessThanOrEqual(1);
+    expect(readFileSync('src/render/scene.ts', 'utf8')).toMatch(/explorer = explorerModel\(\)/);
   });
 });

@@ -136,3 +136,12 @@
   Twist turns the ground with the fingers; right-drag grabs the ground (drag right turns it anticlockwise); drag up
   flattens. Not taken: easing spin toward a target (lags under the fingers); Reset also zooming out (zoom has
   its own buttons); switching gesture mid-touch (the jitter D-038 rules out).
+
+## Build 19 (Claude, M2 step 4: dev tools T3, the Map tab)
+- **D-068** (Claude-led, Proposed) Dev commands (`setWaterLevel`, `sim/dev.ts`) work on the title screen too, hold
+  the level within the ground range ± 2 m, and set `state.devUsed`. The Map tab paints one pixel per tile on a 2D
+  canvas (no second renderer); a tile's walk cost is the mean cost factor of its open straight steps; flooded
+  tiles are tinted blue on every layer but Depth. "Look here" holds the camera on a tile until the explorer walks.
+  Chunk borders are one line set (one draw call, only while the flag is on). Not taken: dev commands only while
+  playing (the panel opens on the title too); walk cost from a full A* flood (slow, and the step cost already
+  says how hard a tile is); a 3D mini-map render (a second renderer on a phone).

@@ -1,8 +1,8 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 22
-Version: 0.2.22
-Milestone: M2 Map (0.2.x, spec in `systems/map.md`): steps 1–5 done (PRs 16–19, 21), Audit 20 done; step 6 mock-ups built (PR 22), pick waits on Q-018
+PR counter: 23
+Version: 0.2.23
+Milestone: M2 Map (0.2.x, spec in `systems/map.md`): steps 1–6 done (PRs 16–19, 21–23), Audit 20 done; explorer is mock-up A (D-071)
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/
@@ -19,12 +19,12 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 23: M3 step 1, resource nodes, auto-gather on tap, the pack, node regrowth (`ROADMAP.md`). Neutral working
-names only (names wait on Q-009). Version 0.3.23. Design 25 comes after.
+Build 24: M3 step 1, resource nodes, auto-gather on tap, the pack, node regrowth (`ROADMAP.md`). Neutral working
+names only (Q-009). Version 0.3.24. Design 25 comes after.
 
 ## Waiting on the owner
-- **Explorer look (Q-018, PR 22):** Dev tools → Assets → Explorer mock-ups → "A, B, C side by side". Pick A, B,
-  C or a mix; the pick goes into the game next.
+- **Walk with the new explorer (PR 23):** your pick, A, the sturdy work suit, is now the explorer. Walk around on
+  your phone at the overview and up close: does it read well, and does it feel like yours?
 - **Map reveal and the closed zone (PR 21):** walk east from the start: a long fall of boulders closes off the Salt
   Flats. Dev tools → Map → Seen shows what you have walked. Does a rockfall read as "not yet"?
 - **Map tab on your phone (PR 19, fixed in PR 20):** Dev tools → Map. Tap a spot, try "Look here", slide the water.

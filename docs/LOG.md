@@ -1,23 +1,6 @@
 # Log (one entry per PR; read the tail only)
 
-PRs 0 to 18 moved word for word to `archive/log-2026-12.md`.
-
-## PR 19 / 0.2.19 (2026-12-14): Build 19, M2 step 4: dev tools T3, the Map tab
-- What changed: new sim dev command `setWaterLevel` (`sim/dev.ts`; works on the title too, sets
-  `state.devUsed`); `grid.floodedCount`, `cornerHeightRange`; `path.tileWalkCost`. Dev **Map** tab
-  (`dev/tab-map.ts`, `dev/map-draw.ts`): layers Height, Biome, Zone, Depth, Walk; tap, click or arrow keys pick a
-  tile for the inspector (tile, world, height, biome, zone, flooded, depth, walk cost, chunk); "Look here"; water
-  slider + Reset with the flooded-tile count. `chunkBorders` flag: `render/chunk-borders.ts` draws chunk outlines
-  in 3D and flashes the ones that rebuild. Dev tabs get `ctx.game` (state, map, move, send).
-- Observed: screenshot at 390×844 with the water raised to −2.5 m over an inspected tile (703 tiles flooded, from
-  333); the 3D water, borders and map follow. Frametime (software GL, 4× throttle), overview/close, 0.2.18 → 0.2.19:
-  low 67/67 → 67/50 ms, high 483/283 → 433/300 ms (noise; borders are off by default). Tests: `map-tab.test.ts`
-  (10; 87 in all), failed on the old code (no `setWaterLevel`).
-  Smoke +15 (85): the tab draws, a tap inspects, Look here moves the camera, ArrowRight moves the pick, the slider
-  raises the water and rebuilds and flashes chunks, Reset, borders on/off, controls ≥ 44 px. No B-xxx bugs.
-- Claude-led picks: D-068; map colours (dev only); 384 px canvas shown at 220 px, chunk lines amber, explorer a
-  red dot, pick a white square; borders amber, flash white for 0.8 s, 0.25 m over the ground. PR 15's log entry
-  and D-065 moved word for word to the archive (caps).
+PRs 0 to 19 moved word for word to `archive/log-2026-12.md`.
 
 ## PR 20 / 0.2.20 (2026-12-14): Audit 20, M2 so far (PRs 16–19)
 - Sweeps done in this one agent with grep and line ranges (no subagent tool here): bugs, performance, mobile/touch,
@@ -69,3 +52,20 @@ PRs 0 to 18 moved word for word to `archive/log-2026-12.md`.
   the spin. No B-xxx bugs.
 - Claude-led picks: D-070; colours, proportions and parts of each mock-up (owner may change any); Front view 0.38 rad
   off straight on, 0.16 rad up; lineup 1.15 m apart; D-067 and CHANGELOG 0.0.x moved word for word to the archive (caps).
+
+## PR 23 / 0.2.23 (2026-12-14): Build 23, owner answers from the inbox: explorer A goes into the game
+- What changed: inbox notes (explorer pick; breath and rockets) brought in from their side branches, acted on, and
+  deleted. Q-018 answered: A, the sturdy work suit (D-071); Q-018 moved word for word to the answered archive.
+  `explorerModel` (`render/props.ts`) now builds mock-up A; the old stand-in is gone from the code (git history).
+  B and C stay in the gallery; its group is now "Explorer mock-ups (A picked, D-071)". The breath and rocket ideas
+  were already filed (`IDEAS.md` §15, `s1-drained-ocean.md`, `future.md`) and `package-lock.json` already matched
+  VERSION (checked by `version.test.ts`): nothing to redo.
+- Observed: 390×844 shot (scale 1) of A walking close up, then standing. The explorer went from 2,452 to 9,284
+  triangles (budget 10,000), 5 draw calls either way (budget 8). Frametime (software GL, 4× throttle), overview/
+  close, origin/main → 0.2.23 in the same session: low 117/83 → 133/83 ms, high 650/417 → 750/417 ms (7 frames at
+  high overview: noise; this machine ran slower today than in PR 21). Tests: `explorer-mockups.test.ts` new case
+  "the game walks mock-up A" (failed on the old code: 2,452 triangles != 9,284); 105 in all. Smoke 103, unchanged
+  (the walk, freeze/resume and gallery checks pass with A). No B-xxx bugs.
+- Claude-led picks: A goes in as built (merged per material): today's walk only turns and bobs the whole body, so
+  no separate limbs are needed yet; limbs get split when a walk cycle is designed. Old stand-in removed rather than
+  kept in the gallery. PR 19's log entry and D-068 moved word for word to the archive (caps).
