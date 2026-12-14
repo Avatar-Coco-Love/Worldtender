@@ -49,15 +49,16 @@ declare global {
     };
   }
 }
+const send = (cmd: Command): void => command(state, world, cmd);
 // § dev tools: log and frame times from the start; the panel itself loads only in dev mode (systems/devtools.md).
 const dev = startDev({
+  game: { state, map, move: world.move, send },
   version: VERSION, parent: app, view,
   snapshot: () => `tick ${state.tick} · ${state.running ? 'playing' : 'title'} · zoom ${view.zoom.zoom.toFixed(2)} · spin ${Math.round(view.orbit.azimuth * 57.3)}° · ${view.quality}`,
 });
 // view.zoom.zoom / .target (0 overview … 1 close), view.orbit (spin, tilt), view.quality, view.setZoom(),
 // view.spinBy(), view.tiltBy(), view.resetView(), view.setQuality().
 // dev: open(), close(), flags, log, perf (see src/dev/boot.ts). map: the baked map (map.grid is the sim grid).
-const send = (cmd: Command): void => command(state, world, cmd);
 window.__wt = { version: VERSION, state, map, renderer: view.renderer, view, dev, command: send };
 
 let shown = false;

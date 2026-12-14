@@ -42,6 +42,7 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - D-048 to D-051 (co-op, Pip) and D-056 (asset viewer v1) moved there word for word in PR 15.
 - D-027 to D-033 (scope and scenarios) moved there word for word in PR 16.
 - D-003, D-010 to D-013 (world and story) and D-034 (dev tools) moved there word for word in PR 17.
+- D-065 (Build 16: ground fit, instanced props) moved there word for word in PR 19.
 
 ## Answered 2026-12-12 (owner, look mock-ups)
 - **D-054** Look: **realistic and smooth** (mock-up A on the looks page). Smooth-shaded terrain with fine detail
@@ -69,14 +70,6 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - **D-063** (Q-016) Locked zones end at natural barriers a later stage opens. Not taken: fast suit drain; invisible edge.
 - **D-064** (Q-017) Map 256 m (128 tiles of 2 m), walk 3 m/s. Not taken: 384 m; 512 m.
 
-## Build 16 (Claude, M2 step 1: map format and terrain chunks)
-- **D-065** (Claude-led, Proposed) `groundAt` is a Catmull-Rom fit through the tile corners (smooth, exact at every
-  corner); the mesh samples it. Props are one `InstancedMesh` per chunk and shape variant (3 rock, 3 coral, 1
-  pebble); a coral head is one merged mesh. Steep faces turn to rock per pixel and the sand ripples and tint fade
-  there. Not taken: bilinear heights (a crease at every tile edge); a B-spline (misses the corners); one unique
-  merged rock mesh per chunk (no shape reuse); full triplanar rock grain (+20 % frame time in software GL, unseen
-  at overview).
-
 ## Build 17 (Claude, M2 step 2: walk)
 - **D-066** (Claude-led, Proposed) Walking details: a tile's height is the mean of its corners; a step's rise is
   per tile of distance (a diagonal may rise √2 × as much); a diagonal needs both side tiles open from both ends;
@@ -93,3 +86,12 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   Twist turns the ground with the fingers; right-drag grabs the ground (drag right turns it anticlockwise); drag up
   flattens. Not taken: easing spin toward a target (lags under the fingers); Reset also zooming out (zoom has
   its own buttons); switching gesture mid-touch (the jitter D-038 rules out).
+
+## Build 19 (Claude, M2 step 4: dev tools T3, the Map tab)
+- **D-068** (Claude-led, Proposed) Dev commands (`setWaterLevel`, `sim/dev.ts`) work on the title screen too, hold
+  the level within the ground range ± 2 m, and set `state.devUsed`. The Map tab paints one pixel per tile on a 2D
+  canvas (no second renderer); a tile's walk cost is the mean cost factor of its open straight steps; flooded
+  tiles are tinted blue on every layer but Depth. "Look here" holds the camera on a tile until the explorer walks.
+  Chunk borders are one line set (one draw call, only while the flag is on). Not taken: dev commands only while
+  playing (the panel opens on the title too); walk cost from a full A* flood (slow, and the step cost already
+  says how hard a tile is); a 3D mini-map render (a second renderer on a phone).

@@ -1,26 +1,6 @@
 # Log (one entry per PR; read the tail only)
 
-PRs 0 to 14 moved word for word to `archive/log-2026-12.md`.
-
-## PR 15 / 0.1.15 (2026-12-12): Design 15, M1 wrap-up and the M2 spec
-- What changed: no gameplay code. New `systems/map.md`: M2 in five steps (map format and chunks, walk, camera
-  spin/tilt/reset, dev tools T3, reveal and zones) with step 1–4 specs and tests; ROADMAP M2 rewritten; TECH map
-  format settled; T3 row points to the spec. D-058 to D-060. Q-014 to Q-017 queued for the owner. D-048 to D-051
-  and D-056 moved word for word to `archive/decisions-2026-12.md` (DECISIONS.md was near 8 KB). M1 marked done.
-- Observed (screenshots at 390×844, HQ, 0.1.14 build): the overview reads well, but the explorer is a few pixels
-  tall there (→ a ring under it, step 2); sand stretches down steep cliff walls in streaks (→ rock blend on steep
-  faces, step 1); the pool is very dark at overview (left to the owner's look review); 1,156 draw calls and 407k
-  triangles at HQ overview (→ instanced props, ≤ 150 calls, step 1). The close view and dev Assets tab look as
-  in PR 14. No console errors. No B-xxx bugs.
-- Settled: the map format (TECH said "decided in M2"), the grid's home (`sim`, so pathing stays pure), the M2
-  order, and when the draw-call debt is paid (step 1).
-- Claude-led picks: recipe shapes (noise, dunes, trench, ridge, rim, basin, plateau); corner heights; 32×32-tile
-  chunks with 2 (HQ) / 1 (LQ) vertices per tile side; test map with two zones; A* 8-way, no corner cutting,
-  4,000-node cap, line-of-sight smoothing; gestures lock after ~12 px or 6°; Shift + right-drag and R/F tilt;
-  reset eases in 0.4 s; T3 map drawn on a 2D canvas. Proposed numbers (Q-017): 2 m tiles, walk 3 m/s, slope cost
-  from 0.6 m rise per tile, step limit 1.4 m.
-- Owner answered Q-014 to Q-017 before merge (all recommended): D-061 to D-064. Q-014 adds M2 step 6 (three
-  explorer mock-ups). D-004 (superseded) moved to the archive to keep DECISIONS.md under the cap.
+PRs 0 to 15 moved word for word to `archive/log-2026-12.md`.
 
 ## PR 16 / 0.2.16 (2026-12-13): Build 16, M2 step 1: map format and terrain chunks
 - What changed: `src/data/maps/test.json` (recipe: today's seabed as shapes, 128×128 tiles of 2 m, 4 biomes, 2
@@ -76,3 +56,20 @@ PRs 0 to 14 moved word for word to `archive/log-2026-12.md`.
 - Claude-led picks: D-067; keys 90°/s spin, 30°/s tilt; drags 0.45°/px spin, 0.2°/px tilt; Q turns the picture
   anticlockwise, E clockwise, R steeper, F flatter; needle button 48 px, upright = default view; D-058 to D-060
   moved word for word to the decisions archive (DECISIONS.md near 8 KB).
+
+## PR 19 / 0.2.19 (2026-12-14): Build 19, M2 step 4: dev tools T3, the Map tab
+- What changed: new sim dev command `setWaterLevel` (`sim/dev.ts`; works on the title too, sets
+  `state.devUsed`); `grid.floodedCount`, `cornerHeightRange`; `path.tileWalkCost`. Dev **Map** tab
+  (`dev/tab-map.ts`, `dev/map-draw.ts`): layers Height, Biome, Zone, Depth, Walk; tap, click or arrow keys pick a
+  tile for the inspector (tile, world, height, biome, zone, flooded, depth, walk cost, chunk); "Look here"; water
+  slider + Reset with the flooded-tile count. `chunkBorders` flag: `render/chunk-borders.ts` draws chunk outlines
+  in 3D and flashes the ones that rebuild. Dev tabs get `ctx.game` (state, map, move, send).
+- Observed: screenshot at 390×844 with the water raised to −2.5 m over an inspected tile (703 tiles flooded, from
+  333); the 3D water, borders and map follow. Frametime (software GL, 4× throttle), overview/close, 0.2.18 → 0.2.19:
+  low 67/67 → 67/50 ms, high 483/283 → 433/300 ms (noise; borders are off by default). Tests: `map-tab.test.ts`
+  (10; 87 in all), failed on the old code (no `setWaterLevel`).
+  Smoke +15 (85): the tab draws, a tap inspects, Look here moves the camera, ArrowRight moves the pick, the slider
+  raises the water and rebuilds and flashes chunks, Reset, borders on/off, controls ≥ 44 px. No B-xxx bugs.
+- Claude-led picks: D-068; map colours (dev only); 384 px canvas shown at 220 px, chunk lines amber, explorer a
+  red dot, pick a white square; borders amber, flash white for 0.8 s, 0.25 m over the ground. PR 15's log entry
+  and D-065 moved word for word to the archive (caps).

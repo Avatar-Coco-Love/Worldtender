@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { launch, startServer, wait } from './browser.mjs';
 import { checkCamera } from './smoke-camera.mjs';
+import { checkMapTab } from './smoke-map.mjs';
 
 const PORT = 4178;
 const URL_ = `http://localhost:${PORT}/`;
@@ -19,6 +20,7 @@ const DEV_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'devtools-panel.png');
 const GALLERY_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'asset-gallery.png');
 const WALK_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-walk.png');
 const SPIN_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-spun-tilted.png');
+const MAP_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'devtools-map.png');
 /** Draw calls allowed at the HQ overview, shadow pass included (systems/map.md step 1; it was 1,156 before PR 16). */
 const MAX_DRAW_CALLS = 150;
 
@@ -232,6 +234,7 @@ async function runDev(browser) {
   await page.screenshot({ path: DEV_SHOT });
   await page.getByRole('tab', { name: 'Log' }).click(); // closing the Assets tab frees its renderer
   check(await page.locator('.wt-av').count() === 0, 'Assets tab left its viewer behind after switching tabs');
+  await checkMapTab(page, check, MAP_SHOT);
 
   await page.reload({ waitUntil: 'load' });
   await badge.waitFor({ timeout: 3000 }).catch(() => undefined);

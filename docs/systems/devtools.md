@@ -65,7 +65,7 @@ Every model, texture and sound is made in code, so there is no art folder to bro
 | --- | --- | --- |
 | T1 | M1 | Panel shell, opening, DEV badge, flags, log and errors, performance overlay (built, PR 12) |
 | T2 | M1–M2 | Asset viewer v1 (grid, turntable, lights, budgets, palette) and the gallery page (v1 built, PR 14) |
-| T3 | M2 | Map layers, tile inspector, water-level slider (spec: `map.md` step 4) |
+| T3 | M2 | Map layers, tile inspector, water-level slider (spec: `map.md` step 4; built, PR 19) |
 | T4 | M3 | Give, unlock, reveal, teleport; data browser with validation |
 | T5 | M4 | Meter sliders, time, speed, step; saves tab with snapshots and export |
 | T6 | M5 | Stage and water skip; save fixtures; replay recording |
@@ -84,6 +84,12 @@ stats; budgets in `src/data/asset-budgets.json`, light presets in `src/data/ligh
 draws it in the **Assets** tab and on `tools/gallery.html` (`window.__wtGallery`: `select`, `setLight`, `state`).
 `npm run gallery` writes `gallery-out/` to publish as its own Artifact. Still to come in T2 (as models arrive):
 compare two, colourblind and greyscale previews, animation scrubber, footprint, scale figure, place in world.
+
+## Built (T3, PR 19)
+`src/dev/tab-map.ts` (UI) and `map-draw.ts` (pure painting and the inspector's lines); the first dev sim command,
+`setWaterLevel` (`src/sim/dev.ts`); the `chunkBorders` flag (`src/render/chunk-borders.ts`). Tabs read the game
+through `ctx.game` and change it only with `send`. `view.lookAt`, `view.focus()`, `view.chunkInfo()`. To come:
+revealed area (M2 step 5), nodes (M3), power and beacon range (M3–M4), buildings to relocate (M3).
 
 ## Tests
 Each dev command has a sim test. The Playwright smoke test opens every tab once and fails on any console error.

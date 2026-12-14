@@ -5,6 +5,9 @@ import { createFlags, defaultStore, type Flags } from './flags';
 import { createLogStore, describe, type LogLevel, type LogStore } from './log-store';
 import { createPerfMeter, type PerfMeter } from './perf-meter';
 import type { SceneHandle } from '../render/scene';
+import type { Command, GameState } from '../sim/state';
+import type { MoveConfig } from '../sim/path';
+import type { GameMap } from '../world/map-load';
 
 export const DEV_KEY = 'wt.dev';
 export const DEV_TAPS = { need: 5, withinMs: 3000 };
@@ -15,6 +18,8 @@ export interface DevContext {
   view: SceneHandle;
   /** A one-line summary of the game state, stored with each log line. */
   snapshot(): string;
+  /** The game the tabs read and change: changes go through sim commands only (`send`). */
+  game: { state: GameState; map: GameMap; move: MoveConfig; send(cmd: Command): void };
 }
 
 export interface DevHandle {

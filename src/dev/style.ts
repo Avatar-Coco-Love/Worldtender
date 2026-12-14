@@ -45,4 +45,16 @@ export const DEV_CSS = `
 .wt-dev-perf canvas, .wt-dev canvas { display: block; margin-top: 4px; }
 .wt-dev-safe { position: fixed; z-index: 28; pointer-events: none; border: 2px dashed #e9b44c;
   top: var(--wt-safe-top); right: var(--wt-safe-right); bottom: var(--wt-safe-bottom); left: var(--wt-safe-left); }
+.wt-dev-water { display: flex; flex-direction: column; gap: 4px; }
+.wt-dev-water-text { white-space: pre-line; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; }
+.wt-dev-water input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: #e9b44c; }
+.wt-dev button[role="radio"][aria-checked="true"] { background: #e9b44c; color: #1d2b3a; border-color: #e9b44c; }
+.wt-dev-map-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+.wt-dev-map canvas { width: min(100%, 220px); aspect-ratio: 1; image-rendering: pixelated; border-radius: 6px;
+  cursor: crosshair; touch-action: manipulation; margin: 0; }
+.wt-dev-map canvas:focus-visible { outline: 3px solid #e9b44c; outline-offset: 2px; }
+.wt-dev-map-side { flex: 1; min-width: 110px; display: flex; flex-direction: column; gap: 6px; }
+.wt-dev-map .wt-dev-actions button { padding: 0 10px; }
+.wt-dev-tile { grid-template-columns: auto 1fr auto 1fr; gap: 0 8px; font-size: 12px; }
+.wt-dev-tile b { white-space: nowrap; }
 `;

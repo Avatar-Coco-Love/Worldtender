@@ -7,6 +7,7 @@ import type { GameMap } from '../world/map-load';
 import {
   CAMERA, clampZoom, createOrbit, easeOrbit, easeZoom, poseFor, spinBy, startReset, tiltBy, type OrbitState, type ZoomState,
 } from './camera-rig';
+import { makeChunkBorders } from './chunk-borders';
 import { makeChunkProps, type ChunkProps } from './chunk-props';
 import { PALETTE, makeDetailTextures, makeEnvironment, makeSky, type DetailTextures } from './materials';
 import { SHAPE_SEED, explorerModel, makeDust, makeWater } from './props';
@@ -45,6 +46,14 @@ export interface SceneHandle {
   forward(): { x: number; z: number };
   /** The explorer as drawn: position and facing (tests read it). */
   explorer(): { x: number; y: number; z: number; heading: number };
+  /** Dev: move the camera to look at (x, z) until the explorer next walks ("Look here" on the Map tab). */
+  lookAt(x: number, z: number): void;
+  /** The point the camera looks at now (x, z). */
+  focus(): { x: number; z: number };
+  /** Dev: draw chunk borders, flashing a chunk when it rebuilds (the `chunkBorders` flag). */
+  setChunkBorders(on: boolean): void;
+  /** Dev: borders shown, chunks flashing now, chunk rebuilds and border flashes since the page opened. */
+  chunkInfo(): { borders: boolean; flashing: number; rebuilds: number; flashes: number };
 }
 
 const SUN = { position: [-60, 38, 30] as const, intensity: 3.2, shadowHalf: 55 };
@@ -93,6 +102,11 @@ export function createScene(
   scene.add(walker.group);
   let explorer = new THREE.Object3D();
   placeSun();
+  const borders = makeChunkBorders(map.grid);
+  borders.lines.visible = false;
+  scene.add(borders.lines);
+  let rebuilds = 0, flashes = 0;
+  let look: { x: number; z: number } | null = null; // "Look here": followed instead of the explorer until it walks
 
   // § world: rebuilt whenever the quality changes (detail, shadows and counts all depend on it)
   let world = new THREE.Group();
@@ -185,16 +199,23 @@ export function createScene(
       easeOrbit(orbit, dt);
       const p = pose();
       walker.update(explorer, p, dt, zoom.zoom);
-      // § follow: the focus eases to the explorer at every zoom (systems/map.md step 2).
+      // § follow: the focus eases to the explorer at every zoom (systems/map.md step 2), or to a dev "Look here".
+      if (p.moving) look = null;
+      const f = look ?? p;
       const k = 1 - Math.exp(-LOOK.cameraFollow * dt);
-      focus[0] += (p.x - focus[0]) * k;
-      focus[1] += (groundAt(map.grid, p.x, p.z) + 1 - focus[1]) * k;
-      focus[2] += (p.z - focus[2]) * k;
+      focus[0] += (f.x - focus[0]) * k;
+      focus[1] += (groundAt(map.grid, f.x, f.z) + 1 - focus[1]) * k;
+      focus[2] += (f.z - focus[2]) * k;
       placeSun();
       if (dust) { dust.position.x = focus[0]; dust.position.z = focus[2]; }
       placeCamera();
       const level = waterLevel();
-      if (level !== builtLevel && terrain) { terrain.refresh(level); builtLevel = level; }
+      if (level !== builtLevel && terrain) {
+        rebuilds += terrain.refresh(level);
+        builtLevel = level;
+        if (borders.lines.visible) { borders.flash(terrain.rebuilt); flashes += terrain.rebuilt.length; }
+      }
+      borders.update(dt);
       if (water) {
         water.position.y = level + Math.sin(time * 0.6) * 0.04;
         const nm = (water.material as THREE.MeshPhysicalMaterial).normalMap;
@@ -221,6 +242,10 @@ export function createScene(
       return { x: -Math.sin(a), z: -Math.cos(a) };
     },
     explorer: () => ({ x: explorer.position.x, y: explorer.position.y, z: explorer.position.z, heading: walker.heading() }),
+    lookAt(x, z) { look = { x, z }; },
+    focus: () => ({ x: focus[0], z: focus[2] }),
+    setChunkBorders(on) { borders.lines.visible = on; },
+    chunkInfo: () => ({ borders: borders.lines.visible, flashing: borders.flashing(), rebuilds, flashes }),
   };
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();

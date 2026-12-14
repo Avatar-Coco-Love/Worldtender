@@ -1,5 +1,12 @@
 # Changelog (player-facing; newest first)
 
+## 0.2.19 (2026-12-14)
+- Dev tools have a new **Map** tab: a flat map of the seabed by height, ground type, area, water depth or how
+  hard it is to walk. Tap a spot to see everything about it, and "Look here" to send the camera there.
+- A water slider in the Map tab raises or lowers the sea to preview flooding: the water in the world rises with
+  it and the map shows how many spots are under water. Reset water puts it back.
+- A new dev switch shows the terrain's chunk borders; a chunk flashes when it is redrawn.
+
 ## 0.2.18 (2026-12-14)
 - Turn and tilt the view. On a phone, twist two fingers to spin all the way round and drag two fingers up or down
   to tilt; pinch still zooms, and each gesture sticks once it starts, so they never fight.

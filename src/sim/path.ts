@@ -62,6 +62,20 @@ export function stepCost(g: Grid, cfg: MoveConfig, ax: number, az: number, bx: n
   return dist * (1 + cfg.slopeWeight * Math.min(1, over));
 }
 
+/** Walk cost of a tile for the Map tab: the mean cost factor (1 = flat) of the straight steps out of it that are
+ * open. Infinity when the tile cannot be stood on (deep water, off the map) or no straight step leaves it. */
+export function tileWalkCost(g: Grid, cfg: MoveConfig, level: number, tx: number, tz: number): number {
+  if (!standable(g, cfg, level, tx, tz)) return Infinity;
+  let sum = 0, open = 0;
+  for (let i = 0; i < 4; i++) {
+    const [dx, dz] = DIRS[i];
+    if (!canStep(g, cfg, level, tx, tz, tx + dx, tz + dz)) continue;
+    sum += stepCost(g, cfg, tx, tz, tx + dx, tz + dz) / g.tile;
+    open++;
+  }
+  return open ? sum / open : Infinity;
+}
+
 // § heap: a binary min-heap of tile indices keyed by f.
 class Heap {
   items: number[] = [];

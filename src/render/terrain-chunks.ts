@@ -80,6 +80,8 @@ export interface TerrainChunks {
   meshes: THREE.Mesh[];
   /** Rebuild the chunks whose count of flooded tiles differs at `level`; returns how many were rebuilt. */
   refresh(level: number): number;
+  /** The chunk indices the last `refresh` rebuilt (the chunk-border flash reads them). */
+  rebuilt: number[];
   dispose(): void;
 }
 
@@ -101,20 +103,23 @@ export function makeTerrainChunks(map: GameMap, vertsPerTile: number, level: num
     meshes.push(mesh);
     group.add(mesh);
   }
-  return {
-    group, meshes,
+  const set: TerrainChunks = {
+    group, meshes, rebuilt: [],
     refresh(lv) {
       let n = 0;
+      set.rebuilt = [];
       meshes.forEach((mesh, c) => {
         const f = floodedInChunk(g, c, lv);
         if (f === flooded[c]) return;
         flooded[c] = f;
         mesh.geometry.dispose();
         mesh.geometry = geometryFor(c, lv);
+        set.rebuilt.push(c);
         n++;
       });
       return n;
     },
     dispose() { meshes.forEach((m) => m.geometry.dispose()); mat.dispose(); },
   };
+  return set;
 }
