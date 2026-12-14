@@ -18,6 +18,10 @@ export const CAMERA = {
   /** Spin and tilt (D-038, map.md step 3). Tilt is the overview's angle above the ground; the close view keeps its
    * own low angle. Degrees, degrees per second (held keys) and degrees per pixel (drags). */
   orbit: { tiltMin: 30, tiltMax: 60, resetSeconds: 0.4, keySpin: 90, keyTilt: 30, dragSpin: 0.45, dragTilt: 0.2 },
+  /** Ground clearance (Audit 20, B-014): the camera stays `clear` metres above the ground along the outer part of its
+   * sight line (from `from` of the way out to the camera itself), sampled `samples` times; it rises at once and
+   * settles back down at `settle` per second. */
+  ground: { clear: 0.6, from: 0.35, samples: 8, settle: 3 },
 };
 
 const RAD = Math.PI / 180;
@@ -103,6 +107,21 @@ export function poseFor(
   const fogNear = Math.exp(lerp(Math.log(dFar * fog.nearFar), Math.log(fog.nearClose), z));
   const fogFar = Math.exp(lerp(Math.log(dFar * fog.farFar), Math.log(fog.farClose), z));
   return { position, lookAt: [fx, fy + lookUp, fz], fov, near: Math.max(0.1, d * 0.02), far: d + 700, fogNear, fogFar };
+}
+
+/** How many metres the camera must rise (straight up, still looking at the same point) so that it and the outer
+ * part of its sight line stay `ground.clear` above the terrain. 0 when the view is already clear. Without it the
+ * close view dips into hills behind the explorer, mostly once the view is spun (B-014). */
+export function groundLift(p: Pose, ground: (x: number, z: number) => number): number {
+  const { clear, from, samples } = CAMERA.ground;
+  const [cx, cy, cz] = p.position, [lx, ly, lz] = p.lookAt;
+  let need = 0;
+  for (let i = 0; i < samples; i++) {
+    const t = from + ((1 - from) * i) / (samples - 1); // fraction of the way from the look point to the camera
+    const short = ground(lx + (cx - lx) * t, lz + (cz - lz) * t) + clear - (ly + (cy - ly) * t);
+    if (short > 0) need = Math.max(need, short / t); // lifting the camera by L lifts the line here by L × t
+  }
+  return need;
 }
 
 /** How far the top edge of the picture is above the horizon, in degrees (> 0: sky and horizon are in view). */

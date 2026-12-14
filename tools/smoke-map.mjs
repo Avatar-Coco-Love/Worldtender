@@ -61,9 +61,36 @@ export async function checkMapTab(page, check, shot) {
   await page.evaluate(() => { const b = document.querySelector('.wt-dev-body'); b.scrollTop = b.scrollHeight; });
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await page.screenshot({ path: shot });
+  const cut = await page.evaluate(layoutProblems);
+  check(cut.length === 0, `Map tab at 390×844, scrolled down: ${cut.join('; ')}`);
+  // A tiny phone (320×568) and a phone on its side: tabs keep their size, the layer row stays whole (B-015).
+  const size = page.viewportSize();
+  for (const [width, height] of [[320, 568], [568, 320]]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => { const b = document.querySelector('.wt-dev-body'); b.scrollTop = b.scrollHeight; });
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const bad = await page.evaluate(layoutProblems);
+    check(bad.length === 0, `Map tab at ${width}×${height}: ${bad.join('; ')}`);
+  }
+  await page.setViewportSize(size);
 
   await page.getByRole('button', { name: 'Reset water' }).click();
   check(await until(() => window.__wt.state.water.level === window.__wt.map.recipe.waterLevel), 'Reset water did not restore the map level');
   await page.getByRole('switch', { name: 'Chunk borders' }).click();
   check(await until(() => !window.__wt.view.chunkInfo().borders), 'Chunk borders switch did not hide the borders');
+}
+
+/** Runs in the page: what is cut or squashed in the open dev panel (one short line each). */
+function layoutProblems() {
+  const out = [];
+  const tabs = [...document.querySelectorAll('.wt-dev-tabs button')];
+  const squashed = tabs.filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent);
+  if (squashed.length) out.push(`tab labels overflow their buttons (${squashed.join(', ')})`);
+  const r = tabs.map((b) => b.getBoundingClientRect());
+  if (r.some((a, i) => i > 0 && a.left < r[i - 1].right - 0.5)) out.push('tab buttons overlap');
+  const body = document.querySelector('.wt-dev-body').getBoundingClientRect();
+  const row = document.querySelector('.wt-dev-map .wt-dev-actions')?.getBoundingClientRect();
+  if (row && row.top < body.top - 0.5) out.push(`the layer row is cut ${Math.round(body.top - row.top)} px at its top`);
+  if (body.height < 120) out.push(`the panel body is only ${Math.round(body.height)} px tall`);
+  return out;
 }

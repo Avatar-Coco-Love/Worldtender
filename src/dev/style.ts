@@ -15,15 +15,20 @@ export const DEV_CSS = `
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); left: 0; right: 0; bottom: 0; height: 58vh;
   border-radius: 16px 16px 0 0; border-top: 1px solid rgba(255,255,255,.2);
   padding: 8px max(10px, var(--wt-safe-right)) max(10px, var(--wt-safe-bottom)) max(10px, var(--wt-safe-left)); }
-@media (min-width: 760px) {
-  .wt-dev { left: auto; top: 0; width: 380px; height: auto; border-radius: 0; border-top: 0;
+/* Wide screens, and phones on their side (a bottom sheet there would leave the body a few px tall): dock right. */
+@media (min-width: 760px), (max-height: 500px) and (min-width: 500px) {
+  .wt-dev { left: auto; top: 0; width: min(380px, 62vw); height: auto; border-radius: 0; border-top: 0;
     border-left: 1px solid rgba(255,255,255,.2); padding-top: max(10px, var(--wt-safe-top)); }
 }
 .wt-dev[hidden], .wt-dev-perf[hidden], .wt-dev-safe[hidden] { display: none; }
 .wt-dev-head { display: flex; align-items: center; gap: 8px; }
 .wt-dev-head h2 { flex: 1; margin: 0; font-size: 16px; }
 .wt-dev-head small { opacity: .7; font-weight: 400; }
-.wt-dev-tabs { display: flex; gap: 6px; margin: 8px 0; overflow-x: auto; }
+/* Tabs keep their size and the row scrolls sideways (they squashed into each other at 320 px, B-015); the padding
+   leaves room for the focus ring, which the scrolling row would otherwise cut off. */
+.wt-dev-head, .wt-dev-tabs { flex: none; }
+.wt-dev-tabs { display: flex; gap: 6px; margin: 3px 0; padding: 5px; overflow-x: auto; scrollbar-width: none; }
+.wt-dev-tabs button { flex: none; }
 .wt-dev-tabs button[aria-selected="true"] { background: #e9b44c; color: #1d2b3a; border-color: #e9b44c; }
 .wt-dev-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 2px; }
 .wt-dev-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
@@ -55,6 +60,9 @@ export const DEV_CSS = `
 .wt-dev-map canvas:focus-visible { outline: 3px solid #e9b44c; outline-offset: 2px; }
 .wt-dev-map-side { flex: 1; min-width: 110px; display: flex; flex-direction: column; gap: 6px; }
 .wt-dev-map .wt-dev-actions button { padding: 0 10px; }
+/* The layer row stays whole at the top while the tab scrolls (it slid under the tab row, cut in half, B-015). */
+.wt-dev-map > .wt-dev-actions { position: sticky; top: 0; z-index: 1; margin: 0 0 8px; padding: 4px 0 6px;
+  background: rgb(13,22,31); }
 .wt-dev-tile { grid-template-columns: auto 1fr auto 1fr; gap: 0 8px; font-size: 12px; }
 .wt-dev-tile b { white-space: nowrap; }
 `;

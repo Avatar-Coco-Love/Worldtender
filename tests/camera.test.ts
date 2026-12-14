@@ -2,9 +2,13 @@
 // tracks, the tilt clamp, the reset ease and the spin direction, headless.
 import { describe, expect, it } from 'vitest';
 import {
-  CAMERA, clampTilt, createOrbit, easeOrbit, poseFor, spinBy, startReset, tiltBy, wrapAngle, type Pose,
+  CAMERA, clampTilt, createOrbit, easeOrbit, groundLift, poseFor, spinBy, startReset, tiltBy, wrapAngle, type Pose,
 } from '../src/render/camera-rig';
 import { GestureTracker, classify, type Two } from '../src/input/camera-gesture';
+import { loadMap } from '../src/world/maps';
+import { groundAt } from '../src/sim/grid';
+import { standable } from '../src/sim/path';
+import movement from '../src/data/movement.json';
 
 const RAD = Math.PI / 180;
 const PHONE = 390 / 844;
@@ -130,5 +134,35 @@ describe('spin, tilt and reset', () => {
     startReset(o);
     spinBy(o, RAD); // a new spin cancels a running reset
     expect(o.reset).toBeNull();
+  });
+});
+
+// § ground clearance (Audit 20, B-014): spun to any side and zoomed in, the camera never sits in a hill. Before the
+// fix 18 % of these poses had the camera within 0.3 m of or under the ground (worst 19 m under).
+describe('camera ground clearance', () => {
+  const m = loadMap('test'), g = m.grid;
+  const ground = (x: number, z: number): number => groundAt(g, x, z);
+  it('keeps the close view above the ground at every spin on the test map', () => {
+    let poses = 0, under = 0, unclear = 0;
+    for (let tz = 4; tz < g.h - 4; tz += 6) for (let tx = 4; tx < g.w - 4; tx += 6) {
+      if (!standable(g, movement.walk, m.recipe.waterLevel, tx, tz)) continue;
+      const x = g.x0 + (tx + 0.5) * g.tile, z = g.z0 + (tz + 0.5) * g.tile;
+      for (let a = 0; a < 12; a++) for (const zoom of [1, 0.85, 0.7]) {
+        const p = poseFor(zoom, PHONE, [x, ground(x, z) + 1, z], { azimuth: (a / 12) * 2 * Math.PI, tilt: CAMERA.far.elevation });
+        poses++;
+        if (p.position[1] < ground(p.position[0], p.position[2]) + 0.3) unclear++;
+        const y = p.position[1] + groundLift(p, ground);
+        if (y < ground(p.position[0], p.position[2]) + CAMERA.ground.clear - 1e-6) under++;
+      }
+    }
+    expect(poses).toBeGreaterThan(1000);
+    expect(unclear).toBeGreaterThan(0); // the map does have hills that catch an unlifted camera
+    expect(under).toBe(0);
+  });
+  it('does not lift the overview or a view over flat ground', () => {
+    const flat = (): number => 0;
+    expect(groundLift(poseFor(1, PHONE, [0, 1, 0]), flat)).toBe(0);
+    const x = m.spawn.x, z = m.spawn.z;
+    expect(groundLift(poseFor(0, PHONE, [x, ground(x, z) + 1, z]), ground)).toBe(0);
   });
 });

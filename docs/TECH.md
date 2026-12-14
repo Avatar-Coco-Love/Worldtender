@@ -9,7 +9,7 @@ sessions) for the built game.
 
 ## Modules
 Built so far: `sim` (state, the map grid, players, pathing), `world` (seeded noise, map recipe bake, prop scatter),
-`render`, `input` (zoom, tap-to-move, walking keys), `ui`, `pwa`; the rest arrive with their milestone.
+`render`, `input` (camera zoom/spin/tilt, tap-to-move, walking keys), `ui`, `pwa`; the rest arrive with their milestone.
 
 | Module | Responsibility |
 | --- | --- |

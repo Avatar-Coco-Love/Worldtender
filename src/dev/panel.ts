@@ -68,6 +68,10 @@ export function mountDev(ctx: DevContext, dev: DevHandle): DevUi {
     cleanup?.();
     current = tab;
     TABS.forEach((t, i) => tabButtons[i].setAttribute('aria-selected', String(t === tab)));
+    // Keep the chosen tab in view when the row scrolls sideways (narrow phones).
+    const b = tabButtons[TABS.indexOf(tab)], at = b.offsetLeft - tabBar.offsetLeft;
+    if (at < tabBar.scrollLeft) tabBar.scrollLeft = at;
+    else if (at + b.offsetWidth > tabBar.scrollLeft + tabBar.clientWidth) tabBar.scrollLeft = at + b.offsetWidth - tabBar.clientWidth;
     body.replaceChildren();
     cleanup = tab.mount(body, ctx, dev);
   }

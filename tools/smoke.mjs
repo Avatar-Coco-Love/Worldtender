@@ -38,7 +38,7 @@ async function run(browser) {
   check(await page.evaluate(() => window.__wt?.state.running === false), 'sim is running before Start');
 
   await page.getByRole('button', { name: 'Start' }).click();
-  await wait(300);
+  await page.waitForFunction(() => window.__wt?.state.running, null, { timeout: 5000 }).catch(() => undefined);
   const after = await page.evaluate(() => ({
     running: window.__wt?.state.running,
     tick: window.__wt?.state.tick ?? -1,
@@ -46,7 +46,8 @@ async function run(browser) {
   }));
   check(after.running === true, 'state.running is not true after Start');
   check(after.canvas === 'visible', `canvas visibility is ${after.canvas} after Start`);
-  await wait(500);
+  // Poll, never a fixed wait: CI's software WebGL runs the game slower than real time (Audit 20).
+  await page.waitForFunction((t) => window.__wt.state.tick > t, after.tick, { timeout: 10000 }).catch(() => undefined);
   const tick = await page.evaluate(() => window.__wt?.state.tick ?? -1);
   check(tick > after.tick, `sim tick did not advance (${after.tick} -> ${tick})`);
   await checkWalk(page, context);
@@ -141,7 +142,7 @@ async function checkView(page) {
   const chunks = await page.evaluate(() => window.__wt.view.chunks().length);
   check(chunks === 16, `${chunks} terrain chunks (want 16: 128×128 tiles in 32×32 chunks)`);
   for (let i = 0; i < 3; i++) await page.keyboard.press('+');
-  await wait(800);
+  await page.waitForFunction(() => window.__wt.view.zoom.zoom > 0.3, null, { timeout: 10000 }).catch(() => undefined);
   const v1 = await view();
   check(v1.target > 0.3 && v1.zoom > 0.3, `+ key did not zoom in (target ${v1.target}, zoom ${v1.zoom})`);
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Zoom out' }).click();

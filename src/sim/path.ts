@@ -173,7 +173,13 @@ export function findPath(g: Grid, cfg: MoveConfig, level: number, x: number, z: 
   const found = searchTiles(g, cfg, level, s.tx, s.tz, e.tx, e.tz);
   const raw = found.tiles.slice(1).map((i) => tileCentre(g, i % g.w, Math.floor(i / g.w)));
   if (found.reached) {
-    if (raw.length) raw[raw.length - 1] = { x: toX, z: toZ }; else raw.push({ x: toX, z: toZ });
+    // The goal held inside the map: tileOf clamps an outside point to an edge tile, which must not walk off it (B-016).
+    const edge = g.tile * 0.01;
+    const goal = {
+      x: Math.min(g.x0 + g.w * g.tile - edge, Math.max(g.x0 + edge, toX)),
+      z: Math.min(g.z0 + g.h * g.tile - edge, Math.max(g.z0 + edge, toZ)),
+    };
+    if (raw.length) raw[raw.length - 1] = goal; else raw.push(goal);
   }
   // § smoothing: from each kept point, jump to the farthest later point in straight sight.
   const points: { x: number; z: number }[] = [];
