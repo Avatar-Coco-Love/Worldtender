@@ -1,5 +1,13 @@
 # Changelog (player-facing; newest first)
 
+## 0.2.21 (2026-12-14)
+- The map now fills in as you walk: everything around the explorer counts as seen. The land itself stays in view
+  everywhere; only the map waits for you.
+- The Salt Flats are closed for now behind a long fall of boulders. Taps and keys stop at its edge; a later stage
+  will open the way.
+- Dev tools: the Map tab has a **Seen** layer, a **Reveal all** button, and a button to open or close the area of
+  the picked spot.
+
 ## 0.2.20 (2026-12-14)
 - Zoomed in close, the camera no longer dips inside a hill behind the explorer when you turn the view: it rises
   over the ground and settles back down gently.

@@ -40,3 +40,19 @@ PRs 0 to 18 moved word for word to `archive/log-2026-12.md`.
 - Tests: 90 (+3); smoke 88 (+3). Claude-led picks: clearance 0.6 m, sight line sampled 8 times from 35 % out,
   settle 3/s; landscape dock below 500 px tall and from 500 px wide at min(380 px, 62 vw).
 - PRs 16–18 log entries moved word for word to the archive.
+
+## PR 21 / 0.2.21 (2026-12-14): Build 21, M2 step 5: map reveal and zone boundaries
+- What changed: `sim/reveal.ts`: a seen bit grid per player, filled within `revealRadius` (24 m, `movement.json`)
+  each time the explorer reaches a new tile (D-062). Recipe zones take `locked` + `barrier`; `grid.closed` makes a
+  closed zone's tiles unstandable, so A* and held keys stop at its edge (D-063). The test map's Salt Flats starts
+  closed behind a rockfall (`world/barrier.ts` places, `render/barrier-view.ts` draws, per chunk and shape).
+  Dev commands `revealAll`, `setZoneOpen`; Map tab: Seen layer, Reveal all, Open/Close zone, inspector Seen + "(closed)".
+- Observed: the rockfall shows from the spawn at the overview (screenshot at 390×844 of the edge, part-way zoomed).
+  Frametime (software GL, 4× throttle), overview/close, origin/main → 0.2.21 in the same session: low 67/50 →
+  83/50–67 ms, high 450/283 → 483/283 ms (one barrier mesh for the whole edge was 100/67 low: split per chunk so
+  far parts are culled). Tests: `reveal.test.ts` (10; 100 in all), 8 failed on the old code. Smoke +13 (101):
+  revealed tiles after walking, a tap in the closed zone routes to its edge, the barrier goes and comes back, Seen
+  layer lights up after Reveal all, Open/Close zone from the inspector. No B-xxx bugs.
+- Claude-led picks: D-069; reveal radius 24 m (Proposed, tune freely); rockfall look (3 boulders a tile, 1.5–3.1 m,
+  tipped, the last stacked; HQ shape detail 3, LQ 1); unseen tiles #14181e and closed zones darkened 60 % on the
+  map (dev only); smoke picks tile 110, 60 inside the Salt Flats. D-066 moved word for word to the archive (cap).

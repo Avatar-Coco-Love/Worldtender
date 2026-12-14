@@ -78,6 +78,39 @@ export async function checkMapTab(page, check, shot) {
   check(await until(() => window.__wt.state.water.level === window.__wt.map.recipe.waterLevel), 'Reset water did not restore the map level');
   await page.getByRole('switch', { name: 'Chunk borders' }).click();
   check(await until(() => !window.__wt.view.chunkInfo().borders), 'Chunk borders switch did not hide the borders');
+  await checkSeenAndZones(page, check, until);
+}
+
+// § step 5 (D-062, D-063): the Seen layer, "Reveal all" (the T4 cheat) and the zone switch for the picked tile.
+async function checkSeenAndZones(page, check, until) {
+  const canvas = page.locator('.wt-dev-map canvas');
+  await page.getByRole('radio', { name: 'Seen' }).click();
+  const dark = () => canvas.evaluate((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 75) n++; return n / (d.length / 4); });
+  const before = await dark();
+  check(before > 0.3, `Seen layer: only ${(before * 100).toFixed(0)} % of the map is dark before Reveal all`);
+  await page.getByRole('button', { name: 'Reveal all' }).click();
+  check(await until(() => { const s = window.__wt.state.players[0].seen, g = window.__wt.map.grid; let n = 0;
+    for (let v of s) while (v) { v &= v - 1; n++; } return n === g.w * g.h; }), 'Reveal all did not reveal every tile');
+  check(await until(() => document.querySelector('.wt-dev-map canvas') && [...document.querySelectorAll('.wt-dev button')]
+    .find((b) => b.textContent === 'Reveal all')?.disabled), 'Reveal all stays enabled once all is seen');
+  const after = await dark();
+  check(after < before / 2, `Seen layer did not light up after Reveal all (${(before * 100).toFixed(0)} % → ${(after * 100).toFixed(0)} % dark)`);
+
+  await canvas.scrollIntoViewIfNeeded();
+  const box = await canvas.boundingBox();
+  const w = await page.evaluate(() => window.__wt.map.grid.w);
+  await canvas.click({ position: { x: (110.5 / w) * box.width, y: (60.5 / w) * box.height } });
+  const closed = await until(() => /Salt Flats \(closed\)/.test(document.querySelector('.wt-dev-tile')?.textContent ?? ''));
+  check(closed, `inspector does not show the picked tile's zone as closed ("${await page.locator('.wt-dev-tile').textContent()}")`);
+  if (!closed) return;
+  const rocks = await page.evaluate(() => window.__wt.view.barrierInfo().rocks);
+  await page.getByRole('button', { name: 'Open zone' }).click();
+  check(await until(() => window.__wt.view.barrierInfo().rocks === 0 && !/\(closed\)/.test(document.querySelector('.wt-dev-tile')?.textContent ?? '')),
+    'Open zone did not open it (barrier still drawn or inspector still says closed)');
+  await page.getByRole('button', { name: 'Close zone' }).click();
+  check(await until((r) => window.__wt.view.barrierInfo().rocks === r, rocks), 'Close zone did not bring the barrier back');
+  await page.getByRole('radio', { name: 'Height' }).click();
 }
 
 /** Runs in the page: what is cut or squashed in the open dev panel (one short line each). */

@@ -1,7 +1,9 @@
 // § map tab (dev T3, systems/map.md step 4): the grid as a flat map with layers, a tile inspector with "Look here",
 // the water-level slider (the `setWaterLevel` sim command; the 3D water and the map follow) and the chunk-border
-// flag. Tap, click or arrow keys pick a tile; Enter looks there.
-import { CHUNK, floodedCount, tileOf } from '../sim/grid';
+// flag. Tap, click or arrow keys pick a tile; Enter looks there. Step 5 (D-062, D-063): the Seen layer, "Reveal all"
+// (the T4 cheat) and opening or closing the picked tile's zone, all sim commands.
+import { CHUNK, floodedCount, isClosed, tileOf } from '../sim/grid';
+import { seenCount } from '../sim/reveal';
 import { waterRange } from '../sim/dev';
 import { LAYERS, paintLayer, tileInfo, tileRange, type Layer } from './map-draw';
 import type { DevTab } from './panel';
@@ -83,7 +85,20 @@ export const mapTab: DevTab = {
     paintBorders();
     side.append(lookBtn, borders, water);
     row.append(canvas, side);
-    root.append(layers, row, info);
+    // § reveal and zones: the T4 cheat and a zone switch for the picked tile (what a stage will do).
+    const me = () => state.players.find((p) => p.id === ME);
+    const seenOf = (): Uint8Array => me()?.seen ?? new Uint8Array(0);
+    const cheats = el('div', 'wt-dev-actions');
+    const revealBtn = button('Reveal all', () => { send({ type: 'revealAll', player: ME }); dev.note('info', 'Reveal all'); });
+    const zoneBtn = button('Open zone', () => {
+      const z = g.zone[sel.tz * g.w + sel.tx];
+      if (!z) return;
+      const open = isClosed(g, sel.tx, sel.tz);
+      send({ type: 'setZoneOpen', player: ME, zone: z, open });
+      dev.note('info', `${open ? 'Opened' : 'Closed'} ${map.recipe.zones[z - 1]?.name ?? `zone ${z}`}`);
+    });
+    cheats.append(revealBtn, zoneBtn);
+    root.append(layers, row, info, cheats);
     body.appendChild(root);
 
     const lookHere = (): void => {
@@ -111,16 +126,23 @@ export const mapTab: DevTab = {
     const tctx = tiles.getContext('2d')!, c2 = canvas.getContext('2d')!;
     const img = tctx.createImageData(g.w, g.h);
     const sx = SIZE / g.w, sz = SIZE / g.h;
-    let dirty = true, drawnLevel = NaN, shown = '', raf = 0;
+    let dirty = true, drawnLevel = NaN, shown = '', raf = 0, drawnSeen = -1, drawnClosed = '';
     const draw = (): void => {
-      const level = state.water.level;
+      const level = state.water.level, seen = seenOf(), nSeen = seenCount(seen);
+      const closedKey = Array.from(g.closed.subarray(0, map.recipe.zones.length + 1)).join('');
+      if (nSeen !== drawnSeen || closedKey !== drawnClosed) {
+        dirty = dirty || (nSeen !== drawnSeen && layer === 'seen') || closedKey !== drawnClosed;
+        drawnSeen = nSeen; drawnClosed = closedKey;
+        revealBtn.disabled = nSeen === g.w * g.h;
+        shown = '';
+      }
       if (level !== drawnLevel) {
         drawnLevel = level;
         dirty = true;
         if (document.activeElement !== slider) slider.value = String(level);
         readout.textContent = `Water ${level.toFixed(1)} m\n${floodedCount(g, level).toLocaleString('en')} tiles flooded`;
       }
-      if (dirty) { paintLayer(img.data, map, layer, level, move, range); tctx.putImageData(img, 0, 0); dirty = false; }
+      if (dirty) { paintLayer(img.data, map, layer, level, move, range, seen); tctx.putImageData(img, 0, 0); dirty = false; }
       c2.imageSmoothingEnabled = false;
       c2.drawImage(tiles, 0, 0, SIZE, SIZE);
       c2.strokeStyle = 'rgba(233,180,76,.7)';
@@ -140,7 +162,10 @@ export const mapTab: DevTab = {
       const key = `${sel.tx},${sel.tz},${level}`;
       if (key !== shown) {
         shown = key;
-        info.replaceChildren(...tileInfo(map, move, level, sel.tx, sel.tz).flatMap(([k, v]) => [el('span', '', k), el('b', '', v)]));
+        info.replaceChildren(...tileInfo(map, move, level, sel.tx, sel.tz, seen).flatMap(([k, v]) => [el('span', '', k), el('b', '', v)]));
+        const z = g.zone[sel.tz * g.w + sel.tx];
+        zoneBtn.disabled = !z;
+        zoneBtn.textContent = z && isClosed(g, sel.tx, sel.tz) ? 'Open zone' : 'Close zone';
       }
       raf = requestAnimationFrame(draw);
     };

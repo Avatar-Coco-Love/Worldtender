@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { launch, startServer, wait } from './browser.mjs';
 import { checkCamera } from './smoke-camera.mjs';
 import { checkMapTab } from './smoke-map.mjs';
+import { checkReveal } from './smoke-reveal.mjs';
 
 const PORT = 4178;
 const URL_ = `http://localhost:${PORT}/`;
@@ -21,6 +22,7 @@ const GALLERY_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'asset-gallery.png')
 const WALK_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-walk.png');
 const SPIN_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-spun-tilted.png');
 const MAP_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'devtools-map.png');
+const EDGE_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-zone-edge.png');
 /** Draw calls allowed at the HQ overview, shadow pass included (systems/map.md step 1; it was 1,156 before PR 16). */
 const MAX_DRAW_CALLS = 150;
 
@@ -51,6 +53,7 @@ async function run(browser) {
   const tick = await page.evaluate(() => window.__wt?.state.tick ?? -1);
   check(tick > after.tick, `sim tick did not advance (${after.tick} -> ${tick})`);
   await checkWalk(page, context);
+  await checkReveal(page, check, EDGE_SHOT);
   await checkCamera(page, context, check, SPIN_SHOT);
   await checkView(page);
 

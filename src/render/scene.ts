@@ -7,6 +7,7 @@ import type { GameMap } from '../world/map-load';
 import {
   CAMERA, clampZoom, createOrbit, easeOrbit, easeZoom, groundLift, poseFor, spinBy, startReset, tiltBy, type OrbitState, type ZoomState,
 } from './camera-rig';
+import { makeBarrierView, type BarrierView } from './barrier-view';
 import { makeChunkBorders } from './chunk-borders';
 import { makeChunkProps, type ChunkProps } from './chunk-props';
 import { PALETTE, makeDetailTextures, makeEnvironment, makeSky, type DetailTextures } from './materials';
@@ -54,6 +55,8 @@ export interface SceneHandle {
   setChunkBorders(on: boolean): void;
   /** Dev: borders shown, chunks flashing now, chunk rebuilds and border flashes since the page opened. */
   chunkInfo(): { borders: boolean; flashing: number; rebuilds: number; flashes: number };
+  /** Boulders in the closed zones' barriers now, and how often the barrier was rebuilt (a zone opened or closed). */
+  barrierInfo(): { rocks: number; rebuilds: number };
 }
 
 const SUN = { position: [-60, 38, 30] as const, intensity: 3.2, shadowHalf: 55 };
@@ -115,12 +118,15 @@ export function createScene(
   let tex: DetailTextures | null = null;
   let terrain: TerrainChunks | null = null;
   let props: ChunkProps | null = null;
+  let barrier: BarrierView | null = null;
+  let barrierRebuilds = 0;
   let builtLevel = waterLevel();
   function build(q: Quality): void {
     const preset = QUALITY[q];
     scene.remove(world);
     terrain?.dispose();
     props?.dispose();
+    barrier?.dispose();
     (water?.material as THREE.MeshPhysicalMaterial | undefined)?.normalMap?.dispose(); // its own clone
     world.traverse((o) => {
       const mesh = o as THREE.Mesh;
@@ -145,7 +151,8 @@ export function createScene(
     explorer = explorerModel();
     explorer.position.copy(was.position);
     explorer.rotation.y = walker.heading();
-    world.add(terrain.group, water, props.group, explorer);
+    barrier = makeBarrierView(map, t, preset.detail ? 3 : 1); // many big boulders: one step coarser than scattered rocks
+    world.add(terrain.group, water, props.group, barrier.group, explorer);
     if (dust) { dust.position.set(ex, 0, ez); world.add(dust); }
     scene.add(world);
     renderer.shadowMap.type = preset.softShadows ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
@@ -222,6 +229,7 @@ export function createScene(
         builtLevel = level;
         if (borders.lines.visible) { borders.flash(terrain.rebuilt); flashes += terrain.rebuilt.length; }
       }
+      if (barrier?.refresh()) barrierRebuilds++;
       borders.update(dt);
       if (water) {
         water.position.y = level + Math.sin(time * 0.6) * 0.04;
@@ -252,6 +260,7 @@ export function createScene(
     lookAt(x, z) { look = { x, z }; },
     focus: () => ({ x: focus[0], z: focus[2] }),
     setChunkBorders(on) { borders.lines.visible = on; },
+    barrierInfo: () => ({ rocks: barrier?.count() ?? 0, rebuilds: barrierRebuilds }),
     chunkInfo: () => ({ borders: borders.lines.visible, flashing: borders.flashing(), rebuilds, flashes }),
   };
   const ray = new THREE.Raycaster();

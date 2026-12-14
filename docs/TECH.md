@@ -49,7 +49,9 @@ Built so far: `sim` (state, the map grid, players, pathing), `world` (seeded noi
 - Built (PR 17): `sim/path.ts` (A*) and `sim/walk.ts` (players, `moveTo`/`walk`); sim never imports `data`, so the
   caller passes `movement.json`'s numbers in. Bots and tests send commands with `window.__wt.command()`.
 - Built (PR 19): dev commands live in `sim/dev.ts` (`setWaterLevel`); they run on the title screen too and set
-  `state.devUsed`.
+  `state.devUsed`. PR 21 adds `revealAll` and `setZoneOpen`.
+- Built (PR 21): each player's seen map is a bit grid (`sim/reveal.ts`); `grid.closed` (per zone) is the one part
+  of the grid that changes in play. Both join the save in M5 (`SAVE_FORMAT`).
 
 ## Performance (Confirmed targets)
 - 60 fps on a mid-range phone, safe fallback to 30.

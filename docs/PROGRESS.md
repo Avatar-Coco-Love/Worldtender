@@ -1,8 +1,8 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 20
-Version: 0.2.20
-Milestone: M2 Map (0.2.x, spec in `systems/map.md`): steps 1–4 done (PRs 16–19), Audit 20 done
+PR counter: 21
+Version: 0.2.21
+Milestone: M2 Map (0.2.x, spec in `systems/map.md`): steps 1–5 done (PRs 16–19, 21), Audit 20 done
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/
@@ -19,10 +19,12 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 21: M2 step 5, map reveal and zone boundaries (`systems/map.md` step 5, `systems/exploration.md`, D-062,
-D-063). Version 0.2.21.
+Build 22: M2 step 6, explorer look: 3 code-made mock-ups in the asset gallery (D-061), for the owner to pick
+(`systems/map.md` step 5 note, D-061). Version 0.2.22.
 
 ## Waiting on the owner
+- **Map reveal and the closed zone (PR 21):** walk east from the start: a long fall of boulders closes off the Salt
+  Flats. Dev tools → Map → Seen shows what you have walked. Does a rockfall read as "not yet"?
 - **Map tab on your phone (PR 19, fixed in PR 20):** Dev tools → Map. Tap a spot, try "Look here", slide the water.
   The layer buttons no longer get cut under the tabs. Useful?
 - **Turn the view on your phone (PR 18):** twist two fingers to spin, drag two up/down to tilt, needle button

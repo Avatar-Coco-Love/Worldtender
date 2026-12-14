@@ -76,6 +76,9 @@ D-060); map size is Confirmed (D-064); reveal and zone edges are Confirmed (D-06
 - **Chunk borders** drawn in 3D (a flag), with a short flash when a chunk rebuilds.
 - **Tests:** the dev command has a sim test; smoke opens the Map tab, taps a tile, moves the slider; buttons ≥ 44 px.
 
-## Step 5: reveal and zones (sketch; D-062: world visible, map fills in; D-063: natural barriers)
+## Step 5: reveal and zones (D-062: world visible, map fills in; D-063: natural barriers; built in PR 21, picks in D-069)
 Revealed tiles are a per-player bit grid in sim (saved per player, co-op rule), revealed in a radius as you walk.
 A locked zone ends at a natural barrier (dust wall, dry waterfall, fallen rock) that a later stage opens. The map layer and the "reveal all" cheat (T4) use the same grid.
+- Built: `sim/reveal.ts`, `revealRadius` 24 m in `movement.json`; recipe zones take `locked` + `barrier`
+  (`rockfall` only so far; dust wall and dry waterfall when a map needs them); `grid.closed` blocks walking;
+  `world/barrier.ts` places, `render/barrier-view.ts` draws. Saving the seen grid and open zones comes with M5.

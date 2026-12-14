@@ -1,12 +1,13 @@
 {
-  "about": "Walking numbers (systems/map.md step 2, D-060, D-064). sim reads `walk`; render reads `look`.",
+  "about": "Walking numbers (systems/map.md steps 2 and 5, D-060, D-062, D-064). sim reads `walk`; render reads `look`.",
   "walk": {
     "walkSpeed": 3,
     "slopeFrom": 0.6,
     "maxStep": 1.4,
     "slopeWeight": 2,
     "maxWade": 0.8,
-    "searchCap": 4000
+    "searchCap": 4000,
+    "revealRadius": 24
   },
   "look": {
     "turnRate": 12,

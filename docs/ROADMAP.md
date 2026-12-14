@@ -18,7 +18,8 @@ PR-sized and **Proposed**: a Design PR refines the next 3–5 before they're bui
 2. Walk: tap/click-to-move with pathing, WASD, camera follow, a findable explorer at overview (D-060). Done (PR 17).
 3. Camera: 360° spin, small tilt, reset (D-038); gestures that never fight each other. Done (PR 18).
 4. Dev tools T3: the Map tab (layers, tile inspector, water-level slider, chunk borders). Done (PR 19).
-5. Map reveal and zone boundaries (D-062, D-063).
+5. Map reveal and zone boundaries (D-062, D-063). Done (PR 21): rockfall barrier; dust wall and dry waterfall
+   barriers wait for a map that needs them; the seen grid and open zones are saved with M5 step 4.
 6. Explorer look: 3 code-made mock-ups in the asset gallery (D-061); the owner picks, then it goes in game.
 
 ## M3 Gather and build (0.3.x)

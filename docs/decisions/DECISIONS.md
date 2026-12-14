@@ -43,6 +43,7 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - D-027 to D-033 (scope and scenarios) moved there word for word in PR 16.
 - D-003, D-010 to D-013 (world and story) and D-034 (dev tools) moved there word for word in PR 17.
 - D-065 (Build 16: ground fit, instanced props) moved there word for word in PR 19.
+- D-066 (Build 17: walking details) moved there word for word in PR 21.
 
 ## Answered 2026-12-12 (owner, look mock-ups)
 - **D-054** Look: **realistic and smooth** (mock-up A on the looks page). Smooth-shaded terrain with fine detail
@@ -70,14 +71,6 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - **D-063** (Q-016) Locked zones end at natural barriers a later stage opens. Not taken: fast suit drain; invisible edge.
 - **D-064** (Q-017) Map 256 m (128 tiles of 2 m), walk 3 m/s. Not taken: 384 m; 512 m.
 
-## Build 17 (Claude, M2 step 2: walk)
-- **D-066** (Claude-led, Proposed) Walking details: a tile's height is the mean of its corners; a step's rise is
-  per tile of distance (a diagonal may rise √2 × as much); a diagonal needs both side tiles open from both ends;
-  water deeper than 0.8 m blocks (wading, D-024, until boats and diving); cost rises up to 3× at the steepest
-  walkable step; a held direction slides along a blocked wall; `walk` with zero also stops a tap route. Not taken:
-  water never blocks (the explorer would walk the pool's floor); corner-to-corner rise checks (twice the work,
-  same routes on this map); a stop command of its own (one more command for the same thing).
-
 ## Build 18 (Claude, M2 step 3: camera spin, tilt and reset)
 - **D-067** (Claude-led, Proposed) Spin and tilt are view state in the camera rig (never sim, never saved); tilt is
   the overview's angle (30°–60°, default 35.5°) and fades into the close view's fixed low angle; Reset eases spin
@@ -95,3 +88,12 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   Chunk borders are one line set (one draw call, only while the flag is on). Not taken: dev commands only while
   playing (the panel opens on the title too); walk cost from a full A* flood (slow, and the step cost already
   says how hard a tile is); a 3D mini-map render (a second renderer on a phone).
+
+## Build 21 (Claude, M2 step 5: reveal and zones)
+- **D-069** (Claude-led, Proposed) The seen map is a bit grid per player (`sim/reveal.ts`), filled in a 24 m radius
+  each time the explorer reaches a new tile. A locked zone is a per-zone flag on the grid (`grid.closed`); its tiles
+  are not standable, so taps and held keys stop at its edge. The test map's Salt Flats starts closed behind a
+  rockfall: 3 boulders (1.5–3.1 m, the last on top) on each closed tile touching open ground; drawn as 3 instanced
+  shapes, rebuilt only when a zone opens or closes. Dev: `revealAll` and `setZoneOpen` commands; Map tab Seen layer.
+  Not taken: seen state in a byte per tile (8× the size to save); zone locks in `GameState` (every path query would
+  need a new argument; saves store the open list either way, M5); one barrier mesh merged per zone (no shape reuse).
