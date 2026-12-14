@@ -22,6 +22,7 @@ export const VIEWER_CSS = `
 .wt-av-budget[data-level="near"] .wt-av-fill { background: #a8822c; }
 .wt-av-budget[data-level="over"] .wt-av-fill { background: #b8462e; }
 .wt-av-facts { margin: 4px 0; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; opacity: .85; }
+.wt-av-note { margin: 2px 0 6px; font-size: 14px; line-height: 1.35; }
 .wt-av-swatches { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; }
 .wt-av-swatch { display: inline-flex; align-items: center; gap: 4px; }
 .wt-av i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(255,255,255,.4); }

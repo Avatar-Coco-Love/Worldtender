@@ -28,4 +28,5 @@
 | `archive/decisions-2026-12.md` | D-004, D-027 to D-033, D-035 to D-053 and D-056, word for word | Grep only |
 | `archive/log-2026-12.md` | LOG entries for PRs 0 to 13, word for word | Grep only |
 | `archive/questions-answered.md` | Answered questions, word for word | Grep only |
+| `archive/changelog-2026-12.md` | CHANGELOG entries 0.0.0 to 0.0.6, word for word | Grep only |
 | `archive/` | Old material, word for word (incl. the original spec) | Grep only |

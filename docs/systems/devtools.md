@@ -82,7 +82,8 @@ T1 tabs change no game state, so no sim commands yet; "dev used" save marks arri
 `src/render/asset-catalog.ts` lists every model (seabed tile, pool water, explorer, rock, pebble, coral, dust) with
 stats; budgets in `src/data/asset-budgets.json`, light presets in `src/data/light-presets.json`. `src/dev/viewer*.ts`
 draws it in the **Assets** tab and on `tools/gallery.html` (`window.__wtGallery`: `select`, `setLight`, `state`).
-`npm run gallery` writes `gallery-out/` to publish as its own Artifact. Still to come in T2 (as models arrive):
+`npm run gallery` writes `gallery-out/` to publish as its own Artifact. PR 22: explorer mock-ups group (with a
+side-by-side), a plain note line per asset, a Front button. Still to come in T2 (as models arrive):
 compare two, colourblind and greyscale previews, animation scrubber, footprint, scale figure, place in world.
 
 ## Built (T3, PR 19)

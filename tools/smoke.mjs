@@ -276,6 +276,14 @@ async function runGallery(browser) {
   const s1 = await st();
   check(s1.asset === 'explorer' && s1.stats.triangles > 500 && s1.budget > 0 && s1.budget <= 1,
     `Explorer: ${s1.asset}, ${s1.stats.triangles} triangles, budget ${s1.budget}`);
+  // Explorer mock-ups (D-061): the side by side is within its budget, has its note, and Front stops the spin.
+  await page.getByRole('button', { name: 'A, B, C side by side' }).click();
+  await page.getByRole('button', { name: 'Front view' }).click();
+  const line = await st();
+  const note = await page.locator('.wt-av-note').textContent();
+  check(line.asset === 'explorer-lineup' && line.budget > 0 && line.budget <= 1 && !line.spin && line.mode === 'orbit',
+    `mock-ups side by side: ${line.asset}, budget ${line.budget}, spin ${line.spin}, mode ${line.mode}`);
+  check(/Left to right: A, B, C/.test(note ?? ''), `mock-ups note: "${note}"`);
   await page.getByRole('radio', { name: 'Dusk' }).click();
   await page.getByRole('switch', { name: 'Game angle' }).click();
   await page.getByRole('switch', { name: 'Wireframe' }).click();

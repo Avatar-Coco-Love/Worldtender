@@ -44,6 +44,7 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - D-003, D-010 to D-013 (world and story) and D-034 (dev tools) moved there word for word in PR 17.
 - D-065 (Build 16: ground fit, instanced props) moved there word for word in PR 19.
 - D-066 (Build 17: walking details) moved there word for word in PR 21.
+- D-067 (Build 18: camera spin, tilt and reset) moved there word for word in PR 22.
 
 ## Answered 2026-12-12 (owner, look mock-ups)
 - **D-054** Look: **realistic and smooth** (mock-up A on the looks page). Smooth-shaded terrain with fine detail
@@ -71,15 +72,6 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - **D-063** (Q-016) Locked zones end at natural barriers a later stage opens. Not taken: fast suit drain; invisible edge.
 - **D-064** (Q-017) Map 256 m (128 tiles of 2 m), walk 3 m/s. Not taken: 384 m; 512 m.
 
-## Build 18 (Claude, M2 step 3: camera spin, tilt and reset)
-- **D-067** (Claude-led, Proposed) Spin and tilt are view state in the camera rig (never sim, never saved); tilt is
-  the overview's angle (30°–60°, default 35.5°) and fades into the close view's fixed low angle; Reset eases spin
-  and tilt (not zoom) back the short way in 0.4 s. Gestures: whichever of spread 12 px, turn 6° or shared vertical
-  travel 12 px is passed first, relative to its threshold, locks until a finger lifts; the deciding motion counts.
-  Twist turns the ground with the fingers; right-drag grabs the ground (drag right turns it anticlockwise); drag up
-  flattens. Not taken: easing spin toward a target (lags under the fingers); Reset also zooming out (zoom has
-  its own buttons); switching gesture mid-touch (the jitter D-038 rules out).
-
 ## Build 19 (Claude, M2 step 4: dev tools T3, the Map tab)
 - **D-068** (Claude-led, Proposed) Dev commands (`setWaterLevel`, `sim/dev.ts`) work on the title screen too, hold
   the level within the ground range ± 2 m, and set `state.devUsed`. The Map tab paints one pixel per tile on a 2D
@@ -97,3 +89,10 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   shapes, rebuilt only when a zone opens or closes. Dev: `revealAll` and `setZoneOpen` commands; Map tab Seen layer.
   Not taken: seen state in a byte per tile (8× the size to save); zone locks in `GameState` (every path query would
   need a new argument; saves store the open list either way, M5); one barrier mesh merged per zone (no shape reuse).
+
+## Build 22 (Claude, M2 step 6: explorer mock-ups)
+- **D-070** (Claude-led, Proposed) The three mock-ups follow D-061's three directions: A sturdy work suit, B slim
+  light suit, C diving-style suit; each about 2 m like today's explorer, merged per material (4–5 draw calls,
+  under 9,500 triangles), in a new gallery group "Explorer mock-ups" with a side-by-side view and a Front button.
+  The game keeps today's explorer until the owner answers Q-018. Not taken: three colour variants of one body
+  (too alike to choose between); putting them in the game behind a dev flag (look is the owner's call first).

@@ -127,3 +127,12 @@
   walkable step; a held direction slides along a blocked wall; `walk` with zero also stops a tap route. Not taken:
   water never blocks (the explorer would walk the pool's floor); corner-to-corner rise checks (twice the work,
   same routes on this map); a stop command of its own (one more command for the same thing).
+
+## Build 18 (Claude, M2 step 3: camera spin, tilt and reset)
+- **D-067** (Claude-led, Proposed) Spin and tilt are view state in the camera rig (never sim, never saved); tilt is
+  the overview's angle (30°–60°, default 35.5°) and fades into the close view's fixed low angle; Reset eases spin
+  and tilt (not zoom) back the short way in 0.4 s. Gestures: whichever of spread 12 px, turn 6° or shared vertical
+  travel 12 px is passed first, relative to its threshold, locks until a finger lifts; the deciding motion counts.
+  Twist turns the ground with the fingers; right-drag grabs the ground (drag right turns it anticlockwise); drag up
+  flattens. Not taken: easing spin toward a target (lags under the fingers); Reset also zooming out (zoom has
+  its own buttons); switching gesture mid-touch (the jitter D-038 rules out).
