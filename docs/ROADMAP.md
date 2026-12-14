@@ -85,3 +85,8 @@ Scenario select and Scenario 2 (from `scenarios/future.md`), store builds and mo
 - Steep faces have no rock grain of their own (full triplanar cost +20 % HQ frame time in software GL, PR 16).
   Try a cheaper side lookup after the real-phone check (M7).
 - The sim has no pause flag for a hidden page; add one with saves (M5.4) (Audit 10).
+- The Map tab repaints its overlay (chunk lines, explorer dot, pick) every frame while open; repaint on change (Audit 20).
+- A route keeps going when the water rises over it (dev slider now, floods in M5): re-path on a level change (Audit 20).
+- At the overview a hill can hide the explorer and its ring (the ring is depth-tested); fade the hill or draw the ring
+  on top when the camera is lifted or tilted low (Audit 20).
+- The Map tab's sticky layer row takes half the body at 320×568; a layer dropdown could replace it there (Audit 20).

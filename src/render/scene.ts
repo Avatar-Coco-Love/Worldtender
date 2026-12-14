@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { groundAt } from '../sim/grid';
 import type { GameMap } from '../world/map-load';
 import {
-  CAMERA, clampZoom, createOrbit, easeOrbit, easeZoom, poseFor, spinBy, startReset, tiltBy, type OrbitState, type ZoomState,
+  CAMERA, clampZoom, createOrbit, easeOrbit, easeZoom, groundLift, poseFor, spinBy, startReset, tiltBy, type OrbitState, type ZoomState,
 } from './camera-rig';
 import { makeChunkBorders } from './chunk-borders';
 import { makeChunkProps, type ChunkProps } from './chunk-props';
@@ -156,9 +156,16 @@ export function createScene(
     renderer.shadowMap.needsUpdate = true;
   }
 
-  function placeCamera(): void {
+  /** Metres the camera is raised to stay clear of the ground: up at once, back down slowly (no bounce on bumps). */
+  let lift = 0;
+  const ground = (x: number, z: number): number => groundAt(map.grid, x, z);
+  /** `dt`: seconds since the last placement (Infinity snaps the lift, e.g. on resize). */
+  function placeCamera(dt = Infinity): void {
     const aspect = renderer.domElement.clientWidth / Math.max(1, renderer.domElement.clientHeight) || 1;
     const p = poseFor(zoom.zoom, aspect, focus, orbit);
+    const need = groundLift(p, ground);
+    lift = need >= lift ? need : lift + (need - lift) * (1 - Math.exp(-CAMERA.ground.settle * dt));
+    p.position[1] += lift;
     camera.position.set(...p.position);
     camera.lookAt(...p.lookAt);
     camera.fov = p.fov; camera.near = p.near; camera.far = p.far; camera.aspect = aspect;
@@ -208,7 +215,7 @@ export function createScene(
       focus[2] += (f.z - focus[2]) * k;
       placeSun();
       if (dust) { dust.position.x = focus[0]; dust.position.z = focus[2]; }
-      placeCamera();
+      placeCamera(dt);
       const level = waterLevel();
       if (level !== builtLevel && terrain) {
         rebuilds += terrain.refresh(level);

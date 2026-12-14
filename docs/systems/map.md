@@ -62,6 +62,7 @@ D-060); map size is Confirmed (D-064); reveal and zone edges are Confirmed (D-06
 - Tilt range 30°–60° from the ground at overview (the Proposed range in `controls-ui.md`); the close view keeps
   its low angle. A **reset** button (44 px, in the +/− stack) and the Home key ease back in 0.4 s.
 - WASD follows the spun camera. Spin and tilt are view only: never sim state, never saved in the world.
+- The camera rises over hills so it never sits in the ground (Audit 20, B-014; `CAMERA.ground`).
 - **Tests:** the gesture classifier on recorded touch tracks; angle clamps; smoke: twist, tilt, reset with touch.
 
 ## Step 4: dev tools T3, the Map tab (`devtools.md` tab 4; built in PR 19, picks in D-068)

@@ -28,6 +28,16 @@ const legal = (g: Grid, tiles: number[]): boolean => tiles.slice(1).every((t, i)
 });
 
 describe('A* on the tile grid', () => {
+  it('never routes off the map: a goal outside ends on the edge tile (Audit 20, B-016)', () => {
+    const g = flat(10, 10);
+    for (const [x, z] of [[40, 3], [-30, -30], [5, 99]]) {
+      const p = findPath(g, MOVE, LEVEL, 1, 1, x, z);
+      const end = p.points[p.points.length - 1];
+      expect(end.x).toBeGreaterThan(g.x0); expect(end.x).toBeLessThan(g.x0 + g.w * g.tile);
+      expect(end.z).toBeGreaterThan(g.z0); expect(end.z).toBeLessThan(g.z0 + g.h * g.tile);
+    }
+  });
+
   it('finds the known shortest route on flat ground, and smooths it to one straight line', () => {
     const g = flat(10, 10);
     const r = searchTiles(g, MOVE, LEVEL, 0, 0, 6, 2);

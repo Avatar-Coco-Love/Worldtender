@@ -60,3 +60,8 @@ then briefs the next PR's subagent (one at a time: each starts from the merged `
 ## Since the last audit
 - Audit 10: the owner drops ideas mid-chat and asks for them to be filed later; an inbox note on a side branch
   worked. Bookkeeping slips (lock-file version, LOG/PROGRESS drift) now fail tests instead of needing care.
+- Audit 20: the owner asked for a 6-PR batch in one conversation (one-off, above the usual 3); it worked with one
+  subagent per PR. CI's software WebGL runs the game slower than real time, so smoke checks poll for a state, never
+  wait a fixed time (a fixed 700 ms wait failed in CI, PR 17). Parallel work in one checkout needs a git worktree for
+  any side build, or the two builds overwrite each other's `dist/`. Owner reports from the phone ("looks clipped")
+  are best checked by a smoke layout check at 390×844, 320×568 and a phone on its side.
