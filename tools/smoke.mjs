@@ -74,8 +74,13 @@ async function checkWalk(page, context) {
     return { x: p.x, z: p.z, target: p.target, ex: e.x, ez: e.z }; });
   const fwd = await page.evaluate(() => window.__wt.view.forward());
   const p0 = await me();
+  // Hold W until it has walked a metre or 5 s pass: a slow CI browser runs the game slower than real time.
   await page.keyboard.down('w');
-  await wait(700);
+  for (let t = 0; t < 5000; t += 100) {
+    await wait(100);
+    const p = await me();
+    if ((p.x - p0.x) * fwd.x + (p.z - p0.z) * fwd.z > 1.2) break;
+  }
   await page.keyboard.up('w');
   await wait(150);
   const p1 = await me();
@@ -93,7 +98,7 @@ async function checkWalk(page, context) {
     `tap did not set a destination near the tapped ground (${JSON.stringify(p2.target)})`);
   await wait(900);
   await page.screenshot({ path: WALK_SHOT });
-  const arrived = await page.waitForFunction(() => window.__wt.state.players[0].target === null, null, { timeout: 8000 })
+  const arrived = await page.waitForFunction(() => window.__wt.state.players[0].target === null, null, { timeout: 20000 })
     .then(() => true, () => false);
   const p3 = await me();
   check(arrived && p2.target && Math.hypot(p3.x - p2.target.x, p3.z - p2.target.z) < 0.05,

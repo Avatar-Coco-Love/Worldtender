@@ -59,3 +59,5 @@ PRs 0 to 14 moved word for word to `archive/log-2026-12.md`.
   warm white with a short pulse, overview ring 1.6 m white fading out by zoom 0.5; tap = under 350 ms and 12 px;
   sun's shadow box snaps to whole tiles; player id "p1".
 - The owner asked for a batch of 6 PRs this conversation (one-off, above the usual 3).
+- CI review fix: the smoke W check waited a fixed 700 ms and failed in CI (0.9 m walked; software WebGL runs the
+  game slower than real time). It now holds W until 1.2 m or 5 s; arrival waits up to 20 s. Rule in `TECH.md`.
