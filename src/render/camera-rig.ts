@@ -3,7 +3,7 @@
 import { lerp, smoothstep } from '../world/noise';
 
 export const CAMERA = {
-  /** Spin around the explorer (radians). Spin controls arrive later (D-038). */
+  /** Default spin around the explorer (radians); the player spins from here and Reset comes back (D-038). */
   azimuth: -0.75,
   /** Overview: narrow lens, high angle (the classic ~35° isometric look), this many metres across the short side. */
   far: { fov: 20, elevation: 0.62, halfSpan: 22, lookUp: 0 },
@@ -15,7 +15,52 @@ export const CAMERA = {
   step: 0.125, wheel: 0.0012, pinch: 0.55,
   /** How fast the view catches up with the zoom you asked for (per second; higher is snappier). */
   follow: 8,
+  /** Spin and tilt (D-038, map.md step 3). Tilt is the overview's angle above the ground; the close view keeps its
+   * own low angle. Degrees, degrees per second (held keys) and degrees per pixel (drags). */
+  orbit: { tiltMin: 30, tiltMax: 60, resetSeconds: 0.4, keySpin: 90, keyTilt: 30, dragSpin: 0.45, dragTilt: 0.2 },
 };
+
+const RAD = Math.PI / 180;
+
+/** Spin and tilt: view only, never sim state, never saved (D-038). `reset` runs while easing back to the default. */
+export interface OrbitState {
+  azimuth: number;
+  tilt: number;
+  reset: { from: [number, number]; to: [number, number]; t: number } | null;
+}
+
+export const createOrbit = (): OrbitState => ({ azimuth: CAMERA.azimuth, tilt: CAMERA.far.elevation, reset: null });
+
+export const clampTilt = (t: number): number =>
+  Math.min(CAMERA.orbit.tiltMax * RAD, Math.max(CAMERA.orbit.tiltMin * RAD, t));
+
+/** An angle folded into (−π, π]. */
+export function wrapAngle(a: number): number {
+  const w = a - 2 * Math.PI * Math.floor((a + Math.PI) / (2 * Math.PI));
+  return w === -Math.PI ? Math.PI : w;
+}
+
+/** Spin by `rad` (positive turns the picture clockwise). Any spin or tilt stops a running reset. */
+export function spinBy(o: OrbitState, rad: number): void { o.reset = null; o.azimuth = wrapAngle(o.azimuth + rad); }
+
+/** Tilt by `rad` (positive looks more steeply down), held inside the tilt range. */
+export function tiltBy(o: OrbitState, rad: number): void { o.reset = null; o.tilt = clampTilt(o.tilt + rad); }
+
+/** Start easing back to the default spin (the short way round) and tilt. */
+export function startReset(o: OrbitState): void {
+  const to = o.azimuth + wrapAngle(CAMERA.azimuth - o.azimuth);
+  o.reset = { from: [o.azimuth, o.tilt], to: [to, CAMERA.far.elevation], t: 0 };
+}
+
+export function easeOrbit(o: OrbitState, dt: number): void {
+  const r = o.reset;
+  if (!r) return;
+  r.t = Math.min(1, r.t + Math.max(0, dt) / CAMERA.orbit.resetSeconds);
+  const k = smoothstep(0, 1, r.t);
+  o.azimuth = lerp(r.from[0], r.to[0], k);
+  o.tilt = lerp(r.from[1], r.to[1], k);
+  if (r.t >= 1) { o.azimuth = wrapAngle(r.to[0]); o.tilt = r.to[1]; o.reset = null; }
+}
 
 export interface Pose {
   position: [number, number, number];
@@ -35,18 +80,22 @@ export function overviewDistance(aspect: number): number {
   return CAMERA.far.halfSpan / (t * Math.min(1, aspect));
 }
 
-/** Camera pose for a zoom in [0, 1], a screen aspect (width / height) and the point to look at (the explorer). */
-export function poseFor(zoom: number, aspect: number, focus: [number, number, number]): Pose {
+/** Camera pose for a zoom in [0, 1], a screen aspect (width / height), the point to look at (the explorer) and the
+ * player's spin and tilt (the default when left out). */
+export function poseFor(
+  zoom: number, aspect: number, focus: [number, number, number],
+  orbit: Pick<OrbitState, 'azimuth' | 'tilt'> = { azimuth: CAMERA.azimuth, tilt: CAMERA.far.elevation },
+): Pose {
   const z = clampZoom(zoom);
   const swing = smoothstep(0, 1, z); // the angle drops mostly in the middle of the zoom, not at the ends
   const dFar = overviewDistance(aspect);
   const d = Math.exp(lerp(Math.log(dFar), Math.log(CAMERA.near.distance), z));
   const nearFov = aspect < 1 ? CAMERA.near.fovPortrait : CAMERA.near.fovLandscape;
   const fov = lerp(CAMERA.far.fov, nearFov, swing);
-  const elev = lerp(CAMERA.far.elevation, CAMERA.near.elevation, swing);
+  const elev = lerp(clampTilt(orbit.tilt), CAMERA.near.elevation, swing);
   const lookUp = lerp(CAMERA.far.lookUp, CAMERA.near.lookUp, swing);
   const [fx, fy, fz] = focus;
-  const a = CAMERA.azimuth;
+  const a = orbit.azimuth;
   const position: [number, number, number] = [
     fx + Math.sin(a) * Math.cos(elev) * d, fy + Math.sin(elev) * d, fz + Math.cos(a) * Math.cos(elev) * d,
   ];

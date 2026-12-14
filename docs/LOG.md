@@ -61,3 +61,18 @@ PRs 0 to 14 moved word for word to `archive/log-2026-12.md`.
 - The owner asked for a batch of 6 PRs this conversation (one-off, above the usual 3).
 - CI review fix: the smoke W check waited a fixed 700 ms and failed in CI (0.9 m walked; software WebGL runs the
   game slower than real time). It now holds W until 1.2 m or 5 s; arrival waits up to 20 s. Rule in `TECH.md`.
+
+## PR 18 / 0.2.18 (2026-12-14): Build 18, M2 step 3: camera spin, tilt and reset
+- What changed: `render/camera-rig.ts` gains `OrbitState` (spin, tilt, reset ease), `clampTilt`, `spinBy`,
+  `tiltBy`, `startReset`, `easeOrbit`; `poseFor` takes the orbit. New `input/camera-gesture.ts` (pure classifier
+  and `GestureTracker`) and `input/camera-input.ts` (replaces `zoom-input.ts`: wheel, pinch/twist/tilt, right-drag,
+  Shift + right-drag, +/−, Q/E/R/F held, Home). Scene: `view.orbit`, `spinBy`, `tiltBy`, `resetView`; `forward()`
+  follows the spin and a held WASD re-aims each frame. Reset button (compass needle) in the +/− stack.
+- Observed: screenshot at 390×844 spun 60° and tilted to ~56° reads well; the needle shows the turn. Frametime
+  (software GL, 4× throttle), overview/close, 0.2.17 → 0.2.18: low 83/50 → 67/67 ms, high 450/283 → 483/283 ms
+  (noise; nothing new is drawn). Tests: `camera.test.ts` (8; 77 in all), failed on the old code (no orbit).
+  Smoke +12 (70): CDP two-finger twist spins ~60° with the fingers and does not zoom or tilt, drag tilts, Reset
+  button, Q, Home, right-drag and Shift + right-drag. No B-xxx bugs.
+- Claude-led picks: D-067; keys 90°/s spin, 30°/s tilt; drags 0.45°/px spin, 0.2°/px tilt; Q turns the picture
+  anticlockwise, E clockwise, R steeper, F flatter; needle button 48 px, upright = default view; D-058 to D-060
+  moved word for word to the decisions archive (DECISIONS.md near 8 KB).

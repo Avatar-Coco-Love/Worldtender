@@ -4,7 +4,9 @@
 import * as THREE from 'three';
 import { groundAt } from '../sim/grid';
 import type { GameMap } from '../world/map-load';
-import { CAMERA, clampZoom, easeZoom, poseFor, type ZoomState } from './camera-rig';
+import {
+  CAMERA, clampZoom, createOrbit, easeOrbit, easeZoom, poseFor, spinBy, startReset, tiltBy, type OrbitState, type ZoomState,
+} from './camera-rig';
 import { makeChunkProps, type ChunkProps } from './chunk-props';
 import { PALETTE, makeDetailTextures, makeEnvironment, makeSky, type DetailTextures } from './materials';
 import { SHAPE_SEED, explorerModel, makeDust, makeWater } from './props';
@@ -18,9 +20,17 @@ export interface SceneHandle {
   camera: THREE.PerspectiveCamera;
   /** Current zoom (eases toward `zoom.target`). 0 = overview, 1 = close view. */
   zoom: ZoomState;
+  /** Spin and tilt (radians; view only, never saved, D-038). `orbit.reset` is set while easing back. */
+  orbit: OrbitState;
   quality: Quality;
   zoomBy(delta: number): void;
   setZoom(z: number, instant?: boolean): void;
+  /** Positive turns the picture clockwise. */
+  spinBy(rad: number): void;
+  /** Positive looks more steeply down; held within 30°–60° at the overview. */
+  tiltBy(rad: number): void;
+  /** Ease back to the default spin and tilt in 0.4 s (zoom stays). */
+  resetView(): void;
   setQuality(q: Quality): void;
   resize(): void;
   /** Advance animations by `dt` seconds and draw. */
@@ -78,6 +88,7 @@ export function createScene(
   const focus: [number, number, number] = [ex, groundAt(map.grid, ex, ez) + 1, ez];
   const mapSize = map.grid.w * map.grid.tile;
   const zoom: ZoomState = { zoom: 0, target: 0 };
+  const orbit = createOrbit();
   const walker = makeWalkerView(map.grid, CAMERA.azimuth + Math.PI); // back to the camera: the close view is from behind (D-055)
   scene.add(walker.group);
   let explorer = new THREE.Object3D();
@@ -133,7 +144,7 @@ export function createScene(
 
   function placeCamera(): void {
     const aspect = renderer.domElement.clientWidth / Math.max(1, renderer.domElement.clientHeight) || 1;
-    const p = poseFor(zoom.zoom, aspect, focus);
+    const p = poseFor(zoom.zoom, aspect, focus, orbit);
     camera.position.set(...p.position);
     camera.lookAt(...p.lookAt);
     camera.fov = p.fov; camera.near = p.near; camera.far = p.far; camera.aspect = aspect;
@@ -153,9 +164,12 @@ export function createScene(
 
   let time = 0;
   const handle: SceneHandle = {
-    renderer, scene, camera, zoom, quality: loadQuality(),
+    renderer, scene, camera, zoom, orbit, quality: loadQuality(),
     zoomBy(delta) { zoom.target = clampZoom(zoom.target + delta); },
     setZoom(z, instant = false) { zoom.target = clampZoom(z); if (instant) zoom.zoom = zoom.target; },
+    spinBy: (rad) => spinBy(orbit, rad),
+    tiltBy: (rad) => tiltBy(orbit, rad),
+    resetView: () => startReset(orbit),
     setQuality(q) {
       if (q === handle.quality) return;
       handle.quality = q;
@@ -168,6 +182,7 @@ export function createScene(
     frame(dt) {
       time += dt;
       easeZoom(zoom, dt);
+      easeOrbit(orbit, dt);
       const p = pose();
       walker.update(explorer, p, dt, zoom.zoom);
       // § follow: the focus eases to the explorer at every zoom (systems/map.md step 2).
@@ -202,7 +217,7 @@ export function createScene(
       return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
     },
     forward() {
-      const a = CAMERA.azimuth;
+      const a = orbit.azimuth;
       return { x: -Math.sin(a), z: -Math.cos(a) };
     },
     explorer: () => ({ x: explorer.position.x, y: explorer.position.y, z: explorer.position.z, heading: walker.heading() }),

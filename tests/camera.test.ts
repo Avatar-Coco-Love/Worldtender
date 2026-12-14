@@ -1,0 +1,134 @@
+// § camera: spin, tilt and reset (D-038, systems/map.md step 3): the two-finger gesture classifier on recorded touch
+// tracks, the tilt clamp, the reset ease and the spin direction, headless.
+import { describe, expect, it } from 'vitest';
+import {
+  CAMERA, clampTilt, createOrbit, easeOrbit, poseFor, spinBy, startReset, tiltBy, wrapAngle, type Pose,
+} from '../src/render/camera-rig';
+import { GestureTracker, classify, type Two } from '../src/input/camera-gesture';
+
+const RAD = Math.PI / 180;
+const PHONE = 390 / 844;
+
+// § recorded tracks: two fingers, 30 frames each, with a little hand jitter like a real phone's touch stream.
+const jitter = (i: number, k: number): number => Math.sin(i * 1.7 + k) * 1.2;
+function track(fn: (t: number) => Two, frames = 30): Two[] {
+  return Array.from({ length: frames + 1 }, (_, i) => {
+    const p = fn(i / frames);
+    return { ax: p.ax + jitter(i, 0), ay: p.ay + jitter(i, 1), bx: p.bx + jitter(i, 2), by: p.by + jitter(i, 3) };
+  });
+}
+/** Fingers 160 px apart around (195, 420), turned by `deg`, spread by `grow` px, both moved down by `down` px. */
+const hands = (deg: number, grow: number, down: number): Two => {
+  const a = deg * RAD, r = 80 + grow / 2;
+  const c = { x: 195, y: 420 + down };
+  return { ax: c.x - Math.cos(a) * r, ay: c.y - Math.sin(a) * r, bx: c.x + Math.cos(a) * r, by: c.y + Math.sin(a) * r };
+};
+const TWIST = track((t) => hands(70 * t, 8 * t, 3 * t)); // a twist with a little accidental spread and drift
+const PINCH = track((t) => hands(3 * t, 140 * t, 0));
+const TILT = track((t) => hands(2 * t, 4 * t, -120 * t)); // both fingers drag up
+const play = (frames: Two[]) => {
+  const g = new GestureTracker(frames[0]);
+  const kinds = new Set<string>();
+  let zoom = 0, turn = 0, dy = 0;
+  for (const f of frames.slice(1)) {
+    const s = g.move(f);
+    if (s.kind) kinds.add(s.kind);
+    zoom += s.zoom; turn += s.turn; dy += s.dy;
+  }
+  return { kinds: [...kinds], zoom, turn, dy };
+};
+
+describe('two-finger gesture classifier', () => {
+  it('waits until the motion passes ~12 px or 6° before deciding', () => {
+    expect(classify(hands(0, 0, 0), hands(4, 5, 0))).toBeNull();
+    expect(classify(hands(0, 0, 0), hands(0, 0, -8))).toBeNull();
+    expect(classify(hands(0, 0, 0), hands(7, 0, 0))).toBe('twist');
+    expect(classify(hands(0, 0, 0), hands(0, 14, 0))).toBe('pinch');
+    expect(classify(hands(0, 0, 0), hands(0, 0, -14))).toBe('tilt');
+  });
+
+  it('a recorded twist spins only, and keeps all of its turn', () => {
+    const r = play(TWIST);
+    expect(r.kinds).toEqual(['twist']);
+    expect(r.zoom).toBe(0);
+    expect(r.dy).toBe(0);
+    expect(r.turn / RAD).toBeGreaterThan(65);
+    expect(r.turn / RAD).toBeLessThan(75);
+  });
+
+  it('a recorded pinch zooms only; a recorded drag up tilts only', () => {
+    const p = play(PINCH);
+    expect(p.kinds).toEqual(['pinch']);
+    expect(p.turn).toBe(0);
+    expect(p.zoom).toBeGreaterThan(0.85); // 160 → 300 px is almost a doubling (log2 0.91)
+    const t = play(TILT);
+    expect(t.kinds).toEqual(['tilt']);
+    expect(t.zoom).toBe(0);
+    expect(t.dy).toBeLessThan(-110);
+  });
+
+  it('fingers moving apart vertically is a pinch, not a tilt (they do not move together)', () => {
+    const apart = track((t) => ({ ax: 195, ay: 340 - 40 * t, bx: 195, by: 500 + 40 * t }));
+    expect(play(apart).kinds).toEqual(['pinch']);
+  });
+});
+
+describe('spin, tilt and reset', () => {
+  it('tilt stays within 30°–60° at the overview; the close view keeps its own low angle', () => {
+    expect(clampTilt(0) / RAD).toBeCloseTo(30, 6);
+    expect(clampTilt(2) / RAD).toBeCloseTo(60, 6);
+    const o = createOrbit();
+    tiltBy(o, 1);
+    expect(o.tilt / RAD).toBeCloseTo(60, 6);
+    tiltBy(o, -3);
+    expect(o.tilt / RAD).toBeCloseTo(30, 6);
+    const elev = (p: Pose): number => Math.atan2(p.position[1] - p.lookAt[1], Math.hypot(p.position[0], p.position[2])) / RAD;
+    expect(elev(poseFor(0, PHONE, [0, 0, 0], { azimuth: 0, tilt: 99 }))).toBeCloseTo(60, 4);
+    const close = elev(poseFor(1, PHONE, [0, 0, 0]));
+    expect(elev(poseFor(1, PHONE, [0, 0, 0], { azimuth: 0, tilt: 60 * RAD }))).toBeCloseTo(close, 6);
+  });
+
+  it('spin goes all the way round and stays a tidy angle', () => {
+    const o = createOrbit();
+    for (let i = 0; i < 36; i++) spinBy(o, 20 * RAD);
+    expect(wrapAngle(o.azimuth - CAMERA.azimuth)).toBeCloseTo(0, 6);
+    expect(Math.abs(o.azimuth)).toBeLessThanOrEqual(Math.PI);
+  });
+
+  it('a positive spin turns the picture clockwise (with the fingers)', () => {
+    // Screen position of a ground point: camera right and up axes from the pose.
+    const screen = (p: Pose, x: number, z: number): [number, number] => {
+      const f = [p.lookAt[0] - p.position[0], p.lookAt[1] - p.position[1], p.lookAt[2] - p.position[2]];
+      const r = [-f[2], 0, f[0]]; // forward × up
+      const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+      const d = [x - p.position[0], -p.position[1], z - p.position[2]];
+      const dot = (a: number[]): number => a[0] * d[0] + a[1] * d[1] + a[2] * d[2];
+      return [dot(r), -dot(u)]; // y down, like the screen
+    };
+    const o = createOrbit();
+    const before = screen(poseFor(0, PHONE, [0, 0, 0], o), 6, 0);
+    spinBy(o, 10 * RAD);
+    const after = screen(poseFor(0, PHONE, [0, 0, 0], o), 6, 0);
+    const cross = before[0] * after[1] - before[1] * after[0]; // > 0: clockwise on a y-down screen
+    expect(cross).toBeGreaterThan(0);
+  });
+
+  it('reset eases back the short way round in 0.4 s', () => {
+    const o = createOrbit();
+    spinBy(o, 170 * RAD);
+    tiltBy(o, 15 * RAD);
+    startReset(o);
+    easeOrbit(o, 0.2);
+    expect(o.reset).not.toBeNull();
+    const mid = wrapAngle(o.azimuth - CAMERA.azimuth) / RAD;
+    expect(mid).toBeGreaterThan(0); // came back through +170° → 0, not the long way round
+    expect(mid).toBeLessThan(170);
+    easeOrbit(o, 0.21);
+    expect(o.reset).toBeNull();
+    expect(o.azimuth).toBeCloseTo(CAMERA.azimuth, 9);
+    expect(o.tilt).toBeCloseTo(CAMERA.far.elevation, 9);
+    startReset(o);
+    spinBy(o, RAD); // a new spin cancels a running reset
+    expect(o.reset).toBeNull();
+  });
+});

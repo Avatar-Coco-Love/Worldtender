@@ -5,7 +5,7 @@ import type { WalkWorld } from './sim/walk';
 import { attachWalkInput } from './input/walk-input';
 import movement from './data/movement.json';
 import { createScene, type SceneHandle } from './render/scene';
-import { attachZoomInput } from './input/zoom-input';
+import { attachCameraInput } from './input/camera-input';
 import { showViewControls } from './ui/view-controls';
 import { showTitle } from './ui/title';
 import { registerServiceWorker } from './pwa/register';
@@ -52,16 +52,17 @@ declare global {
 // § dev tools: log and frame times from the start; the panel itself loads only in dev mode (systems/devtools.md).
 const dev = startDev({
   version: VERSION, parent: app, view,
-  snapshot: () => `tick ${state.tick} · ${state.running ? 'playing' : 'title'} · zoom ${view.zoom.zoom.toFixed(2)} · ${view.quality}`,
+  snapshot: () => `tick ${state.tick} · ${state.running ? 'playing' : 'title'} · zoom ${view.zoom.zoom.toFixed(2)} · spin ${Math.round(view.orbit.azimuth * 57.3)}° · ${view.quality}`,
 });
-// view.zoom.zoom / .target (0 overview … 1 close), view.quality, view.setZoom(), view.setQuality().
+// view.zoom.zoom / .target (0 overview … 1 close), view.orbit (spin, tilt), view.quality, view.setZoom(),
+// view.spinBy(), view.tiltBy(), view.resetView(), view.setQuality().
 // dev: open(), close(), flags, log, perf (see src/dev/boot.ts). map: the baked map (map.grid is the sim grid).
 const send = (cmd: Command): void => command(state, world, cmd);
 window.__wt = { version: VERSION, state, map, renderer: view.renderer, view, dev, command: send };
 
 let shown = false;
-attachZoomInput(view.renderer.domElement, view, () => shown);
-attachWalkInput(view.renderer.domElement, view, {
+const turnView = attachCameraInput(view.renderer.domElement, view, () => shown);
+const refreshWalk = attachWalkInput(view.renderer.domElement, view, {
   moveTo: (x, z) => send({ type: 'moveTo', player: ME, x, z }),
   walk: (dx, dz) => send({ type: 'walk', player: ME, dx, dz }),
 }, () => shown);
@@ -85,7 +86,11 @@ function frame(now: number): void {
   const t0 = performance.now();
   while (acc >= TICK_SECONDS) { step(state, world); acc -= TICK_SECONDS; }
   const t1 = performance.now();
-  if (shown) view.frame(dt); // nothing to draw behind the title: saves battery
+  if (shown) {
+    turnView(dt); // Q/E/R/F held
+    refreshWalk(); // a held WASD direction follows the spun camera
+    view.frame(dt); // nothing to draw behind the title: saves battery
+  }
   dev.perf.record(gap, t1 - t0, performance.now() - t1, now / 1000);
   requestAnimationFrame(frame);
 }
