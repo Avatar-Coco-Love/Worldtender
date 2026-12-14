@@ -1,5 +1,10 @@
 # Changelog (player-facing; newest first)
 
+## 0.2.23 (2026-12-14)
+- The explorer wears the sturdy work suit now (look A, your pick): a padded orange suit with grey joints, a
+  rounded helmet with a wide visor, and a pack with two tanks. It turns and bobs as it walks, as before.
+- The other two looks (B and C) stay in the asset gallery as history.
+
 ## 0.2.22 (2026-12-14)
 - Three candidate looks for the explorer, to choose from: A, a sturdy work suit; B, a slim light suit; C, a
   diving-style suit with a bronze helmet. See them in the asset gallery (Dev tools → Assets → Explorer mock-ups),

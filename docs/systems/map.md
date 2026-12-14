@@ -1,7 +1,7 @@
 # Map, movement and the camera: M2 spec
 
 Written in Design 15 (PR 15). Everything is **Proposed** unless marked. Code and tools are Claude-led (D-058 to
-D-060); map size is Confirmed (D-064); reveal and zone edges are Confirmed (D-062, D-063); the explorer's look waits on 3 mock-ups (D-061).
+D-060); map size is Confirmed (D-064); reveal and zone edges are Confirmed (D-062, D-063); the explorer's look is Confirmed: mock-up A (D-071).
 
 ## M2 order (D-059)
 1. Map format, loader and terrain chunks (replaces the scaffold height field).
@@ -10,7 +10,8 @@ D-060); map size is Confirmed (D-064); reveal and zone edges are Confirmed (D-06
 4. Dev tools T3: the Map tab (below).
 5. Map reveal and zone boundaries (D-062, D-063). The explorer's new look (D-061, after mock-ups) lands in
    whichever PR follows the owner's answer; until then the current explorer walks.
-6. Explorer look: mock-ups A, B, C built in PR 22 (`render/explorer-mockups.ts`, D-070); the owner picks (Q-018).
+6. Explorer look: mock-ups A, B, C built in PR 22 (`render/explorer-mockups.ts`, D-070); the owner picked A (Q-018,
+   D-071), in game since PR 23.
 
 ## Step 1: map format and terrain chunks (D-058; built in PR 16, picks in D-065)
 - **Source:** `src/data/maps/<id>.json`, a readable recipe, never a baked blob: `id`, `format: 1`, `size` [128, 128]

@@ -20,7 +20,8 @@ PR-sized and **Proposed**: a Design PR refines the next 3–5 before they're bui
 4. Dev tools T3: the Map tab (layers, tile inspector, water-level slider, chunk borders). Done (PR 19).
 5. Map reveal and zone boundaries (D-062, D-063). Done (PR 21): rockfall barrier; dust wall and dry waterfall
    barriers wait for a map that needs them; the seen grid and open zones are saved with M5 step 4.
-6. Explorer look: 3 code-made mock-ups in the asset gallery (D-061); the owner picks, then it goes in game.
+6. Explorer look: 3 code-made mock-ups in the asset gallery (D-061); the owner picks, then it goes in game. Done
+   (mock-ups PR 22; the owner picked A, D-071; in game PR 23).
 
 ## M3 Gather and build (0.3.x)
 1. Resource nodes, auto-gather on tap, the pack, node regrowth.

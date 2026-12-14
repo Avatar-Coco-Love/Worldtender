@@ -15,7 +15,7 @@ import lightData from '../data/light-presets.json';
 export type AssetCategory = 'terrain' | 'character' | 'mockups' | 'props' | 'effects';
 export const CATEGORIES: { id: AssetCategory; label: string }[] = [
   { id: 'terrain', label: 'Terrain' }, { id: 'character', label: 'Character' },
-  { id: 'mockups', label: 'Explorer mock-ups (pick one, D-061)' },
+  { id: 'mockups', label: 'Explorer mock-ups (A picked, D-071)' },
   { id: 'props', label: 'Props' }, { id: 'effects', label: 'Effects' },
 ];
 
@@ -81,7 +81,7 @@ export const ASSETS: AssetDef[] = [
     },
   },
   { id: 'explorer', label: 'Explorer', category: 'character', variants: false, build: () => centred(explorerModel()) },
-  // § mock-ups: candidates for the explorer's look (D-061); the owner picks, then the pick replaces `explorerModel`.
+  // § mock-ups: the candidates for the explorer's look (D-061), kept as history; A is the explorer now (D-071).
   ...MOCKUPS.map((m): AssetDef => ({
     id: m.id, label: `Mock-up ${m.letter}`, category: 'mockups', variants: false, note: `${m.letter}. ${m.note}`,
     build: () => centred(m.build()),

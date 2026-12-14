@@ -1,5 +1,5 @@
-// § explorer mock-ups (D-061, M2 step 6): three code-made candidate explorers for the owner to pick from in the
-// asset gallery. Look is Owner reins, so none of them walks in the game yet; the pick replaces `explorerModel`.
+// § explorer mock-ups (D-061, M2 step 6): three code-made candidate explorers shown in the asset gallery. The owner
+// picked A (Q-018, D-071): `explorerModel` in props.ts builds it for the game; B and C stay in the gallery as history.
 // Each stands at the origin facing +z, about as tall as today's explorer (2 m), smooth-shaded per D-054. Parts are
 // merged per material, so one mock-up costs one draw call per material (at most 6).
 import * as THREE from 'three';

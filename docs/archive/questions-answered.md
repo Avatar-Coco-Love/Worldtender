@@ -38,3 +38,10 @@
   2 min; (c) 512 m (256 tiles), about 3 min, four times the ground to draw and search paths on.
 - Answers (owner, 2026-12-13, all recommended): Q-014 → D-061 (three mock-ups first), Q-015 → D-062,
   Q-016 → D-063, Q-017 → D-064.
+
+## Answered 2026-12-14 (owner, from chat)
+- **Q-018 The explorer's look (D-061; Owner).** Asset gallery → Explorer mock-ups → "A, B, C side by side", then
+  each one with Front and Spin. Options: (A) sturdy work suit, recommended: reads best from the overview and fits a
+  worker who builds; (B) slim light suit; (C) diving-style suit with a bronze helmet; (mix) name the parts you want
+  from each (say "A's body with C's helmet"). The pick replaces today's explorer in the next PR after the answer.
+- Answer: Q-018 → D-071 (A, the sturdy work suit).
