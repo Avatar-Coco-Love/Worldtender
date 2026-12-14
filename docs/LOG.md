@@ -2,35 +2,6 @@
 
 PRs 0 to 20 moved word for word to `archive/log-2026-12.md`.
 
-## PR 21 / 0.2.21 (2026-12-14): Build 21, M2 step 5: map reveal and zone boundaries
-- What changed: `sim/reveal.ts`: a seen bit grid per player, filled within `revealRadius` (24 m, `movement.json`)
-  each time the explorer reaches a new tile (D-062). Recipe zones take `locked` + `barrier`; `grid.closed` makes a
-  closed zone's tiles unstandable, so A* and held keys stop at its edge (D-063). The test map's Salt Flats starts
-  closed behind a rockfall (`world/barrier.ts` places, `render/barrier-view.ts` draws, per chunk and shape).
-  Dev commands `revealAll`, `setZoneOpen`; Map tab: Seen layer, Reveal all, Open/Close zone, inspector Seen + "(closed)".
-- Observed: the rockfall shows from the spawn at the overview (screenshot at 390×844 of the edge, part-way zoomed).
-  Frametime (software GL, 4× throttle), overview/close, origin/main → 0.2.21 in the same session: low 67/50 →
-  83/50–67 ms, high 450/283 → 483/283 ms (one barrier mesh for the whole edge was 100/67 low: split per chunk so
-  far parts are culled). Tests: `reveal.test.ts` (10; 100 in all), 8 failed on the old code. Smoke +13 (101):
-  revealed tiles after walking, a tap in the closed zone routes to its edge, the barrier goes and comes back, Seen
-  layer lights up after Reveal all, Open/Close zone from the inspector. No B-xxx bugs.
-- Claude-led picks: D-069; reveal radius 24 m (Proposed, tune freely); rockfall look (3 boulders a tile, 1.5–3.1 m,
-  tipped, the last stacked; HQ shape detail 3, LQ 1); unseen tiles #14181e and closed zones darkened 60 % on the
-  map (dev only); smoke picks tile 110, 60 inside the Salt Flats. D-066 moved word for word to the archive (cap).
-
-## PR 22 / 0.2.22 (2026-12-14): Build 22, M2 step 6: explorer mock-ups (D-061)
-- What changed: `render/explorer-mockups.ts`: three candidate explorers, merged per material: **A** sturdy work
-  suit (orange, grey joints, wide visor, two tanks), **B** slim light suit (pale, teal bands, small helmet), **C**
-  diving-style suit (bronze helmet with windows on a bolted collar, canvas suit, hose). Gallery and Assets tab: new
-  group "Explorer mock-ups" with each one and "A, B, C side by side"; a plain note line per asset; a **Front**
-  button. The game still walks today's explorer. Q-018 queued for the owner.
-- Observed: 390×844 shot of the side by side in day light, all three about 2 m tall (A 1.98, B 2.02, C 2.09; today
-  2.07). Per model under 9,500 triangles and 4–5 draw calls (budget 10,000 / 8). Tests: `explorer-mockups.test.ts`
-  (5; 105 in all), 4 failed on the old code. Smoke +2 (103): side by side within budget with its note, Front stops
-  the spin. No B-xxx bugs.
-- Claude-led picks: D-070; colours, proportions and parts of each mock-up (owner may change any); Front view 0.38 rad
-  off straight on, 0.16 rad up; lineup 1.15 m apart; D-067 and CHANGELOG 0.0.x moved word for word to the archive (caps).
-
 ## PR 23 / 0.2.23 (2026-12-14): Build 23, owner answers from the inbox: explorer A goes into the game
 - What changed: inbox notes (explorer pick; breath and rockets) brought in from their side branches, acted on, and
   deleted. Q-018 answered: A, the sturdy work suit (D-071); Q-018 moved word for word to the answered archive.
@@ -68,3 +39,18 @@ PRs 0 to 20 moved word for word to `archive/log-2026-12.md`.
   `#b7a463`; empty node at 35 % size, 0.12 m lower; work pulse 6 % at 9 rad/s; HUD wording ("Pack n / 30",
   "Gathering …", "Pack full", "Nothing left here", "Can't reach that"); Map tab dot colours. PR 20's log entry and
   D-069 moved word for word to the archive (caps).
+
+## PR 25 / 0.3.25 (2026-12-14): Design 25, M3 step 1 playtest and the spec for steps 2–4
+- What changed: `systems/build-mode.md` (new, in INDEX) specifies step 2 (build mode, grid placing, three starter
+  blueprints, drag to move), step 3 (snapping rooms and corridor, door part, links, cutaway) and step 4 (power
+  reach, storage, auto-deposit), each a playable slice with Proposed defaults. Q-019 rewritten with options;
+  Q-020 to Q-024 queued (blueprints, paying and build time, room size, power reach, auto-deposit). ROADMAP M3
+  notes and three Debt lines. No gameplay code.
+- Observed (Playwright, 390×844 and 844×390, scale 1): the overview is about 9 px per metre, so the 2 m explorer
+  is ~17 px and nodes 10–20 px. Tapping the nearest node (15 m off) gathers at once in both orientations; the pack
+  readout (123×62 px) clears the nodes. Bugs: B-017 (the explorer hides the node it gathers at the overview,
+  11 px apart), B-018 (nodes read as scenery at the overview: stone like salt and pebbles, fibre like tufts,
+  scrap near the suit's orange), B-019 (an emptied node looks like a pebble). Up close all three read well.
+- Claude-led picks: D-073 (build mode layout), D-074 (nothing cut; the window part moves to step 5); valid-tile
+  numbers (1.2 m height spread, 4 m from spawn) and the step 2 costs (Proposed). PRs 21–22's log entries and
+  D-070 moved word for word to the archive (caps).

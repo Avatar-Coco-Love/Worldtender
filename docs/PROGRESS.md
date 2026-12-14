@@ -1,8 +1,8 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 24
-Version: 0.3.24
-Milestone: M3 Gather and build (0.3.x): step 1 done (PR 24, D-072). M2 Map done (PRs 16–23)
+PR counter: 25
+Version: 0.3.25
+Milestone: M3 Gather and build (0.3.x): step 1 done (PR 24, D-072); steps 2–4 specified (PR 25, `systems/build-mode.md`). M2 Map done (PRs 16–23)
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/
@@ -19,10 +19,13 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Design 25: playtest M3 step 1 with screenshots, settle Open items, write specs for M3 steps 2–4 (build mode,
-blueprints, snapping).
+Build 26 (0.3.26): M3 step 2 per `systems/build-mode.md`: Build button, grid overlay, place shelter / storage room /
+power unit from the pack, drag to move. Use the recommended answers to Q-020 to Q-022 as Proposed defaults.
 
 ## Waiting on the owner
+- **Six building questions (Q-019 to Q-024, `QUESTIONS.md`):** gathering pace, the first three buildings,
+  paying and build time, room size, how far power reaches, and when the pack empties into storage. Build 26
+  starts with the recommended options; any answer changes them.
 - **Try gathering on your phone (PR 24):** tap a pale stone pile, a rusty scrap heap or a dry fibre clump near the
   start. The explorer walks over and fills the pack (top of the screen). Do the three read at a glance, and does
   the pace feel right (about a second a piece, 30 to fill)?
@@ -34,8 +37,7 @@ blueprints, snapping).
   The layer buttons no longer get cut under the tabs. Useful?
 - **Turn the view on your phone (PR 18):** twist two fingers to spin, drag two up/down to tilt, needle button
   resets. Do the gestures feel right, and is 30°–60° enough tilt?
-- **Walk on your phone (PR 17):** tap the ground to walk there (WASD on PC). Is 3 m/s a good pace?
-- **New map on your phone (PR 16):** the seabed is now a 256 m map in chunks; cliffs read as rock. Feels right?
+- Older asks (PRs 16–17) moved word for word to `archive/progress-asks.md`; answer any time.
 - **Look v1 on your phone:** does the look feel right, and is HQ smooth on your phone? (LQ if not.)
 - **Asset gallery (look is your call):** Dev tools → Assets. Tell me any model that feels off.
 - **Feedback destination (Q-012):** you chose to decide at M7.

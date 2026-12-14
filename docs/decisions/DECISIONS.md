@@ -79,11 +79,7 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - D-069 moved word for word to `archive/decisions-2026-12.md`.
 
 ## Build 22 (Claude, M2 step 6: explorer mock-ups)
-- **D-070** (Claude-led, Proposed) The three mock-ups follow D-061's three directions: A sturdy work suit, B slim
-  light suit, C diving-style suit; each about 2 m like today's explorer, merged per material (4–5 draw calls,
-  under 9,500 triangles), in a new gallery group "Explorer mock-ups" with a side-by-side view and a Front button.
-  The game keeps today's explorer until the owner answers Q-018. Not taken: three colour variants of one body
-  (too alike to choose between); putting them in the game behind a dev flag (look is the owner's call first).
+- D-070 moved word for word to `archive/decisions-2026-12.md`.
 
 ## Owner answer to Q-018 (2026-12-14)
 - **D-071** (Q-018) The explorer is mock-up **A, the sturdy work suit** (recommended). Closes D-061's pick and
@@ -99,3 +95,13 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   stops at full. Drawn as one instanced mesh per kind; a node shrinks as it empties. HUD: a top-centre strip.
   Dev: `fillPack`, `emptyPack`, `regrowAll`; Map tab dots. Not taken: hold-to-gather (taps stay one gesture);
   per-resource pack slots (Design 25 can add); a node that vanishes until it regrows whole (the spot is lost).
+
+## Design 25 (Claude, M3 steps 2–4 spec in `systems/build-mode.md`)
+- **D-073** (Claude-led, Proposed) Build mode layout: a 56 px Build button bottom left (key B); the camera eases to
+  zoom 0.25; grid lines within 24 m; valid footprints soft teal, blocked ones amber and hatched with a one-line
+  reason; a bottom tray of three 72 px cards (right column in landscape) showing have / need; a 45 % ghost with
+  48 px ✓, ✗ and turn (key T) buttons; drag lifts after 10 px; arrow keys move a selected building. Not taken: a
+  Build button in the right-hand zoom column (crowded, off the thumb); a full-screen blueprint menu (hides the site).
+- **D-074** (Claude-led, Proposed) M3 cut check: nothing cut; every step serves "Touch first" or "Terrain rewards
+  planning". The window part moves from step 3 to step 5 (it only matters once rooms have walls to look through
+  from several floors). Not taken: keeping it in step 3 (a bigger slice); moving it to IDEAS (D-041 is Confirmed).

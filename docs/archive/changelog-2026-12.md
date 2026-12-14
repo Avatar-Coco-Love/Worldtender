@@ -1,5 +1,39 @@
 # Changelog archive (word for word from `CHANGELOG.md`; grep only)
 
+## 0.1.12 (2026-12-12)
+- Dev tools arrive, for testers: tap the version number on the title screen 5 times, add `?dev` to the address,
+  or press the backtick key (`). A red DEV badge opens and closes the panel: a sheet from the bottom on phones,
+  a side dock on computers. Three tabs for now: Flags (switch features on and off), Log (warnings and errors
+  with what the game was doing, copy or clear) and Performance (frame time, draw calls, the quality switch).
+- A small frame-time overlay with a graph can sit in the top corner while you play (a flag in the panel).
+
+## 0.1.11 (2026-12-12)
+- The new look arrives: smooth sand dunes with fine ripples, soft shadows, a sky that fades into haze, a still
+  pool reflecting the sky, drifting dust, and your explorer standing on the old sea floor.
+- Zoom from the overview down to a low view right behind your explorer, with the horizon in sight: pinch, scroll
+  the mouse wheel, press + and −, or tap the + / − buttons. The HQ / LQ button switches the quality; LQ keeps
+  older phones cooler and smoother. The game remembers your choice.
+
+## 0.1.10 (2026-12-12)
+- Behind the scenes: a check-up. The game no longer draws an unseen scene behind the title screen (less battery
+  and heat), stays sharp after moving between screens, and a new update can no longer leave the offline copy blank.
+  The installed app may now turn sideways. Taps no longer flash or select text.
+
+## 0.1.9 (2026-12-12)
+- A new look is chosen: smooth, realistic ground with sand ripples, soft shadows, shimmering water and haze.
+  Zoom out for an overview of your base, zoom in for a low view right behind your explorer. The game itself
+  still shows the old look until the next build.
+
+## 0.1.8 (2026-12-12)
+- Add the game to your phone's home screen: it opens full screen with its own icon, and plays offline once
+  loaded. The title screen keeps clear of notches and rounded corners.
+
+## 0.1.7 (2026-12-12)
+- The game opens for the first time: a title screen with a Start button, then a first look at the empty, sandy
+  sea floor from above. Nothing to do there yet.
+
+Entries 0.0.0 to 0.0.6 moved word for word to `archive/changelog-2026-12.md`.
+
 ## 0.0.6 (2026-12-12)
 - Behind the scenes: each work session now starts by syncing with the latest game and listing unfinished work,
   so nothing gets lost between sessions. Still nothing to play yet.
