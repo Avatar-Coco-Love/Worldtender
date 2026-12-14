@@ -8,6 +8,7 @@ import { PALETTE, type DetailTextures } from './materials';
 import { SHAPE_SEED, coralMaterial, coralModel, explorerModel, makeDust, makeWater, rockGeometry, rockMaterial } from './props';
 import { LINEUP_GAP, MOCKUPS, explorerLineup } from './explorer-mockups';
 import { terrainPatch } from './terrain-chunks';
+import { NODE_KINDS, nodeModel } from './node-models';
 import { terrainMaterial } from './terrain-material';
 import budgetData from '../data/asset-budgets.json';
 import lightData from '../data/light-presets.json';
@@ -47,7 +48,9 @@ export interface AssetDef {
 }
 
 /** One salt per kind of draw, separate from the scene's (props.ts). */
-const SALT = { rock: 11, pebble: 12, coral: 13 };
+const SALT = { rock: 11, pebble: 12, coral: 13, node: 14 };
+/** Resource node names in the gallery (neutral working names, Q-009). */
+const NODE_LABEL = { stone: 'Stone node', metal: 'Metal scrap node', fibre: 'Fibre node' };
 /** Patch of the test map shown as the terrain tile (in tiles): where dunes, salt crust and a slope meet. */
 const PATCH = { tx: 70, tz: 60, tiles: 8, vertsPerTile: 3 };
 
@@ -111,6 +114,11 @@ export const ASSETS: AssetDef[] = [
     id: 'coral', label: 'Dead coral', category: 'props', variants: true,
     build: ({ seed }) => centred(coralModel(makeRng(seed, SALT.coral), coralMaterial())),
   },
+  ...NODE_KINDS.map((kind, i): AssetDef => ({
+    id: `node-${kind}`, label: NODE_LABEL[kind], category: 'props', variants: true,
+    note: 'A resource node: tap it in the game to gather (working name).',
+    build: ({ tex, seed }) => centred(nodeModel(kind, makeRng(seed, SALT.node * 10 + i), tex)),
+  })),
   {
     id: 'dust', label: 'Dust motes', category: 'effects', variants: false,
     build: ({ dot }) => centred(makeDust(400, 4, 3, dot)),

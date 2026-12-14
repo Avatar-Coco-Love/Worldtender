@@ -21,6 +21,8 @@ export type BiomeRule =
   | { rule: 'noise patch'; salt: number; scale: number; above: number; biome: string };
 
 export interface PropRule { perChunk: number; size: XZ; aboveWater: number; maxSlope: number }
+/** Where one kind of resource node may sit: tries per chunk, on dry ground at most `maxSlope` steep. */
+export interface NodeRule { type: string; salt: number; perChunk: number; aboveWater: number; maxSlope: number }
 
 export interface MapRecipe {
   id: string;
@@ -38,8 +40,8 @@ export interface MapRecipe {
   biome: BiomeRule[];
   /** Zone polygons in tiles. A `locked` zone starts closed behind a natural `barrier` that a stage opens (D-063). */
   zones: Zone[];
-  /** Resource nodes (M3). */
-  nodes: unknown[];
+  /** Resource node placement per chunk (M3 step 1, D-072): `type` is a key of data/resources.json `nodes`. */
+  nodes: NodeRule[];
   /** Scattered props per chunk; none within `clearSpawn` metres of the spawn. */
   props: { clearSpawn: number; rocks: PropRule; coral: PropRule };
 }
@@ -102,6 +104,10 @@ export function recipeProblems(r: MapRecipe): string[] {
   if (r.zones.length > 254) out.push(`${r.id}: more than 254 zones`);
   r.zones.forEach((z) => {
     if (z.locked && !BARRIERS.includes(z.barrier as BarrierKind)) out.push(`${r.id}: locked zone ${z.id} needs a barrier (${BARRIERS.join(', ')})`);
+  });
+  r.nodes.forEach((n, i) => {
+    if (!(n.perChunk >= 0 && Number.isInteger(n.perChunk))) out.push(`${r.id}: node rule ${i + 1} needs a whole perChunk`);
+    if (r.nodes.some((m, j) => j < i && m.salt === n.salt)) out.push(`${r.id}: node rule ${i + 1} reuses salt ${n.salt}`);
   });
   const [sx, sz] = r.spawn;
   if (!(sx >= 0 && sz >= 0 && sx < r.size[0] && sz < r.size[1])) out.push(`${r.id}: spawn is off the map`);

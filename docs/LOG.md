@@ -1,28 +1,6 @@
 # Log (one entry per PR; read the tail only)
 
-PRs 0 to 19 moved word for word to `archive/log-2026-12.md`.
-
-## PR 20 / 0.2.20 (2026-12-14): Audit 20, M2 so far (PRs 16–19)
-- Sweeps done in this one agent with grep and line ranges (no subagent tool here): bugs, performance, mobile/touch,
-  code health, docs vs code. Each finding verified by a probe or a screenshot before fixing.
-- **B-014** close view under the ground: `poseFor` never looked at the terrain; over the test map (standable tiles,
-  12–16 spins, zoom 0.7–1) 18.4 % of camera poses were within 0.3 m of or under the ground, worst 19 m under.
-  Fix: `camera-rig.groundLift` keeps the camera and the outer 65 % of its sight line 0.6 m clear; the scene raises
-  it at once and lets it settle at 3/s. Test in `camera.test.ts` (failed on the old code: 2,757 poses under).
-- **B-015** dev panel at narrow widths: tab buttons shrank and their labels ran into each other at 320 px; when the
-  Map tab scrolled (it is 21 px too tall at 390×844) the layer row slid 11 px under the tab row, which read as
-  clipped; on a phone on its side (568×320) the body was 63 px tall. Fix: tabs `flex: none` in a sideways-scrolling
-  row (padded for the focus ring, chosen tab scrolled into view), sticky layer row, landscape phones dock right.
-  Smoke +3 (layout at 390×844, 320×568, 568×320), all three failed on the old code.
-- **B-016** `moveTo` with a point off the map walked off it (`tileOf` clamps the tile, the goal point was kept).
-  Bots and co-op can send that. Fix: goal held inside the map. Test in `walk.test.ts` (failed on the old code).
-- Smoke: Start, tick and `+` zoom now poll instead of fixed waits. TECH.md input line updated.
-- Checked, fine: hidden → shown (keys let go, part-tick kept, frozen page does not jump: smoke); pause is only the
-  hidden page for now; old storage (`wt.flags` without `chunkBorders` falls back to the default; no saves yet); 320×568
-  and 568×320 game view (44–48 px buttons, nothing overlaps).
-- Tests: 90 (+3); smoke 88 (+3). Claude-led picks: clearance 0.6 m, sight line sampled 8 times from 35 % out,
-  settle 3/s; landscape dock below 500 px tall and from 500 px wide at min(380 px, 62 vw).
-- PRs 16–18 log entries moved word for word to the archive.
+PRs 0 to 20 moved word for word to `archive/log-2026-12.md`.
 
 ## PR 21 / 0.2.21 (2026-12-14): Build 21, M2 step 5: map reveal and zone boundaries
 - What changed: `sim/reveal.ts`: a seen bit grid per player, filled within `revealRadius` (24 m, `movement.json`)
@@ -69,3 +47,24 @@ PRs 0 to 19 moved word for word to `archive/log-2026-12.md`.
 - Claude-led picks: A goes in as built (merged per material): today's walk only turns and bobs the whole body, so
   no separate limbs are needed yet; limbs get split when a walk cycle is designed. Old stand-in removed rather than
   kept in the gallery. PR 19's log entry and D-068 moved word for word to the archive (caps).
+
+## PR 24 / 0.3.24 (2026-12-14): Build 24, M3 step 1: resource nodes, gather on tap, the pack, regrowth
+- What changed: `world/nodes.ts` places nodes per chunk from the test map's new `nodes` rules (98 on the test map:
+  43 stone, 25 metal scrap, 30 fibre; one of each within 25 m of the spawn). `sim/gather.ts`: `gatherAt` walks to
+  1.7 m short of a node, faces it and takes one unit per `gatherSeconds` into the player's pack (30 units in all)
+  until the node is empty or the pack full; nodes regrow a unit per `regrowSeconds`. Numbers in
+  `data/resources.json`. `render/node-models.ts` + `node-view.ts`: one instanced mesh per kind (3 draw calls +
+  shadows), shrinking as a node empties. `ui/pack-hud.ts`: top-centre readout with a gather bar. Taps on a node
+  (30 px or its drawn size) gather; other taps walk. Dev: `fillPack`, `emptyPack`, `regrowAll`; Map tab dots; the
+  three node models in the asset gallery (props, within budget). Q-019 queued (pace and pack size).
+- Observed: 390×844 shots (scale 1): the three kinds read apart at mid zoom; at first they were too small beside
+  the 2 m explorer (scaled 1.7–2.1×, metal given a leaning panel for height). Frametime (software GL, 4× throttle),
+  overview/close, origin/main → 0.3.24 in the same session: low 133/100 → 133/100 ms, high 683/450 → 633/383 ms
+  (8–12 frames at high: noise). Tests: `gather.test.ts` (12; 117 in all) failed on the old code (no `sim/gather`);
+  bots over 12 seeds: the steady bot fills the pack within 4 sim minutes on every seed, the novice never breaks
+  capacity or node bounds. Smoke 110 (+7): all nodes drawn in 3 kinds, a tap on a node gathers, readout, walking
+  ends it, cheats. No save exists yet, so no `SAVE_FORMAT` change. No B-xxx bugs.
+- Claude-led picks: D-072 (all numbers Proposed, Q-019); colours stone `#a7a9a3`, scrap `#a0603c`, fibre
+  `#b7a463`; empty node at 35 % size, 0.12 m lower; work pulse 6 % at 9 rad/s; HUD wording ("Pack n / 30",
+  "Gathering …", "Pack full", "Nothing left here", "Can't reach that"); Map tab dot colours. PR 20's log entry and
+  D-069 moved word for word to the archive (caps).

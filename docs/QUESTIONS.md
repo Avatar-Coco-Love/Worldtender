@@ -12,3 +12,5 @@ decision (D-xxx) and move to `archive/questions-answered.md`.
   somewhere to send to. Options: (a) a tiny free serverless endpoint the owner sets up (recommended once players
   arrive); (b) feedback opens a pre-filled GitHub issue or email, no stats; (c) stats stay on the device and the
   feedback button copies a report to paste. Needed by M7.
+- **Q-019 Gathering pace and pack size** (Shared): Proposed in D-072 (about a second a piece, regrowth 30–75 s
+  per piece, a 30-piece pack, one shared pack). Design 25 offers options after a playtest.

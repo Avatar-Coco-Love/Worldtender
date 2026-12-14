@@ -1,15 +1,19 @@
 // § walk input: a short tap or click on the ground sends `moveTo`; WASD and the arrow keys send `walk` relative to
 // the camera's facing (systems/map.md step 2). A drag, a long press or a second finger (pinch) is not a tap.
+// A tap on a resource node sends `gather` instead (M3 step 1, D-072).
 import { LOOK } from '../render/walker-view';
 
 export interface WalkTarget {
   groundPoint(clientX: number, clientY: number): { x: number; z: number } | null;
   forward(): { x: number; z: number };
+  /** The resource node under a screen point, or null (none yet: every tap walks). */
+  pickNode?(clientX: number, clientY: number): number | null;
 }
 
 export interface WalkSink {
   moveTo(x: number, z: number): void;
   walk(dx: number, dz: number): void;
+  gather?(node: number): void;
 }
 
 const KEYS: Record<string, [number, number]> = {
@@ -46,6 +50,8 @@ export function attachWalkInput(
     down.delete(e.pointerId);
     if (!d || spoiled || !active()) return;
     if (e.timeStamp - d.t > LOOK.tapMaxMs || Math.hypot(e.clientX - d.x, e.clientY - d.y) > LOOK.tapMaxPx) return;
+    const node = view.pickNode?.(e.clientX, e.clientY) ?? null;
+    if (node !== null && sink.gather) { sink.gather(node); return; }
     const p = view.groundPoint(e.clientX, e.clientY);
     if (p) sink.moveTo(p.x, p.z);
   });

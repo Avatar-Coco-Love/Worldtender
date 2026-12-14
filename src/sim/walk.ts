@@ -4,6 +4,7 @@
 import { canStep, findPath, type MoveConfig } from './path';
 import { tileOf, type Grid } from './grid';
 import { revealAround } from './reveal';
+import type { GatherNote, GatherTask } from './gather';
 
 export interface Player {
   id: string;
@@ -26,6 +27,12 @@ export interface Player {
   seen: Uint8Array;
   /** The tile index the map was last revealed around (-1: not yet). */
   seenAt: number;
+  /** What this player carries: units per resource id (M3 step 1; capacity in GatherConfig). */
+  pack: Record<string, number>;
+  /** The gathering errand under way (sim/gather.ts), or null. */
+  gather: GatherTask | null;
+  /** Why the last errand ended (the HUD says so); cleared by the next command. */
+  note: GatherNote;
 }
 
 export type WalkCommand =
@@ -37,13 +44,14 @@ export interface WalkWorld { grid: Grid; move: MoveConfig }
 
 export function makePlayer(id: string, x: number, z: number): Player {
   return { id, x, z, prevX: x, prevZ: z, heading: 0, path: [], target: null, dir: { x: 0, z: 0 }, moving: false,
-    seen: new Uint8Array(0), seenAt: -1 };
+    seen: new Uint8Array(0), seenAt: -1, pack: {}, gather: null, note: '' };
 }
 
 /** Apply one walking command. Unknown player ids are ignored (a late co-op message must not crash the sim). */
 export function applyWalk(players: Player[], world: WalkWorld, level: number, cmd: WalkCommand): void {
   const p = players.find((q) => q.id === cmd.player);
   if (!p) return;
+  p.gather = null; p.note = ''; // walking away ends a gathering errand
   if (cmd.type === 'walk') {
     const len = Math.hypot(cmd.dx, cmd.dz);
     p.dir = len > 1e-6 ? { x: cmd.dx / len, z: cmd.dz / len } : { x: 0, z: 0 };

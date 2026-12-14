@@ -24,7 +24,8 @@ PR-sized and **Proposed**: a Design PR refines the next 3–5 before they're bui
    (mock-ups PR 22; the owner picked A, D-071; in game PR 23).
 
 ## M3 Gather and build (0.3.x)
-1. Resource nodes, auto-gather on tap, the pack, node regrowth.
+1. Resource nodes, auto-gather on tap, the pack, node regrowth. Done (PR 24, D-072): working names; node amounts
+   and packs join the save with M5 step 4; deposit to storage comes with step 4; names and looks wait on the owner.
 2. Build mode overlay and placement on the grid; three starter blueprints; move by drag.
 3. Modules snap together: corridor, door part, linked power; the cutaway when inside (D-040, D-041).
 4. Power: auto-links to nearby nodes; storage and auto-deposit.

@@ -145,3 +145,12 @@
   Chunk borders are one line set (one draw call, only while the flag is on). Not taken: dev commands only while
   playing (the panel opens on the title too); walk cost from a full A* flood (slow, and the step cost already
   says how hard a tile is); a 3D mini-map render (a second renderer on a phone).
+
+## Build 21 (Claude, M2 step 5: reveal and zones)
+- **D-069** (Claude-led, Proposed) The seen map is a bit grid per player (`sim/reveal.ts`), filled in a 24 m radius
+  each time the explorer reaches a new tile. A locked zone is a per-zone flag on the grid (`grid.closed`); its tiles
+  are not standable, so taps and held keys stop at its edge. The test map's Salt Flats starts closed behind a
+  rockfall: 3 boulders (1.5–3.1 m, the last on top) on each closed tile touching open ground; drawn as 3 instanced
+  shapes, rebuilt only when a zone opens or closes. Dev: `revealAll` and `setZoneOpen` commands; Map tab Seen layer.
+  Not taken: seen state in a byte per tile (8× the size to save); zone locks in `GameState` (every path query would
+  need a new argument; saves store the open list either way, M5); one barrier mesh merged per zone (no shape reuse).

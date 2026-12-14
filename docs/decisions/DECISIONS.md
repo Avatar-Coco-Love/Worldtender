@@ -76,13 +76,7 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - D-068 moved word for word to `archive/decisions-2026-12.md`.
 
 ## Build 21 (Claude, M2 step 5: reveal and zones)
-- **D-069** (Claude-led, Proposed) The seen map is a bit grid per player (`sim/reveal.ts`), filled in a 24 m radius
-  each time the explorer reaches a new tile. A locked zone is a per-zone flag on the grid (`grid.closed`); its tiles
-  are not standable, so taps and held keys stop at its edge. The test map's Salt Flats starts closed behind a
-  rockfall: 3 boulders (1.5–3.1 m, the last on top) on each closed tile touching open ground; drawn as 3 instanced
-  shapes, rebuilt only when a zone opens or closes. Dev: `revealAll` and `setZoneOpen` commands; Map tab Seen layer.
-  Not taken: seen state in a byte per tile (8× the size to save); zone locks in `GameState` (every path query would
-  need a new argument; saves store the open list either way, M5); one barrier mesh merged per zone (no shape reuse).
+- D-069 moved word for word to `archive/decisions-2026-12.md`.
 
 ## Build 22 (Claude, M2 step 6: explorer mock-ups)
 - **D-070** (Claude-led, Proposed) The three mock-ups follow D-061's three directions: A sturdy work suit, B slim
@@ -95,3 +89,13 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - **D-071** (Q-018) The explorer is mock-up **A, the sturdy work suit** (recommended). Closes D-061's pick and
   D-070's wait: `explorerModel` builds A in the game; B and C stay in the gallery as history. Not taken: B, slim
   light suit; C, diving-style suit; a mix of parts.
+
+## Build 24 (Claude, M3 step 1: resource nodes, gather, pack, regrowth)
+- **D-072** (Claude-led, Proposed) Nodes are placed per chunk from the map recipe's `nodes` rules (`world/nodes.ts`,
+  own salt per rule, dry gentle ground, 5 m clear of the spawn, 3 m apart); their kinds and numbers are
+  `data/resources.json`. Working names only (Q-009): stone (4 units, 1.2 s each, regrow 45 s per unit), metal scrap
+  (3, 1.8 s, 75 s), fibre (5, 0.8 s, 30 s). A tap within 30 px of a node (or its drawn size) sends `gatherAt`: walk
+  to 1.7 m short, face it, take one unit at a time while within 2.4 m. One pack per player, 30 units in all; it
+  stops at full. Drawn as one instanced mesh per kind; a node shrinks as it empties. HUD: a top-centre strip.
+  Dev: `fillPack`, `emptyPack`, `regrowAll`; Map tab dots. Not taken: hold-to-gather (taps stay one gesture);
+  per-resource pack slots (Design 25 can add); a node that vanishes until it regrows whole (the spot is lost).

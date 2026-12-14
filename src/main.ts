@@ -1,9 +1,13 @@
 // § main: boots the game. Title screen first; Start shows the scene and runs the sim.
-import { command, createState, step, TICK_SECONDS, type Command, type GameState } from './sim/state';
+import { command, createState, step, TICK_SECONDS, type Command, type GameState, type World } from './sim/state';
 import type { MoveConfig } from './sim/path';
-import type { WalkWorld } from './sim/walk';
+import { gatheringAt, makeNodes, type GatherConfig } from './sim/gather';
 import { attachWalkInput } from './input/walk-input';
 import movement from './data/movement.json';
+import resources from './data/resources.json';
+import { placeNodes } from './world/nodes';
+import { makeNodeView, type NodeView } from './render/node-view';
+import { showPackHud } from './ui/pack-hud';
 import { createScene, type SceneHandle } from './render/scene';
 import { attachCameraInput } from './input/camera-input';
 import { showViewControls } from './ui/view-controls';
@@ -28,8 +32,9 @@ document.head.appendChild(base);
 
 const app = document.getElementById('app') ?? document.body;
 const map = loadMap('test');
-const state: GameState = createState(map.recipe.waterLevel, map.spawn);
-const world: WalkWorld = { grid: map.grid, move: movement.walk as MoveConfig };
+const gather: GatherConfig = { nodes: resources.nodes, pack: resources.pack, reach: resources.reach, standOff: resources.standOff };
+const state: GameState = createState(map.recipe.waterLevel, map.spawn, makeNodes(placeNodes(map), gather));
+const world: World = { grid: map.grid, move: movement.walk as MoveConfig, gather };
 const ME = 'p1'; // the local player (co-op adds more, D-048)
 let acc = 0; // time since the last tick: render blends players between ticks by acc / TICK_SECONDS
 const view = createScene(app, map, () => state.water.level, () => {
@@ -38,12 +43,18 @@ const view = createScene(app, map, () => state.water.level, () => {
   return { x: p.prevX + (p.x - p.prevX) * t, z: p.prevZ + (p.z - p.prevZ) * t, heading: p.heading, moving: p.moving, target: p.target };
 });
 view.renderer.domElement.style.visibility = 'hidden';
+// § resource nodes (M3 step 1): drawn once per kind; the sim's amounts drive their size each frame.
+const nodeView = makeNodeView(map.grid, map.recipe.seed, () => state.nodes, null);
+view.scene.add(nodeView.group);
+const labels = Object.fromEntries(Object.entries(resources.nodes).map(([k, v]) => [k, v.label]));
 
 // § debug handle: tests and dev tools read the game through this.
 declare global {
   interface Window {
     __wt: {
       version: string; state: GameState; map: GameMap; renderer: WebGLRenderer; view: SceneHandle; dev: DevHandle;
+      /** The drawn resource nodes (`counts()`, `pick()`) and the gathering numbers the sim runs on. */
+      nodes: NodeView; gather: GatherConfig;
       /** Send a sim command (bots and tests): e.g. { type: 'moveTo', player: 'p1', x, z }. */
       command(cmd: Command): void;
     };
@@ -59,19 +70,26 @@ const dev = startDev({
 // view.zoom.zoom / .target (0 overview … 1 close), view.orbit (spin, tilt), view.quality, view.setZoom(),
 // view.spinBy(), view.tiltBy(), view.resetView(), view.setQuality().
 // dev: open(), close(), flags, log, perf (see src/dev/boot.ts). map: the baked map (map.grid is the sim grid).
-window.__wt = { version: VERSION, state, map, renderer: view.renderer, view, dev, command: send };
+window.__wt = { version: VERSION, state, map, renderer: view.renderer, view, dev, nodes: nodeView, gather, command: send };
 
 let shown = false;
 const turnView = attachCameraInput(view.renderer.domElement, view, () => shown);
-const refreshWalk = attachWalkInput(view.renderer.domElement, view, {
+const refreshWalk = attachWalkInput(view.renderer.domElement, {
+  groundPoint: view.groundPoint, forward: view.forward,
+  pickNode: (x, y) => nodeView.pick(view.camera, view.renderer.domElement, x, y, resources.pickPx),
+}, {
   moveTo: (x, z) => send({ type: 'moveTo', player: ME, x, z }),
   walk: (dx, dz) => send({ type: 'walk', player: ME, dx, dz }),
+  gather: (node) => send({ type: 'gatherAt', player: ME, node }),
 }, () => shown);
 const controls = showViewControls(app, view);
 controls.hidden = true;
+const hud = showPackHud(app, labels);
+hud.el.hidden = true;
 showTitle(app, VERSION, () => {
   view.renderer.domElement.style.visibility = 'visible';
   controls.hidden = false;
+  hud.el.hidden = false;
   shown = true;
   state.running = true;
   dev.note('info', 'Game started');
@@ -90,6 +108,10 @@ function frame(now: number): void {
   if (shown) {
     turnView(dt); // Q/E/R/F held
     refreshWalk(); // a held WASD direction follows the spun camera
+    const me = state.players[0], at = gatheringAt(me, state.nodes);
+    nodeView.update(dt, at?.id ?? null);
+    hud.update({ pack: me.pack, capacity: gather.pack.capacity, note: me.note,
+      working: at && me.gather ? { kind: at.type, progress: me.gather.progress / gather.nodes[at.type].gatherSeconds } : null });
     view.frame(dt); // nothing to draw behind the title: saves battery
   }
   dev.perf.record(gap, t1 - t0, performance.now() - t1, now / 1000);

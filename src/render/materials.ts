@@ -7,6 +7,7 @@ export const PALETTE = {
   sand: 0xcdb08a, sand2: 0xb89a74, wet: 0x6f5f4c, salt: 0xe7e1d4, rock: 0x7d7268, rock2: 0x5e554e,
   band: 0x9a8572, algae: 0x5f5a3c, water: 0x1f5466, coral: 0xe6dccb, suit: 0xd9692a, metal: 0xc9ced2,
   skyTop: 0x5d8fbf, skyHorizon: 0xe9d8bf, sun: 0xfff0d8, haze: 0xdccbb1, dark: 0x3b4148,
+  stone: 0xa7a9a3, scrap: 0xa0603c, fibre: 0xb7a463,
 };
 
 /** Detail texture side in texels; normal maps tile seamlessly. */
