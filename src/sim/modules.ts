@@ -80,7 +80,8 @@ export function linksOf(cfg: BuildConfig, buildings: Building[]): Map<number, nu
   return link;
 }
 
-/** Finished pieces with power: every piece in a link that holds a finished power-making piece (Q-023 a, Proposed). */
+/** Finished pieces in a link that holds a finished power-making piece (Q-023 a). Reach and the power budget are
+ * sim/power.ts `powerOf` (M3 step 4): that is what lights the lamps. */
 export function poweredIds(cfg: BuildConfig, buildings: Building[]): Set<number> {
   const link = linksOf(cfg, buildings), live = new Set<number>();
   for (const b of buildings) if (b.built >= 1 && cfg.blueprints[b.type]?.makesPower) live.add(link.get(b.id)!);
@@ -155,4 +156,23 @@ export function doorTarget(cfg: BuildConfig, buildings: Building[], tx: number, 
     best = { id: b.id, opening: o, why: joints.get(b.id)?.has(o.index) ? 'joined' : b.doors.includes(o.index) ? 'hasDoor' : '' };
   }
   return best;
+}
+
+/** A door swallowed by a joint (a corridor joined at the shelter's only door) would seal the link: when the link of
+ * `placed` (finished or not) has a door in a joined opening and none in a free one, `placed` gets a door in its free
+ * opening farthest from its joints (else the first free opening in the link). Proposed, D-081. */
+export function keepDoorOut(cfg: BuildConfig, buildings: Building[], placed: Building): void {
+  const joints = jointsOf(cfg, buildings, false), ids = [placed.id], seen = new Set(ids);
+  for (let i = 0; i < ids.length; i++) for (const o of joints.get(ids[i])?.values() ?? []) if (!seen.has(o)) { seen.add(o); ids.push(o); }
+  const pieces = ids.map((id) => buildings.find((b) => b.id === id)!).filter(Boolean);
+  const joined = (b: Building, i: number): boolean => !!joints.get(b.id)?.has(i);
+  if (!pieces.some((b) => b.doors.some((i) => joined(b, i))) || pieces.some((b) => b.doors.some((i) => !joined(b, i)))) return;
+  for (const b of pieces) {
+    const ops = openingsOf(cfg, b), free = ops.filter((o) => !joined(b, o.index));
+    if (!free.length) continue;
+    const js = ops.filter((o) => joined(b, o.index));
+    const far = (o: Opening): number => js.reduce((a, j) => a + Math.hypot(o.tx - j.tx, o.tz - j.tz), 0);
+    b.doors.push(free.reduce((best, o) => (far(o) > far(best) ? o : best)).index);
+    return;
+  }
 }

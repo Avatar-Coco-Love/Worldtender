@@ -56,6 +56,9 @@ function conform(ring: THREE.Mesh, g: Grid, x: number, z: number, scale = 1): vo
   ring.position.set(x, y0, z);
 }
 
+/** Height jumps under this (metres) are followed at once (slopes); bigger ones ease at this rate per second. */
+const STEP_SNAP = 0.12, STEP_RATE = 14;
+
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 
 /** `facing0`: the way the explorer faces before its first step. */
@@ -66,6 +69,7 @@ export function makeWalkerView(grid: Grid, facing0: number): WalkerView {
   dest.visible = false;
   group.add(dest, halo);
   let shown = facing0, aim = facing0, phase = 0, bob = 0, time = 0;
+  let standY = NaN; // eased height: a step up onto a floor or a ramp climbs over about 0.2 s instead of popping
   let lastX = NaN, lastZ = NaN, haloX = NaN, haloZ = NaN, destKey = '';
   return {
     group,
@@ -77,7 +81,9 @@ export function makeWalkerView(grid: Grid, facing0: number): WalkerView {
       const moved = Number.isNaN(lastX) ? 0 : Math.hypot(pose.x - lastX, pose.z - lastZ);
       if (pose.moving) { phase += (moved / LOOK.stride) * Math.PI; bob = Math.abs(Math.sin(phase)) * LOOK.bobHeight; }
       else bob *= Math.exp(-10 * dt);
-      explorer.position.set(pose.x, Math.max(groundAt(grid, pose.x, pose.z), floor ?? -Infinity) + bob, pose.z);
+      const want = Math.max(groundAt(grid, pose.x, pose.z), floor ?? -Infinity);
+      standY = Number.isNaN(standY) || Math.abs(standY - want) < STEP_SNAP ? want : want + (standY - want) * Math.exp(-STEP_RATE * dt);
+      explorer.position.set(pose.x, standY + bob, pose.z);
       explorer.rotation.y = shown;
 
       const haloOpacity = 0.5 * (1 - smoothstep(0, 0.5, zoom));

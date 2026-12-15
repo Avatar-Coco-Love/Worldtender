@@ -193,3 +193,22 @@
 - **D-074** (Claude-led, Proposed) M3 cut check: nothing cut; every step serves "Touch first" or "Terrain rewards
   planning". The window part moves from step 3 to step 5 (it only matters once rooms have walls to look through
   from several floors). Not taken: keeping it in step 3 (a bigger slice); moving it to IDEAS (D-041 is Confirmed).
+
+## Build 26 (Claude, M3 step 2: build mode, placing, moving)
+- **D-079** (Claude-led, Proposed) Building is `sim/build.ts`; footprints mark `grid.blocked` so walking and A* go
+  round. Any idle explorer within 2.4 m of an unfinished building works on it, so walking off pauses it and coming
+  back resumes it (no task to restart). A site needs every tile in the map, open, dry, a corner spread ≤ 1.2 m, no
+  building, node or player on it, 4 m from the spawn. A take-down refunds what was paid (free-built: nothing).
+  The bar under the pack readout shows the work ("Building shelter"). Not taken: a build errand that ends when
+  you walk off (you would have to tap the site again); a separate ring under the explorer (the readout bar
+  already reads as progress); footprints that do not block (walking through walls).
+
+## Owner answers to Design 25 (2026-12-14, all the recommended options)
+- **D-075** (Q-020) The starter blueprints are a shelter, a storage room and a power unit (working names; they set up
+  steps 3–4). Not taken: shelter, storage room, workshop; shelter, power unit, beacon.
+- **D-076** (Q-021) The pack pays on confirm, the explorer builds for 4 s, moving is free, a take-down refunds in
+  full. Not taken: the same but it appears at once; moving costs a little material.
+- **D-077** (Q-022) Rooms are 3×3 tiles (6 m) with an opening on each side. Not taken: 2×2 tiles (4 m); sizes that
+  differ by room type.
+- **D-078** (Q-019) Gathering keeps D-072's numbers (pace, 30-piece pack) for now. Not taken: twice as fast, half
+  as much per spot; a slot per kind; a 50-piece pack. Q-023 and Q-024 stay open.
