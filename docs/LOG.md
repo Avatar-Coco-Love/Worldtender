@@ -1,31 +1,6 @@
 # Log (one entry per PR; read the tail only)
 
-PRs 0 to 25 moved word for word to `archive/log-2026-12.md`.
-
-## PR 26 / 0.3.26 (2026-12-15): Build 26, M3 step 2: build mode, placing, moving
-- Inbox: the owner answered Q-019 to Q-022 with the recommended options: D-075 to D-078, questions moved word for
-  word to `archive/questions-answered.md`, build-mode.md lines marked Confirmed. Q-023, Q-024 stay open.
-- What changed: `sim/build.ts` (`placeAt`, `moveBuilding`, `takeDown`; `state.buildings`; footprints fill
-  `grid.blocked`, which `standable` reads, so A* goes round). `data/blueprints.json`: three 3×3 blueprints and the
-  numbers. `render/building-models.ts`, `building-view.ts` (foundations, scaffold, ghost, tinted footprint, grid
-  lines), `thumbs.ts` (card pictures from the game's renderer). `ui/build-ui.ts` + `input/build-input.ts`: the
-  flow of D-073. Dev: `setFreeBuild`, `clearBuildings` (Map tab); a Buildings group in the asset gallery.
-- Observed: 390×844 and 844×390 shots (scale 1): the tray first covered the view controls (lifted them 190 px)
-  and in landscape the ghost buttons sat on the pack readout (held below it). Tests 125 (+8 in `build.test.ts`,
-  6 of them failed on the old code); smoke 129 (+19, `smoke-build.mjs`: button, grid, tap–pick–✓ places, pack
-  pays 12, built in 4 s, a spot on the shelter refuses, a drag moves it, Take down refunds 30, B leaves).
-  Frametime (software GL, 4× throttle) overview/close: low 133/100 ms, high 650/433 ms (as PR 24). No save yet, so
-  no `SAVE_FORMAT` change. **B-020:** scenery props (dead coral, tufts) are render-only and poke through a building
-  placed on them (fix with step 3: hide props under footprints).
-- Claude-led picks: D-079 (auto-resume, blocking, site rules, refund what was paid); models: shelter a panelled
-  cabin under a vault, storage a ribbed box with a shutter, power unit a platform with a generator, two panels and
-  a lamp mast; colours hull `#d9d4c8`, `#b9ae98`, panels `#27405a`, trim the suit orange, foundation `#8a8178`,
-  scaffold `#e0c48a`; unfinished at 30 %, ghost 45 %; footprint teal `#52d6c4` or amber `#e9a23b` with stripes;
-  grid alpha 0.32 fading to 24 m; tray full width at the bottom (a 170 px right column in landscape); picking a
-  card first puts the ghost 8 m ahead; zoom goes back on leaving; walk keys off in build mode, arrows move the
-  ghost a tile with the camera; wording ("Tap a spot, or drag a building", "Pick what to build", "Tap again or ✓
-  to build", "Drop it on a free spot", "Off the map", "Not open yet", "Too close to the landing spot", "Not enough
-  in the pack", "Built", "Can't build there", "Take down"); buildings budget 6,000 triangles, 6 draw calls.
+PRs 0 to 26 moved word for word to `archive/log-2026-12.md`.
 
 ## PR 27 / 0.3.27 (2026-12-15): Build 27, M3 step 3: modules snap, door part, linked power, cutaway
 - What changed: `sim/modules.ts` (openings per blueprint, turned with the piece; joints, links, `poweredIds`,
@@ -50,3 +25,23 @@ PRs 0 to 25 moved word for word to `archive/log-2026-12.md`.
   opacity per 0.25 s; wording ("Tap next to an opening", "Already a passage", "Already has a door", "Tap next to
   an opening, then ✓"); cards shrink to fit five. PRs 23–25's log entries, D-073–D-074 and changelog 0.1.13–0.1.15
   moved word for word to the archive (caps).
+
+## PR 28 / 0.3.28 (2026-12-15): Build 28, M3 step 4: power reach, storage, auto-deposit
+- What changed: `sim/power.ts` (`powerOf`: sources, 12 m reach to other links, budget in turn, cables);
+  `sim/storage.ts` (rooms per link, `stepStorage` puts the pack away inside, `payFrom` pack then nearby storage,
+  `giveBack` overflow to storage, `baseStatus`); `Building.store`, `Player.inBase` / `stored`, notes `stored`,
+  `storeFull`. Data: `output`, `draw`, `holds`, `powerReach`. `keepDoorOut` (modules.ts). Render:
+  `render/base-parts.ts` (cable, crates, ramp); lamps follow `powerOf`; the explorer's height eases over steps.
+  Pack readout: "Stored 23" and a base line "Power 6 / 10 · Storage 23 / 120"; cards count nearby storage.
+- Bugs fixed: **B-021** the explorer popped up to 1.2 m onto a floor (now a ramp at high doors and a 0.2 s ease);
+  **B-022** a corridor joined at the shelter's only door sealed the base (the door now moves to the new piece).
+- Observed: tests 133 (+3 in `power-storage.test.ts`, all 3 failed on the old sim); smoke adds
+  `smoke-storage.mjs` (reach across a 6 m gap lights 4 lamps with 1 cable; walking in with 23 stores it all, the
+  readout says so, 2 crates show). B-017 to B-019 not taken (step was full): Build 29. Q-023 and Q-024 still
+  open; (a) stays the Proposed default for both.
+- Claude-led picks: D-081 (output 10; draw shelter 3, storage 2, corridor 1; no hopping; deposit every tick
+  inside; refunds overflow to storage; door moves out); cable `#2b2f33`, 3.5 cm, 8 % sag, from wall top to wall
+  top; crates `#c49a5a` with bands `#6f5636`, 6 per room (one per 20 units); ramp at doors over 0.25 m, 1.3 m wide,
+  one tile long, foundation colour; step ease 14/s, snap under 0.12 m; base line colour `#bfe9e1`; wording
+  ("Stored n", "Storage full", "Power u / o", "Storage h / c", "Not enough materials" replacing "Not enough in the
+  pack"). D-075 to D-079, PR 26's log entry and changelog 0.2.16 moved word for word to the archive (caps).

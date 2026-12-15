@@ -5,6 +5,7 @@
 // selects a building, the arrows move it a tile, Enter drops it. Walking taps and walk keys are off in build mode.
 // M3 step 3: a ghost within one tile of a free opening snaps to it (the joint glows); the door part goes in the
 // free opening nearest the tapped tile.
+import { available } from '../sim/storage';
 import { buildingAtTile, cornerFor, footprint, missing, siteProblem, type BuildConfig, type SiteProblem } from '../sim/build';
 import { doorTarget, snapSite, SIDES, type Opening } from '../sim/modules';
 import { tileOf } from '../sim/grid';
@@ -89,7 +90,8 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
     if (snap) { c = { tx: snap.tx, tz: snap.tz }; r = snap.rot; joints = snap.joints; }
     return { type, ...c, rot: r, why: siteProblem(state, grid, cfg, spawn, type, c.tx, c.tz, r, ignore), ignore, joints, door: null };
   };
-  const canPay = (type: string): boolean => state.freeBuild || !Object.keys(missing(me(), cfg, type)).length;
+  const have = (): Record<string, number> => available(grid, cfg, state.buildings, me()); // the pack and nearby storage
+  const canPay = (type: string): boolean => state.freeBuild || !Object.keys(missing(me(), cfg, type, have())).length;
 
   const setOn = (v: boolean): void => {
     if (v === on) return;
@@ -213,7 +215,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
       if (selected !== null && !state.buildings.some((b) => b.id === selected)) selected = null;
       const p = me(), g = ghost();
       d.buildings.grid({ x: p.x, z: p.z });
-      const pack = p.pack;
+      const pack = have();
       d.ui.cards(Object.entries(cfg.blueprints).map(([id, bp]): CardView => ({
         id, label: d.labels[id] ?? id, thumb: thumbs?.[id] ?? '',
         cost: Object.entries(bp.cost).map(([k, n]) => ({ label: d.resources[k] ?? k, have: state.freeBuild ? n : pack[k] ?? 0, need: n })),
@@ -233,7 +235,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
           const f = footprint(cfg.blueprints[g.type], g.rot), pose = footprintPose(grid, g.tx, g.tz, f.w, f.d);
           s = view.toScreen(pose.x, pose.z);
         }
-        d.ui.ghost({ x: s.x, y: s.y - 60 }, 'place', ok, g.why ? WHY[g.why] : ok ? '' : 'Not enough in the pack');
+        d.ui.ghost({ x: s.x, y: s.y - 60 }, 'place', ok, g.why ? WHY[g.why] : ok ? '' : 'Not enough materials');
       } else {
         d.buildings.ghost(null);
         d.buildings.doorGhost(null);

@@ -84,23 +84,10 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - D-073 and D-074 moved word for word to `archive/decisions-2026-12.md`.
 
 ## Owner answers to Design 25 (2026-12-14, all the recommended options)
-- **D-075** (Q-020) The starter blueprints are a shelter, a storage room and a power unit (working names; they set up
-  steps 3–4). Not taken: shelter, storage room, workshop; shelter, power unit, beacon.
-- **D-076** (Q-021) The pack pays on confirm, the explorer builds for 4 s, moving is free, a take-down refunds in
-  full. Not taken: the same but it appears at once; moving costs a little material.
-- **D-077** (Q-022) Rooms are 3×3 tiles (6 m) with an opening on each side. Not taken: 2×2 tiles (4 m); sizes that
-  differ by room type.
-- **D-078** (Q-019) Gathering keeps D-072's numbers (pace, 30-piece pack) for now. Not taken: twice as fast, half
-  as much per spot; a slot per kind; a 50-piece pack. Q-023 and Q-024 stay open.
+- D-075 to D-078 moved word for word to `archive/decisions-2026-12.md`.
 
 ## Build 26 (Claude, M3 step 2: build mode, placing, moving)
-- **D-079** (Claude-led, Proposed) Building is `sim/build.ts`; footprints mark `grid.blocked` so walking and A* go
-  round. Any idle explorer within 2.4 m of an unfinished building works on it, so walking off pauses it and coming
-  back resumes it (no task to restart). A site needs every tile in the map, open, dry, a corner spread ≤ 1.2 m, no
-  building, node or player on it, 4 m from the spawn. A take-down refunds what was paid (free-built: nothing).
-  The bar under the pack readout shows the work ("Building shelter"). Not taken: a build errand that ends when
-  you walk off (you would have to tap the site again); a separate ring under the explorer (the readout bar
-  already reads as progress); footprints that do not block (walking through walls).
+- D-079 moved word for word to `archive/decisions-2026-12.md`.
 
 ## Build 27 (Claude, M3 step 3: modules, door, power, cutaway)
 - **D-080** (Claude-led, Proposed) Pieces join where openings face across one tile edge (`sim/modules.ts`); a
@@ -109,3 +96,14 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   one tile, at the chosen turn or a quarter more. The door part: 2 metal, instant, added to the piece's refund.
   Cutaway: the link's roofs to 0, camera-facing walls to 15 % (fade 0.25 s). Not taken: door as a placed piece;
   walls as blocked tiles (rooms would shrink to 1×1 inside); cutaway of the one room only.
+
+## Build 28 (Claude, M3 step 4: power reach, storage, auto-deposit)
+- **D-081** (Claude-led, Proposed) Power and storage are `sim/power.ts` and `sim/storage.ts`. A link with a power
+  unit (output 10) reaches every other link with a piece within 12 m (nearest source wins; no hopping on) and
+  pieces take their draw in turn (own pieces by id, then reached links nearest first: shelter 3, storage 2,
+  corridor 1); one over budget stays dark. A storage room holds 120; standing in any piece of its link puts the
+  pack away each tick (first room first); costs come from the pack, then the storage of a base you are in or
+  within 2.4 m of; a refund that will not fit goes to storage. A door swallowed by a joint moves out: if a link
+  has a door only in joined openings, the new piece gets one in its free opening farthest from its joints. Not
+  taken: power hopping link to link (one unit could light a whole map); a deposit only on the step in (rooms
+  built later would not fill); a bought door to unseal (a trap for new players).

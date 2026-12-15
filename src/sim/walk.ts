@@ -33,6 +33,10 @@ export interface Player {
   gather: GatherTask | null;
   /** Why the last errand ended (the HUD says so); cleared by the next command. */
   note: GatherNote;
+  /** The finished piece stood in at the last tick, or -1 outside (sim/storage.ts: walking in puts the pack away). */
+  inBase: number;
+  /** Units put away on walking in (the HUD says "Stored n" while `note` is 'stored'). */
+  stored: number;
 }
 
 export type WalkCommand =
@@ -44,7 +48,7 @@ export interface WalkWorld { grid: Grid; move: MoveConfig }
 
 export function makePlayer(id: string, x: number, z: number): Player {
   return { id, x, z, prevX: x, prevZ: z, heading: 0, path: [], target: null, dir: { x: 0, z: 0 }, moving: false,
-    seen: new Uint8Array(0), seenAt: -1, pack: {}, gather: null, note: '' };
+    seen: new Uint8Array(0), seenAt: -1, pack: {}, gather: null, note: '', inBase: -1, stored: 0 };
 }
 
 /** Apply one walking command. Unknown player ids are ignored (a late co-op message must not crash the sim). */

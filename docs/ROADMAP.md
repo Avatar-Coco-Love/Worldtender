@@ -30,9 +30,9 @@ PR-sized and **Proposed**: a Design PR refines the next 3–5 before they're bui
    D-079); spec `systems/build-mode.md`. Saves of buildings wait for M5 step 4.
 3. Modules snap together: corridor, door part, linked power; the cutaway when inside (D-040, D-041). Done (PR 27,
    D-080); B-020 fixed with it.
-4. Power: auto-links to nearby nodes; storage and auto-deposit.
+4. Power: auto-links to nearby nodes; storage and auto-deposit. Done (PR 28, D-081); B-021 and B-022 fixed with it.
 5. Stacked floors: stairs/ladders and the floor switch; the window part (moved from step 3 in Design 25).
-- Readability fixes from the Design 25 playtest (B-017 to B-019) ride with step 4 if small, else their own PR.
+- Readability fixes from the Design 25 playtest (B-017 to B-019): their own PR, Build 29 (step 4 was full).
 
 ## M4 Survival (0.4.x)
 1. Suit charge and beacons; HUD v1 (four meters).

@@ -7,6 +7,7 @@ import movement from './data/movement.json';
 import resources from './data/resources.json';
 import blueprints from './data/blueprints.json';
 import { buildingWorkedBy, type BuildConfig } from './sim/build';
+import { baseStatus } from './sim/storage';
 import { makeBuildingView } from './render/building-view';
 import { buildingModel } from './render/building-models';
 import { renderThumbs } from './render/thumbs';
@@ -55,10 +56,10 @@ view.renderer.domElement.style.visibility = 'hidden';
 const nodeView = makeNodeView(map.grid, map.recipe.seed, () => state.nodes, null);
 view.scene.add(nodeView.group);
 const labels = Object.fromEntries(Object.entries(resources.nodes).map(([k, v]) => [k, v.label]));
-// § buildings (M3 steps 2–3): placed ones, the ghost and the build-mode grid; the explorer stands on their floors
+// § buildings (M3 steps 2–4): placed ones, the ghost and the build-mode grid; the explorer stands on their floors
 // and scenery props under them are hidden (B-020).
 const buildView = makeBuildingView(map.grid, build.blueprints, blueprints.gridRadius,
-  { seconds: blueprints.fadeSeconds, wall: blueprints.wallFade });
+  { seconds: blueprints.fadeSeconds, wall: blueprints.wallFade }, blueprints.powerReach);
 view.scene.add(buildView.group);
 view.setFloor(buildView.floorAt);
 let coverKey = '';
@@ -143,7 +144,8 @@ function frame(now: number): void {
     const fp = buildView.footprints(), key = fp.join(';');
     if (key !== coverKey) { coverKey = key; view.coverProps(fp); }
     const mode = buildMode.frame();
-    hud.update({ pack: me.pack, capacity: gather.pack.capacity, note: me.note, mode,
+    hud.update({ pack: me.pack, capacity: gather.pack.capacity, note: me.note, mode, stored: me.stored,
+      base: baseStatus(map.grid, build, state.buildings, me),
       working: at && me.gather ? { kind: at.type, progress: me.gather.progress / gather.nodes[at.type].gatherSeconds }
         : site ? { kind: site.type, progress: site.built, label: `Building ${(buildLabels[site.type] ?? site.type).toLowerCase()}` } : null });
     view.frame(dt); // nothing to draw behind the title: saves battery

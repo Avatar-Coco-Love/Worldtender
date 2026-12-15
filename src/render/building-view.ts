@@ -3,10 +3,15 @@
 // `built`, the 45 % ghost of a picked blueprint with its footprint tinted soft teal (fits) or amber and hatched (does
 // not; never colour alone, D-025) and its joints glowing, the door part's ghost in an opening, and the build-mode grid
 // lines within `gridRadius` of the explorer. The cutaway (render/cutaway.ts) fades roofs and walls around the explorer.
+// M3 step 4: lamps follow sim/power.ts (reach and budget), cables hang to reached buildings, storage rooms fill with
+// crates, and a door above the ground outside gets a ramp the explorer walks up (render/base-parts.ts).
 import * as THREE from 'three';
 import { groundAt, tileOf, type Grid } from '../sim/grid';
 import { footprint, footprintHeights, type Blueprint, type BuildConfig, type Building } from '../sim/build';
-import { jointsOf, poweredIds, SIDES, type Opening } from '../sim/modules';
+import { jointsOf, openingsOf, SIDES, type Opening } from '../sim/modules';
+import { powerOf } from '../sim/power';
+import { heldIn } from '../sim/storage';
+import { BASE_LOOK, cableMesh, crateStack, rampMesh } from './base-parts';
 import { BUILDING_LOOK, buildingMaterials, buildingModel, moduleModel, type Fill } from './building-models';
 import { makeCutaway, type Cutaway } from './cutaway';
 
@@ -35,7 +40,7 @@ export interface BuildingView {
   /** Drawn counts (tests): buildings, unfinished ones, ghost shown, grid line segments, lit lamps, open joints and
    * doorways drawn, glowing ghost joints, the door ghost, and pieces the cutaway has faded now. */
   info(): { buildings: number; unfinished: number; ghost: boolean; gridSegments: number; lit: number; open: number;
-    doors: number; ghostJoints: number; doorGhost: boolean; cutaway: number };
+    doors: number; ghostJoints: number; doorGhost: boolean; cutaway: number; cables: number; crates: number; ramps: number };
 }
 
 /** World centre of a footprint and the height its floor stands at (the foundation fills down to the lowest corner). */
@@ -89,10 +94,10 @@ function hatchTexture(): THREE.Texture {
 /** `blueprints`: from data/blueprints.json. `gridRadius`: metres of grid around the explorer. `fade`: the cutaway's
  * seconds and the faded walls' opacity. */
 export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprint>, gridRadius: number,
-  fade = { seconds: 0.25, wall: 0.15 }): BuildingView {
+  fade = { seconds: 0.25, wall: 0.15 }, powerReach = 0): BuildingView {
   const group = new THREE.Group();
   group.name = 'buildings';
-  const cfg = { blueprints } as BuildConfig; // joints and power read only the blueprints
+  const cfg = { blueprints, powerReach } as BuildConfig; // joints and power read only these
   const models = new Map<string, THREE.Group>();
   const model = (type: string): THREE.Group => {
     let m = models.get(type);
@@ -101,7 +106,11 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
   };
   const foundationMat = new THREE.MeshStandardMaterial({ color: BUILD_LOOK.foundation, roughness: 0.9 });
   const scaffoldMat = new THREE.LineBasicMaterial({ color: BUILD_LOOK.scaffold });
-  const unit = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+  const unit = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), slab = new THREE.BoxGeometry(1, 1, 1);
+  const crateMat = new THREE.MeshStandardMaterial({ color: BASE_LOOK.crate, roughness: 0.8 });
+  const bandMat = new THREE.MeshStandardMaterial({ color: BASE_LOOK.crateBand, roughness: 0.6, metalness: 0.3 });
+  const rampMat = new THREE.MeshStandardMaterial({ color: BASE_LOOK.ramp, roughness: 0.85 });
+  const cableMat = new THREE.MeshStandardMaterial({ color: BASE_LOOK.cable, roughness: 0.5 });
   // § lamp: a bulb on a short post at the front right corner; lit it glows warm and wears a ring (the shape cue).
   const lampOn = new THREE.MeshStandardMaterial({ color: BUILDING_LOOK.lampOn, emissive: BUILDING_LOOK.lampOn, emissiveIntensity: 2.2 });
   const lampOff = new THREE.MeshStandardMaterial({ color: BUILDING_LOOK.lampOff, roughness: 0.6 });
@@ -119,7 +128,10 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
   };
 
   // § placed buildings: one group each (a few at most in M3), rebuilt only when its spot, state or walls change.
-  const drawn = new Map<number, { key: string; obj: THREE.Group; b: Building; floor: number; fills: Fill[][] }>();
+  /** A ramp outside a door: the doorway's edge centre (x, z) at height `top`, pointing out along (nx, nz) one tile. */
+  interface Ramp { x: number; z: number; nx: number; nz: number; top: number; bottom: number }
+  const drawn = new Map<number, { key: string; obj: THREE.Group; b: Building; floor: number; fills: Fill[][]; ramps: Ramp[];
+    crates: ReturnType<typeof crateStack> | null }>();
   const place = (obj: THREE.Object3D, tx: number, tz: number, w: number, d: number, rot: number): { y: number; min: number } => {
     const p = footprintPose(grid, tx, tz, w, d);
     obj.position.set(p.x, p.y, p.z);
@@ -135,6 +147,13 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
     });
     return fills;
   };
+  /** Ramps at a finished piece's doors whose ground a tile out lies more than `rampMin` below the floor. */
+  const rampsOf = (b: Building, floor: number, joints: Map<number, number> | undefined): Ramp[] =>
+    openingsOf(cfg, b).filter((o) => b.doors.includes(o.index) && !joints?.has(o.index)).flatMap((o) => {
+      const [nx, nz] = SIDES[o.side], x = grid.x0 + (o.tx + 0.5 + nx * 0.5) * grid.tile, z = grid.z0 + (o.tz + 0.5 + nz * 0.5) * grid.tile;
+      const bottom = groundAt(grid, x + nx * grid.tile, z + nz * grid.tile);
+      return floor - bottom > BASE_LOOK.rampMin ? [{ x, z, nx, nz, top: floor, bottom }] : [];
+    });
   const make = (b: Building, fills: Fill[][]): { obj: THREE.Group; floor: number } => {
     const bp = blueprints[b.type], f = footprint(bp, b.rot), obj = new THREE.Group();
     const done = b.built >= 1, shell = moduleModel(b.type, bp.size, fills);
@@ -253,12 +272,21 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
       const f = footprint(blueprints[d.b.type], d.b.rot);
       if (d.b.built >= 1 && t.tx >= d.b.tx && t.tz >= d.b.tz && t.tx < d.b.tx + f.w && t.tz < d.b.tz + f.d) return d.floor;
     }
+    for (const d of drawn.values()) for (const r of d.ramps) { // on a ramp: from the floor down to the ground a tile out
+      const out = (x - r.x) * r.nx + (z - r.z) * r.nz, side = Math.abs((x - r.x) * r.nz - (z - r.z) * r.nx);
+      if (out >= 0 && out <= grid.tile && side <= grid.tile / 2) return r.top + (r.bottom - r.top) * (out / grid.tile);
+    }
     return null;
   }
+  // § cables: rebuilt when the set of cables changes; each hangs from the top of the two walls that face each other.
+  const cables = new THREE.Group();
+  cables.name = 'cables';
+  group.add(cables);
+  let cableKey = '';
   const view: BuildingView = {
     group,
     sync(buildings) {
-      const seen = new Set<number>(), joints = jointsOf(cfg, buildings, false), power = poweredIds(cfg, buildings);
+      const seen = new Set<number>(), joints = jointsOf(cfg, buildings, false), pw = powerOf(cfg, buildings, grid.tile), power = pw.powered;
       lit = 0;
       for (const b of buildings) {
         if (!blueprints[b.type]) continue;
@@ -268,8 +296,15 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
         let have = drawn.get(b.id);
         if (have?.key !== key) {
           if (have) { drop(have.obj); cut.forget(b.id); }
-          const m = make(b, fills);
-          have = { key, obj: m.obj, b, floor: m.floor, fills };
+          const m = make(b, fills), holds = blueprints[b.type].holds ?? 0;
+          have = { key, obj: m.obj, b, floor: m.floor, fills, ramps: b.built >= 1 ? rampsOf(b, m.floor, joints.get(b.id)) : [], crates: null };
+          for (const r of have.ramps) {
+            m.obj.add(rampMesh(new THREE.Vector3(r.x, r.top, r.z), new THREE.Vector3(r.x + r.nx * grid.tile, r.bottom, r.z + r.nz * grid.tile), slab, rampMat));
+            m.obj.children[m.obj.children.length - 1].name = 'ramp';
+          }
+          if (have.ramps.length) { m.obj.updateMatrix(); const inv = m.obj.matrix.clone().invert(); // ramps were placed in world metres
+            m.obj.children.filter((c) => c.name === 'ramp').forEach((c) => c.applyMatrix4(inv)); }
+          if (holds > 0 && b.built >= 1) { have.crates = crateStack(BUILDING_LOOK.floor, unit, crateMat, bandMat); m.obj.add(have.crates.obj); }
           group.add(have.obj);
           drawn.set(b.id, have);
         }
@@ -277,10 +312,20 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
         const on = b.built >= 1 && power.has(b.id);
         if (on) lit++;
         setLamp(have.obj.getObjectByName('lamp')!, on);
+        have.crates?.count(Math.ceil((heldIn(b) / (blueprints[b.type].holds ?? 1)) * BASE_LOOK.crates));
         const s = have.obj.getObjectByName('scaffold');
         if (s) s.scale.y = Math.max(0.02, b.built) * BUILDING_LOOK.height;
       }
       for (const [id, d] of drawn) if (!seen.has(id)) { drop(d.obj); drawn.delete(id); cut.forget(id); }
+      const ck = pw.cables.map((c) => `${c.from}>${c.to}:${c.ax},${c.az},${c.bx},${c.bz},${drawn.get(c.from)?.floor},${drawn.get(c.to)?.floor}`).join(';');
+      if (ck !== cableKey) {
+        cableKey = ck;
+        for (const c of [...cables.children]) { cables.remove(c); (c as THREE.Mesh).geometry.dispose(); }
+        const top = (id: number): number => (drawn.get(id)?.floor ?? 0) + (buildings.find((b) => b.id === id)?.type === 'corridor'
+          ? BUILDING_LOOK.corridorWall : BUILDING_LOOK.wall) - 0.15;
+        for (const c of pw.cables) cables.add(cableMesh(new THREE.Vector3(grid.x0 + c.ax * grid.tile, top(c.from), grid.z0 + c.az * grid.tile),
+          new THREE.Vector3(grid.x0 + c.bx * grid.tile, top(c.to), grid.z0 + c.bz * grid.tile), cableMat));
+      }
     },
     frame(dt, at, forward) {
       const t = tileOf(grid, at.x, at.z), list = [...drawn.values()].map((d) => d.b);
@@ -330,6 +375,8 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
       open: [...drawn.values()].reduce((n, d) => n + d.fills.flat().filter((f) => f === 'open').length, 0),
       doors: [...drawn.values()].reduce((n, d) => n + d.fills.flat().filter((f) => f === 'door').length, 0),
       ghostJoints: glows.filter((m) => m.visible).length, doorGhost: doorObj.visible, cutaway: cut.faded(),
+      cables: cables.children.length, ramps: [...drawn.values()].reduce((n, d) => n + d.ramps.length, 0),
+      crates: [...drawn.values()].reduce((n, d) => n + (d.crates?.obj.children.filter((c) => c.visible).length ?? 0), 0),
     }),
   };
   return view;

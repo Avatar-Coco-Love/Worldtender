@@ -3,12 +3,14 @@
 // builds it (`buildSeconds` in all), so walking away pauses it and coming back resumes it. `moveBuilding` is free
 // and instant; `takeDown` refunds what was paid to the pack (refused when it will not fit). Footprints block
 // walking through `grid.blocked` until finished; then sim/modules.ts walls them and joins them (M3 step 3). A door part
-// (`placeDoor`) goes in a free opening at once and is paid for like a piece. Blueprints and numbers come in from
-// data/blueprints.json (sim never imports data).
+// (`placeDoor`) goes in a free opening at once and is paid for like a piece. Costs come from the pack, then nearby
+// storage; a refund that will not fit in the pack goes to storage (sim/storage.ts, M3 step 4). Blueprints and numbers
+// come in from data/blueprints.json (sim never imports data).
 import { cornerHeight, inMap, isClosed, isFlooded, type Grid } from './grid';
-import { jointsOf, openingsOf, syncWalls, type OpeningDef } from './modules';
+import { jointsOf, keepDoorOut, openingsOf, syncWalls, type OpeningDef } from './modules';
+import { baseNear, giveBack, payFrom, roomsOf } from './storage';
 import { findPath, type MoveConfig } from './path';
-import { packCount, type ResourceNode } from './gather';
+import type { ResourceNode } from './gather';
 import type { Player } from './walk';
 
 export interface Blueprint {
@@ -24,6 +26,11 @@ export interface Blueprint {
   makesPower?: boolean;
   /** A part that goes into another piece (the door), not a piece of its own: `placeAt` refuses it. */
   part?: boolean;
+  /** Power a finished piece of this kind gives its source link (M3 step 4), and power it draws. */
+  output?: number;
+  draw?: number;
+  /** Units a finished room of this kind stores (storage room). */
+  holds?: number;
 }
 
 export interface BuildConfig {
@@ -38,6 +45,8 @@ export interface BuildConfig {
   reach: number;
   /** Units the pack holds (the same as GatherConfig's): a take-down refund must fit. */
   packCapacity: number;
+  /** A powered link reaches buildings within this many metres of its pieces (M3 step 4). */
+  powerReach?: number;
 }
 
 export interface Building {
@@ -54,6 +63,8 @@ export interface Building {
   paid: Record<string, number>;
   /** Openings (indices into the blueprint's list) that have a door in them. */
   doors: number[];
+  /** What a storage room holds now, units per resource (M3 step 4). */
+  store?: Record<string, number>;
 }
 
 /** Why a site is refused ('' = fine). The UI words each one. */
@@ -146,11 +157,12 @@ export function siteProblem(t: BuildTarget, g: Grid, cfg: BuildConfig, spawn: { 
   return '';
 }
 
-/** Resources a player still lacks for blueprint `type` (empty = can pay). */
-export function missing(p: Player, cfg: BuildConfig, type: string): Record<string, number> {
+/** Resources a player still lacks for blueprint `type` (empty = can pay). `have`: what they can spend (the pack and
+ * nearby storage, sim/storage.ts `available`); the pack alone when left out. */
+export function missing(p: Player, cfg: BuildConfig, type: string, have0?: Record<string, number>): Record<string, number> {
   const out: Record<string, number> = {};
   for (const [k, n] of Object.entries(cfg.blueprints[type]?.cost ?? {})) {
-    const have = p.pack[k] ?? 0;
+    const have = (have0 ?? p.pack)[k] ?? 0;
     if (have < n) out[k] = n - have;
   }
   return out;
@@ -161,12 +173,6 @@ export function syncBlocked(g: Grid, cfg: BuildConfig, buildings: Building[]): v
   syncWalls(g, cfg, buildings);
 }
 
-/** Take `cost` from the pack if it is all there (free build: nothing). False: short, nothing taken. */
-function pay(p: Player, cost: Record<string, number>): boolean {
-  if (Object.entries(cost).some(([k, n]) => (p.pack[k] ?? 0) < n)) return false;
-  for (const [k, n] of Object.entries(cost)) { p.pack[k] -= n; if (p.pack[k] <= 0) delete p.pack[k]; }
-  return true;
-}
 
 const turn = (rot: number): number => ((Math.round(rot) % 4) + 4) % 4;
 
@@ -179,10 +185,11 @@ export function applyBuild(t: BuildTarget, g: Grid, move: MoveConfig, cfg: Build
     const rot = turn(cmd.rot);
     if (siteProblem(t, g, cfg, spawn, cmd.blueprint, cmd.tx, cmd.tz, rot)) { p.note = 'badSite'; return; }
     const bp = cfg.blueprints[cmd.blueprint], cost = t.freeBuild ? {} : { ...bp.cost };
-    if (!pay(p, cost)) { p.note = 'short'; return; }
+    if (!payFrom(g, cfg, t.buildings, p, cost)) { p.note = 'short'; return; }
     const b: Building = { id: t.nextBuildingId++, type: cmd.blueprint, tx: cmd.tx, tz: cmd.tz, rot, built: t.freeBuild ? 1 : 0,
       paid: cost, doors: [...(bp.doors ?? [])] };
     t.buildings.push(b);
+    keepDoorOut(cfg, t.buildings, b);
     syncBlocked(g, cfg, t.buildings);
     p.note = '';
     if (b.built < 1) goBuild(p, g, move, cfg, t.water.level, b);
@@ -195,7 +202,7 @@ export function applyBuild(t: BuildTarget, g: Grid, move: MoveConfig, cfg: Build
       !jointsOf(cfg, t.buildings, false).get(b.id)?.has(cmd.opening);
     if (!free || !cfg.blueprints[DOOR]) { p.note = 'badSite'; return; }
     const cost = t.freeBuild ? {} : { ...cfg.blueprints[DOOR].cost };
-    if (!pay(p, cost)) { p.note = 'short'; return; }
+    if (!payFrom(g, cfg, t.buildings, p, cost)) { p.note = 'short'; return; }
     for (const [k, n] of Object.entries(cost)) b.paid[k] = (b.paid[k] ?? 0) + n;
     b.doors.push(cmd.opening);
     syncBlocked(g, cfg, t.buildings);
@@ -206,12 +213,17 @@ export function applyBuild(t: BuildTarget, g: Grid, move: MoveConfig, cfg: Build
     const rot = turn(cmd.rot);
     if (siteProblem(t, g, cfg, spawn, b.type, cmd.tx, cmd.tz, rot, b.id)) { p.note = 'badSite'; return; }
     b.tx = cmd.tx; b.tz = cmd.tz; b.rot = rot;
+    keepDoorOut(cfg, t.buildings, b);
     syncBlocked(g, cfg, t.buildings);
     return;
   }
-  const refund = Object.values(b.paid).reduce((a, n) => a + n, 0);
-  if (packCount(p) + refund > cfg.packCapacity) { p.note = 'full'; return; }
-  for (const [k, n] of Object.entries(b.paid)) p.pack[k] = (p.pack[k] ?? 0) + n;
+  // § take down: what was paid and what a storage room holds go to the pack, the rest to the link's other rooms.
+  const back = { ...b.paid };
+  for (const [k, n] of Object.entries(b.store ?? {})) back[k] = (back[k] ?? 0) + n;
+  let rooms = roomsOf(cfg, t.buildings, b.id).filter((r) => r !== b); // its own link's other rooms, else the nearby base's
+  const near = rooms.length ? null : baseNear(g, cfg, t.buildings, p);
+  if (near && near !== b) rooms = roomsOf(cfg, t.buildings, near.id).filter((r) => r !== b);
+  if (!giveBack(cfg, p, cfg.packCapacity, rooms, back)) { p.note = 'full'; return; }
   t.buildings.splice(t.buildings.indexOf(b), 1);
   syncBlocked(g, cfg, t.buildings);
 }

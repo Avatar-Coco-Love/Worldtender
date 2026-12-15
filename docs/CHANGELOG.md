@@ -1,5 +1,16 @@
 # Changelog (player-facing; newest first)
 
+## 0.3.28 (2026-12-15)
+- Power reaches out: a power unit now lights any building within 12 m of its base, and a thin cable hangs across
+  to it. Each unit gives 10 power; a shelter takes 3, a storage room 2, a corridor 1. Near a base, the pack
+  readout shows "Power 6 / 10".
+- Storage works: a storage room holds 120. Walk into any room joined to it and your pack empties into it
+  ("Stored 23"); crates pile up inside as it fills. The readout shows "Storage 23 / 120".
+- Building inside or next to your base takes what's missing from storage, and a take-down that won't fit in the
+  pack goes to storage.
+- Fixed: joining a corridor at the shelter's only door no longer shuts you out (the door moves to the corridor's
+  far end). Doors that sit high off the ground get a ramp, and the explorer steps up smoothly instead of jumping.
+
 ## 0.3.27 (2026-12-15)
 - Rooms join up. Each room has an opening in the middle of every side, and there is a new **corridor** (1 × 3
   tiles). Bring a piece near another's opening and it jumps into line; the joint glows. Joined openings become open
@@ -85,11 +96,3 @@
   marks the spot. On a keyboard, WASD or the arrow keys walk too.
 - The camera follows the explorer at every zoom, and a soft ring under them keeps them easy to find when zoomed out.
 - The explorer turns to face where they walk, with a small bob in their step.
-
-## 0.2.16 (2026-12-13)
-- The seabed is now a real map: 256 m across, built from a readable recipe, with two areas (the Landing Basin
-  and the Salt Flats) ready for walking and exploring in the next updates.
-- Cliffs and steep slopes now look like rock instead of sand stretched down the wall.
-- Much lighter to draw: about 1,150 draw calls down to about 100 at the overview, so it runs smoother, most of
-  all on low quality.
-- Dead coral is lighter to draw too (one piece instead of forty), and there are three coral and three rock shapes.

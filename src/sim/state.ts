@@ -1,6 +1,7 @@
 // § state: pure game state and the fixed-step tick. No Three.js, no DOM (checked by tests/sim-purity.test.ts).
 import { DEV_COMMANDS, applyDev, type DevCommand } from './dev';
 import { BUILD_COMMANDS, applyBuild, stepBuild, syncBlocked, type Building, type BuildCommand, type BuildConfig } from './build';
+import { stepStorage } from './storage';
 import { applyGather, stepGather, type GatherCommand, type GatherConfig, type ResourceNode } from './gather';
 import { applyWalk, makePlayer, stepPlayers, type Player, type WalkCommand, type WalkWorld } from './walk';
 
@@ -71,4 +72,5 @@ export function step(state: GameState, world?: World): void {
   if (world) stepPlayers(state.players, world, state.water.level, TICK_SECONDS);
   if (world?.gather) stepGather(state.players, state.nodes, world.gather, TICK_SECONDS);
   if (world?.build) stepBuild(state, world.grid, world.build, TICK_SECONDS);
+  if (world?.build) stepStorage(state, world.grid, world.build); // walking into a base with storage empties the pack
 }
