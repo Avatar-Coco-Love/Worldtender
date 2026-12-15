@@ -75,3 +75,4 @@ and republishes the playtest, then briefs the next PR's subagent (one at a time:
   (Audit 30 was merged red). The check: `npm run merge-pr -- <n>` (stops unless all green; `--check` only reports).
   A smoke budget in real seconds failed on a slow CI runner and passed on a rerun: walks, builds and gathers wait in
   game seconds (`untilSim`), the second broken "never a fixed time" rule, so now a helper.
+  The smoke plays at low quality except the view checks: high in software WebGL starved CI (30 min, 12 fails).

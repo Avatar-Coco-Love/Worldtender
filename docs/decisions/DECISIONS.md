@@ -114,9 +114,9 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   levels in M3; a lift; manual-only floor view.
 
 ## Hotfix 31 (Claude: the smoke that went red in Audit 30)
-- **D-086** (Claude-led, Proposed) (1) Smoke waits on a walk, a build or a gather get a budget in **game seconds**
-  (`untilSim` in `tools/browser.mjs`, real-time ceiling 4 min), not real seconds: a slow CI browser plays slower
-  than real time. (2) PRs merge through `npm run merge-pr -- <n>`, which stops unless every check run on the PR
-  head finished with conclusion success. Not taken: longer real-time timeouts (still a guess, and slow on a real
-  failure); retrying the smoke on failure (hides real bugs); GitHub branch protection (a repo setting only the
-  owner can change; worth asking later).
+- **D-086** (Claude-led, Proposed) (1) Smoke waits on a walk, build or gather get a budget in **game seconds**
+  (`untilSim`, `tools/browser.mjs`), not real seconds. (2) The smoke plays at **low quality** and switches to high
+  only for the view checks (software WebGL draws high ~5× slower). (3) PRs merge through `npm run merge-pr -- <n>`,
+  which stops unless every check run on the PR head succeeded. Not taken: longer real-time timeouts (a guess);
+  retrying a failed smoke (hides real bugs); a smaller viewport (layout checks need 390×844); GitHub branch
+  protection (a repo setting only the owner can change).
