@@ -1,5 +1,6 @@
 // § state: pure game state and the fixed-step tick. No Three.js, no DOM (checked by tests/sim-purity.test.ts).
 import { DEV_COMMANDS, applyDev, type DevCommand } from './dev';
+import { BUILD_COMMANDS, applyBuild, stepBuild, syncBlocked, type Building, type BuildCommand, type BuildConfig } from './build';
 import { applyGather, stepGather, type GatherCommand, type GatherConfig, type ResourceNode } from './gather';
 import { applyWalk, makePlayer, stepPlayers, type Player, type WalkCommand, type WalkWorld } from './walk';
 
@@ -18,28 +19,43 @@ export interface GameState {
   players: Player[];
   /** Resource nodes on the map (M3 step 1): placed from the seed, their amounts change in play. */
   nodes: ResourceNode[];
+  /** Placed buildings (M3 step 2, sim/build.ts) and the id the next one gets. */
+  buildings: Building[];
+  nextBuildingId: number;
+  /** Dev free build: placing costs nothing and is finished at once. */
+  freeBuild: boolean;
   /** True once any dev command changed this world (telemetry and balance stats leave it out). */
   devUsed: boolean;
 }
 
-/** What the sim needs besides the state: the grid, the walking numbers and (once nodes exist) the gathering ones. */
-export interface World extends WalkWorld { gather?: GatherConfig }
+/** What the sim needs besides the state: the grid, the walking numbers, (once nodes exist) the gathering ones and
+ * (once building is on) the blueprints and the spawn point (kept clear). */
+export interface World extends WalkWorld { gather?: GatherConfig; build?: BuildConfig; spawn?: { x: number; z: number } }
 
 /** A new world; with `spawn`, one player "p1" stands there. `nodes`: from sim/gather.ts `makeNodes`. */
 export function createState(waterLevel = 0, spawn?: { x: number; z: number }, nodes: ResourceNode[] = []): GameState {
   return { tick: 0, time: 0, running: false, water: { level: waterLevel }, players: spawn ? [makePlayer('p1', spawn.x, spawn.z)] : [],
-    nodes, devUsed: false };
+    nodes, buildings: [], nextBuildingId: 1, freeBuild: false, devUsed: false };
 }
 
-/** Every sim command: walking, gathering and dev. Each carries the player id that issued it. */
-export type Command = WalkCommand | GatherCommand | DevCommand;
+/** Every sim command: walking, gathering, building and dev. Each carries the player id that issued it. */
+export type Command = WalkCommand | GatherCommand | BuildCommand | DevCommand;
 
 const isDev = (cmd: Command): cmd is DevCommand => DEV_COMMANDS.includes(cmd.type);
+const isBuild = (cmd: Command): cmd is BuildCommand => BUILD_COMMANDS.includes(cmd.type);
 
 /** Apply a command now (between ticks). Walking is ignored while the sim is not running; dev commands are not. */
 export function command(state: GameState, world: World, cmd: Command): void {
-  if (isDev(cmd)) { if (applyDev(state, world.grid, cmd, world.gather)) state.devUsed = true; return; }
+  if (isDev(cmd)) {
+    if (applyDev(state, world.grid, cmd, world.gather)) state.devUsed = true;
+    if (world.build) syncBlocked(world.grid, world.build, state.buildings); // clearBuildings
+    return;
+  }
   if (!state.running) return;
+  if (isBuild(cmd)) {
+    if (world.build) applyBuild(state, world.grid, world.move, world.build, world.spawn ?? null, cmd);
+    return;
+  }
   if (cmd.type === 'gatherAt') {
     if (world.gather) applyGather(state.players, state.nodes, world.grid, world.move, state.water.level, world.gather, cmd);
     return;
@@ -54,4 +70,5 @@ export function step(state: GameState, world?: World): void {
   state.time = state.tick * TICK_SECONDS;
   if (world) stepPlayers(state.players, world, state.water.level, TICK_SECONDS);
   if (world?.gather) stepGather(state.players, state.nodes, world.gather, TICK_SECONDS);
+  if (world?.build) stepBuild(state, world.grid, world.build, TICK_SECONDS);
 }

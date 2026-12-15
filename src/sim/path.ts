@@ -33,9 +33,10 @@ export interface PathResult {
 const SQRT2 = Math.SQRT2;
 const DIRS: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 
-/** Can the walker stand on this tile at this water level? Not in a zone still closed behind its barrier (D-063). */
+/** Can the walker stand on this tile at this water level? Not in a zone still closed behind its barrier (D-063), not
+ * under a building (M3 step 2). */
 export function standable(g: Grid, cfg: MoveConfig, level: number, tx: number, tz: number): boolean {
-  return inMap(g, tx, tz) && !isClosed(g, tx, tz) && level - tileHeight(g, tx, tz) <= cfg.maxWade;
+  return inMap(g, tx, tz) && !isClosed(g, tx, tz) && g.blocked[tz * g.w + tx] !== 1 && level - tileHeight(g, tx, tz) <= cfg.maxWade;
 }
 
 /** Rise in metres per tile between two neighbouring tiles (for a diagonal, per tile of distance). */

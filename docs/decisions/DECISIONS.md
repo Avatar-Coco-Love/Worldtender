@@ -66,11 +66,7 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - D-058 to D-060 moved word for word to `archive/decisions-2026-12.md`.
 
 ## Owner answers to Design 15 (2026-12-13, all the recommended options)
-- **D-061** (Q-014) The explorer's look: Claude builds 3 code-made mock-ups in the asset gallery; the owner picks.
-  Not taken: work suit, slim light suit, diving-style suit chosen blind.
-- **D-062** (Q-015) Unwalked land stays visible; only the map fills in, finds show once found. Not taken: dust haze; dark.
-- **D-063** (Q-016) Locked zones end at natural barriers a later stage opens. Not taken: fast suit drain; invisible edge.
-- **D-064** (Q-017) Map 256 m (128 tiles of 2 m), walk 3 m/s. Not taken: 384 m; 512 m.
+- D-061 to D-064 moved word for word to `archive/decisions-2026-12.md`.
 
 ## Build 19 (Claude, M2 step 4: dev tools T3, the Map tab)
 - D-068 moved word for word to `archive/decisions-2026-12.md`.
@@ -81,20 +77,8 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 ## Build 22 (Claude, M2 step 6: explorer mock-ups)
 - D-070 moved word for word to `archive/decisions-2026-12.md`.
 
-## Owner answer to Q-018 (2026-12-14)
-- **D-071** (Q-018) The explorer is mock-up **A, the sturdy work suit** (recommended). Closes D-061's pick and
-  D-070's wait: `explorerModel` builds A in the game; B and C stay in the gallery as history. Not taken: B, slim
-  light suit; C, diving-style suit; a mix of parts.
-
-## Build 24 (Claude, M3 step 1: resource nodes, gather, pack, regrowth)
-- **D-072** (Claude-led, Proposed) Nodes are placed per chunk from the map recipe's `nodes` rules (`world/nodes.ts`,
-  own salt per rule, dry gentle ground, 5 m clear of the spawn, 3 m apart); their kinds and numbers are
-  `data/resources.json`. Working names only (Q-009): stone (4 units, 1.2 s each, regrow 45 s per unit), metal scrap
-  (3, 1.8 s, 75 s), fibre (5, 0.8 s, 30 s). A tap within 30 px of a node (or its drawn size) sends `gatherAt`: walk
-  to 1.7 m short, face it, take one unit at a time while within 2.4 m. One pack per player, 30 units in all; it
-  stops at full. Drawn as one instanced mesh per kind; a node shrinks as it empties. HUD: a top-centre strip.
-  Dev: `fillPack`, `emptyPack`, `regrowAll`; Map tab dots. Not taken: hold-to-gather (taps stay one gesture);
-  per-resource pack slots (Design 25 can add); a node that vanishes until it regrows whole (the spot is lost).
+## Owner answer to Q-018 and Build 24 (2026-12-14)
+- D-071 and D-072 moved word for word to `archive/decisions-2026-12.md`.
 
 ## Design 25 (Claude, M3 steps 2–4 spec in `systems/build-mode.md`)
 - **D-073** (Claude-led, Proposed) Build mode layout: a 56 px Build button bottom left (key B); the camera eases to
@@ -105,3 +89,22 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - **D-074** (Claude-led, Proposed) M3 cut check: nothing cut; every step serves "Touch first" or "Terrain rewards
   planning". The window part moves from step 3 to step 5 (it only matters once rooms have walls to look through
   from several floors). Not taken: keeping it in step 3 (a bigger slice); moving it to IDEAS (D-041 is Confirmed).
+
+## Owner answers to Design 25 (2026-12-14, all the recommended options)
+- **D-075** (Q-020) The starter blueprints are a shelter, a storage room and a power unit (working names; they set up
+  steps 3–4). Not taken: shelter, storage room, workshop; shelter, power unit, beacon.
+- **D-076** (Q-021) The pack pays on confirm, the explorer builds for 4 s, moving is free, a take-down refunds in
+  full. Not taken: the same but it appears at once; moving costs a little material.
+- **D-077** (Q-022) Rooms are 3×3 tiles (6 m) with an opening on each side. Not taken: 2×2 tiles (4 m); sizes that
+  differ by room type.
+- **D-078** (Q-019) Gathering keeps D-072's numbers (pace, 30-piece pack) for now. Not taken: twice as fast, half
+  as much per spot; a slot per kind; a 50-piece pack. Q-023 and Q-024 stay open.
+
+## Build 26 (Claude, M3 step 2: build mode, placing, moving)
+- **D-079** (Claude-led, Proposed) Building is `sim/build.ts`; footprints mark `grid.blocked` so walking and A* go
+  round. Any idle explorer within 2.4 m of an unfinished building works on it, so walking off pauses it and coming
+  back resumes it (no task to restart). A site needs every tile in the map, open, dry, a corner spread ≤ 1.2 m, no
+  building, node or player on it, 4 m from the spawn. A take-down refunds what was paid (free-built: nothing).
+  The bar under the pack readout shows the work ("Building shelter"). Not taken: a build errand that ends when
+  you walk off (you would have to tap the site again); a separate ring under the explorer (the readout bar
+  already reads as progress); footprints that do not block (walking through walls).

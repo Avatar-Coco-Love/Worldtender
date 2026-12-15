@@ -5,6 +5,13 @@ import { gatheringAt, makeNodes, type GatherConfig } from './sim/gather';
 import { attachWalkInput } from './input/walk-input';
 import movement from './data/movement.json';
 import resources from './data/resources.json';
+import blueprints from './data/blueprints.json';
+import { buildingWorkedBy, type BuildConfig } from './sim/build';
+import { makeBuildingView } from './render/building-view';
+import { buildingModel } from './render/building-models';
+import { renderThumbs } from './render/thumbs';
+import { showBuildUi } from './ui/build-ui';
+import { attachBuildInput, buildSink, type BuildInput } from './input/build-input';
 import { placeNodes } from './world/nodes';
 import { makeNodeView, type NodeView } from './render/node-view';
 import { showPackHud } from './ui/pack-hud';
@@ -34,7 +41,8 @@ const app = document.getElementById('app') ?? document.body;
 const map = loadMap('test');
 const gather: GatherConfig = { nodes: resources.nodes, pack: resources.pack, reach: resources.reach, standOff: resources.standOff };
 const state: GameState = createState(map.recipe.waterLevel, map.spawn, makeNodes(placeNodes(map), gather));
-const world: World = { grid: map.grid, move: movement.walk as MoveConfig, gather };
+const build = { ...blueprints, packCapacity: gather.pack.capacity } as unknown as BuildConfig;
+const world = { grid: map.grid, move: movement.walk as MoveConfig, gather, build, spawn: map.spawn } satisfies World;
 const ME = 'p1'; // the local player (co-op adds more, D-048)
 let acc = 0; // time since the last tick: render blends players between ticks by acc / TICK_SECONDS
 const view = createScene(app, map, () => state.water.level, () => {
@@ -47,6 +55,10 @@ view.renderer.domElement.style.visibility = 'hidden';
 const nodeView = makeNodeView(map.grid, map.recipe.seed, () => state.nodes, null);
 view.scene.add(nodeView.group);
 const labels = Object.fromEntries(Object.entries(resources.nodes).map(([k, v]) => [k, v.label]));
+// § buildings (M3 step 2): placed ones, the ghost and the build-mode grid.
+const buildView = makeBuildingView(map.grid, build.blueprints, blueprints.gridRadius);
+view.scene.add(buildView.group);
+const buildLabels = Object.fromEntries(Object.entries(blueprints.blueprints).map(([k, v]) => [k, v.label]));
 
 // § debug handle: tests and dev tools read the game through this.
 declare global {
@@ -55,6 +67,8 @@ declare global {
       version: string; state: GameState; map: GameMap; renderer: WebGLRenderer; view: SceneHandle; dev: DevHandle;
       /** The drawn resource nodes (`counts()`, `pick()`) and the gathering numbers the sim runs on. */
       nodes: NodeView; gather: GatherConfig;
+      /** Building (M3 step 2): the numbers, the drawn buildings and the build-mode controller. */
+      build: BuildConfig; buildings: ReturnType<typeof makeBuildingView>; buildMode: BuildInput;
       /** Send a sim command (bots and tests): e.g. { type: 'moveTo', player: 'p1', x, z }. */
       command(cmd: Command): void;
     };
@@ -70,9 +84,17 @@ const dev = startDev({
 // view.zoom.zoom / .target (0 overview … 1 close), view.orbit (spin, tilt), view.quality, view.setZoom(),
 // view.spinBy(), view.tiltBy(), view.resetView(), view.setQuality().
 // dev: open(), close(), flags, log, perf (see src/dev/boot.ts). map: the baked map (map.grid is the sim grid).
-window.__wt = { version: VERSION, state, map, renderer: view.renderer, view, dev, nodes: nodeView, gather, command: send };
-
 let shown = false;
+const buildUi = showBuildUi(app, buildSink);
+buildUi.button.hidden = true;
+const buildMode = attachBuildInput(view.renderer.domElement, {
+  state, world, me: 'p1', send, view, buildings: buildView, ui: buildUi, labels: buildLabels, resources: labels,
+  thumbs: () => renderThumbs(view.renderer, Object.fromEntries(Object.keys(build.blueprints).map((k) => [k, buildingModel(k)]))),
+  zoom: blueprints.buildZoom, liftPx: blueprints.liftPx,
+}, () => shown);
+window.__wt = { version: VERSION, state, map, renderer: view.renderer, view, dev, nodes: nodeView, gather, command: send,
+  build, buildings: buildView, buildMode };
+
 const turnView = attachCameraInput(view.renderer.domElement, view, () => shown);
 const refreshWalk = attachWalkInput(view.renderer.domElement, {
   groundPoint: view.groundPoint, forward: view.forward,
@@ -81,7 +103,7 @@ const refreshWalk = attachWalkInput(view.renderer.domElement, {
   moveTo: (x, z) => send({ type: 'moveTo', player: ME, x, z }),
   walk: (dx, dz) => send({ type: 'walk', player: ME, dx, dz }),
   gather: (node) => send({ type: 'gatherAt', player: ME, node }),
-}, () => shown);
+}, () => shown && !buildMode.active());
 const controls = showViewControls(app, view);
 controls.hidden = true;
 const hud = showPackHud(app, labels);
@@ -90,6 +112,7 @@ showTitle(app, VERSION, () => {
   view.renderer.domElement.style.visibility = 'visible';
   controls.hidden = false;
   hud.el.hidden = false;
+  buildUi.button.hidden = false;
   shown = true;
   state.running = true;
   dev.note('info', 'Game started');
@@ -108,10 +131,13 @@ function frame(now: number): void {
   if (shown) {
     turnView(dt); // Q/E/R/F held
     refreshWalk(); // a held WASD direction follows the spun camera
-    const me = state.players[0], at = gatheringAt(me, state.nodes);
+    const me = state.players[0], at = gatheringAt(me, state.nodes), site = buildingWorkedBy(me, map.grid, build, state.buildings);
     nodeView.update(dt, at?.id ?? null);
-    hud.update({ pack: me.pack, capacity: gather.pack.capacity, note: me.note,
-      working: at && me.gather ? { kind: at.type, progress: me.gather.progress / gather.nodes[at.type].gatherSeconds } : null });
+    buildView.sync(state.buildings);
+    const mode = buildMode.frame();
+    hud.update({ pack: me.pack, capacity: gather.pack.capacity, note: me.note, mode,
+      working: at && me.gather ? { kind: at.type, progress: me.gather.progress / gather.nodes[at.type].gatherSeconds }
+        : site ? { kind: site.type, progress: site.built, label: `Building ${(buildLabels[site.type] ?? site.type).toLowerCase()}` } : null });
     view.frame(dt); // nothing to draw behind the title: saves battery
   }
   dev.perf.record(gap, t1 - t0, performance.now() - t1, now / 1000);

@@ -26,12 +26,13 @@ PR-sized and **Proposed**: a Design PR refines the next 3–5 before they're bui
 ## M3 Gather and build (0.3.x)
 1. Resource nodes, auto-gather on tap, the pack, node regrowth. Done (PR 24, D-072): working names; node amounts
    and packs join the save with M5 step 4; deposit to storage comes with step 4; names and looks wait on the owner.
-2. Build mode overlay and placement on the grid; three starter blueprints; move by drag. Spec: `systems/build-mode.md`
-   (Design 25; defaults Proposed until Q-020 to Q-022 are answered).
+2. Build mode overlay and placement on the grid; three starter blueprints; move by drag. Done (PR 26, D-075 to
+   D-079); spec `systems/build-mode.md`. Saves of buildings wait for M5 step 4.
 3. Modules snap together: corridor, door part, linked power; the cutaway when inside (D-040, D-041).
 4. Power: auto-links to nearby nodes; storage and auto-deposit.
 5. Stacked floors: stairs/ladders and the floor switch; the window part (moved from step 3 in Design 25).
-- Readability fixes from the Design 25 playtest (B-017 to B-019) ride with step 2 if small, else their own PR.
+- Readability fixes from the Design 25 playtest (B-017 to B-019) and B-020 (scenery through buildings) ride with
+  step 3 if small, else their own PR.
 
 ## M4 Survival (0.4.x)
 1. Suit charge and beacons; HUD v1 (four meters).

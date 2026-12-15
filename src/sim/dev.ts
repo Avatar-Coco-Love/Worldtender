@@ -4,6 +4,7 @@
 import { cornerHeightRange, type Grid } from './grid';
 import { revealAll } from './reveal';
 import type { GatherConfig, ResourceNode } from './gather';
+import type { Building } from './build';
 import type { Player } from './walk';
 
 /** How far past the lowest and highest ground the water-level slider may go (metres). */
@@ -18,12 +19,18 @@ export type DevCommand =
   /** T4 cheats (M3 step 1): fill the player's pack (an even share of every resource), empty it, regrow every node. */
   | { type: 'fillPack'; player: string }
   | { type: 'emptyPack'; player: string }
-  | { type: 'regrowAll'; player: string };
+  | { type: 'regrowAll'; player: string }
+  /** M3 step 2: free build on or off (no cost, finished at once); take every building away (no refund). */
+  | { type: 'setFreeBuild'; player: string; on: boolean }
+  | { type: 'clearBuildings'; player: string };
 
-export const DEV_COMMANDS: readonly string[] = ['setWaterLevel', 'revealAll', 'setZoneOpen', 'fillPack', 'emptyPack', 'regrowAll'];
+export const DEV_COMMANDS: readonly string[] = ['setWaterLevel', 'revealAll', 'setZoneOpen', 'fillPack', 'emptyPack', 'regrowAll',
+  'setFreeBuild', 'clearBuildings'];
 
-/** What dev commands change: the water, the players (seen maps, packs), the nodes and the grid (zones). */
-export interface DevTarget { water: { level: number }; players: Player[]; nodes?: ResourceNode[] }
+/** What dev commands change: the water, the players (seen maps, packs), the nodes, buildings and the grid (zones). */
+export interface DevTarget {
+  water: { level: number }; players: Player[]; nodes?: ResourceNode[]; buildings?: Building[]; freeBuild?: boolean;
+}
 
 /** The range a dev water level is held in: just below the lowest corner to just above the highest. */
 export function waterRange(g: Grid): { min: number; max: number } {
@@ -49,6 +56,12 @@ export function applyDev(t: DevTarget, g: Grid, cmd: DevCommand, gather?: Gather
   if (cmd.type === 'setZoneOpen') {
     if (!Number.isInteger(cmd.zone) || cmd.zone < 1 || cmd.zone > 255) return false;
     g.closed[cmd.zone] = cmd.open ? 0 : 1;
+    return true;
+  }
+  if (cmd.type === 'setFreeBuild') { t.freeBuild = cmd.on; return true; }
+  if (cmd.type === 'clearBuildings') {
+    if (!t.buildings?.length) return false;
+    t.buildings.length = 0;
     return true;
   }
   if (cmd.type === 'regrowAll') {
