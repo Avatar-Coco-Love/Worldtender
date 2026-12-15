@@ -15,6 +15,7 @@ import { showBuildUi } from './ui/build-ui';
 import { attachBuildInput, buildSink, type BuildInput } from './input/build-input';
 import { placeNodes } from './world/nodes';
 import { makeNodeView, type NodeView } from './render/node-view';
+import { makeNodeMarks, type NodeMarks } from './render/node-marks';
 import { showPackHud } from './ui/pack-hud';
 import { createScene, type SceneHandle } from './render/scene';
 import { attachCameraInput } from './input/camera-input';
@@ -55,6 +56,8 @@ view.renderer.domElement.style.visibility = 'hidden';
 // § resource nodes (M3 step 1): drawn once per kind; the sim's amounts drive their size each frame.
 const nodeView = makeNodeView(map.grid, map.recipe.seed, () => state.nodes, null);
 view.scene.add(nodeView.group);
+const nodeMarks = makeNodeMarks(map.grid, () => state.nodes, (t) => gather.nodes[t]?.regrowSeconds ?? 0); // B-018, B-019
+view.scene.add(nodeMarks.mesh);
 const labels = Object.fromEntries(Object.entries(resources.nodes).map(([k, v]) => [k, v.label]));
 // § buildings (M3 steps 2–4): placed ones, the ghost and the build-mode grid; the explorer stands on their floors
 // and scenery props under them are hidden (B-020).
@@ -72,6 +75,8 @@ declare global {
       version: string; state: GameState; map: GameMap; renderer: WebGLRenderer; view: SceneHandle; dev: DevHandle;
       /** The drawn resource nodes (`counts()`, `pick()`) and the gathering numbers the sim runs on. */
       nodes: NodeView; gather: GatherConfig;
+      /** The glow and regrow ring under each node (B-018, B-019). */
+      nodeMarks: NodeMarks;
       /** Building (M3 step 2): the numbers, the drawn buildings and the build-mode controller. */
       build: BuildConfig; buildings: ReturnType<typeof makeBuildingView>; buildMode: BuildInput;
       /** Send a sim command (bots and tests): e.g. { type: 'moveTo', player: 'p1', x, z }. */
@@ -97,7 +102,7 @@ const buildMode = attachBuildInput(view.renderer.domElement, {
   thumbs: () => renderThumbs(view.renderer, Object.fromEntries(Object.keys(build.blueprints).map((k) => [k, buildingModel(k)]))),
   zoom: blueprints.buildZoom, liftPx: blueprints.liftPx,
 }, () => shown);
-window.__wt = { version: VERSION, state, map, renderer: view.renderer, view, dev, nodes: nodeView, gather, command: send,
+window.__wt = { version: VERSION, state, map, renderer: view.renderer, view, dev, nodes: nodeView, nodeMarks, gather, command: send,
   build, buildings: buildView, buildMode };
 
 const turnView = attachCameraInput(view.renderer.domElement, view, () => shown);
@@ -107,7 +112,7 @@ const refreshWalk = attachWalkInput(view.renderer.domElement, {
 }, {
   moveTo: (x, z) => send({ type: 'moveTo', player: ME, x, z }),
   walk: (dx, dz) => send({ type: 'walk', player: ME, dx, dz }),
-  gather: (node) => send({ type: 'gatherAt', player: ME, node }),
+  gather: (node) => send({ type: 'gatherAt', player: ME, node, view: view.forward() }), // stand beside it (B-017)
 }, () => shown && !buildMode.active());
 const controls = showViewControls(app, view);
 controls.hidden = true;
@@ -138,6 +143,7 @@ function frame(now: number): void {
     refreshWalk(); // a held WASD direction follows the spun camera
     const me = state.players[0], at = gatheringAt(me, state.nodes), site = buildingWorkedBy(me, map.grid, build, state.buildings);
     nodeView.update(dt, at?.id ?? null);
+    nodeMarks.update(view.zoom.zoom);
     buildView.sync(state.buildings);
     const feet = view.explorer();
     buildView.frame(dt, { x: feet.x, z: feet.z }, view.forward());

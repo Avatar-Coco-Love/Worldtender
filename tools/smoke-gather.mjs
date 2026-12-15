@@ -10,6 +10,8 @@ export async function checkGather(page, check, shot) {
   });
   check(drawn.nodes > 30 && drawn.drawn === drawn.nodes && drawn.kinds === 3,
     `resource nodes: ${drawn.drawn} drawn of ${drawn.nodes} in ${drawn.kinds} kinds (want all, 3 kinds)`);
+  const marks = await page.evaluate(() => window.__wt.nodeMarks.mesh.count);
+  check(marks === drawn.nodes, `node marks: ${marks} discs for ${drawn.nodes} nodes (B-018)`);
 
   // § tap: look at the nearest full node, part-way zoomed in, then tap just above its foot.
   const node = await page.evaluate(() => {

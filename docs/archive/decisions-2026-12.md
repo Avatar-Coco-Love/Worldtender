@@ -212,3 +212,22 @@
   differ by room type.
 - **D-078** (Q-019) Gathering keeps D-072's numbers (pace, 30-piece pack) for now. Not taken: twice as fast, half
   as much per spot; a slot per kind; a 50-piece pack. Q-023 and Q-024 stay open.
+
+## Build 27 (Claude, M3 step 3: modules, door, power, cutaway)
+- **D-080** (Claude-led, Proposed) Pieces join where openings face across one tile edge (`sim/modules.ts`); a
+  link is a connected group of finished pieces. Finished floors are walkable; `grid.walls` (a bit per tile side)
+  walls every outer edge but joints and doors; unfinished pieces still block whole. Snap: the nearest spot within
+  one tile, at the chosen turn or a quarter more. The door part: 2 metal, instant, added to the piece's refund.
+  Cutaway: the link's roofs to 0, camera-facing walls to 15 % (fade 0.25 s). Not taken: door as a placed piece;
+  walls as blocked tiles (rooms would shrink to 1×1 inside); cutaway of the one room only.
+
+## Build 28 (Claude, M3 step 4: power reach, storage, auto-deposit)
+- **D-081** (Claude-led, Proposed) Power and storage are `sim/power.ts` and `sim/storage.ts`. A link with a power
+  unit (output 10) reaches every other link with a piece within 12 m (nearest source wins; no hopping on) and
+  pieces take their draw in turn (own pieces by id, then reached links nearest first: shelter 3, storage 2,
+  corridor 1); one over budget stays dark. A storage room holds 120; standing in any piece of its link puts the
+  pack away each tick (first room first); costs come from the pack, then the storage of a base you are in or
+  within 2.4 m of; a refund that will not fit goes to storage. A door swallowed by a joint moves out: if a link
+  has a door only in joined openings, the new piece gets one in its free opening farthest from its joints. Not
+  taken: power hopping link to link (one unit could light a whole map); a deposit only on the step in (rooms
+  built later would not fill); a bought door to unseal (a trap for new players).

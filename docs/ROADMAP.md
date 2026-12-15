@@ -32,7 +32,7 @@ PR-sized and **Proposed**: a Design PR refines the next 3–5 before they're bui
    D-080); B-020 fixed with it.
 4. Power: auto-links to nearby nodes; storage and auto-deposit. Done (PR 28, D-081); B-021 and B-022 fixed with it.
 5. Stacked floors: stairs/ladders and the floor switch; the window part (moved from step 3 in Design 25).
-- Readability fixes from the Design 25 playtest (B-017 to B-019): their own PR, Build 29 (step 4 was full).
+- Readability fixes from the Design 25 playtest (B-017 to B-019): done in Build 29 (D-083).
 
 ## M4 Survival (0.4.x)
 1. Suit charge and beacons; HUD v1 (four meters).
@@ -102,3 +102,4 @@ Scenario select and Scenario 2 (from `scenarios/future.md`), store builds and mo
   match the pale salt patches and pebbles, fibre the dry tufts, rusty scrap the orange suit. A soft marker under
   gatherable nodes at the overview (fading when close) and shape cues; the models' look stays the owner's call.
 - B-019 (Design 25): an emptied node (35 % size) looks like any pebble up close; nothing says it regrows.
+  B-017 to B-019 fixed in Build 29 (D-083); the owner's phone check is still to come.

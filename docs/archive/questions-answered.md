@@ -58,3 +58,10 @@
 - **Q-022 Room size** (Shared, steps 2–3). Options: (a) rooms 3×3 tiles (6 m), an opening on each side
   (recommended); (b) rooms 2×2 tiles (4 m); (c) sizes differ by room type.
 - Answers (all recommended): Q-020 → D-075, Q-021 → D-076, Q-022 → D-077, Q-019 → D-078.
+
+## Answered 2026-12-15 (owner, from chat: "I will take all of your recommendations for now")
+- **Q-023 Power reach** (Shared, steps 3–4). Options: (a) a linked base shares power and reaches 12 m
+  (recommended); (b) only joined pieces share power; (c) placed poles carry power.
+- **Q-024 Auto-deposit** (Shared, step 4). Options: (a) walking into a storage room empties the whole pack
+  (recommended); (b) tap the storage room to deposit; (c) walking near any base piece deposits.
+- Answers (both recommended): Q-023 → D-082, Q-024 → D-082.

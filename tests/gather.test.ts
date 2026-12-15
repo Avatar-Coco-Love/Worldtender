@@ -72,6 +72,23 @@ describe('gathering', () => {
     expect(me(state).gather).toBeNull();
     expect(me(state).note).toBe('done');
   });
+  it('with the camera view, it stands beside the node, square to the view, so it does not hide it (B-017)', () => {
+    let beside = 0, tries = 0;
+    for (const view of [{ x: -0.7, z: -0.7 }, { x: 0.3, z: -1 }]) {
+      for (const n0 of byDistance(setup().state).slice(0, 8)) {
+        const { state, world } = setup();
+        const n = state.nodes[n0.id];
+        command(state, world, { type: 'gatherAt', player: 'p1', node: n.id, view });
+        const end = me(state).target!;
+        tries++;
+        const dx = end.x - n.x, dz = end.z - n.z, len = Math.hypot(view.x, view.z);
+        if (Math.abs(Math.hypot(dx, dz) - GATHER.standOff) < 1e-3 && Math.abs((dx * view.x + dz * view.z) / len) < 1e-3) beside++;
+        run(state, world, ticks(40));
+        expect(n.amount, `node ${n.id}`).toBeLessThan(n.max); // it still gathers from there
+      }
+    }
+    expect(beside).toBeGreaterThanOrEqual(tries - 2);
+  });
   it('takes one unit per gatherSeconds, facing the node', () => {
     const { state, world } = setup();
     const n = byDistance(state)[0], t = GATHER.nodes[n.type];

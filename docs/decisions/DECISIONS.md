@@ -90,20 +90,23 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - D-079 moved word for word to `archive/decisions-2026-12.md`.
 
 ## Build 27 (Claude, M3 step 3: modules, door, power, cutaway)
-- **D-080** (Claude-led, Proposed) Pieces join where openings face across one tile edge (`sim/modules.ts`); a
-  link is a connected group of finished pieces. Finished floors are walkable; `grid.walls` (a bit per tile side)
-  walls every outer edge but joints and doors; unfinished pieces still block whole. Snap: the nearest spot within
-  one tile, at the chosen turn or a quarter more. The door part: 2 metal, instant, added to the piece's refund.
-  Cutaway: the link's roofs to 0, camera-facing walls to 15 % (fade 0.25 s). Not taken: door as a placed piece;
-  walls as blocked tiles (rooms would shrink to 1×1 inside); cutaway of the one room only.
+- D-080 moved word for word to `archive/decisions-2026-12.md`.
 
 ## Build 28 (Claude, M3 step 4: power reach, storage, auto-deposit)
-- **D-081** (Claude-led, Proposed) Power and storage are `sim/power.ts` and `sim/storage.ts`. A link with a power
-  unit (output 10) reaches every other link with a piece within 12 m (nearest source wins; no hopping on) and
-  pieces take their draw in turn (own pieces by id, then reached links nearest first: shelter 3, storage 2,
-  corridor 1); one over budget stays dark. A storage room holds 120; standing in any piece of its link puts the
-  pack away each tick (first room first); costs come from the pack, then the storage of a base you are in or
-  within 2.4 m of; a refund that will not fit goes to storage. A door swallowed by a joint moves out: if a link
-  has a door only in joined openings, the new piece gets one in its free opening farthest from its joints. Not
-  taken: power hopping link to link (one unit could light a whole map); a deposit only on the step in (rooms
-  built later would not fill); a bought door to unseal (a trap for new players).
+- D-081 moved word for word to `archive/decisions-2026-12.md`.
+
+## Owner accepts the recommendations (2026-12-15)
+- **D-082** (Q-023, Q-024) The owner said "I will take all of your recommendations for now" (2026-12-15), so the
+  recommended options stand: (Q-023 a) a linked base shares power and reaches 12 m; (Q-024 a) walking into a
+  storage room empties the whole pack. Both already run as D-081 built them. Not taken: only joined pieces share
+  power; placed poles carry power; tap the storage room to deposit; deposit near any base piece.
+
+## Build 29 (Claude, readability B-017 to B-019)
+- **D-083** (Claude-led, Proposed) A tap on a node sends the camera's ground facing (`gatherAt.view`); the explorer
+  walks to the nearer of the two spots 1.7 m beside the node, square to the view, if it can stand there and the
+  walk is at most 3 × 1.7 m longer than the plain route; otherwise it stops short on the route as before (bots send
+  no view). `render/node-marks.ts`: one instanced, slope-tilted disc (1.3 m) per node: a cream glow
+  (`#fff1cf`, 70 %) while it holds anything, fading out between zoom 0.2 and 0.55; under a node that is not full, a
+  ring (62–72 % of the radius) that fills clockwise in green `#a8f0b0` as it regrows, at every zoom. Not taken:
+  per-kind marker colours or shapes (the models' look is the owner's call); a floating icon over each node (busy
+  at the overview); a regrow timer in text.

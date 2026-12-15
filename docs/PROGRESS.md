@@ -1,8 +1,9 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 28
-Version: 0.3.28
-Milestone: M3 Gather and build (0.3.x): steps 1–4 done (PRs 24, 26–28); step 5 not specified yet. M2 Map done
+PR counter: 29
+Version: 0.3.29
+Milestone: M3 Gather and build (0.3.x): steps 1–4 done (PRs 24, 26–28), readability fixes (PR 29); step 5 not
+specified yet. M2 Map done
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/
@@ -19,10 +20,12 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 29 (0.3.29): readability fixes B-017 to B-019 (`ROADMAP.md`, M5 list): stand beside a node, square to the
-camera; a soft marker under gatherable nodes at the overview; a regrow cue on emptied nodes. PR 30 is the Audit.
+Audit 30 (0.3.30): parallel subagent sweeps (bugs, performance, mobile/touch UX, code health, docs vs code) over
+M3 so far (`WORKFLOW.md`, Audit). After it: Design 35 specifies M3 step 5 (stacked floors, the window part).
 
 ## Waiting on the owner
+- **Gathering reads better (PR 29):** at the overview, do the soft glows under stone, scrap and fibre make them easy
+  to spot? Empty a spot: does the green ring that fills say "it grows back"? Does the explorer now stand beside it?
 - **Power and storage on your phone (PR 28):** build a power unit a few steps from your base: does the cable read?
   Fill the pack, walk into a room joined to a storage room: does "Stored" and the base line read well?
 - **Join rooms on your phone (PR 27):** build a power unit, then a corridor next to an opening (it jumps into place),
@@ -30,8 +33,6 @@ camera; a soft marker under gatherable nodes at the overview; a regrow cue on em
   well? Try the Door card on a free opening.
 - **Build on your phone (PR 26):** tap Build (bottom left), tap a spot, pick the shelter, tap ✓. Drag it, take
   it down. Do the grid, the tray and the teal / amber preview read well? Is 4 s of building right?
-- **Two building questions (Q-023, Q-024, `QUESTIONS.md`):** how far power reaches, and when the pack empties into
-  storage. Steps 3 and 4 use the recommended options; any answer changes them.
 - **Try gathering on your phone (PR 24):** tap a pale stone pile, a rusty scrap heap or a dry fibre clump near the
   start. The explorer walks over and fills the pack (top of the screen). Do the three read at a glance, and does
   the pace feel right (about a second a piece, 30 to fill)?
