@@ -1,6 +1,7 @@
 // § smoke build (M3 step 2, systems/build-mode.md): the Build button opens build mode (grid, tray, "Build mode");
 // tap a spot, pick the shelter, ✓ places it, the pack pays and the explorer builds it; a spot in the way refuses;
 // a drag moves it; Take down refunds it; B leaves. One screenshot in build mode. Waits for states, never a fixed time.
+import { untilSim } from './browser.mjs';
 
 /** The game is running. `check(ok, line)` records a result. */
 export async function checkBuild(page, check, shot) {
@@ -36,7 +37,7 @@ export async function checkBuild(page, check, shot) {
   check(await until(() => window.__wt.state.buildings.length === 1, null, 3000), '✓ did not place the shelter');
   const paid = await page.evaluate(() => Object.values(window.__wt.state.players[0].pack).reduce((a, b) => a + b, 0));
   check(paid === 18, `the pack holds ${paid} after paying (want 30 − 12 = 18)`);
-  check(await until(() => window.__wt.state.buildings[0]?.built === 1, null, 40000), 'the explorer did not finish building');
+  check(await untilSim(page, () => window.__wt.state.buildings[0]?.built === 1, null, 40), 'the explorer did not finish building');
 
   // § refuse: a storage room on the shelter's own tile does not fit; ✓ stays disabled and Enter does nothing.
   await page.locator('.wt-card[data-id="storage"]').tap();

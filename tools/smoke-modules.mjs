@@ -2,9 +2,11 @@
 // card's ghost, tapped a tile off, snaps to the power unit's opening and glows; ✓ joins it; a shelter below joins
 // the corridor and all three lamps light (one link, Q-023 a). The door part goes in a free opening. Walking into the
 // shelter fades roofs and the camera-side walls (cutaway); walking out brings them back. One screenshot inside.
+import { untilSim } from './browser.mjs';
 
 /** The game is running, out of build mode, pack empty. `check(ok, line)` records a result. */
 export async function checkModules(page, check, shot) {
+  const walk = (fn, arg, simSeconds) => untilSim(page, fn, arg, simSeconds); // game time, not real time (B-026)
   const until = (fn, arg, timeout = 15000) => page.waitForFunction(fn, arg, { timeout }).then(() => true, () => false);
   await page.evaluate(() => window.__wt.command({ type: 'setFreeBuild', player: 'p1', on: true }));
   await page.keyboard.press('b');
@@ -38,7 +40,7 @@ export async function checkModules(page, check, shot) {
   const want = s.v ? { tx: s.cx, tz: s.cz + 2, rot: 0 } : { tx: s.cx + 2, tz: s.cz, rot: 1 };
   check(gh && gh.tx === want.tx && gh.tz === want.tz && gh.rot === want.rot && gh.joints === 1 && gh.why === '',
     `the corridor ghost did not snap: ${JSON.stringify(gh)} (want ${JSON.stringify(want)})`);
-  check(await page.evaluate(() => window.__wt.buildings.info().ghostJoints === 1), 'the snapped joint does not glow');
+  check(await until(() => window.__wt.buildings.info().ghostJoints === 1, null, 5000), 'the snapped joint does not glow'); // drawn next frame
   await page.getByRole('button', { name: 'Build here (Enter)' }).tap();
   check(await until(() => window.__wt.state.buildings.length === 2, null, 3000), '✓ did not place the corridor');
   await page.evaluate((s) => window.__wt.command({ type: 'placeAt', player: 'p1', blueprint: 'shelter', tx: s.far.cx - 1, tz: s.far.cz - 1, rot: 0 }), s);
@@ -49,7 +51,7 @@ export async function checkModules(page, check, shot) {
   await page.locator('.wt-card[data-id="door"]').tap();
   await page.touchscreen.tap(s.door.x, s.door.y);
   const dg = await page.evaluate(() => window.__wt.buildMode.debug().ghost);
-  check(dg?.door === s.door.i && dg.why === '' && await page.evaluate(() => window.__wt.buildings.info().doorGhost), `no door ghost at the opening: ${JSON.stringify(dg)}`);
+  check(dg?.door === s.door.i && dg.why === '' && await until(() => window.__wt.buildings.info().doorGhost, null, 5000), `no door ghost at the opening: ${JSON.stringify(dg)}`);
   await page.getByRole('button', { name: 'Build here (Enter)' }).tap();
   check(await until((i) => window.__wt.state.buildings[0]?.doors.includes(i) && window.__wt.buildings.info().doors === 2, s.door.i, 3000), 'the door did not go in');
   await page.keyboard.press('b');
@@ -58,8 +60,8 @@ export async function checkModules(page, check, shot) {
   // § inside: walk into the shelter; roofs and camera-side walls fade; walk out and the base is whole again.
   await page.evaluate((s) => { const g = window.__wt.map.grid; window.__wt.view.setZoom(0.45, true);
     window.__wt.command({ type: 'moveTo', player: 'p1', x: g.x0 + (s.far.cx + 0.5) * g.tile, z: g.z0 + (s.far.cz + 0.5) * g.tile }); }, s);
-  check(await until(() => window.__wt.buildings.info().cutaway === 3, null, 20000), 'walking inside did not cut away the link');
-  check(await until(() => !window.__wt.state.players[0].moving, null, 5000), 'the explorer did not stop inside');
+  check(await walk(() => window.__wt.buildings.info().cutaway === 3, null, 30), 'walking inside did not cut away the link');
+  check(await walk(() => !window.__wt.state.players[0].moving, null, 10), 'the explorer did not stop inside');
   const feet = await page.evaluate(() => { const e = window.__wt.view.explorer(); return { y: e.y, floor: window.__wt.buildings.floorAt(e.x, e.z) }; });
   check(feet.floor !== null && Math.abs(feet.y - feet.floor) < 0.2, `the explorer does not stand on the floor: ${JSON.stringify(feet)}`);
   if (shot) { // the whole link in view: look at the corridor, zoomed a little out
@@ -70,6 +72,6 @@ export async function checkModules(page, check, shot) {
   }
   await page.evaluate((s) => { const g = window.__wt.map.grid; // out of the shelter's front door
     window.__wt.command({ type: 'moveTo', player: 'p1', x: g.x0 + (s.far.cx + 0.5) * g.tile, z: g.z0 + (s.far.cz + 3.5) * g.tile }); }, s);
-  check(await until(() => window.__wt.buildings.info().cutaway === 0, null, 20000), 'walking out did not bring the roofs back');
+  check(await walk(() => window.__wt.buildings.info().cutaway === 0, null, 30), 'walking out did not bring the roofs back');
   await done();
 }

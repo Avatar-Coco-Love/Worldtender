@@ -247,3 +247,11 @@
   ring (62–72 % of the radius) that fills clockwise in green `#a8f0b0` as it regrows, at every zoom. Not taken:
   per-kind marker colours or shapes (the models' look is the owner's call); a floating icon over each node (busy
   at the overview); a regrow timer in text.
+
+## Audit 30 (moved from DECISIONS.md in Hotfix 31)
+- **D-084** (Claude-led, Proposed) Audit 30 fixes. (1) Joints and power are found once per layout: a memo keyed by
+  each counted piece's id, kind, spot, turn and finished state returns the last answer while that is unchanged
+  (100 pieces: 1.12 → 0.14 ms a frame on a desktop CPU); results are read-only. (2) A drag that the system cancels
+  (`pointercancel`) puts the piece back; only a real lift-off moves it. (3) A refused take-down (refund will not fit)
+  keeps the piece selected and shows "Pack full" under it, only for that piece. Not taken: a dirty flag set by
+  every command (misses dev commands and direct test edits); caching in render only (the sim's tick asks too).

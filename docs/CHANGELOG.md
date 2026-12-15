@@ -1,5 +1,9 @@
 # Changelog (player-facing; newest first)
 
+## 0.3.31 (2026-12-15)
+- Behind the scenes: the automatic play-through that checks each update no longer fails on a slow test machine,
+  and an update can no longer go live while one of its checks is failing. Nothing changes in play.
+
 ## 0.3.30 (2026-12-15)
 - Dragging a building and getting interrupted (a call, a system swipe) now puts it back where it was, instead of
   dropping it wherever your finger happened to be.

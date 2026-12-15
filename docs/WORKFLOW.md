@@ -54,8 +54,8 @@ is what carried over. Each Audit adds what it learned about working together und
 "Read `CLAUDE.md` and `docs/PROGRESS.md`, then only the docs Next up names. Do the Next up step as one PR on a fresh
 branch from `origin/main`: build, run tests, record (VERSION, CHANGELOG, PROGRESS, LOG, decisions), push, open the PR.
 Reply in ≤ 10 lines: PR number, what changed, test count, Claude-led picks, next step." The main conversation checks
-the PR (diff, tests, a screenshot), merges per the merge rule, confirms the deploy and republishes the playtest,
-then briefs the next PR's subagent (one at a time: each starts from the merged `main`).
+the PR (diff, tests, a screenshot), merges per the merge rule with `npm run merge-pr -- <n>`, confirms the deploy
+and republishes the playtest, then briefs the next PR's subagent (one at a time: each starts from the merged `main`).
 
 ## Since the last audit
 - Audit 10: the owner drops ideas mid-chat and asks for them to be filed later; an inbox note on a side branch
@@ -71,3 +71,7 @@ then briefs the next PR's subagent (one at a time: each starts from the merged `
   smoke: while iterating, run one smoke file through a small runner, and the full smoke once before the PR.
   A run without a subagent tool sweeps by hand; say so in the LOG. Stale branches holding processed inbox notes are
   listed in the LOG for the owner to delete (Claude does not delete branches).
+- Hotfix 31: never merge until every check run on the PR head has conclusion success; a script must stop on failure
+  (Audit 30 was merged red). The check: `npm run merge-pr -- <n>` (stops unless all green; `--check` only reports).
+  A smoke budget in real seconds failed on a slow CI runner and passed on a rerun: walks, builds and gathers wait in
+  game seconds (`untilSim`), the second broken "never a fixed time" rule, so now a helper.

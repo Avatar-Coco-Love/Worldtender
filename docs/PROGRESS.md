@@ -1,13 +1,13 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 30
-Version: 0.3.30
-Milestone: M3 Gather and build (0.3.x): steps 1–4 done (PRs 24, 26–28), readability fixes (PR 29), Audit 30;
-step 5 specified in `systems/floors.md` (D-085), slices 5a–5c. M2 Map done
+PR counter: 31
+Version: 0.3.31
+Milestone: M3 Gather and build (0.3.x): steps 1–4 done (PRs 24, 26–28), readability fixes (PR 29), Audit 30,
+smoke hotfix 31; step 5 specified in `systems/floors.md` (D-085), slices 5a–5c. M2 Map done
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/
-Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green.
+Merge rule: **Confirmed** (D-036): Claude merges its own PR once every check is green: `npm run merge-pr -- <n>`.
 
 ## Reins
 | Area | Who leads | Notes |
@@ -20,7 +20,7 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 31 (0.3.31): M3 step 5a, stack and switch (`systems/floors.md`, D-085): `Building.level`, an upper piece on
+Build 32 (0.3.32): M3 step 5a, stack and switch (`systems/floors.md`, D-085): `Building.level`, an upper piece on
 finished rooms of one link, locks, the build-mode floor switch, upper pieces drawn and powered. No ladder yet.
 
 ## Waiting on the owner
