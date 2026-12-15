@@ -1,9 +1,9 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 31
-Version: 0.3.31
+PR counter: 32
+Version: 0.3.32
 Milestone: M3 Gather and build (0.3.x): steps 1–4 done (PRs 24, 26–28), readability fixes (PR 29), Audit 30,
-smoke hotfix 31; step 5 specified in `systems/floors.md` (D-085), slices 5a–5c. M2 Map done
+smoke hotfix 31; step 5 (`systems/floors.md`, D-085): 5a stack and switch done (PR 32). M2 Map done
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/
@@ -20,12 +20,14 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once every check is 
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 32 (0.3.32): M3 step 5a, stack and switch (`systems/floors.md`, D-085): `Building.level`, an upper piece on
-finished rooms of one link, locks, the build-mode floor switch, upper pieces drawn and powered. No ladder yet.
+Build 33 (0.3.33): M3 step 5b, the ladder (`systems/floors.md`, D-085, D-087): the ladder part, `Player.level`,
+per-level walls and pathing, the climb (about 1 s), the cutaway by the explorer's floor.
 
 ## Waiting on the owner
-- **Stacked floors plan (D-085):** you said you'd take my recommendations, so step 5 goes ahead as: one upper
-  floor, a ladder to reach it, the view follows your floor, a window part. Change any part with one line.
+- **Build upstairs on your phone (PR 32):** build a shelter, tap Build, then **Upper** (left, above Build). Tap
+  the shelter, pick the storage room, tap ✓. Does it sit right on top? Do the dimmed rooms below and the
+  Upper / Ground buttons read well? Try taking the shelter down: does "Something stands on it" make sense?
+  (Plan D-085 goes on: a ladder next, then a window. Change any part with one line.)
 - **Delete two old branches** (processed, nothing lost): `claude/eager-cray-q9ybt4`, `claude/zen-carson-210ux4`.
 - **Gathering reads better (PR 29):** at the overview, do the soft glows under stone, scrap and fibre make them easy
   to spot? Empty a spot: does the green ring that fills say "it grows back"? Does the explorer now stand beside it?

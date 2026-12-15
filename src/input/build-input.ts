@@ -4,9 +4,11 @@
 // ghost follows, snapped to tiles, and drops on release where it fits (otherwise it stays put). Keyboard: tap/click
 // selects a building, the arrows move it a tile, Enter drops it. Walking taps and walk keys are off in build mode.
 // M3 step 3: a ghost within one tile of a free opening snaps to it (the joint glows); the door part goes in the
-// free opening nearest the tapped tile.
+// free opening nearest the tapped tile. M3 step 5a (systems/floors.md): the floor switch (PageUp / PageDown) picks the
+// floor shown and edited; on the upper floor taps land on a flat plane at the wall tops, pieces need a finished room
+// under them, and a piece with something on it cannot be lifted or taken down.
 import { available } from '../sim/storage';
-import { buildingAtTile, cornerFor, footprint, missing, siteProblem, type BuildConfig, type SiteProblem } from '../sim/build';
+import { buildingAtTile, cornerFor, footprint, levelOf, missing, siteProblem, standingOn, type BuildConfig, type SiteProblem } from '../sim/build';
 import { doorTarget, snapSite, SIDES, type Opening } from '../sim/modules';
 import { tileOf } from '../sim/grid';
 import type { Command, GameState, World } from '../sim/state';
@@ -15,19 +17,22 @@ import { footprintPose } from '../render/building-view';
 import type { BuildUi, CardView } from '../ui/build-ui';
 
 /** The one-line reasons shown over a ghost that does not fit (Claude-led wording). */
-export type GhostWhy = SiteProblem | 'noOpening' | 'joined' | 'hasDoor';
+export type GhostWhy = SiteProblem | 'noOpening' | 'joined' | 'hasDoor' | 'upperDoor';
 export const WHY: Record<GhostWhy, string> = {
   '': '', unknown: '', outside: 'Off the map', closed: 'Not open yet', water: 'Under water', steep: 'Too steep',
   inTheWay: 'Something is in the way', spawn: 'Too close to the landing spot',
   noOpening: 'Tap next to an opening', joined: 'Already a passage', hasDoor: 'Already has a door',
+  noSupport: 'Needs a finished room under it', upperDoor: 'Doors go on the ground floor',
 };
+/** Said over a selected piece that holds another up. */
+export const ON_TOP = 'Something stands on it';
 
 interface Ghost { type: string; tx: number; tz: number; rot: number; why: GhostWhy; ignore: number; joints: Opening[];
-  door: { id: number; opening: Opening } | null }
+  door: { id: number; opening: Opening } | null; level: number }
 
 export interface BuildViewLike {
-  groundPoint(clientX: number, clientY: number): { x: number; z: number } | null;
-  toScreen(x: number, z: number): { x: number; y: number };
+  groundPoint(clientX: number, clientY: number, y?: number): { x: number; z: number } | null;
+  toScreen(x: number, z: number, y?: number): { x: number; y: number };
   forward(): { x: number; z: number };
   setZoom(z: number): void;
   zoom: { target: number };
@@ -50,11 +55,14 @@ export interface BuildInput {
   toggle(): void;
   /** Per frame: ghost, grid, cards, floating buttons. Returns the HUD's status line ('' = none). */
   frame(): string;
-  /** Why blueprint `type` centred on tile (cx, cz) would not fit ('' = it fits). Tests and bots look for spots. */
-  check(type: string, cx: number, cz: number, rot?: number): SiteProblem;
+  /** Why blueprint `type` centred on tile (cx, cz) on floor `level` would not fit ('' = it fits). Tests and bots
+   * look for spots. */
+  check(type: string, cx: number, cz: number, rot?: number, level?: number): SiteProblem;
+  /** The floor switch: show and edit floor `level` (0 ground, 1 upper). */
+  setFloor(level: number): void;
   /** Tests: the controller's picks, and the ghost now (corner, turn, joints it would make, the door's opening). */
   debug(): { site: { cx: number; cz: number } | null; pick: string | null; rot: number; selected: number | null; lifted: boolean;
-    ghost: { tx: number; tz: number; rot: number; why: GhostWhy; joints: number; door: number | null } | null };
+    ghost: { tx: number; tz: number; rot: number; why: GhostWhy; joints: number; door: number | null; level: number } | null; floor: number };
 }
 
 export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () => boolean): BuildInput {
@@ -62,11 +70,22 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
   let on = false, site: { cx: number; cz: number } | null = null, pick: string | null = null, rot = 0;
   let selected: number | null = null, lift: { id: number; cx: number; cz: number; rot: number } | null = null;
   let refused: number | null = null; // the piece a take-down was just refused for (its refund would not fit)
-  let thumbs: Record<string, string> | null = null, zoomBefore = 0;
+  let thumbs: Record<string, string> | null = null, zoomBefore = 0, floor = 0;
   const me = () => state.players.find((p) => p.id === d.me)!;
+  /** The tile under a screen point on the floor shown. Upper floor: the plane at the wall tops of the base nearest
+   * the ground point (then once more from the plane point, which lies nearer the base drawn under the finger). */
   const tileAt = (x: number, y: number): { tx: number; tz: number } | null => {
-    const g = view.groundPoint(x, y);
+    let g = view.groundPoint(x, y);
+    for (let i = 0; i < 2 && g && floor > 0; i++) {
+      const t = tileOf(grid, g.x, g.z), h = d.buildings.upperY(t.tx, t.tz, 1, 1, 12);
+      if (h === null) break;
+      g = view.groundPoint(x, y, h + 0.3) ?? g;
+    }
     return g ? tileOf(grid, g.x, g.z) : null;
+  };
+  const locked = (id: number): boolean => {
+    const b = state.buildings.find((q) => q.id === id);
+    return !!b && standingOn(cfg, state.buildings, b).length > 0;
   };
   const centreOf = (id: number): { cx: number; cz: number } | null => {
     const b = state.buildings.find((q) => q.id === id);
@@ -81,15 +100,16 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
     const at = lift ?? site;
     if (!type || !at) return null;
     if (!lift && cfg.blueprints[type]?.part) {
-      const t = doorTarget(cfg, state.buildings, at.cx, at.cz);
-      return { type, tx: at.cx, tz: at.cz, rot: 0, why: t ? t.why : 'noOpening', ignore: -1, joints: [], door: t };
+      const t = floor ? null : doorTarget(cfg, state.buildings, at.cx, at.cz);
+      return { type, tx: at.cx, tz: at.cz, rot: 0, why: floor ? 'upperDoor' : t ? t.why : 'noOpening', ignore: -1, joints: [], door: t, level: floor };
     }
     const ignore = lift ? lift.id : -1, spawn = world.spawn ?? null;
+    const level = lift ? levelOf(state.buildings.find((b) => b.id === lift!.id)!) : floor;
     let r = lift ? lift.rot : rot, c = cornerFor(cfg.blueprints[type], r, at.cx, at.cz), joints: Opening[] = [];
     const snap = snapSite(cfg, state.buildings, type, c.tx, c.tz, r,
-      (tx, tz, rr) => !siteProblem(state, grid, cfg, spawn, type, tx, tz, rr, ignore), ignore);
+      (tx, tz, rr) => !siteProblem(state, grid, cfg, spawn, type, tx, tz, rr, ignore, level), ignore, level);
     if (snap) { c = { tx: snap.tx, tz: snap.tz }; r = snap.rot; joints = snap.joints; }
-    return { type, ...c, rot: r, why: siteProblem(state, grid, cfg, spawn, type, c.tx, c.tz, r, ignore), ignore, joints, door: null };
+    return { type, ...c, rot: r, why: siteProblem(state, grid, cfg, spawn, type, c.tx, c.tz, r, ignore, level), ignore, joints, door: null, level };
   };
   const have = (): Record<string, number> => available(grid, cfg, state.buildings, me()); // the pack and nearby storage
   const canPay = (type: string): boolean => state.freeBuild || !Object.keys(missing(me(), cfg, type, have())).length;
@@ -97,7 +117,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
   const setOn = (v: boolean): void => {
     if (v === on) return;
     on = v;
-    site = null; pick = null; selected = null; lift = null; refused = null;
+    site = null; pick = null; selected = null; lift = null; refused = null; floor = 0; // opens on the ground floor
     if (on) {
       thumbs ??= d.thumbs();
       zoomBefore = view.zoom.target;
@@ -105,6 +125,14 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
       d.send({ type: 'walk', player: d.me, dx: 0, dz: 0 }); // held walk keys stop
     } else view.setZoom(zoomBefore);
     d.ui.setOn(on);
+    d.ui.floor(floor);
+    d.buildings.level(on ? floor : null);
+  };
+  const setFloor = (level: number): void => {
+    const l = Math.max(0, Math.min((cfg.levels ?? 1) - 1, Math.round(level)));
+    if (l !== floor) { floor = l; site = null; selected = null; lift = null; refused = null; }
+    d.ui.floor(floor);
+    if (on) d.buildings.level(floor);
   };
   const confirm = (): void => {
     const g = ghost();
@@ -116,7 +144,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
     }
     if (!canPay(g.type)) return;
     if (g.door) { d.send({ type: 'placeDoor', player: d.me, id: g.door.id, opening: g.door.opening.index }); site = null; return; }
-    d.send({ type: 'placeAt', player: d.me, blueprint: g.type, tx: g.tx, tz: g.tz, rot: g.rot });
+    d.send({ type: 'placeAt', player: d.me, blueprint: g.type, tx: g.tx, tz: g.tz, rot: g.rot, ...(g.level ? { level: g.level } : {}) });
     site = null; pick = null;
   };
   const cancel = (): void => {
@@ -126,7 +154,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
   };
   const tapTile = (t: { tx: number; tz: number }): void => {
     if (pick && site && site.cx === t.tx && site.cz === t.tz) { confirm(); return; }
-    const b = buildingAtTile(cfg, state.buildings, t.tx, t.tz);
+    const b = buildingAtTile(cfg, state.buildings, t.tx, t.tz, floor);
     if (b && !pick) { selected = b.id; site = null; return; }
     selected = null;
     site = { cx: t.tx, cz: t.tz };
@@ -134,11 +162,14 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
   const ui = { toggle: () => setOn(!on), pick: (id: string) => {
     pick = pick === id ? null : id;
     selected = null;
-    if (pick && !site) { // nothing tapped yet: start a few tiles in front of the explorer
-      const p = me(), f = view.forward(), t = tileOf(grid, p.x + f.x * 8, p.z + f.z * 8);
+    if (pick && !site) { // nothing tapped yet: start a few tiles in front of the explorer (upstairs: on the nearest
+      const p = me(), f = view.forward(), t = tileOf(grid, p.x + f.x * 8, p.z + f.z * 8); // free room)
       site = { cx: t.tx, cz: t.tz };
+      const free = floor ? state.buildings.filter((b) => !levelOf(b) && b.built >= 1 && !locked(b.id)).map((b) => centreOf(b.id)!)
+        .sort((a, b) => Math.hypot(a.cx - t.tx, a.cz - t.tz) - Math.hypot(b.cx - t.tx, b.cz - t.tz))[0] : null;
+      if (free) site = free;
     }
-  }, confirm, cancel, turn: () => { if (lift) lift.rot = (lift.rot + 1) % 4; else rot = (rot + 1) % 4; },
+  }, floor: setFloor, confirm, cancel, turn: () => { if (lift) lift.rot = (lift.rot + 1) % 4; else rot = (rot + 1) % 4; },
   takeDown: () => { // a refused take-down (the refund will not fit) keeps the piece selected and says why
     if (selected === null) return;
     const id = selected;
@@ -153,7 +184,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
   let multi = false, dragging = false;
   surface.addEventListener('pointerdown', (e) => {
     if (!on || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    const t = tileAt(e.clientX, e.clientY), b = t ? buildingAtTile(cfg, state.buildings, t.tx, t.tz) : null;
+    const t = tileAt(e.clientX, e.clientY), b = t ? buildingAtTile(cfg, state.buildings, t.tx, t.tz, floor) : null;
     down.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp, on: b?.id ?? null });
     multi = down.size > 1;
     if (multi && dragging) { lift = null; dragging = false; } // a second finger is the camera's
@@ -163,7 +194,8 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
     if (!on || !s || multi) return;
     if (!dragging && s.on !== null && Math.hypot(e.clientX - s.x, e.clientY - s.y) > d.liftPx) {
       const b = state.buildings.find((q) => q.id === s.on);
-      if (b) { dragging = true; selected = b.id; pick = null; site = null; lift = { id: b.id, ...centreOf(b.id)!, rot: b.rot }; }
+      if (b && locked(b.id)) { selected = b.id; pick = null; site = null; s.on = null; } // something stands on it: no lift
+      else if (b) { dragging = true; selected = b.id; pick = null; site = null; lift = { id: b.id, ...centreOf(b.id)!, rot: b.rot }; }
     }
     if (dragging && lift) {
       const t = tileAt(e.clientX, e.clientY);
@@ -194,6 +226,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
     const k = e.key.toLowerCase();
     if (k === 'b') { setOn(!on); return; }
     if (!on) return;
+    if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); setFloor(e.key === 'PageUp' ? floor + 1 : floor - 1); return; }
     if (k === 't') ui.turn();
     else if (k === 'enter') { e.preventDefault(); confirm(); }
     else if (k === 'escape') cancel();
@@ -202,7 +235,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
       const f = view.forward(), fwd = k === 'arrowup' ? 1 : k === 'arrowdown' ? -1 : 0, right = k === 'arrowright' ? 1 : k === 'arrowleft' ? -1 : 0;
       const x = f.x * fwd - f.z * right, z = f.z * fwd + f.x * right;
       const dx = Math.abs(x) >= Math.abs(z) ? Math.sign(x) : 0, dz = Math.abs(z) > Math.abs(x) ? Math.sign(z) : 0;
-      if (!lift && selected !== null) { const b = state.buildings.find((q) => q.id === selected); if (b) lift = { id: b.id, ...centreOf(b.id)!, rot: b.rot }; }
+      if (!lift && selected !== null && !locked(selected)) { const b = state.buildings.find((q) => q.id === selected); if (b) lift = { id: b.id, ...centreOf(b.id)!, rot: b.rot }; }
       const at = lift ?? site;
       if (at) { at.cx += dx; at.cz += dz; }
     }
@@ -211,15 +244,16 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
   return {
     active: () => on,
     toggle: () => setOn(!on),
+    setFloor,
     debug: () => {
       const g = ghost();
-      return { site, pick, rot, selected, lifted: !!lift, ghost: g && { tx: g.tx, tz: g.tz, rot: g.rot, why: g.why,
-        joints: g.joints.length, door: g.door ? g.door.opening.index : null } };
+      return { site, pick, rot, selected, lifted: !!lift, floor, ghost: g && { tx: g.tx, tz: g.tz, rot: g.rot, why: g.why,
+        joints: g.joints.length, door: g.door ? g.door.opening.index : null, level: g.level } };
     },
-    check(type, cx, cz, r = 0) {
+    check(type, cx, cz, r = 0, level = 0) {
       if (!cfg.blueprints[type]) return 'unknown';
       const c = cornerFor(cfg.blueprints[type], r, cx, cz);
-      return siteProblem(state, grid, cfg, world.spawn ?? null, type, c.tx, c.tz, r);
+      return siteProblem(state, grid, cfg, world.spawn ?? null, type, c.tx, c.tz, r, -1, level);
     },
     frame() {
       if (!on) { d.buildings.ghost(null); d.buildings.doorGhost(null); d.buildings.grid(null); return ''; }
@@ -242,9 +276,9 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
           s = view.toScreen(x, grid.z0 + ((o?.tz ?? g.tz) + 0.5 + (o ? SIDES[o.side][1] * 0.5 : 0)) * grid.tile);
         } else {
           d.buildings.doorGhost(null);
-          d.buildings.ghost({ type: g.type, tx: g.tx, tz: g.tz, rot: g.rot, ok: !g.why, joints: g.joints });
+          d.buildings.ghost({ type: g.type, tx: g.tx, tz: g.tz, rot: g.rot, ok: !g.why, joints: g.joints, level: g.level });
           const f = footprint(cfg.blueprints[g.type], g.rot), pose = footprintPose(grid, g.tx, g.tz, f.w, f.d);
-          s = view.toScreen(pose.x, pose.z);
+          s = view.toScreen(pose.x, pose.z, g.level ? d.buildings.upperY(g.tx, g.tz, f.w, f.d, 12) ?? undefined : undefined);
         }
         d.ui.ghost({ x: s.x, y: s.y - 60 }, 'place', ok, g.why ? WHY[g.why] : ok ? '' : 'Not enough materials');
       } else {
@@ -253,21 +287,25 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
         const b = selected !== null ? state.buildings.find((q) => q.id === selected) : null;
         if (b) {
           const f = footprint(cfg.blueprints[b.type], b.rot), pose = footprintPose(grid, b.tx, b.tz, f.w, f.d);
-          const s = view.toScreen(pose.x, pose.z);
-          d.ui.ghost({ x: s.x, y: s.y - 60 }, 'selected', true, refused === b.id && p.note === 'full' ? 'Pack full' : '');
+          const s = view.toScreen(pose.x, pose.z, levelOf(b) ? d.buildings.upperY(b.tx, b.tz, f.w, f.d) ?? undefined : undefined);
+          d.ui.ghost({ x: s.x, y: s.y - 60 }, 'selected', !locked(b.id), locked(b.id) ? ON_TOP
+            : refused === b.id && p.note === 'full' ? 'Pack full' : '');
         } else d.ui.ghost(null, 'place', false, '');
       }
       d.ui.hint(lift ? 'Drop it on a free spot' : pick && cfg.blueprints[pick]?.part ? 'Tap next to an opening, then ✓'
-        : pick ? 'Tap again or ✓ to build' : selected !== null
-        ? 'Drag to move, or take it down' : site ? 'Pick what to build' : 'Tap a spot, or drag a building');
-      return 'Build mode';
+        : pick ? 'Tap again or ✓ to build' : selected !== null ? (locked(selected) ? 'Take the floor above down first'
+        : 'Drag to move, or take it down') : site ? 'Pick what to build'
+        : floor ? 'Upper floor: tap a finished room' : 'Tap a spot, or drag a building');
+      return floor ? 'Build mode · upper floor' : 'Build mode';
     },
   };
 }
 
 /** The controller the build UI calls back into (set by attachBuildInput; the UI is made first). */
-let sinkTarget: { toggle(): void; pick(id: string): void; confirm(): void; cancel(): void; turn(): void; takeDown(): void } | null = null;
+let sinkTarget: { toggle(): void; pick(id: string): void; confirm(): void; cancel(): void; turn(): void; takeDown(): void;
+  floor(level: number): void } | null = null;
 export const buildSink = {
   toggle: () => sinkTarget?.toggle(), pick: (id: string) => sinkTarget?.pick(id), confirm: () => sinkTarget?.confirm(),
+  floor: (level: number) => sinkTarget?.floor(level),
   cancel: () => sinkTarget?.cancel(), turn: () => sinkTarget?.turn(), takeDown: () => sinkTarget?.takeDown(),
 };

@@ -3,6 +3,8 @@
 // joined there, and joined pieces form one **link** (a connected group). A finished power piece powers its whole link
 // (Q-023 option a, Proposed). A finished piece's floor is walkable; its outer edges are walls except where an opening
 // is joined or has a door (`grid.walls`, a per-tile, per-side mask). An unfinished piece blocks its footprint whole.
+// M3 step 5 (systems/floors.md): pieces join only pieces on their own floor; an upper piece joins the link of the
+// ground pieces it stands on; walls and pathing are the ground floor's only until the ladder (step 5b).
 import { inMap, type Grid } from './grid';
 import type { Blueprint, Building, BuildConfig } from './build';
 
@@ -16,6 +18,9 @@ export interface OpeningDef { side: SideName; at: number }
 
 /** An opening on the map: the inside tile, the side it faces (0–3) and its index in the blueprint's list. */
 export interface Opening { tx: number; tz: number; side: number; index: number }
+
+/** A building's floor (sim/build.ts `levelOf`, repeated here: build.ts imports this file). */
+const lv = (b: Building): number => b.level ?? 0;
 
 /** Bit for side `s` in `grid.walls`. */
 export const wallBit = (s: number): number => 1 << s;
@@ -51,7 +56,7 @@ export const faces = (a: { tx: number; tz: number; side: number }, b: { tx: numb
  * frame before). */
 export function layoutKey(buildings: Building[], built: boolean): string {
   let k = built ? 'b' : 'a';
-  for (const b of buildings) if (!built || b.built >= 1) k += `|${b.id},${b.type},${b.tx},${b.tz},${b.rot},${b.built >= 1 ? 1 : 0}`;
+  for (const b of buildings) if (!built || b.built >= 1) k += `|${b.id},${b.type},${b.tx},${b.tz},${b.rot},${b.built >= 1 ? 1 : 0},${lv(b)}`;
   return k;
 }
 
@@ -75,7 +80,7 @@ function findJoints(cfg: BuildConfig, buildings: Building[], built: boolean): Ma
   const list = buildings.filter((b) => !built || b.built >= 1).map((b) => ({ b, ops: openingsOf(cfg, b) }));
   const out = new Map<number, Map<number, number>>();
   for (const x of list) for (const y of list) {
-    if (x.b.id >= y.b.id) continue;
+    if (x.b.id >= y.b.id || lv(x.b) !== lv(y.b)) continue;
     for (const a of x.ops) for (const c of y.ops) {
       if (!faces(a, c)) continue;
       if (!out.has(x.b.id)) out.set(x.b.id, new Map());
@@ -87,9 +92,37 @@ function findJoints(cfg: BuildConfig, buildings: Building[], built: boolean): Ma
   return out;
 }
 
-/** Links: each finished piece's link number (pieces joined through openings share one). */
+/** Finished upper piece id → the finished pieces one floor down that its footprint overlaps (what it stands on). */
+function supports(cfg: BuildConfig, buildings: Building[]): Map<number, number[]> {
+  const rect = (b: Building): number[] => {
+    const [W, D] = cfg.blueprints[b.type].size, odd = b.rot % 2 === 1;
+    return [b.tx, b.tz, b.tx + (odd ? D : W), b.tz + (odd ? W : D)];
+  };
+  const done = buildings.filter((b) => b.built >= 1 && cfg.blueprints[b.type]), out = new Map<number, number[]>();
+  for (const u of done) {
+    if (!lv(u)) continue;
+    const a = rect(u);
+    for (const g of done) {
+      const c = rect(g);
+      if (lv(g) !== lv(u) - 1 || !(c[0] < a[2] && a[0] < c[2] && c[1] < a[3] && a[1] < c[3])) continue;
+      if (!out.has(u.id)) out.set(u.id, []);
+      if (!out.has(g.id)) out.set(g.id, []);
+      out.get(u.id)!.push(g.id);
+      out.get(g.id)!.push(u.id);
+    }
+  }
+  return out;
+}
+const linksMemo = memoByLayout<Map<number, number>>();
+
+/** Links: each finished piece's link number (pieces joined through openings share one, and an upper piece shares the
+ * link of what it stands on, M3 step 5). Read-only: the same map comes back while the layout is unchanged. */
 export function linksOf(cfg: BuildConfig, buildings: Building[]): Map<number, number> {
-  const joints = jointsOf(cfg, buildings), link = new Map<number, number>();
+  return linksMemo(cfg, layoutKey(buildings, true), () => findLinks(cfg, buildings));
+}
+
+function findLinks(cfg: BuildConfig, buildings: Building[]): Map<number, number> {
+  const joints = jointsOf(cfg, buildings), stands = supports(cfg, buildings), link = new Map<number, number>();
   let n = 0;
   for (const b of buildings) {
     if (b.built < 1 || link.has(b.id)) continue;
@@ -97,7 +130,8 @@ export function linksOf(cfg: BuildConfig, buildings: Building[]): Map<number, nu
     link.set(b.id, n);
     while (todo.length) {
       const id = todo.pop()!;
-      for (const other of joints.get(id)?.values() ?? []) if (!link.has(other)) { link.set(other, n); todo.push(other); }
+      for (const other of [...(joints.get(id)?.values() ?? []), ...(stands.get(id) ?? [])])
+        if (!link.has(other)) { link.set(other, n); todo.push(other); }
     }
     n++;
   }
@@ -129,7 +163,7 @@ export function syncWalls(g: Grid, cfg: BuildConfig, buildings: Building[]): voi
   };
   for (const b of buildings) {
     const bp = cfg.blueprints[b.type];
-    if (!bp) continue;
+    if (!bp || lv(b)) continue; // upper floors get their own mask with the ladder (step 5b)
     const odd = b.rot % 2 === 1, w = odd ? bp.size[1] : bp.size[0], d = odd ? bp.size[0] : bp.size[1];
     if (b.built < 1) {
       for (let z = b.tz; z < b.tz + d; z++) for (let x = b.tx; x < b.tx + w; x++) if (inMap(g, x, z)) g.blocked[z * g.w + x] = 1;
@@ -142,19 +176,20 @@ export function syncWalls(g: Grid, cfg: BuildConfig, buildings: Building[]): voi
   }
 }
 
-/** Free openings (not joined, any piece, finished or not) other than those of `ignore`. */
-function freeOpenings(cfg: BuildConfig, buildings: Building[], ignore: number): Opening[] {
+/** Free openings (not joined, any piece on floor `level`, finished or not) other than those of `ignore`. */
+function freeOpenings(cfg: BuildConfig, buildings: Building[], ignore: number, level: number): Opening[] {
   const joints = jointsOf(cfg, buildings, false);
-  return buildings.filter((b) => b.id !== ignore).flatMap((b) => openingsOf(cfg, b).filter((o) => !joints.get(b.id)?.has(o.index)));
+  return buildings.filter((b) => b.id !== ignore && lv(b) === level).flatMap((b) => openingsOf(cfg, b).filter((o) => !joints.get(b.id)?.has(o.index)));
 }
 
 /** Snap (D-041 idea, rules Proposed): the nearest spot within one tile of (tx, tz), at `rot` or a quarter turn more,
- * where one of the piece's openings faces a free opening; `fits` says whether a spot may be used. Null: no snap. */
+ * where one of the piece's openings faces a free opening on floor `level`; `fits` says whether a spot may be used.
+ * Null: no snap. */
 export function snapSite(cfg: BuildConfig, buildings: Building[], type: string, tx: number, tz: number, rot: number,
-  fits: (tx: number, tz: number, rot: number) => boolean, ignore = -1): { tx: number; tz: number; rot: number; joints: Opening[] } | null {
+  fits: (tx: number, tz: number, rot: number) => boolean, ignore = -1, level = 0): { tx: number; tz: number; rot: number; joints: Opening[] } | null {
   const bp = cfg.blueprints[type];
   if (!bp?.openings?.length) return null;
-  const free = freeOpenings(cfg, buildings, ignore);
+  const free = freeOpenings(cfg, buildings, ignore, level);
   if (!free.length) return null;
   const tries: { tx: number; tz: number; rot: number; cost: number }[] = [];
   for (const [r, extra] of [[rot, 0], [(rot + 1) % 4, 0.5]] as const)
@@ -167,13 +202,13 @@ export function snapSite(cfg: BuildConfig, buildings: Building[], type: string, 
   return null;
 }
 
-/** The free opening a door part would go in for a tap on tile (tx, tz): an opening whose inside or outside tile is
- * within one tile, nearest first. `why` is '' when it can take a door. */
+/** The free opening a door part would go in for a tap on tile (tx, tz): an opening of a ground piece whose inside or
+ * outside tile is within one tile, nearest first (upper pieces take no door). `why` is '' when it can take a door. */
 export function doorTarget(cfg: BuildConfig, buildings: Building[], tx: number, tz: number):
   { id: number; opening: Opening; why: '' | 'joined' | 'hasDoor' } | null {
   const joints = jointsOf(cfg, buildings, false);
   let best: { id: number; opening: Opening; why: '' | 'joined' | 'hasDoor' } | null = null, bd = Infinity;
-  for (const b of buildings) for (const o of openingsOf(cfg, b)) {
+  for (const b of buildings) if (!lv(b)) for (const o of openingsOf(cfg, b)) {
     const ox = o.tx + SIDES[o.side][0] * 0.5, oz = o.tz + SIDES[o.side][1] * 0.5, d = Math.hypot(ox - tx, oz - tz);
     if (d > 1.6 || d >= bd) continue;
     bd = d;

@@ -1,5 +1,13 @@
 # Changelog (player-facing; newest first)
 
+## 0.3.32 (2026-12-15)
+- Build up: in build mode, tap **Upper** (left, above Build) to work on the floor above. Tap a finished room, pick
+  a room card and confirm: it goes on top, shares the power and storage of the base below, and the room under it
+  wears it as its ceiling. Tap **Ground** to go back. The floor you are not working on fades so you can see both.
+- A room with another on top can't be moved or taken down until the top one goes ("Something stands on it").
+- Walk into a room with a floor above and that floor fades away with the roof, so you still see yourself.
+  Climbing up comes next, with a ladder.
+
 ## 0.3.31 (2026-12-15)
 - Behind the scenes: the automatic play-through that checks each update no longer fails on a slow test machine,
   and an update can no longer go live while one of its checks is failing. Nothing changes in play.

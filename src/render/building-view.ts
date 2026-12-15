@@ -5,9 +5,12 @@
 // lines within `gridRadius` of the explorer. The cutaway (render/cutaway.ts) fades roofs and walls around the explorer.
 // M3 step 4: lamps follow sim/power.ts (reach and budget), cables hang to reached buildings, storage rooms fill with
 // crates, and a door above the ground outside gets a ramp the explorer walks up (render/base-parts.ts).
+// M3 step 5a (systems/floors.md): an upper piece stands on the wall tops of the ground pieces under it (no foundation);
+// a ground piece with something on it hides its roof and hangs its lamp lower, outside; build mode's floor switch dims
+// the other floor (`level`).
 import * as THREE from 'three';
 import { groundAt, tileOf, type Grid } from '../sim/grid';
-import { footprint, footprintHeights, type Blueprint, type BuildConfig, type Building } from '../sim/build';
+import { footprint, footprintHeights, levelOf, standingOn, type Blueprint, type BuildConfig, type Building } from '../sim/build';
 import { jointsOf, openingsOf, SIDES, type Opening } from '../sim/modules';
 import { powerOf } from '../sim/power';
 import { heldIn } from '../sim/storage';
@@ -19,7 +22,12 @@ import { makeCutaway, type Cutaway } from './cutaway';
 export const BUILD_LOOK = {
   ghost: 0.45, unfinished: 0.3, ok: 0x52d6c4, bad: 0xe9a23b, okAlpha: 0.38, badAlpha: 0.6,
   grid: 0xf3ead8, gridAlpha: 0.32, lift: 0.05, foundation: 0x8a8178, scaffold: 0xe0c48a, joint: 0x7ff5e4,
+  /** Opacity of the floor build mode is not showing (M3 step 5a). */
+  dim: 0.28,
 };
+
+/** Wall height of a kind above its floor (corridors are lower). */
+const wallOf = (type: string): number => (type === 'corridor' ? BUILDING_LOOK.corridorWall : BUILDING_LOOK.wall);
 
 export interface BuildingView {
   group: THREE.Group;
@@ -31,8 +39,14 @@ export interface BuildingView {
   floorAt(x: number, z: number): number | null;
   /** Footprints in world metres, x0 z0 x1 z1 (scenery props under them are hidden, B-020). */
   footprints(): [number, number, number, number][];
-  /** Show the ghost of `type` with its lowest corner on (tx, tz); `ok` tints it; `joints` glow. Null hides it. */
-  ghost(g: { type: string; tx: number; tz: number; rot: number; ok: boolean; joints?: Opening[] } | null): void;
+  /** Show the ghost of `type` with its lowest corner on (tx, tz) on floor `level` (0 when left out); `ok` tints it;
+   * `joints` glow. Null hides it. */
+  ghost(g: { type: string; tx: number; tz: number; rot: number; ok: boolean; joints?: Opening[]; level?: number } | null): void;
+  /** Build mode's floor switch: show floor `l` and dim the other; null shows every floor whole. */
+  level(l: number | null): void;
+  /** Height an upper floor would stand at over the footprint (tx, tz, w, d): the wall tops of the finished ground
+   * pieces under it, or of the nearest within `near` tiles; null when there is none. */
+  upperY(tx: number, tz: number, w: number, d: number, near?: number): number | null;
   /** Show where a door part would go: the opening on tile (tx, tz) facing `side`. Null hides it. */
   doorGhost(g: { tx: number; tz: number; side: number; ok: boolean } | null): void;
   /** Grid lines around (x, z), or hidden with null. */
@@ -40,7 +54,8 @@ export interface BuildingView {
   /** Drawn counts (tests): buildings, unfinished ones, ghost shown, grid line segments, lit lamps, open joints and
    * doorways drawn, glowing ghost joints, the door ghost, and pieces the cutaway has faded now. */
   info(): { buildings: number; unfinished: number; ghost: boolean; gridSegments: number; lit: number; open: number;
-    doors: number; ghostJoints: number; doorGhost: boolean; cutaway: number; cables: number; crates: number; ramps: number };
+    doors: number; ghostJoints: number; doorGhost: boolean; cutaway: number; cables: number; crates: number; ramps: number;
+    upper: number; covered: number; level: number | null };
 }
 
 /** World centre of a footprint and the height its floor stands at (the foundation fills down to the lowest corner). */
@@ -131,7 +146,21 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
   /** A ramp outside a door: the doorway's edge centre (x, z) at height `top`, pointing out along (nx, nz) one tile. */
   interface Ramp { x: number; z: number; nx: number; nz: number; top: number; bottom: number }
   const drawn = new Map<number, { key: string; obj: THREE.Group; b: Building; floor: number; fills: Fill[][]; ramps: Ramp[];
-    crates: ReturnType<typeof crateStack> | null }>();
+    crates: ReturnType<typeof crateStack> | null; covered: boolean }>();
+  let showLevel: number | null = null;
+  /** Wall tops of the finished, drawn ground pieces overlapping a footprint (the highest), else null. */
+  const topsUnder = (tx: number, tz: number, w: number, d: number, near = 0): number | null => {
+    let best: number | null = null, bd = Infinity;
+    for (const x of drawn.values()) {
+      if (levelOf(x.b) || x.b.built < 1) continue;
+      const f = footprint(blueprints[x.b.type], x.b.rot);
+      const gap = Math.max(x.b.tx - (tx + w), tx - (x.b.tx + f.w), x.b.tz - (tz + d), tz - (x.b.tz + f.d), -1);
+      if (gap > near - 1) continue;
+      const top = x.floor + wallOf(x.b.type);
+      if (gap < bd - 1e-9 || (Math.abs(gap - bd) < 1e-9 && top > (best ?? -Infinity))) { bd = gap; best = top; }
+    }
+    return best;
+  };
   const place = (obj: THREE.Object3D, tx: number, tz: number, w: number, d: number, rot: number): { y: number; min: number } => {
     const p = footprintPose(grid, tx, tz, w, d);
     obj.position.set(p.x, p.y, p.z);
@@ -154,21 +183,26 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
       const bottom = groundAt(grid, x + nx * grid.tile, z + nz * grid.tile);
       return floor - bottom > BASE_LOOK.rampMin ? [{ x, z, nx, nz, top: floor, bottom }] : [];
     });
-  const make = (b: Building, fills: Fill[][]): { obj: THREE.Group; floor: number } => {
+  const make = (b: Building, fills: Fill[][], upY: number | null, covered: boolean): { obj: THREE.Group; floor: number } => {
     const bp = blueprints[b.type], f = footprint(bp, b.rot), obj = new THREE.Group();
     const done = b.built >= 1, shell = moduleModel(b.type, bp.size, fills);
     shell.name = 'shell';
     obj.add(done ? shell : faded(shell, BUILD_LOOK.unfinished));
     const p = place(obj, b.tx, b.tz, f.w, f.d, b.rot);
-    const fw = f.w * grid.tile - 0.2, fd = f.d * grid.tile - 0.2, depth = p.y - p.min + 0.3;
-    const base = new THREE.Mesh(unit, foundationMat);
-    base.scale.set(b.rot % 2 ? fd : fw, depth, b.rot % 2 ? fw : fd); // inside the turned group
-    base.position.y = -depth;
-    base.receiveShadow = true;
-    obj.add(base);
-    const top = BUILDING_LOOK.floor + (b.type === 'corridor' ? BUILDING_LOOK.corridorWall : BUILDING_LOOK.wall);
-    const lamp = makeLamp();
-    lamp.position.set(bp.size[0] * grid.tile / 2 - 0.35, top + 0.55, bp.size[1] * grid.tile / 2 - 0.35);
+    if (upY !== null) obj.position.y = p.y = upY; // an upper piece: on the wall tops below, no foundation
+    else {
+      const fw = f.w * grid.tile - 0.2, fd = f.d * grid.tile - 0.2, depth = p.y - p.min + 0.3;
+      const base = new THREE.Mesh(unit, foundationMat);
+      base.scale.set(b.rot % 2 ? fd : fw, depth, b.rot % 2 ? fw : fd); // inside the turned group
+      base.position.y = -depth;
+      base.receiveShadow = true;
+      obj.add(base);
+    }
+    const roof = shell.getObjectByName('roof');
+    if (roof && covered) roof.visible = false; // the floor above is its ceiling
+    const top = BUILDING_LOOK.floor + wallOf(b.type);
+    const lamp = makeLamp(), out = covered ? 0.15 : -0.35; // covered: outside the corner, under the floor above
+    lamp.position.set(bp.size[0] * grid.tile / 2 + out, covered ? top - 0.4 : top + 0.55, bp.size[1] * grid.tile / 2 + out);
     lamp.visible = done;
     obj.add(lamp);
     if (!done) {
@@ -213,14 +247,15 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
   tint.visible = false;
   group.add(tint);
   let tintKey = '';
-  const drapeTint = (tx: number, tz: number, w: number, d: number): void => {
-    const k = `${tx},${tz},${w},${d}`;
+  /** `flat`: a height for an upper floor's tint (null follows the ground). */
+  const drapeTint = (tx: number, tz: number, w: number, d: number, flat: number | null = null): void => {
+    const k = `${tx},${tz},${w},${d},${flat}`;
     if (k === tintKey) return;
     tintKey = k;
     const n = 2, cols = w * n + 1, rows = d * n + 1, pos: number[] = [], uv: number[] = [], idx: number[] = [];
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
       const x = grid.x0 + (tx + i / n) * grid.tile, z = grid.z0 + (tz + j / n) * grid.tile;
-      pos.push(x, groundAt(grid, x, z) + BUILD_LOOK.lift * 2, z);
+      pos.push(x, (flat ?? groundAt(grid, x, z)) + BUILD_LOOK.lift * 2, z);
       uv.push(i / n, j / n); // one stripe repeat per tile
     }
     for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) {
@@ -270,7 +305,7 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
     const t = tileOf(grid, x, z);
     for (const d of drawn.values()) {
       const f = footprint(blueprints[d.b.type], d.b.rot);
-      if (d.b.built >= 1 && t.tx >= d.b.tx && t.tz >= d.b.tz && t.tx < d.b.tx + f.w && t.tz < d.b.tz + f.d) return d.floor;
+      if (d.b.built >= 1 && !levelOf(d.b) && t.tx >= d.b.tx && t.tz >= d.b.tz && t.tx < d.b.tx + f.w && t.tz < d.b.tz + f.d) return d.floor;
     }
     for (const d of drawn.values()) for (const r of d.ramps) { // on a ramp: from the floor down to the ground a tile out
       const out = (x - r.x) * r.nx + (z - r.z) * r.nz, side = Math.abs((x - r.x) * r.nz - (z - r.z) * r.nx);
@@ -288,16 +323,19 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
     sync(buildings) {
       const seen = new Set<number>(), joints = jointsOf(cfg, buildings, false), pw = powerOf(cfg, buildings, grid.tile), power = pw.powered;
       lit = 0;
-      for (const b of buildings) {
+      // ground pieces first, so an upper piece finds the wall tops it stands on
+      for (const b of [...buildings].sort((x, y) => levelOf(x) - levelOf(y))) {
         if (!blueprints[b.type]) continue;
         seen.add(b.id);
-        const fills = fillsOf(b, joints.get(b.id));
-        const key = `${b.type},${b.tx},${b.tz},${b.rot},${b.built >= 1},${fills.flat().join('')}`;
+        const fills = fillsOf(b, joints.get(b.id)), f = footprint(blueprints[b.type], b.rot);
+        const covered = standingOn(cfg, buildings, b).length > 0;
+        const upY = levelOf(b) ? topsUnder(b.tx, b.tz, f.w, f.d) ?? footprintPose(grid, b.tx, b.tz, f.w, f.d).y + BUILDING_LOOK.floor + wallOf(b.type) : null;
+        const key = `${b.type},${b.tx},${b.tz},${b.rot},${b.built >= 1},${fills.flat().join('')},${levelOf(b)},${upY?.toFixed(2)},${covered}`;
         let have = drawn.get(b.id);
         if (have?.key !== key) {
           if (have) { drop(have.obj); cut.forget(b.id); }
-          const m = make(b, fills), holds = blueprints[b.type].holds ?? 0;
-          have = { key, obj: m.obj, b, floor: m.floor, fills, ramps: b.built >= 1 ? rampsOf(b, m.floor, joints.get(b.id)) : [], crates: null };
+          const m = make(b, fills, upY, covered), holds = blueprints[b.type].holds ?? 0;
+          have = { key, obj: m.obj, b, floor: m.floor, fills, ramps: b.built >= 1 ? rampsOf(b, m.floor, joints.get(b.id)) : [], crates: null, covered };
           for (const r of have.ramps) {
             m.obj.add(rampMesh(new THREE.Vector3(r.x, r.top, r.z), new THREE.Vector3(r.x + r.nx * grid.tile, r.bottom, r.z + r.nz * grid.tile), slab, rampMat));
             m.obj.children[m.obj.children.length - 1].name = 'ramp';
@@ -321,16 +359,22 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
       if (ck !== cableKey) {
         cableKey = ck;
         for (const c of [...cables.children]) { cables.remove(c); (c as THREE.Mesh).geometry.dispose(); }
-        const top = (id: number): number => (drawn.get(id)?.floor ?? 0) + (buildings.find((b) => b.id === id)?.type === 'corridor'
-          ? BUILDING_LOOK.corridorWall : BUILDING_LOOK.wall) - 0.15;
+        const top = (id: number): number => (drawn.get(id)?.floor ?? 0) + wallOf(buildings.find((b) => b.id === id)?.type ?? '') - 0.15;
         for (const c of pw.cables) cables.add(cableMesh(new THREE.Vector3(grid.x0 + c.ax * grid.tile, top(c.from), grid.z0 + c.az * grid.tile),
           new THREE.Vector3(grid.x0 + c.bx * grid.tile, top(c.to), grid.z0 + c.bz * grid.tile), cableMat));
       }
     },
     frame(dt, at, forward) {
       const t = tileOf(grid, at.x, at.z), list = [...drawn.values()].map((d) => d.b);
-      cut.update(dt, cfg, list, t.tx, t.tz, forward, (id) => drawn.get(id)?.obj.getObjectByName('shell') ?? null);
+      cut.update(dt, cfg, list, t.tx, t.tz, forward, (id) => drawn.get(id)?.obj.getObjectByName('shell') ?? null, showLevel);
+      for (const d of drawn.values()) { // an upper piece faded away takes its lamp and crates with it
+        if (!levelOf(d.b)) continue;
+        const gone = cut.least(d.b.id) < 0.5;
+        for (const c of d.obj.children) if (c.name !== 'shell') c.visible = !gone && (c.name !== 'lamp' || d.b.built >= 1);
+      }
     },
+    level(l) { showLevel = l; },
+    upperY: (tx, tz, w, d, near = 0) => topsUnder(tx, tz, w, d, near),
     floorAt: floorUnder,
     footprints: () => [...drawn.values()].map(({ b }) => {
       const f = footprint(blueprints[b.type], b.rot), x0 = grid.x0 + b.tx * grid.tile, z0 = grid.z0 + b.tz * grid.tile;
@@ -341,8 +385,10 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
       while (glows.length < js.length) { const m = new THREE.Mesh(bar, glowMat); m.renderOrder = 3; glows.push(m); group.add(m); }
       glows.forEach((m, i) => { m.visible = !!gh && i < js.length; });
       if (!gh || !blueprints[gh.type]) { if (ghostObj) ghostObj.visible = false; tint.visible = false; return; }
-      const gy = footprintPose(grid, gh.tx, gh.tz, footprint(blueprints[gh.type], gh.rot).w, footprint(blueprints[gh.type], gh.rot).d).y;
-      js.forEach((o, i) => edgeAt(o, gy + BUILDING_LOOK.floor + 0.1, glows[i]));
+      const gf = footprint(blueprints[gh.type], gh.rot), upper = (gh.level ?? 0) > 0;
+      const groundY = footprintPose(grid, gh.tx, gh.tz, gf.w, gf.d).y;
+      const upY = upper ? topsUnder(gh.tx, gh.tz, gf.w, gf.d) ?? groundY + BUILDING_LOOK.floor + BUILDING_LOOK.wall : null;
+      js.forEach((o, i) => edgeAt(o, (upY ?? groundY) + BUILDING_LOOK.floor + 0.1, glows[i]));
       if (gh.type !== ghostType) {
         if (ghostObj) group.remove(ghostObj);
         ghostObj = faded(model(gh.type), BUILD_LOOK.ghost);
@@ -352,8 +398,9 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
       }
       const f = footprint(blueprints[gh.type], gh.rot);
       place(ghostObj!, gh.tx, gh.tz, f.w, f.d, gh.rot);
+      if (upY !== null) ghostObj!.position.y = upY;
       ghostObj!.visible = true;
-      drapeTint(gh.tx, gh.tz, f.w, f.d);
+      drapeTint(gh.tx, gh.tz, f.w, f.d, upY === null ? null : upY + BUILDING_LOOK.floor);
       tint.material = gh.ok ? okMat : badMat;
       tint.visible = true;
     },
@@ -377,6 +424,8 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
       ghostJoints: glows.filter((m) => m.visible).length, doorGhost: doorObj.visible, cutaway: cut.faded(),
       cables: cables.children.length, ramps: [...drawn.values()].reduce((n, d) => n + d.ramps.length, 0),
       crates: [...drawn.values()].reduce((n, d) => n + (d.crates?.obj.children.filter((c) => c.visible).length ?? 0), 0),
+      upper: [...drawn.values()].filter((d) => levelOf(d.b) > 0).length,
+      covered: [...drawn.values()].filter((d) => d.covered).length, level: showLevel,
     }),
   };
   return view;

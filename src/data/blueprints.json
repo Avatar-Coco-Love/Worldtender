@@ -1,5 +1,5 @@
 {
-  "about": "Starter blueprints and building numbers (M3 steps 2–3, systems/build-mode.md). Names are working names until the owner names them (Q-009). Rooms, size and pay-and-build (Q-020 to Q-022) are Confirmed (D-075 to D-077); costs, the corridor, the door part, openings and site numbers are Proposed (balance Shared). Openings: a side (s = front at no turn, e, n, w) and the tile along it. doors: openings that come with a door. makesPower: powers its whole link and reaches buildings within powerReach metres (Q-023 a, Proposed); output and draw: power given and taken (M3 step 4, Proposed); holds: units a storage room keeps (Proposed, balance Shared). sim reads size, cost, openings, doors, makesPower, output, draw, holds and part; render and UI read label. Times are sim seconds, distances metres.",
+  "about": "Starter blueprints and building numbers (M3 steps 2–3, systems/build-mode.md). Names are working names until the owner names them (Q-009). Rooms, size and pay-and-build (Q-020 to Q-022) are Confirmed (D-075 to D-077); costs, the corridor, the door part, openings and site numbers are Proposed (balance Shared). Openings: a side (s = front at no turn, e, n, w) and the tile along it. doors: openings that come with a door. makesPower: powers its whole link and reaches buildings within powerReach metres (Q-023 a, Proposed); output and draw: power given and taken (M3 step 4, Proposed); holds: units a storage room keeps (Proposed, balance Shared). levels: floors a base may have, the ground and one upper floor (M3 step 5, systems/floors.md, D-085 Proposed). sim reads size, cost, openings, doors, makesPower, output, draw, holds, part and levels; render and UI read label. Times are sim seconds, distances metres.",
   "blueprints": {
     "shelter": { "label": "Shelter", "size": [3, 3], "cost": { "stone": 8, "fibre": 4 }, "draw": 3,
       "openings": [{ "side": "s", "at": 1 }, { "side": "e", "at": 1 }, { "side": "n", "at": 1 }, { "side": "w", "at": 1 }], "doors": [0] },
@@ -12,6 +12,7 @@
     "door": { "label": "Door", "size": [1, 1], "cost": { "metal": 2 }, "part": true }
   },
   "buildSeconds": 4,
+  "levels": 2,
   "powerReach": 12,
   "maxSpread": 1.2,
   "spawnClear": 4,

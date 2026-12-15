@@ -255,3 +255,22 @@
   (`pointercancel`) puts the piece back; only a real lift-off moves it. (3) A refused take-down (refund will not fit)
   keeps the piece selected and shows "Pack full" under it, only for that piece. Not taken: a dirty flag set by
   every command (misses dev commands and direct test edits); caching in render only (the sim's tick asks too).
+
+## Hotfix 31 (Claude: the smoke that went red in Audit 30)
+- **D-086** (Claude-led, Proposed) (1) Smoke waits on a walk, build or gather get a budget in **game seconds**
+  (`untilSim`, `tools/browser.mjs`), not real seconds. (2) The smoke plays at **low quality** and switches to high
+  only for the view checks (software WebGL draws high ~5× slower). (3) PRs merge through `npm run merge-pr -- <n>`,
+  which stops unless every check run on the PR head succeeded. Not taken: longer real-time timeouts (a guess);
+  retrying a failed smoke (hides real bugs); a smaller viewport (layout checks need 390×844); GitHub branch
+  protection (a repo setting only the owner can change).
+
+## Audit 30 (moved in PR 32)
+- **D-085** (Shared mechanics; Claude picked the recommended option per the owner's "I will take all of your
+  recommendations for now", Proposed) M3 step 5, stacked floors (`systems/floors.md`): one upper floor (two
+  levels) in M3; an upper piece must sit wholly on finished pieces of one link; a **ladder part** (1 tile, inside a
+  room, 2 metal) joins the floors; the view follows the explorer's floor, and build mode has a two-button floor
+  switch (Ground / Upper); a **window part** goes in a plain wall side (2 stone), looks only until M4 daylight.
+  Upper pieces share the link (and power) of what they stand on; a piece with something on it cannot be moved or
+  taken down ("Something stands on it"). Slices: 5a stack and switch, 5b ladder and walking up, 5c window. Not
+  taken: stairs pieces (a 2-tile stair eats most of a 3 × 3 room); free-standing floors on stilts; three or more
+  levels in M3; a lift; manual-only floor view.

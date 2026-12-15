@@ -37,7 +37,8 @@ export interface PackView {
 }
 
 const NOTES: Record<string, string> = { full: 'Pack full', empty: 'Nothing left here', done: 'Nothing left here', unreachable: "Can't reach that",
-  built: 'Built', badSite: "Can't build there", short: 'Not enough materials', storeFull: 'Storage full' };
+  built: 'Built', badSite: "Can't build there", short: 'Not enough materials', storeFull: 'Storage full',
+  onTop: 'Something stands on it' };
 
 /** `labels`: resource id → working name (data/resources.json). Returns the element and `update`. */
 export function showPackHud(parent: HTMLElement, labels: Record<string, string>): { el: HTMLElement; update(v: PackView): void } {

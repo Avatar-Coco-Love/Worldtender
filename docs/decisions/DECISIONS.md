@@ -103,20 +103,21 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 
 ## Audit 30 (Claude; the owner takes Claude's recommendations for now, 2026-12-15)
 - D-084 moved word for word to `archive/decisions-2026-12.md`.
-- **D-085** (Shared mechanics; Claude picked the recommended option per the owner's "I will take all of your
-  recommendations for now", Proposed) M3 step 5, stacked floors (`systems/floors.md`): one upper floor (two
-  levels) in M3; an upper piece must sit wholly on finished pieces of one link; a **ladder part** (1 tile, inside a
-  room, 2 metal) joins the floors; the view follows the explorer's floor, and build mode has a two-button floor
-  switch (Ground / Upper); a **window part** goes in a plain wall side (2 stone), looks only until M4 daylight.
-  Upper pieces share the link (and power) of what they stand on; a piece with something on it cannot be moved or
-  taken down ("Something stands on it"). Slices: 5a stack and switch, 5b ladder and walking up, 5c window. Not
-  taken: stairs pieces (a 2-tile stair eats most of a 3 × 3 room); free-standing floors on stilts; three or more
-  levels in M3; a lift; manual-only floor view.
+- D-085 (step 5 stacked floors; the rules live in `systems/floors.md`) moved word for word to
+  `archive/decisions-2026-12.md` in PR 32.
 
 ## Hotfix 31 (Claude: the smoke that went red in Audit 30)
-- **D-086** (Claude-led, Proposed) (1) Smoke waits on a walk, build or gather get a budget in **game seconds**
-  (`untilSim`, `tools/browser.mjs`), not real seconds. (2) The smoke plays at **low quality** and switches to high
-  only for the view checks (software WebGL draws high ~5× slower). (3) PRs merge through `npm run merge-pr -- <n>`,
-  which stops unless every check run on the PR head succeeded. Not taken: longer real-time timeouts (a guess);
-  retrying a failed smoke (hides real bugs); a smaller viewport (layout checks need 390×844); GitHub branch
-  protection (a repo setting only the owner can change).
+- D-086 moved word for word to `archive/decisions-2026-12.md`.
+
+## Build 32 (Claude, M3 step 5a: stack and switch, `systems/floors.md`)
+- **D-087** (Claude-led, Proposed; mechanics follow D-085) (1) An upper piece stands on the **wall tops** of the
+  ground pieces under it (no foundation); the room below hides its roof, and its lamp hangs outside the corner,
+  under the floor above. (2) Upper pieces come **without doors** (the door part is refused upstairs: "Doors go on
+  the ground floor"); the ladder (5b) is the way up. (3) An upper piece joins only upper pieces; its link is the one
+  it stands on (power and storage shared, no cable). (4) Floor switch: "Upper" over "Ground", 56 × 44 px, above the
+  Build button, only in build mode, opens on Ground; the floor not shown dims to 28 %. (5) Upstairs a tap lands on a
+  flat plane at the nearest base's wall tops. (6) A locked piece cannot be lifted; selecting it says "Something
+  stands on it" and greys Take down. (7) Walking into a ground room fades the whole floor above with the roof.
+  Not taken: a floor-height plane picked from the camera's focus (wrong over slopes); hiding the other floor
+  instead of dimming (loses where the rooms below are); keeping the shelter's built-in door upstairs (a door to
+  nowhere); a lock icon on the piece (words are clearer on a phone).
