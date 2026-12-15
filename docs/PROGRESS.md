@@ -1,9 +1,9 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 33
-Version: 0.3.33
+PR counter: 34
+Version: 0.3.34
 Milestone: M3 Gather and build (0.3.x): steps 1–4 done (PRs 24, 26–28), readability fixes (PR 29), Audit 30,
-smoke hotfix 31; step 5 (`systems/floors.md`, D-085): 5a stack and switch (PR 32), 5b ladder (PR 33). M2 done
+smoke hotfix 31; step 5 stacked floors (PRs 32–34: stack, ladder, window). Every listed M3 step is done. M2 done
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/
@@ -20,10 +20,14 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once every check is 
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 34 (0.3.34): M3 step 5c, the window part (`systems/floors.md`, D-085): wall-side parts in a plain wall side of
-a finished piece (2 stone), refunded with it, a see-through pane; looks only until M4 daylight.
+Design 35 (0.3.35): wrap up M3 and spec M4 Survival (ROADMAP M4, `systems/survival.md`): what the M3 playtest asks
+below say, which Audit 30 debt to pay first, and the next 3–5 M4 steps (suit charge and beacons, HUD v1 with four
+meters, food and water) with options and a recommendation for the owner on the Shared mechanics.
 
 ## Waiting on the owner
+- **Windows on your phone (PR 34):** with a shelter (a room on top is a plus), tap Build, swipe the cards left and
+  pick **Window**. Tap the ground just beside a side wall, ✓. Does the framed pane read as a window from the
+  overview and up close? Try Upper and add one upstairs. Is "⟳ picks the side" clear at a corner?
 - **Climb upstairs on your phone (PR 33):** build a shelter with a room on top (PR 32 below), then in build mode
   pick **Ladder** and tap inside the shelter, ✓. Leave build mode and tap the room upstairs: does the explorer
   walk in, climb (about 1 s) and stand up there with the roof faded? Tap outside to come down. Is the dark hatch
@@ -40,12 +44,7 @@ a finished piece (2 stone), refunded with it, a see-through pane; looks only unt
 - **Join rooms on your phone (PR 27):** build a power unit, then a corridor next to an opening (it jumps into place),
   then a shelter. Do the lamps light? Walk in through the shelter's door: do the fading roof and walls let you see
   well? Try the Door card on a free opening.
-- **Build on your phone (PR 26):** tap Build (bottom left), tap a spot, pick the shelter, tap ✓. Drag it, take
-  it down. Do the grid, the tray and the teal / amber preview read well? Is 4 s of building right?
-- **Try gathering on your phone (PR 24):** tap a pale stone pile, a rusty scrap heap or a dry fibre clump near the
-  start. The explorer walks over and fills the pack (top of the screen). Do the three read at a glance, and does
-  the pace feel right (about a second a piece, 30 to fill)?
-- Older asks (PRs 16–23) moved word for word to `archive/progress-asks.md`; answer any time.
+- Older asks (PRs 16–26) moved word for word to `archive/progress-asks.md`; answer any time.
 - **Look v1 on your phone:** does the look feel right, and is HQ smooth on your phone? (LQ if not.)
 - **Asset gallery (look is your call):** Dev tools → Assets. Tell me any model that feels off.
 - **Feedback destination (Q-012):** you chose to decide at M7.

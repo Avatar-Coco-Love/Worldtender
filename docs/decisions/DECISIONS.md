@@ -66,19 +66,19 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - Moved word for word to `archive/decisions-2026-12.md`, under their PR headings: D-058 to D-064 (Design 15 and
   its answers), D-068 to D-070 (Builds 19, 21, 22), D-071 to D-084 (Q-018, Builds 24 to 29, Design 25 and its
   answers, the owner taking the recommendations, Audit 30), D-085 (step 5 stacked floors; the rules live in
-  `systems/floors.md`), D-086 (Hotfix 31) and D-087 (Build 32, step 5a as built; moved in PR 33).
+  `systems/floors.md`), D-086 (Hotfix 31) D-087 (Build 32, step 5a as built; moved in PR 33) and D-088 (Build 33, step 5b as built; moved in PR 34).
 
-## Build 33 (Claude, M3 step 5b: the ladder, `systems/floors.md`)
-- **D-088** (Claude-led looks and code; mechanics Shared, the recommended option per the owner's "I will take all
-  of your recommendations for now", Proposed) (1) The ladder is stored on its **ground room** (`Building.ladder`,
-  one a room), goes on any tile of a finished room with a finished room over that tile, from either floor, and is
-  paid and refunded with the room; moving the room keeps its tile in the room. (2) The upper floor gets its own
-  floor and wall masks (`grid.upper`); A* searches both floors, a climb counts as `climbSeconds` (1 s) of walking.
-  (3) The climb: standing still on the ladder tile for 1 s, the explorer rising with it; keys climb on stepping onto
-  the ladder. (4) A tap lands on a shown upper floor first (and then beats a node hidden behind the building); a tap
-  on the ladder on your own floor climbs it. (5) Someone upstairs whose floor is taken down is back on the ground.
-  (6) Upstairs the cutaway fades that room's roof and facing walls; rooms below stay whole; build mode opens on the
-  explorer's floor. (7) Look: metal rails, suit-orange rungs 0.3 m apart, a dark hatch in the floor above.
-  Not taken: the ladder as a building of its own (it would need its own locks and lifts); one ladder per link (two
-  rooms side by side would share one hatch far away); a Climb button (one more button on a phone; the ladder tap
-  does it); auto-climbing whenever a route crosses the tile (walking through a room would bounce upstairs).
+## Build 34 (Claude, M3 step 5c: the window, `systems/floors.md`)
+- **D-089** (Claude-led looks and code; mechanics Shared, the recommended option per the owner's "I will take all
+  of your recommendations for now", Proposed) (1) A window is stored on its piece in blueprint terms
+  (`Building.windows`: a side and the tile along it, like an opening), so it moves and turns with the piece; paid
+  into `paid`, refunded with a take-down. (2) It goes in any finished piece on either floor, corridors too, in a
+  **plain wall side**: not an opening (free, joined or with a door), no window yet, not facing another piece on the
+  same floor. A move that turns one toward a piece leaves it (it looks at a wall; nothing breaks). (3) Aim: tap a
+  tile; the wall sides of that tile, from inside or from the tile outside, are the choices: valid first, then
+  those facing the camera; ⟳ / T steps through them. (4) Still a wall for walking; looks only until M4 daylight.
+  (5) Look: a 1.3 × 1.0 m pane (sill 0.95 m, head 1.95 m) in an orange frame with a sill that sticks out, pale
+  blue-grey at 30 %, no shadow; its ghost is the door ghost cut to pane size. (6) The tray's cards scroll sideways,
+  each ≥ 60 px wide. Not taken: windows stored as map edges (would need moving with the piece); a window filling a
+  whole wall (3 tiles for 2 stone, and loses the opening rule); ground-floor only (upstairs is where the views
+  are); two rows of cards (a taller tray hides the base); smaller card text (under 11 px is hard to read).

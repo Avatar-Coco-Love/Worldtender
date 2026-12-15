@@ -1,5 +1,12 @@
 # Changelog (player-facing; newest first)
 
+## 0.3.34 (2026-12-15)
+- Look out: in build mode, pick the new **Window** card and tap beside a plain wall of a finished room or corridor,
+  inside or out, then confirm. A window with a clear pane and an orange frame goes in (2 stone) and comes back with
+  the room if you take it down. It works upstairs too. Next to a corner, the turn button picks the other wall.
+- A door's side says "An opening: doors go there"; a wall right against another room says "Faces another room".
+- The build tray now scrolls sideways when the cards don't fit, so every name stays whole on a phone.
+
 ## 0.3.33 (2026-12-15)
 - Climb up: in build mode, pick the new **Ladder** card and tap inside a room that has a room on top, then confirm.
   The ladder goes in (2 metal) and comes back with the room if you take it down.
@@ -97,18 +104,3 @@
   one at a time or side by side. The game keeps today's explorer until one is picked.
 - The asset gallery has a **Front** button that stops the turntable and faces the model, and a short note under
   models that have one.
-
-## 0.2.21 (2026-12-14)
-- The map now fills in as you walk: everything around the explorer counts as seen. The land itself stays in view
-  everywhere; only the map waits for you.
-- The Salt Flats are closed for now behind a long fall of boulders. Taps and keys stop at its edge; a later stage
-  will open the way.
-- Dev tools: the Map tab has a **Seen** layer, a **Reveal all** button, and a button to open or close the area of
-  the picked spot.
-
-## 0.2.20 (2026-12-14)
-- Zoomed in close, the camera no longer dips inside a hill behind the explorer when you turn the view: it rises
-  over the ground and settles back down gently.
-- Tapping or sending the explorer past the edge of the map now stops at the edge instead of walking off it.
-- Dev tools on small phones: the tab buttons keep their size (the row scrolls sideways) and the Map tab's layer
-  buttons stay whole at the top while you scroll. On a phone turned sideways the panel sits on the right.

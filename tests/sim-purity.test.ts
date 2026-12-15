@@ -20,7 +20,7 @@ export function purityProblems(file: string, source: string): string[] {
     }
   }
   code.split('\n').forEach((line, i) => {
-    const hit = line.match(DOM);
+    const hit = line.replace(/'[^'\n]*'|"[^"\n]*"/g, "''").match(DOM); // a word in a string is data ('window', the part)
     if (hit) problems.push(`${file}:${i + 1} uses ${hit[1]}`);
   });
   return problems;

@@ -1,14 +1,15 @@
 // § building models (M3 steps 2–3, systems/build-mode.md): the starter pieces, made in code in the realistic, smooth
 // look (D-054). A piece is a shell: a floor, four walls (one group per side, so the cutaway can fade the ones facing
 // the camera), a roof and its kind's details. Each wall is cut per tile: a plain panel, a doorway with a rolled-up
-// shutter (the door part), or open (a joint). Centred, standing on y = 0, front (+z) at rot 0. Working names (Q-009).
+// shutter (the door part), a window (the window part, M3 step 5c: a see-through pane in an orange frame) or open (a
+// joint). Centred, standing on y = 0, front (+z) at rot 0. Working names (Q-009).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PALETTE } from './materials';
 import blueprints from '../data/blueprints.json';
 
-export type BuildingKind = 'shelter' | 'storage' | 'power' | 'corridor' | 'door' | 'ladder';
-export const BUILDING_KINDS: BuildingKind[] = ['shelter', 'storage', 'power', 'corridor', 'door', 'ladder'];
+export type BuildingKind = 'shelter' | 'storage' | 'power' | 'corridor' | 'door' | 'ladder' | 'window';
+export const BUILDING_KINDS: BuildingKind[] = ['shelter', 'storage', 'power', 'corridor', 'door', 'ladder', 'window'];
 
 /** Colours and sizes (Claude-led picks): pale panels, the suit's orange as the trim that ties them to the explorer.
  * `floor`: the floor's top above the foundation; `wall`/`corridorWall`: wall heights above it; `margin`: the gap
@@ -16,15 +17,17 @@ export const BUILDING_KINDS: BuildingKind[] = ['shelter', 'storage', 'power', 'c
 export const BUILDING_LOOK = {
   hull: 0xd9d4c8, hull2: 0xb9ae98, glass: 0x27405a, height: 3.6, floor: 0.3, wall: 2.6, corridorWall: 2.3,
   thick: 0.2, margin: 0.1, tile: 2, door: 1.25, lampOn: 0xffd27a, lampOff: 0x3a3f46,
+  /** The window part: pane width, sill and head heights above the floor, the pane's tint and opacity. */
+  pane: 1.3, sill: 0.95, head: 1.95, paneTint: 0xcfe6ee, paneAlpha: 0.3,
 };
 
-/** What fills one tile of a wall: a panel, a doorway (door part) or nothing (joined to the next piece). */
-export type Fill = 'wall' | 'door' | 'open';
+/** What fills one tile of a wall: a panel, a doorway (door part), a window (window part) or nothing (joined). */
+export type Fill = 'wall' | 'door' | 'open' | 'window';
 /** Part names: `wall0`–`wall3` are the sides 0 = +z, 1 = +x, 2 = −z, 3 = −x before turning (sim/modules.ts SIDES). */
 export const PART_NAMES = ['floor', 'roof', 'detail', 'wall0', 'wall1', 'wall2', 'wall3'] as const;
 export type PartName = (typeof PART_NAMES)[number];
 
-type Mat = 'hull' | 'hull2' | 'trim' | 'dark' | 'glass' | 'metal';
+type Mat = 'hull' | 'hull2' | 'trim' | 'dark' | 'glass' | 'metal' | 'pane';
 let mats: Record<Mat, THREE.MeshStandardMaterial> | null = null;
 /** Shared materials (one set for every building, so the solid ones batch well). */
 export function buildingMaterials(): Record<Mat, THREE.MeshStandardMaterial> {
@@ -35,6 +38,8 @@ export function buildingMaterials(): Record<Mat, THREE.MeshStandardMaterial> {
     dark: new THREE.MeshStandardMaterial({ color: PALETTE.dark, roughness: 0.8 }),
     glass: new THREE.MeshStandardMaterial({ color: BUILDING_LOOK.glass, roughness: 0.2, metalness: 0.5 }),
     metal: new THREE.MeshStandardMaterial({ color: PALETTE.metal, roughness: 0.35, metalness: 0.7 }),
+    pane: new THREE.MeshStandardMaterial({ color: BUILDING_LOOK.paneTint, roughness: 0.05, metalness: 0.3, transparent: true,
+      opacity: BUILDING_LOOK.paneAlpha, depthWrite: false }),
   };
   return mats;
 }
@@ -63,6 +68,18 @@ function wallSide(p: Parts, s: Shell, side: number, fills: Fill[]): void {
     if (f === 'wall') {
       box(local, mat, b - a, h, L.thick, c, y, 0);
       if (s.kind === 'shelter' && n === 3 && k === 1) box(local, 'glass', 1.1, 0.55, 0.06, c, L.floor + 1.45, L.thick / 2);
+      if (s.kind === 'storage') box(local, 'metal', 0.12, h, 0.12, a + 0.06, y, L.thick / 2 + 0.04);
+      return;
+    }
+    if (f === 'window') { // a panel with a hole: under the sill, over the head, posts each side; a pane in a frame
+      const lo = L.sill, hi = Math.min(L.head, h - 0.3), pw = Math.min(L.pane, b - a - 0.4), post = (b - a - pw) / 2, mid = L.floor + (lo + hi) / 2;
+      box(local, mat, b - a, lo, L.thick, c, L.floor + lo / 2, 0);
+      box(local, mat, b - a, h - hi, L.thick, c, L.floor + (hi + h) / 2, 0);
+      for (const x of [a + post / 2, b - post / 2]) box(local, mat, post, hi - lo, L.thick, x, mid, 0);
+      box(local, 'trim', pw + 0.16, 0.08, L.thick + 0.12, c, L.floor + lo, 0); // the sill sticks out a little
+      box(local, 'trim', pw + 0.12, 0.06, L.thick + 0.04, c, L.floor + hi, 0);
+      for (const x of [c - pw / 2, c + pw / 2]) box(local, 'trim', 0.06, hi - lo, L.thick + 0.04, x, mid, 0);
+      box(local, 'pane', pw, hi - lo, 0.03, c, mid, 0);
       if (s.kind === 'storage') box(local, 'metal', 0.12, h, 0.12, a + 0.06, y, L.thick / 2 + 0.04);
       return;
     }
@@ -133,7 +150,7 @@ const merge = (parts: Parts, name: string): THREE.Group => {
     const g = mergeGeometries(list.map((x) => (x.index ? x.toNonIndexed() : x)));
     list.forEach((x) => x.dispose());
     const mesh = new THREE.Mesh(g, m[key]);
-    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.castShadow = mesh.receiveShadow = key !== 'pane'; // light passes the pane
     group.add(mesh);
   }
   return group;
@@ -168,6 +185,15 @@ function doorModel(): THREE.Group {
   return merge(p, 'building door');
 }
 
+/** The window part on its own (gallery and tray card): a window in a short wall. */
+function windowModel(): THREE.Group {
+  const s: Shell = { w: 2, d: 0.6, F: BUILDING_LOOK.floor, top: BUILDING_LOOK.floor + BUILDING_LOOK.wall, kind: 'window' };
+  const p: Parts = {};
+  box(p, 'dark', 2, BUILDING_LOOK.floor, 0.6, 0, BUILDING_LOOK.floor / 2, 0);
+  wallSide(p, s, 0, ['window']);
+  return merge(p, 'building window');
+}
+
 /** The ladder part (M3 step 5b): two metal rails and suit-orange rungs every 0.3 m, `height` metres tall, standing
  * on y = 0 at the tile's centre, rungs along x. */
 export function ladderModel(height = BUILDING_LOOK.wall + BUILDING_LOOK.floor + 0.9): THREE.Group {
@@ -181,6 +207,7 @@ export function ladderModel(height = BUILDING_LOOK.wall + BUILDING_LOOK.floor + 
 export function buildingModel(kind: string): THREE.Group {
   if (kind === 'door') return doorModel();
   if (kind === 'ladder') return ladderModel();
+  if (kind === 'window') return windowModel();
   const bp = (blueprints.blueprints as Record<string, { size: number[] }>)[kind];
   const parts: Parts = {};
   const src = moduleModel(kind, bp?.size ?? [3, 3], defaultFills(kind));

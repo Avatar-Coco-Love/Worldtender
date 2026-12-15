@@ -13,9 +13,9 @@ export async function checkBuild(page, check, shot) {
   await btn.tap();
   check(await until(() => window.__wt.buildMode.active() && window.__wt.buildings.info().gridSegments > 100, null, 3000), 'the Build button did not open build mode with a grid');
   check(await until(() => /Build mode/.test(document.querySelector('.wt-pack')?.textContent ?? ''), null, 3000), 'the pack readout does not say "Build mode"');
-  check(await page.locator('.wt-card').count() === 6, 'the tray does not show six blueprints (three rooms, corridor, door, ladder)');
+  check(await page.locator('.wt-card').count() === 7, 'the tray does not show seven blueprints (three rooms, corridor, door, ladder, window)');
   const narrow = await page.locator('.wt-card').evaluateAll((cs) => Math.min(...cs.map((c) => c.getBoundingClientRect().width)));
-  check(narrow >= 44, `a blueprint card is under 44 px wide (${narrow.toFixed(1)} px)`);
+  check(narrow >= 60, `a blueprint card is under 60 px wide (${narrow.toFixed(1)} px): words break (D-089)`);
 
   // § place: a fitting spot near the explorer, on screen above the tray.
   const spot = async (min = 0) => page.evaluate((min) => {
