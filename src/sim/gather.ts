@@ -34,8 +34,9 @@ export interface ResourceNode {
 
 /** A player's current gathering errand: the node, and seconds into the current unit. */
 export interface GatherTask { node: number; progress: number }
-/** Why the last errand ended, for the HUD: '' (still going, or a new command), 'full', 'empty', 'unreachable'. */
-export type GatherNote = '' | 'full' | 'empty' | 'unreachable' | 'done';
+/** Why the last errand ended, for the HUD: '' (still going, or a new command), 'full', 'empty', 'unreachable';
+ * building (sim/build.ts): 'built', 'badSite' (refused site), 'short' (the pack cannot pay). */
+export type GatherNote = '' | 'full' | 'empty' | 'unreachable' | 'done' | 'built' | 'badSite' | 'short';
 
 export type GatherCommand = { type: 'gatherAt'; player: string; node: number };
 

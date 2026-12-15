@@ -2,25 +2,25 @@
 
 Spec from Design 25. Rules behind it: `building.md` (Confirmed lines there win). Each step is one playable PR.
 Marks: **Confirmed** (owner's call), **Proposed** (may change), **Open** (a Q-xxx waits). Names are working names
-until the owner names them (Q-009). Shared answers pending: Q-020 to Q-024; each Proposed default below is the
-recommended option, so Build 26 can start without waiting.
+until the owner names them (Q-009). Q-019 to Q-022 answered (D-075 to D-078); Q-023 and Q-024 still open, so
+their lines keep the recommended option as Proposed. Built in Build 26: step 2 (D-079).
 
 ## Step 2: build mode, placing, moving (Build 26, 0.3.26)
 **Plays as:** tap Build, see the grid, place one of three buildings from what is in the pack, drag it elsewhere.
 - **Flow (Confirmed, controls-ui.md):** tap **Build**, tap a tile, pick a blueprint, tap again to confirm. Drag a
   placed building to move it.
-- **Grid (Proposed, Q-022):** the map's 2 m tiles (D-064). Starter buildings are **3×3 tiles (6 m)**, each with one
+- **Grid (Confirmed, D-077):** the map's 2 m tiles (D-064). Starter buildings are **3×3 tiles (6 m)**, each with one
   opening per side (used in step 3).
-- **Starter blueprints (Proposed, Q-020):** shelter, storage room, power unit (working names; their jobs arrive with
+- **Starter blueprints (Confirmed, D-075):** shelter, storage room, power unit (working names; their jobs arrive with
   step 4 and M4). Costs in `data/blueprints.json` (Proposed, balance Shared): shelter 8 stone + 4 fibre, storage
   6 stone + 4 scrap, power unit 6 scrap + 2 stone. All three together cost one full pack (30).
-- **Paying and building (Proposed, Q-021):** the cost leaves the **pack** on confirm; the explorer walks to the
+- **Paying and building (Confirmed, D-076):** the cost leaves the **pack** on confirm; the explorer walks to the
   site and builds for **4 s** (same errand shape as `gatherAt`: walking away pauses it; the half-built piece
   stays and resumes on return). No pack room or not enough: the card says what is missing and stays greyed.
 - **Valid tiles (Proposed, numbers Claude may tune):** every footprint tile dry at today's water, in an open zone,
   height spread across the footprint ≤ 1.2 m (a foundation fills down to the lowest corner), no building or
   resource node on it, 4 m clear of the spawn. Building below a future waterline is allowed: floods relocate (D-017).
-- **Moving (Proposed, Q-021):** free and instant, only in build mode. Take down: a full refund to the pack; refused
+- **Moving (Confirmed, D-076):** free and instant, only in build mode. Take down: a full refund to the pack; refused
   with "Pack full" if it won't fit (step 4 sends the rest to storage).
 - **Walking:** a building's footprint blocks walking in step 2 (paths go round). Inside comes with step 3.
 - **Sim (Claude):** `sim/build.ts` with commands `placeAt`, `moveBuilding`, `takeDown`; `state.buildings`
@@ -40,14 +40,14 @@ recommended option, so Build 26 can start without waiting.
   renderer, working name, cost as "have / need" per material). In landscape the tray is a right-side column.
 - **Ghost:** the picked blueprint at 45 % opacity on the tile, with round **✓** and **✗** buttons (48 px) above
   it and a **turn** button (90°, key **T**). Tapping the same tile again also confirms. Enter confirms, Esc cancels.
-- **Building:** scaffold lines rise with `built`; a ring under the explorer like the gather bar.
+- **Building:** scaffold lines rise with `built`; the pack readout's bar shows the work (D-079, not a ring).
 - **Drag:** touch-down on a building in build mode, move 10 px and it lifts (ghost follows the finger, snapped
   to tiles); release on a valid tile drops it, otherwise it slides back. Keyboard: tap/click to select, arrow
   keys move a tile, Enter drops. One-finger drag outside build mode does nothing new (camera stays two-finger).
 
 ## Step 3: modules snap, door part, linked power, cutaway (Build 27)
 **Plays as:** build two rooms and a corridor that join into one base, put in a door, walk inside and see in.
-- **Pieces (Proposed, Q-022):** rooms 3×3 tiles; a straight corridor 1×3 tiles (openings at both ends); a door
+- **Pieces (rooms Confirmed, D-077; the rest Proposed):** rooms 3×3 tiles; a straight corridor 1×3 tiles (openings at both ends); a door
   part (fits any opening). Corner and T corridors only if a playtest misses them. Window part joins step 5.
 - **Snap (Confirmed idea D-041; rules Proposed):** a ghost whose opening comes within one tile of a free opening
   of the same width and facing jumps to line up; the joint glows. Joined openings become open passages.

@@ -1,0 +1,15 @@
+{
+  "about": "Starter blueprints and building numbers (M3 step 2, systems/build-mode.md). Names are working names until the owner names them (Q-009). Blueprints, size and pay-and-build (Q-020 to Q-022) are Confirmed (D-075 to D-077); costs and the site numbers are Proposed (balance Shared). sim reads size, cost and the numbers; render and UI read label. Times are sim seconds, distances metres.",
+  "blueprints": {
+    "shelter": { "label": "Shelter", "size": [3, 3], "cost": { "stone": 8, "fibre": 4 } },
+    "storage": { "label": "Storage room", "size": [3, 3], "cost": { "stone": 6, "metal": 4 } },
+    "power": { "label": "Power unit", "size": [3, 3], "cost": { "metal": 6, "stone": 2 } }
+  },
+  "buildSeconds": 4,
+  "maxSpread": 1.2,
+  "spawnClear": 4,
+  "reach": 2.4,
+  "gridRadius": 24,
+  "buildZoom": 0.25,
+  "liftPx": 10
+}

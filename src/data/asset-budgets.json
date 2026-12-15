@@ -5,6 +5,7 @@
     "character": { "triangles": 10000, "drawCalls": 8 },
     "mockups": { "triangles": 10000, "drawCalls": 8 },
     "props": { "triangles": 4000, "drawCalls": 4 },
+    "buildings": { "triangles": 6000, "drawCalls": 6 },
     "effects": { "triangles": 2000, "drawCalls": 1 }
   }
 }

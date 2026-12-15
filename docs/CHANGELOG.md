@@ -1,5 +1,17 @@
 # Changelog (player-facing; newest first)
 
+## 0.3.26 (2026-12-15)
+- You can build now. Tap **Build** (bottom left, or press B): a grid appears around the explorer and a tray shows
+  three buildings: a **shelter**, a **storage room** and a **power unit** (working names), each with what it costs
+  and what you have.
+- Tap a spot, pick a building, then tap ✓ (or the same spot again). A see-through preview shows first: teal when it
+  fits, amber and striped with a reason when it does not ("Too steep", "Under water", "Something is in the way").
+- The pack pays, and the explorer walks over and builds it in about 4 seconds while scaffolding rises. Walk off and
+  it waits half-built; come back and the work goes on.
+- In build mode, drag a building to move it (free), or tap it and choose **Take down** to get everything back.
+  ⟳ or T turns a building. Buildings block walking; the explorer goes round.
+- Dev tools: the Map tab has **Free build** and **Clear buildings**; the asset gallery shows the three buildings.
+
 ## 0.3.25 (2026-12-14)
 - Planning, no game changes: the plan for building is written: a Build button, a grid to place a first shelter,
   storage room and power unit, dragging them around, rooms that snap together with doors, a see-inside view, and

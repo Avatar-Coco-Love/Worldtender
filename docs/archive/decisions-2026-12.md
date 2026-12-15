@@ -161,3 +161,25 @@
   under 9,500 triangles), in a new gallery group "Explorer mock-ups" with a side-by-side view and a Front button.
   The game keeps today's explorer until the owner answers Q-018. Not taken: three colour variants of one body
   (too alike to choose between); putting them in the game behind a dev flag (look is the owner's call first).
+
+## Owner answer to Q-018 (2026-12-14)
+- **D-071** (Q-018) The explorer is mock-up **A, the sturdy work suit** (recommended). Closes D-061's pick and
+  D-070's wait: `explorerModel` builds A in the game; B and C stay in the gallery as history. Not taken: B, slim
+  light suit; C, diving-style suit; a mix of parts.
+
+## Build 24 (Claude, M3 step 1: resource nodes, gather, pack, regrowth)
+- **D-072** (Claude-led, Proposed) Nodes are placed per chunk from the map recipe's `nodes` rules (`world/nodes.ts`,
+  own salt per rule, dry gentle ground, 5 m clear of the spawn, 3 m apart); their kinds and numbers are
+  `data/resources.json`. Working names only (Q-009): stone (4 units, 1.2 s each, regrow 45 s per unit), metal scrap
+  (3, 1.8 s, 75 s), fibre (5, 0.8 s, 30 s). A tap within 30 px of a node (or its drawn size) sends `gatherAt`: walk
+  to 1.7 m short, face it, take one unit at a time while within 2.4 m. One pack per player, 30 units in all; it
+  stops at full. Drawn as one instanced mesh per kind; a node shrinks as it empties. HUD: a top-centre strip.
+  Dev: `fillPack`, `emptyPack`, `regrowAll`; Map tab dots. Not taken: hold-to-gather (taps stay one gesture);
+  per-resource pack slots (Design 25 can add); a node that vanishes until it regrows whole (the spot is lost).
+
+## Owner answers to Design 15 (2026-12-13, all the recommended options)
+- **D-061** (Q-014) The explorer's look: Claude builds 3 code-made mock-ups in the asset gallery; the owner picks.
+  Not taken: work suit, slim light suit, diving-style suit chosen blind.
+- **D-062** (Q-015) Unwalked land stays visible; only the map fills in, finds show once found. Not taken: dust haze; dark.
+- **D-063** (Q-016) Locked zones end at natural barriers a later stage opens. Not taken: fast suit drain; invisible edge.
+- **D-064** (Q-017) Map 256 m (128 tiles of 2 m), walk 3 m/s. Not taken: 384 m; 512 m.

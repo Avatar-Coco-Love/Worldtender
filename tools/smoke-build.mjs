@@ -1,0 +1,76 @@
+// § smoke build (M3 step 2, systems/build-mode.md): the Build button opens build mode (grid, tray, "Build mode");
+// tap a spot, pick the shelter, ✓ places it, the pack pays and the explorer builds it; a spot in the way refuses;
+// a drag moves it; Take down refunds it; B leaves. One screenshot in build mode. Waits for states, never a fixed time.
+
+/** The game is running. `check(ok, line)` records a result. */
+export async function checkBuild(page, check, shot) {
+  const until = (fn, arg, timeout = 15000) => page.waitForFunction(fn, arg, { timeout }).then(() => true, () => false);
+  await page.evaluate(() => { window.__wt.command({ type: 'walk', player: 'p1', dx: 0, dz: 0 }); window.__wt.command({ type: 'fillPack', player: 'p1' }); });
+  const btn = page.locator('.wt-bbtn');
+  const box = await btn.boundingBox();
+  check(box && box.width >= 44 && box.height >= 44 && box.x < 100 && box.y > 700, `Build button at ${JSON.stringify(box)} (want ≥ 44 px, bottom left)`);
+  await btn.tap();
+  check(await until(() => window.__wt.buildMode.active() && window.__wt.buildings.info().gridSegments > 100, null, 3000), 'the Build button did not open build mode with a grid');
+  check(await until(() => /Build mode/.test(document.querySelector('.wt-pack')?.textContent ?? ''), null, 3000), 'the pack readout does not say "Build mode"');
+  check(await page.locator('.wt-card').count() === 3, 'the tray does not show three blueprints');
+
+  // § place: a fitting spot near the explorer, on screen above the tray.
+  const spot = async (min = 0) => page.evaluate((min) => {
+    const w = window.__wt, g = w.map.grid, p = w.state.players[0];
+    const pt = Math.floor((p.x - g.x0) / g.tile), pz = Math.floor((p.z - g.z0) / g.tile), out = [];
+    for (let dz = -8; dz <= 8; dz++) for (let dx = -8; dx <= 8; dx++) {
+      const cx = pt + dx, cz = pz + dz, x = g.x0 + (cx + 0.5) * g.tile, z = g.z0 + (cz + 0.5) * g.tile, s = w.view.toScreen(x, z);
+      if (Math.hypot(dx, dz) >= min && !w.buildMode.check('shelter', cx, cz) && s.y > 260 && s.y < 600 && s.x > 60 && s.x < 330) out.push({ cx, cz, ...s, d: Math.hypot(dx, dz) });
+    }
+    return out.sort((a, b) => a.d - b.d)[0] ?? null;
+  }, min);
+  await until(() => Math.abs(window.__wt.view.zoom.zoom - 0.25) < 0.02, null, 5000);
+  const at = await spot();
+  check(at, 'no fitting spot on screen near the explorer');
+  if (!at) return;
+  await page.touchscreen.tap(at.x, at.y);
+  await page.locator('.wt-card[data-id="shelter"]').tap();
+  check(await until(() => window.__wt.buildings.info().ghost, null, 3000), 'picking the shelter shows no ghost');
+  if (shot) await page.screenshot({ path: shot });
+  await page.getByRole('button', { name: 'Build here (Enter)' }).tap();
+  check(await until(() => window.__wt.state.buildings.length === 1, null, 3000), '✓ did not place the shelter');
+  const paid = await page.evaluate(() => Object.values(window.__wt.state.players[0].pack).reduce((a, b) => a + b, 0));
+  check(paid === 18, `the pack holds ${paid} after paying (want 30 − 12 = 18)`);
+  check(await until(() => window.__wt.state.buildings[0]?.built === 1, null, 40000), 'the explorer did not finish building');
+
+  // § refuse: a storage room on the shelter's own tile does not fit; ✓ stays disabled and Enter does nothing.
+  await page.locator('.wt-card[data-id="storage"]').tap();
+  const b0 = await page.evaluate(() => { const b = window.__wt.state.buildings[0], g = window.__wt.map.grid;
+    return { id: b.id, tx: b.tx, tz: b.tz, ...window.__wt.view.toScreen(g.x0 + (b.tx + 1.5) * g.tile, g.z0 + (b.tz + 1.5) * g.tile) }; });
+  await page.touchscreen.tap(b0.x, b0.y);
+  const why = await page.locator('.wt-ghost-why').textContent().catch(() => '');
+  check(why === 'Something is in the way', `a spot on the shelter says "${why}"`);
+  check(await page.getByRole('button', { name: 'Build here (Enter)' }).isDisabled(), '✓ is not disabled on a bad spot');
+  await page.keyboard.press('Enter');
+  check(await page.evaluate(() => window.__wt.state.buildings.length) === 1, 'a bad spot was built on');
+  await page.keyboard.press('Escape');
+
+  // § drag: press on the shelter, move past 10 px, drop on another fitting spot.
+  const to = await spot(5);
+  check(to, 'no second spot to drag to');
+  if (to) {
+    await page.mouse.move(b0.x, b0.y);
+    await page.mouse.down();
+    await page.mouse.move(b0.x + 6, b0.y + 6, { steps: 2 });
+    await page.mouse.move(to.x, to.y, { steps: 8 });
+    check(await page.evaluate(() => window.__wt.buildMode.debug().lifted), 'the drag did not lift the shelter');
+    await page.mouse.up();
+    const moved = await page.evaluate(() => { const b = window.__wt.state.buildings[0]; return { tx: b.tx, tz: b.tz }; });
+    check(moved.tx === to.cx - 1 && moved.tz === to.cz - 1, `the drag left the shelter at ${moved.tx}, ${moved.tz} (want ${to.cx - 1}, ${to.cz - 1})`);
+  }
+
+  // § take down: the selected building comes down and the pack gets its cost back.
+  check(await page.evaluate(() => window.__wt.buildMode.debug().selected !== null), 'the dropped shelter is not selected');
+  await page.getByRole('button', { name: 'Take down' }).tap();
+  check(await until(() => window.__wt.state.buildings.length === 0, null, 3000), 'Take down did not remove the shelter');
+  const back = await page.evaluate(() => Object.values(window.__wt.state.players[0].pack).reduce((a, b) => a + b, 0));
+  check(back === 30, `the pack holds ${back} after the refund (want 30)`);
+  await page.keyboard.press('b');
+  check(await until(() => !window.__wt.buildMode.active() && window.__wt.buildings.info().gridSegments === 0, null, 3000), 'B did not leave build mode');
+  await page.evaluate(() => { window.__wt.command({ type: 'emptyPack', player: 'p1' }); window.__wt.view.setZoom(0, true); });
+}

@@ -1,0 +1,222 @@
+// § build (M3 step 2, systems/build-mode.md): buildings on the 2 m tile grid. `placeAt` checks the site, takes the
+// cost from the pack and sends the explorer to the site; any idle player within reach of an unfinished building
+// builds it (`buildSeconds` in all), so walking away pauses it and coming back resumes it. `moveBuilding` is free
+// and instant; `takeDown` refunds what was paid to the pack (refused when it will not fit). Footprints block
+// walking through `grid.blocked`. Blueprints and numbers come in from data/blueprints.json (sim never imports data).
+import { cornerHeight, inMap, isClosed, isFlooded, type Grid } from './grid';
+import { findPath, type MoveConfig } from './path';
+import { packCount, type ResourceNode } from './gather';
+import type { Player } from './walk';
+
+export interface Blueprint {
+  /** Footprint in tiles across (x) and deep (z) before turning. */
+  size: [number, number];
+  /** Units per resource id. */
+  cost: Record<string, number>;
+}
+
+export interface BuildConfig {
+  blueprints: Record<string, Blueprint>;
+  /** Sim seconds of work to finish a building. */
+  buildSeconds: number;
+  /** Most height difference between the footprint's corners (metres): a foundation fills down to the lowest. */
+  maxSpread: number;
+  /** No footprint tile within this many metres of the spawn. */
+  spawnClear: number;
+  /** A player works on a building within this many metres of its footprint. */
+  reach: number;
+  /** Units the pack holds (the same as GatherConfig's): a take-down refund must fit. */
+  packCapacity: number;
+}
+
+export interface Building {
+  id: number;
+  type: string;
+  /** The footprint's lowest tile corner (x, z), after turning. */
+  tx: number;
+  tz: number;
+  /** Quarter turns, 0–3. */
+  rot: number;
+  /** Work done, 0–1 (1 = finished). */
+  built: number;
+  /** What was taken from the pack (a take-down gives exactly this back). */
+  paid: Record<string, number>;
+}
+
+/** Why a site is refused ('' = fine). The UI words each one. */
+export type SiteProblem = '' | 'unknown' | 'outside' | 'closed' | 'water' | 'steep' | 'inTheWay' | 'spawn';
+
+export type BuildCommand =
+  | { type: 'placeAt'; player: string; blueprint: string; tx: number; tz: number; rot: number }
+  | { type: 'moveBuilding'; player: string; id: number; tx: number; tz: number; rot: number }
+  | { type: 'takeDown'; player: string; id: number };
+
+export const BUILD_COMMANDS: readonly string[] = ['placeAt', 'moveBuilding', 'takeDown'];
+
+/** What build commands read and change. */
+export interface BuildTarget {
+  buildings: Building[];
+  nextBuildingId: number;
+  players: Player[];
+  nodes: ResourceNode[];
+  water: { level: number };
+  /** Dev free build: no cost, finished at once. */
+  freeBuild: boolean;
+}
+
+/** Footprint size in tiles after `rot` quarter turns. */
+export function footprint(bp: Blueprint, rot: number): { w: number; d: number } {
+  return rot % 2 ? { w: bp.size[1], d: bp.size[0] } : { w: bp.size[0], d: bp.size[1] };
+}
+
+/** The footprint's lowest corner when it is centred on tile (cx, cz) (odd sizes centre exactly). */
+export function cornerFor(bp: Blueprint, rot: number, cx: number, cz: number): { tx: number; tz: number } {
+  const f = footprint(bp, rot);
+  return { tx: cx - Math.floor((f.w - 1) / 2), tz: cz - Math.floor((f.d - 1) / 2) };
+}
+
+/** Distance in metres from (x, z) to a footprint rectangle (0 inside). */
+export function distToFootprint(g: Grid, tx: number, tz: number, w: number, d: number, x: number, z: number): number {
+  const x0 = g.x0 + tx * g.tile, z0 = g.z0 + tz * g.tile, x1 = x0 + w * g.tile, z1 = z0 + d * g.tile;
+  return Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1));
+}
+
+/** The building whose footprint holds tile (tx, tz), or null. */
+export function buildingAtTile(cfg: BuildConfig, buildings: Building[], tx: number, tz: number): Building | null {
+  for (const b of buildings) {
+    const bp = cfg.blueprints[b.type];
+    if (!bp) continue;
+    const f = footprint(bp, b.rot);
+    if (tx >= b.tx && tz >= b.tz && tx < b.tx + f.w && tz < b.tz + f.d) return b;
+  }
+  return null;
+}
+
+/** Corner heights across a footprint: the foundation fills from `min` up to `max`. */
+export function footprintHeights(g: Grid, tx: number, tz: number, w: number, d: number): { min: number; max: number } {
+  let min = Infinity, max = -Infinity;
+  for (let z = tz; z <= tz + d; z++) for (let x = tx; x <= tx + w; x++) {
+    const h = cornerHeight(g, x, z);
+    if (h < min) min = h;
+    if (h > max) max = h;
+  }
+  return { min, max };
+}
+
+/** Can blueprint `type` stand with its lowest corner on tile (tx, tz)? `ignore`: a building being moved. */
+export function siteProblem(t: BuildTarget, g: Grid, cfg: BuildConfig, spawn: { x: number; z: number } | null,
+  type: string, tx: number, tz: number, rot: number, ignore = -1): SiteProblem {
+  const bp = cfg.blueprints[type];
+  if (!bp) return 'unknown';
+  const f = footprint(bp, rot);
+  for (let z = tz; z < tz + f.d; z++) for (let x = tx; x < tx + f.w; x++) {
+    if (!inMap(g, x, z)) return 'outside';
+    if (isClosed(g, x, z)) return 'closed';
+    if (isFlooded(g, x, z, t.water.level)) return 'water';
+  }
+  const h = footprintHeights(g, tx, tz, f.w, f.d);
+  if (h.max - h.min > cfg.maxSpread) return 'steep';
+  for (const b of t.buildings) {
+    const o = cfg.blueprints[b.type];
+    if (b.id === ignore || !o) continue;
+    const of = footprint(o, b.rot);
+    if (b.tx < tx + f.w && tx < b.tx + of.w && b.tz < tz + f.d && tz < b.tz + of.d) return 'inTheWay';
+  }
+  const inside = (x: number, z: number): boolean => distToFootprint(g, tx, tz, f.w, f.d, x, z) === 0;
+  if (t.nodes.some((n) => inside(n.x, n.z)) || t.players.some((p) => inside(p.x, p.z))) return 'inTheWay';
+  if (spawn && distToFootprint(g, tx, tz, f.w, f.d, spawn.x, spawn.z) < cfg.spawnClear) return 'spawn';
+  return '';
+}
+
+/** Resources a player still lacks for blueprint `type` (empty = can pay). */
+export function missing(p: Player, cfg: BuildConfig, type: string): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [k, n] of Object.entries(cfg.blueprints[type]?.cost ?? {})) {
+    const have = p.pack[k] ?? 0;
+    if (have < n) out[k] = n - have;
+  }
+  return out;
+}
+
+/** Rewrite `grid.blocked` from every building's footprint. */
+export function syncBlocked(g: Grid, cfg: BuildConfig, buildings: Building[]): void {
+  g.blocked.fill(0);
+  for (const b of buildings) {
+    const bp = cfg.blueprints[b.type];
+    if (!bp) continue;
+    const f = footprint(bp, b.rot);
+    for (let z = b.tz; z < b.tz + f.d; z++) for (let x = b.tx; x < b.tx + f.w; x++) if (inMap(g, x, z)) g.blocked[z * g.w + x] = 1;
+  }
+}
+
+const turn = (rot: number): number => ((Math.round(rot) % 4) + 4) % 4;
+
+/** Apply a build command. Bad sites, unknown players or buildings and short packs change nothing but the note. */
+export function applyBuild(t: BuildTarget, g: Grid, move: MoveConfig, cfg: BuildConfig,
+  spawn: { x: number; z: number } | null, cmd: BuildCommand): void {
+  const p = t.players.find((q) => q.id === cmd.player);
+  if (!p) return;
+  if (cmd.type === 'placeAt') {
+    const rot = turn(cmd.rot);
+    if (siteProblem(t, g, cfg, spawn, cmd.blueprint, cmd.tx, cmd.tz, rot)) { p.note = 'badSite'; return; }
+    const cost = t.freeBuild ? {} : { ...cfg.blueprints[cmd.blueprint].cost };
+    if (Object.entries(cost).some(([k, n]) => (p.pack[k] ?? 0) < n)) { p.note = 'short'; return; }
+    for (const [k, n] of Object.entries(cost)) { p.pack[k] -= n; if (p.pack[k] <= 0) delete p.pack[k]; }
+    const b: Building = { id: t.nextBuildingId++, type: cmd.blueprint, tx: cmd.tx, tz: cmd.tz, rot, built: t.freeBuild ? 1 : 0, paid: cost };
+    t.buildings.push(b);
+    syncBlocked(g, cfg, t.buildings);
+    p.note = '';
+    if (b.built < 1) goBuild(p, g, move, cfg, t.water.level, b);
+    return;
+  }
+  const b = t.buildings.find((q) => q.id === cmd.id);
+  if (!b) return;
+  if (cmd.type === 'moveBuilding') {
+    const rot = turn(cmd.rot);
+    if (siteProblem(t, g, cfg, spawn, b.type, cmd.tx, cmd.tz, rot, b.id)) { p.note = 'badSite'; return; }
+    b.tx = cmd.tx; b.tz = cmd.tz; b.rot = rot;
+    syncBlocked(g, cfg, t.buildings);
+    return;
+  }
+  const refund = Object.values(b.paid).reduce((a, n) => a + n, 0);
+  if (packCount(p) + refund > cfg.packCapacity) { p.note = 'full'; return; }
+  for (const [k, n] of Object.entries(b.paid)) p.pack[k] = (p.pack[k] ?? 0) + n;
+  t.buildings.splice(t.buildings.indexOf(b), 1);
+  syncBlocked(g, cfg, t.buildings);
+}
+
+/** Send a player to just outside a building's footprint (the route ends at the nearest tile it can stand on). */
+function goBuild(p: Player, g: Grid, move: MoveConfig, cfg: BuildConfig, level: number, b: Building): void {
+  const f = footprint(cfg.blueprints[b.type], b.rot);
+  p.gather = null;
+  p.dir = { x: 0, z: 0 };
+  if (distToFootprint(g, b.tx, b.tz, f.w, f.d, p.x, p.z) <= cfg.reach) { p.path = []; p.target = null; return; }
+  const r = findPath(g, move, level, p.x, p.z, g.x0 + (b.tx + f.w / 2) * g.tile, g.z0 + (b.tz + f.d / 2) * g.tile);
+  p.path = r.points;
+  p.target = r.points.length ? r.points[r.points.length - 1] : null;
+}
+
+/** The unfinished building a player is working on right now (idle and within reach), or null. */
+export function buildingWorkedBy(p: Player, g: Grid, cfg: BuildConfig, buildings: Building[]): Building | null {
+  if (p.path.length || p.dir.x !== 0 || p.dir.z !== 0 || p.gather) return null;
+  let best: Building | null = null, bd = Infinity;
+  for (const b of buildings) {
+    const bp = cfg.blueprints[b.type];
+    if (b.built >= 1 || !bp) continue;
+    const f = footprint(bp, b.rot), d = distToFootprint(g, b.tx, b.tz, f.w, f.d, p.x, p.z);
+    if (d <= cfg.reach && d < bd) { bd = d; best = b; }
+  }
+  return best;
+}
+
+/** One tick of building: each idle player near an unfinished building works on it, facing it. */
+export function stepBuild(t: BuildTarget, g: Grid, cfg: BuildConfig, dt: number): void {
+  for (const p of t.players) {
+    const b = buildingWorkedBy(p, g, cfg, t.buildings);
+    if (!b) continue;
+    const f = footprint(cfg.blueprints[b.type], b.rot);
+    p.heading = Math.atan2(g.x0 + (b.tx + f.w / 2) * g.tile - p.x, g.z0 + (b.tz + f.d / 2) * g.tile - p.z);
+    b.built = Math.min(1, b.built + dt / cfg.buildSeconds + 1e-9);
+    if (b.built >= 1) { b.built = 1; p.note = 'built'; }
+  }
+}

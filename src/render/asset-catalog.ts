@@ -9,15 +9,16 @@ import { SHAPE_SEED, coralMaterial, coralModel, explorerModel, makeDust, makeWat
 import { LINEUP_GAP, MOCKUPS, explorerLineup } from './explorer-mockups';
 import { terrainPatch } from './terrain-chunks';
 import { NODE_KINDS, nodeModel } from './node-models';
+import { BUILDING_KINDS, buildingModel } from './building-models';
 import { terrainMaterial } from './terrain-material';
 import budgetData from '../data/asset-budgets.json';
 import lightData from '../data/light-presets.json';
 
-export type AssetCategory = 'terrain' | 'character' | 'mockups' | 'props' | 'effects';
+export type AssetCategory = 'terrain' | 'character' | 'mockups' | 'props' | 'buildings' | 'effects';
 export const CATEGORIES: { id: AssetCategory; label: string }[] = [
   { id: 'terrain', label: 'Terrain' }, { id: 'character', label: 'Character' },
   { id: 'mockups', label: 'Explorer mock-ups (A picked, D-071)' },
-  { id: 'props', label: 'Props' }, { id: 'effects', label: 'Effects' },
+  { id: 'props', label: 'Props' }, { id: 'buildings', label: 'Buildings' }, { id: 'effects', label: 'Effects' },
 ];
 
 export interface BuildOptions {
@@ -51,6 +52,8 @@ export interface AssetDef {
 const SALT = { rock: 11, pebble: 12, coral: 13, node: 14 };
 /** Resource node names in the gallery (neutral working names, Q-009). */
 const NODE_LABEL = { stone: 'Stone node', metal: 'Metal scrap node', fibre: 'Fibre node' };
+/** Starter buildings in the gallery (working names, Q-009). */
+const BUILDING_LABEL = { shelter: 'Shelter', storage: 'Storage room', power: 'Power unit' };
 /** Patch of the test map shown as the terrain tile (in tiles): where dunes, salt crust and a slope meet. */
 const PATCH = { tx: 70, tz: 60, tiles: 8, vertsPerTile: 3 };
 
@@ -118,6 +121,11 @@ export const ASSETS: AssetDef[] = [
     id: `node-${kind}`, label: NODE_LABEL[kind], category: 'props', variants: true,
     note: 'A resource node: tap it in the game to gather (working name).',
     build: ({ tex, seed }) => centred(nodeModel(kind, makeRng(seed, SALT.node * 10 + i), tex)),
+  })),
+  ...BUILDING_KINDS.map((kind): AssetDef => ({
+    id: `building-${kind}`, label: BUILDING_LABEL[kind], category: 'buildings', variants: false,
+    note: 'A starter building (3×3 tiles, door at the front): place it in build mode (working name).',
+    build: () => centred(buildingModel(kind)),
   })),
   {
     id: 'dust', label: 'Dust motes', category: 'effects', variants: false,

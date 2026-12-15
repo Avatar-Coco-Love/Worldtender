@@ -1,8 +1,8 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 25
-Version: 0.3.25
-Milestone: M3 Gather and build (0.3.x): step 1 done (PR 24, D-072); steps 2–4 specified (PR 25, `systems/build-mode.md`). M2 Map done (PRs 16–23)
+PR counter: 26
+Version: 0.3.26
+Milestone: M3 Gather and build (0.3.x): steps 1–2 done (PRs 24, 26); steps 3–4 specified (`systems/build-mode.md`). M2 Map done
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/
@@ -19,13 +19,14 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 26 (0.3.26): M3 step 2 per `systems/build-mode.md`: Build button, grid overlay, place shelter / storage room /
-power unit from the pack, drag to move. Use the recommended answers to Q-020 to Q-022 as Proposed defaults.
+Build 27 (0.3.27): M3 step 3 per `systems/build-mode.md`: rooms and a corridor snap together at their openings,
+a door part, linked power (Q-023's recommended option as the Proposed default), walking inside, the cutaway.
 
 ## Waiting on the owner
-- **Six building questions (Q-019 to Q-024, `QUESTIONS.md`):** gathering pace, the first three buildings,
-  paying and build time, room size, how far power reaches, and when the pack empties into storage. Build 26
-  starts with the recommended options; any answer changes them.
+- **Build on your phone (PR 26):** tap Build (bottom left), tap a spot, pick the shelter, tap ✓. Drag it, take
+  it down. Do the grid, the tray and the teal / amber preview read well? Is 4 s of building right?
+- **Two building questions (Q-023, Q-024, `QUESTIONS.md`):** how far power reaches, and when the pack empties into
+  storage. Steps 3–4 start with the recommended options; any answer changes them.
 - **Try gathering on your phone (PR 24):** tap a pale stone pile, a rusty scrap heap or a dry fibre clump near the
   start. The explorer walks over and fills the pack (top of the screen). Do the three read at a glance, and does
   the pace feel right (about a second a piece, 30 to fill)?

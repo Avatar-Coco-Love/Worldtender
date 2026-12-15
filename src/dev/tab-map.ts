@@ -103,7 +103,16 @@ export const mapTab: DevTab = {
     const fillBtn = button('Fill pack', () => { send({ type: 'fillPack', player: ME }); dev.note('info', 'Fill pack'); });
     const emptyBtn = button('Empty pack', () => { send({ type: 'emptyPack', player: ME }); dev.note('info', 'Empty pack'); });
     const regrowBtn = button('Regrow all', () => { send({ type: 'regrowAll', player: ME }); dev.note('info', 'Regrow all nodes'); });
-    cheats.append(revealBtn, zoneBtn, fillBtn, emptyBtn, regrowBtn);
+    const freeBtn = button('Free build', () => {
+      const on = !state.freeBuild;
+      send({ type: 'setFreeBuild', player: ME, on });
+      freeBtn.setAttribute('aria-pressed', String(on));
+      freeBtn.textContent = on ? 'Free build: on' : 'Free build';
+      dev.note('info', `Free build ${on ? 'on' : 'off'}`);
+    });
+    freeBtn.setAttribute('aria-pressed', String(state.freeBuild));
+    const clearBtn = button('Clear buildings', () => { send({ type: 'clearBuildings', player: ME }); dev.note('info', 'Clear buildings'); });
+    cheats.append(revealBtn, zoneBtn, fillBtn, emptyBtn, regrowBtn, freeBtn, clearBtn);
     root.append(layers, row, info, cheats);
     body.appendChild(root);
 

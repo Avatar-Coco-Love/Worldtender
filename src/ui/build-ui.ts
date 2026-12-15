@@ -1,0 +1,151 @@
+// § build UI (M3 step 2, D-073): the Build button (bottom left, 56 px, key B), the blueprint tray (a bottom sheet of
+// three cards; a right-hand column in landscape), and the ✓ / ✗ / turn buttons (48 px) that float above the ghost
+// with a one-line reason when the spot does not fit. DOM only: input/build-input.ts decides what each press does.
+
+const CSS = `
+.wt-bbtn { position: fixed; z-index: 6; left: max(12px, var(--wt-safe-left)); bottom: max(16px, var(--wt-safe-bottom));
+  width: 56px; height: 56px; padding: 0; border-radius: 28px; border: 1px solid rgba(255,255,255,.25);
+  background: rgba(15,26,36,.62); color: #f3ead8; cursor: pointer; touch-action: manipulation;
+  font: 600 10px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.wt-bbtn svg { display: block; width: 26px; height: 26px; margin: 2px auto 2px; }
+.wt-bbtn[aria-pressed="true"] { background: #e9b44c; color: #1d2b3a; }
+.wt-bbtn[hidden], .wt-tray[hidden], .wt-ghost[hidden] { display: none; }
+.wt-tray { position: fixed; z-index: 6; left: max(10px, var(--wt-safe-left)); right: max(10px, var(--wt-safe-right));
+  bottom: max(10px, var(--wt-safe-bottom)); padding: 8px; border-radius: 16px; background: rgba(15,26,36,.78);
+  border: 1px solid rgba(255,255,255,.18); color: #f3ead8; font: 500 12px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.wt-tray-hint { text-align: center; margin: 0 0 6px; opacity: .9; }
+.wt-tray-cards { display: flex; gap: 8px; justify-content: center; }
+.wt-card { flex: 1 1 0; max-width: 132px; min-height: 44px; padding: 4px 4px 6px; border-radius: 12px; cursor: pointer;
+  border: 2px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: inherit; font: inherit; touch-action: manipulation; }
+.wt-card img, .wt-card .wt-thumb { display: block; width: 72px; height: 72px; margin: 0 auto; }
+.wt-card b { display: block; font-size: 12px; margin: 2px 0; }
+.wt-card .wt-cost { font-size: 11px; opacity: .9; }
+.wt-card .wt-cost .wt-short { color: #e9a23b; font-weight: 700; }
+.wt-card[aria-pressed="true"] { border-color: #52d6c4; background: rgba(82,214,196,.16); }
+.wt-card.wt-cant { opacity: .5; }
+.wt-card:focus-visible, .wt-bbtn:focus-visible, .wt-ghost button:focus-visible { outline: 3px solid #f3ead8; outline-offset: 2px; }
+.wt-ghost { position: fixed; z-index: 6; transform: translate(-50%, -100%); display: flex; flex-direction: column;
+  align-items: center; gap: 4px; pointer-events: none; }
+.wt-ghost-row { display: flex; gap: 10px; pointer-events: auto; }
+.wt-ghost button { min-width: 48px; height: 48px; padding: 0 10px; border-radius: 24px; border: 1px solid rgba(255,255,255,.3);
+  background: rgba(15,26,36,.78); color: #f3ead8; font: 600 20px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  cursor: pointer; touch-action: manipulation; }
+.wt-ghost button.wt-ok { background: #2f8f83; }
+.wt-ghost button.wt-ok:disabled { background: rgba(15,26,36,.78); opacity: .45; cursor: default; }
+.wt-ghost button.wt-words { font-size: 13px; }
+.wt-ghost-why { padding: 3px 9px; border-radius: 10px; background: rgba(15,26,36,.82); color: #f6c873;
+  font: 600 12px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wt-ghost-why:empty { display: none; }
+body.wt-build-on .wt-view { bottom: calc(max(10px, var(--wt-safe-bottom)) + 190px); }
+body.wt-build-on .wt-bbtn { bottom: calc(max(10px, var(--wt-safe-bottom)) + 190px); }
+@media (orientation: landscape) {
+  .wt-tray { left: auto; top: max(10px, var(--wt-safe-top)); width: 170px; overflow-y: auto; }
+  .wt-tray-cards { flex-direction: column; }
+  .wt-card { max-width: none; flex: none; display: grid; grid-template-columns: 44px 1fr; column-gap: 6px; align-items: center; text-align: left; }
+  .wt-card img, .wt-card .wt-thumb { width: 44px; height: 44px; grid-row: span 2; }
+  body.wt-build-on .wt-view { bottom: max(16px, var(--wt-safe-bottom)); right: calc(max(10px, var(--wt-safe-right)) + 188px); }
+  body.wt-build-on .wt-bbtn { bottom: max(16px, var(--wt-safe-bottom)); }
+}
+`;
+
+/** Hammer over a floor plate, drawn in code (no image files). */
+const GLYPH = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+  'stroke-linecap="round"><path d="M3 20h18"/><path d="M5 17h14" stroke-opacity=".6"/><path d="M8 14 15 7"/>' +
+  '<path d="M12.5 4.5l5 5 2-2-5-5z" fill="currentColor"/></svg>';
+
+export interface CardView { id: string; label: string; thumb: string; cost: { label: string; have: number; need: number }[] }
+
+export interface BuildUi {
+  button: HTMLButtonElement;
+  tray: HTMLElement;
+  /** Show build mode on or off (tray, pressed button, the moved view controls). */
+  setOn(on: boolean): void;
+  /** Redraw the cards (on change only): which one is picked. */
+  cards(list: CardView[], picked: string | null): void;
+  hint(text: string): void;
+  /** Float the ghost buttons at a screen point; `mode` 'place' shows ✓ ✗ turn, 'selected' shows Take down ✗; null hides. */
+  ghost(at: { x: number; y: number } | null, mode: 'place' | 'selected', ok: boolean, why: string): void;
+}
+
+export interface BuildUiSink {
+  toggle(): void; pick(id: string): void; confirm(): void; cancel(): void; turn(): void; takeDown(): void;
+}
+
+export function showBuildUi(parent: HTMLElement, sink: BuildUiSink): BuildUi {
+  const style = document.createElement('style');
+  style.textContent = CSS;
+  document.head.appendChild(style);
+  const btn = (cls: string, html: string, label: string, onClick: () => void): HTMLButtonElement => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = cls;
+    b.innerHTML = html;
+    b.setAttribute('aria-label', label);
+    b.addEventListener('click', (e) => { e.stopPropagation(); onClick(); });
+    return b;
+  };
+  const button = btn('wt-bbtn', `${GLYPH}Build`, 'Build (B)', sink.toggle);
+  button.setAttribute('aria-pressed', 'false');
+  const tray = document.createElement('div');
+  tray.className = 'wt-tray';
+  tray.hidden = true;
+  tray.setAttribute('role', 'group');
+  tray.setAttribute('aria-label', 'Blueprints');
+  const hintEl = document.createElement('p');
+  hintEl.className = 'wt-tray-hint';
+  const row = document.createElement('div');
+  row.className = 'wt-tray-cards';
+  tray.append(hintEl, row);
+  const ghostEl = document.createElement('div');
+  ghostEl.className = 'wt-ghost';
+  ghostEl.hidden = true;
+  const why = document.createElement('div');
+  why.className = 'wt-ghost-why';
+  const ghostRow = document.createElement('div');
+  ghostRow.className = 'wt-ghost-row';
+  const ok = btn('wt-ok', '✓', 'Build here (Enter)', sink.confirm);
+  const turn = btn('', '⟳', 'Turn (T)', sink.turn);
+  const down = btn('wt-words', 'Take down', 'Take down', sink.takeDown);
+  const no = btn('', '✕', 'Cancel (Esc)', sink.cancel);
+  ghostRow.append(ok, turn, down, no);
+  ghostEl.append(why, ghostRow);
+  parent.append(button, tray, ghostEl);
+  let cardsKey = '';
+  return {
+    button, tray,
+    setOn(on) {
+      tray.hidden = !on;
+      button.setAttribute('aria-pressed', String(on));
+      document.body.classList.toggle('wt-build-on', on);
+      if (!on) ghostEl.hidden = true;
+    },
+    cards(list, picked) {
+      const key = JSON.stringify([list, picked]);
+      if (key === cardsKey) return;
+      cardsKey = key;
+      row.replaceChildren(...list.map((c) => {
+        const short = c.cost.filter((x) => x.have < x.need);
+        const cost = c.cost.map((x) => `<div${x.have < x.need ? ' class="wt-short"' : ''}>${x.label} ${Math.min(x.have, x.need)} / ${x.need}</div>`).join('');
+        const pic = c.thumb ? `<img alt="" src="${c.thumb}">` : '<span class="wt-thumb"></span>';
+        const b = btn(`wt-card${short.length ? ' wt-cant' : ''}`, `${pic}<b>${c.label}</b><div class="wt-cost">${cost}</div>`,
+          `${c.label}: ${short.length ? `needs ${short.map((x) => `${x.need - x.have} more ${x.label.toLowerCase()}`).join(', ')}` : 'ready'}`,
+          () => sink.pick(c.id));
+        b.dataset.id = c.id;
+        b.setAttribute('aria-pressed', String(c.id === picked));
+        return b;
+      }));
+    },
+    hint(text) { if (hintEl.textContent !== text) hintEl.textContent = text; },
+    ghost(at, mode, good, reason) {
+      ghostEl.hidden = !at;
+      if (!at) return;
+      ghostEl.style.left = `${Math.min(innerWidth - 110, Math.max(110, at.x))}px`;
+      ghostEl.style.top = `${Math.min(innerHeight - 10, Math.max(170, at.y))}px`; // below the pack readout
+      ok.hidden = turn.hidden = mode !== 'place';
+      down.hidden = mode !== 'selected';
+      ok.disabled = !good;
+      if (why.textContent !== reason) why.textContent = reason;
+    },
+  };
+}
