@@ -96,17 +96,24 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - D-081 moved word for word to `archive/decisions-2026-12.md`.
 
 ## Owner accepts the recommendations (2026-12-15)
-- **D-082** (Q-023, Q-024) The owner said "I will take all of your recommendations for now" (2026-12-15), so the
-  recommended options stand: (Q-023 a) a linked base shares power and reaches 12 m; (Q-024 a) walking into a
-  storage room empties the whole pack. Both already run as D-081 built them. Not taken: only joined pieces share
-  power; placed poles carry power; tap the storage room to deposit; deposit near any base piece.
+- D-082 moved word for word to `archive/decisions-2026-12.md`.
 
 ## Build 29 (Claude, readability B-017 to B-019)
-- **D-083** (Claude-led, Proposed) A tap on a node sends the camera's ground facing (`gatherAt.view`); the explorer
-  walks to the nearer of the two spots 1.7 m beside the node, square to the view, if it can stand there and the
-  walk is at most 3 × 1.7 m longer than the plain route; otherwise it stops short on the route as before (bots send
-  no view). `render/node-marks.ts`: one instanced, slope-tilted disc (1.3 m) per node: a cream glow
-  (`#fff1cf`, 70 %) while it holds anything, fading out between zoom 0.2 and 0.55; under a node that is not full, a
-  ring (62–72 % of the radius) that fills clockwise in green `#a8f0b0` as it regrows, at every zoom. Not taken:
-  per-kind marker colours or shapes (the models' look is the owner's call); a floating icon over each node (busy
-  at the overview); a regrow timer in text.
+- D-083 moved word for word to `archive/decisions-2026-12.md`.
+
+## Audit 30 (Claude; the owner takes Claude's recommendations for now, 2026-12-15)
+- **D-084** (Claude-led, Proposed) Audit 30 fixes. (1) Joints and power are found once per layout: a memo keyed by
+  each counted piece's id, kind, spot, turn and finished state returns the last answer while that is unchanged
+  (100 pieces: 1.12 → 0.14 ms a frame on a desktop CPU); results are read-only. (2) A drag that the system cancels
+  (`pointercancel`) puts the piece back; only a real lift-off moves it. (3) A refused take-down (refund will not fit)
+  keeps the piece selected and shows "Pack full" under it, only for that piece. Not taken: a dirty flag set by
+  every command (misses dev commands and direct test edits); caching in render only (the sim's tick asks too).
+- **D-085** (Shared mechanics; Claude picked the recommended option per the owner's "I will take all of your
+  recommendations for now", Proposed) M3 step 5, stacked floors (`systems/floors.md`): one upper floor (two
+  levels) in M3; an upper piece must sit wholly on finished pieces of one link; a **ladder part** (1 tile, inside a
+  room, 2 metal) joins the floors; the view follows the explorer's floor, and build mode has a two-button floor
+  switch (Ground / Upper); a **window part** goes in a plain wall side (2 stone), looks only until M4 daylight.
+  Upper pieces share the link (and power) of what they stand on; a piece with something on it cannot be moved or
+  taken down ("Something stands on it"). Slices: 5a stack and switch, 5b ladder and walking up, 5c window. Not
+  taken: stairs pieces (a 2-tile stair eats most of a 3 × 3 room); free-standing floors on stilts; three or more
+  levels in M3; a lift; manual-only floor view.

@@ -65,3 +65,9 @@ then briefs the next PR's subagent (one at a time: each starts from the merged `
   wait a fixed time (a fixed 700 ms wait failed in CI, PR 17). Parallel work in one checkout needs a git worktree for
   any side build, or the two builds overwrite each other's `dist/`. Owner reports from the phone ("looks clipped")
   are best checked by a smoke layout check at 390×844, 320×568 and a phone on its side.
+- Audit 30: the owner asked for 6 PRs again and said "I will take all of your recommendations for now", so Shared
+  mechanics picks went ahead on the recommended option, each logged as a decision with the options not taken
+  (D-082, D-085); the owner can still undo any in one line. Subagent PR runs spent ~8 min on the local Playwright
+  smoke: while iterating, run one smoke file through a small runner, and the full smoke once before the PR.
+  A run without a subagent tool sweeps by hand; say so in the LOG. Stale branches holding processed inbox notes are
+  listed in the LOG for the owner to delete (Claude does not delete branches).

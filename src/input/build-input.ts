@@ -61,6 +61,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
   const { state, world, view } = d, grid = world.grid, cfg = world.build;
   let on = false, site: { cx: number; cz: number } | null = null, pick: string | null = null, rot = 0;
   let selected: number | null = null, lift: { id: number; cx: number; cz: number; rot: number } | null = null;
+  let refused: number | null = null; // the piece a take-down was just refused for (its refund would not fit)
   let thumbs: Record<string, string> | null = null, zoomBefore = 0;
   const me = () => state.players.find((p) => p.id === d.me)!;
   const tileAt = (x: number, y: number): { tx: number; tz: number } | null => {
@@ -96,7 +97,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
   const setOn = (v: boolean): void => {
     if (v === on) return;
     on = v;
-    site = null; pick = null; selected = null; lift = null;
+    site = null; pick = null; selected = null; lift = null; refused = null;
     if (on) {
       thumbs ??= d.thumbs();
       zoomBefore = view.zoom.target;
@@ -138,7 +139,13 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
       site = { cx: t.tx, cz: t.tz };
     }
   }, confirm, cancel, turn: () => { if (lift) lift.rot = (lift.rot + 1) % 4; else rot = (rot + 1) % 4; },
-  takeDown: () => { if (selected !== null) d.send({ type: 'takeDown', player: d.me, id: selected }); selected = null; } };
+  takeDown: () => { // a refused take-down (the refund will not fit) keeps the piece selected and says why
+    if (selected === null) return;
+    const id = selected;
+    d.send({ type: 'takeDown', player: d.me, id });
+    refused = state.buildings.some((b) => b.id === id) ? id : null;
+    selected = refused;
+  } };
   sinkTarget = ui;
 
   // § pointer: taps pick tiles; a one-finger drag that starts on a building lifts it.
@@ -167,7 +174,11 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
     const s = down.get(e.pointerId);
     down.delete(e.pointerId);
     if (!on || !s) return;
-    if (dragging) { dragging = false; if (lift) { const g = ghost(); if (g && !g.why) confirm(); else lift = null; } return; }
+    if (dragging) { // a drop on a fitting spot moves it; a cancelled touch (system gesture, call) puts it back
+      dragging = false;
+      if (lift) { const g = ghost(); if (e.type === 'pointerup' && g && !g.why) confirm(); else lift = null; }
+      return;
+    }
     if (multi) { if (!down.size) multi = false; return; }
     if (e.type !== 'pointerup' || Math.hypot(e.clientX - s.x, e.clientY - s.y) > d.liftPx) return;
     const t = tileAt(e.clientX, e.clientY);
@@ -243,7 +254,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
         if (b) {
           const f = footprint(cfg.blueprints[b.type], b.rot), pose = footprintPose(grid, b.tx, b.tz, f.w, f.d);
           const s = view.toScreen(pose.x, pose.z);
-          d.ui.ghost({ x: s.x, y: s.y - 60 }, 'selected', true, p.note === 'full' ? 'Pack full' : '');
+          d.ui.ghost({ x: s.x, y: s.y - 60 }, 'selected', true, refused === b.id && p.note === 'full' ? 'Pack full' : '');
         } else d.ui.ghost(null, 'place', false, '');
       }
       d.ui.hint(lift ? 'Drop it on a free spot' : pick && cfg.blueprints[pick]?.part ? 'Tap next to an opening, then ✓'

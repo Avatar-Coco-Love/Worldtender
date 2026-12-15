@@ -231,3 +231,19 @@
   has a door only in joined openings, the new piece gets one in its free opening farthest from its joints. Not
   taken: power hopping link to link (one unit could light a whole map); a deposit only on the step in (rooms
   built later would not fill); a bought door to unseal (a trap for new players).
+
+## Owner accepts the recommendations (2026-12-15)
+- **D-082** (Q-023, Q-024) The owner said "I will take all of your recommendations for now" (2026-12-15), so the
+  recommended options stand: (Q-023 a) a linked base shares power and reaches 12 m; (Q-024 a) walking into a
+  storage room empties the whole pack. Both already run as D-081 built them. Not taken: only joined pieces share
+  power; placed poles carry power; tap the storage room to deposit; deposit near any base piece.
+
+## Build 29 (Claude, readability B-017 to B-019)
+- **D-083** (Claude-led, Proposed) A tap on a node sends the camera's ground facing (`gatherAt.view`); the explorer
+  walks to the nearer of the two spots 1.7 m beside the node, square to the view, if it can stand there and the
+  walk is at most 3 × 1.7 m longer than the plain route; otherwise it stops short on the route as before (bots send
+  no view). `render/node-marks.ts`: one instanced, slope-tilted disc (1.3 m) per node: a cream glow
+  (`#fff1cf`, 70 %) while it holds anything, fading out between zoom 0.2 and 0.55; under a node that is not full, a
+  ring (62–72 % of the radius) that fills clockwise in green `#a8f0b0` as it regrows, at every zoom. Not taken:
+  per-kind marker colours or shapes (the models' look is the owner's call); a floating icon over each node (busy
+  at the overview); a regrow timer in text.

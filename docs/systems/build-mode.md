@@ -78,5 +78,5 @@ recommended options (D-082). Built: step 2 in Build 26 (D-079), step 3 in Build 
   the ground get a ramp. The pack readout adds "Power 6 / 10 · Storage 23 / 120" near a base.
 
 ## Not in M3
-Stacked floors, stairs and the floor switch (step 5); machines feeding meters (M5); upgrades (D-046, M4 on);
+Stacked floors, the ladder, the floor switch and the window part are step 5 (`floors.md`); machines feeding meters (M5); upgrades (D-046, M4 on);
 flood forecast shading in build mode (IDEAS 2, v1?); copy-a-building and power ghost preview (IDEAS 4, v1?).

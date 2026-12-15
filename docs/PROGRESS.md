@@ -1,9 +1,9 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 29
-Version: 0.3.29
-Milestone: M3 Gather and build (0.3.x): steps 1–4 done (PRs 24, 26–28), readability fixes (PR 29); step 5 not
-specified yet. M2 Map done
+PR counter: 30
+Version: 0.3.30
+Milestone: M3 Gather and build (0.3.x): steps 1–4 done (PRs 24, 26–28), readability fixes (PR 29), Audit 30;
+step 5 specified in `systems/floors.md` (D-085), slices 5a–5c. M2 Map done
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/
@@ -20,10 +20,13 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Audit 30 (0.3.30): parallel subagent sweeps (bugs, performance, mobile/touch UX, code health, docs vs code) over
-M3 so far (`WORKFLOW.md`, Audit). After it: Design 35 specifies M3 step 5 (stacked floors, the window part).
+Build 31 (0.3.31): M3 step 5a, stack and switch (`systems/floors.md`, D-085): `Building.level`, an upper piece on
+finished rooms of one link, locks, the build-mode floor switch, upper pieces drawn and powered. No ladder yet.
 
 ## Waiting on the owner
+- **Stacked floors plan (D-085):** you said you'd take my recommendations, so step 5 goes ahead as: one upper
+  floor, a ladder to reach it, the view follows your floor, a window part. Change any part with one line.
+- **Delete two old branches** (processed, nothing lost): `claude/eager-cray-q9ybt4`, `claude/zen-carson-210ux4`.
 - **Gathering reads better (PR 29):** at the overview, do the soft glows under stone, scrap and fibre make them easy
   to spot? Empty a spot: does the green ring that fills say "it grows back"? Does the explorer now stand beside it?
 - **Power and storage on your phone (PR 28):** build a power unit a few steps from your base: does the cable read?

@@ -46,8 +46,32 @@ export const openingsOf = (cfg: BuildConfig, b: Building): Opening[] =>
 export const faces = (a: { tx: number; tz: number; side: number }, b: { tx: number; tz: number; side: number }): boolean =>
   (a.side + 2) % 4 === b.side && a.tx + SIDES[a.side][0] === b.tx && a.tz + SIDES[a.side][1] === b.tz;
 
-/** Every joint: building id → opening index → the building it joins. `built`: only finished pieces count. */
+/** What joints, links and power depend on: each counted piece's id, kind, spot, turn and finished or not. Callers that
+ * ask every frame (render, HUD) get the last answer back while this key is unchanged (Audit 30: 4–5 O(n²) passes a
+ * frame before). */
+export function layoutKey(buildings: Building[], built: boolean): string {
+  let k = built ? 'b' : 'a';
+  for (const b of buildings) if (!built || b.built >= 1) k += `|${b.id},${b.type},${b.tx},${b.tz},${b.rot},${b.built >= 1 ? 1 : 0}`;
+  return k;
+}
+
+/** A one-answer memo per config: the result for the last key. Read-only results: callers must not change them. */
+export function memoByLayout<T>(): (cfg: BuildConfig, key: string, make: () => T) => T {
+  let lastCfg: BuildConfig | null = null, lastKey = '', last: T | undefined;
+  return (cfg, key, make) => {
+    if (cfg !== lastCfg || key !== lastKey || last === undefined) { last = make(); lastCfg = cfg; lastKey = key; }
+    return last;
+  };
+}
+const jointsMemo = [memoByLayout<Map<number, Map<number, number>>>(), memoByLayout<Map<number, Map<number, number>>>()];
+
+/** Every joint: building id → opening index → the building it joins. `built`: only finished pieces count.
+ * Read-only: the same map comes back while the layout is unchanged. */
 export function jointsOf(cfg: BuildConfig, buildings: Building[], built = true): Map<number, Map<number, number>> {
+  return jointsMemo[built ? 1 : 0](cfg, layoutKey(buildings, built), () => findJoints(cfg, buildings, built));
+}
+
+function findJoints(cfg: BuildConfig, buildings: Building[], built: boolean): Map<number, Map<number, number>> {
   const list = buildings.filter((b) => !built || b.built >= 1).map((b) => ({ b, ops: openingsOf(cfg, b) }));
   const out = new Map<number, Map<number, number>>();
   for (const x of list) for (const y of list) {

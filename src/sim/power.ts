@@ -4,7 +4,7 @@
 // a cable is drawn to it (no wiring screens). Power does not hop on from a reached link. Each source gives the
 // `output` of its power units; pieces take their `draw` in turn (own pieces by id, then reached links nearest first)
 // and a piece that would go over stays dark. Numbers come from data/blueprints.json.
-import { linksOf } from './modules';
+import { layoutKey, linksOf, memoByLayout } from './modules';
 import { footprint, type BuildConfig, type Building } from './build';
 
 /** A cable from a source link's piece to a reached building: the nearest points of the two footprints, in tiles. */
@@ -36,8 +36,15 @@ export function rectGap(a: number[], b: number[]): { gap: number; ax: number; az
   return { gap: Math.hypot(bx - ax, bz - az), ax, az, bx, bz };
 }
 
-/** Who has power, each source's budget and the cables, for finished buildings. `tile`: metres per tile. */
+const powerMemo = memoByLayout<PowerInfo>();
+
+/** Who has power, each source's budget and the cables, for finished buildings. `tile`: metres per tile. Read-only:
+ * the same answer comes back while the finished layout is unchanged (it is asked every frame). */
 export function powerOf(cfg: BuildConfig, buildings: Building[], tile: number): PowerInfo {
+  return powerMemo(cfg, `${tile}${layoutKey(buildings, true)}`, () => findPower(cfg, buildings, tile));
+}
+
+function findPower(cfg: BuildConfig, buildings: Building[], tile: number): PowerInfo {
   const done = buildings.filter((b) => b.built >= 1 && cfg.blueprints[b.type]);
   const link = linksOf(cfg, done), groups = new Map<number, Building[]>();
   for (const b of done) {
