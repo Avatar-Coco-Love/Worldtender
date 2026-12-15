@@ -1,6 +1,8 @@
 // § main: boots the game. Title screen first; Start shows the scene and runs the sim.
 import { command, createState, step, TICK_SECONDS, type Command, type GameState, type World } from './sim/state';
-import type { MoveConfig } from './sim/path';
+import { ladderAt, type MoveConfig } from './sim/path';
+import { floorOf } from './sim/walk';
+import { tileCentre, tileOf } from './sim/grid';
 import { gatheringAt, makeNodes, type GatherConfig } from './sim/gather';
 import { attachWalkInput } from './input/walk-input';
 import movement from './data/movement.json';
@@ -50,7 +52,8 @@ let acc = 0; // time since the last tick: render blends players between ticks by
 const view = createScene(app, map, () => state.water.level, () => {
   const p = state.players[0];
   const t = Math.min(1, acc / TICK_SECONDS);
-  return { x: p.prevX + (p.x - p.prevX) * t, z: p.prevZ + (p.z - p.prevZ) * t, heading: p.heading, moving: p.moving, target: p.target };
+  const target = p.target && { ...p.target, y: buildView.floorAt(p.target.x, p.target.z, p.target.level ?? 0) };
+  return { x: p.prevX + (p.x - p.prevX) * t, z: p.prevZ + (p.z - p.prevZ) * t, heading: p.heading, moving: p.moving, target };
 });
 view.renderer.domElement.style.visibility = 'hidden';
 // § resource nodes (M3 step 1): drawn once per kind; the sim's amounts drive their size each frame.
@@ -64,7 +67,14 @@ const labels = Object.fromEntries(Object.entries(resources.nodes).map(([k, v]) =
 const buildView = makeBuildingView(map.grid, build.blueprints, blueprints.gridRadius,
   { seconds: blueprints.fadeSeconds, wall: blueprints.wallFade }, blueprints.powerReach);
 view.scene.add(buildView.group);
-view.setFloor(buildView.floorAt);
+// § floors (M3 step 5b): the explorer stands on its own floor; on the ladder it rises (or drops) with the climb.
+view.setFloor((x, z) => {
+  const p = state.players[0], here = buildView.floorAt(x, z, p.level);
+  if (!p.climb || here === null) return here;
+  const there = buildView.floorAt(x, z, p.climb.to) ?? here;
+  const t = Math.min(1, p.climb.t + acc / (world.move.climbSeconds ?? 1)); // blended between ticks
+  return here + (there - here) * t;
+});
 let coverKey = '';
 const buildLabels = Object.fromEntries(Object.entries(blueprints.blueprints).map(([k, v]) => [k, v.label]));
 
@@ -106,11 +116,27 @@ window.__wt = { version: VERSION, state, map, renderer: view.renderer, view, dev
   build, buildings: buildView, buildMode };
 
 const turnView = attachCameraInput(view.renderer.domElement, view, () => shown);
+/** Where a tap walks to (M3 step 5b): a shown upper floor first, else the ground (inside a room: its floor's plane).
+ * A tap on the ladder on the explorer's own floor climbs it. */
+const tapPoint = (cx: number, cy: number): { x: number; z: number; level: number } | null => {
+  const up = buildView.upperHit((y) => view.groundPoint(cx, cy, y));
+  let g = up ? { ...up, level: 1 } : null;
+  if (!g) {
+    const ground = view.groundPoint(cx, cy), room = ground && buildView.floorAt(ground.x, ground.z);
+    const onFloor = room != null ? view.groundPoint(cx, cy, room) : null;
+    g = onFloor ?? ground ? { ...(onFloor ?? ground)!, level: 0 } : null;
+  }
+  if (!g) return null;
+  const t = tileOf(map.grid, g.x, g.z);
+  return ladderAt(map.grid, t.tx, t.tz) && g.level === floorOf(state.players[0]) ? { ...tileCentre(map.grid, t.tx, t.tz), level: 1 - g.level } : g;
+};
 const refreshWalk = attachWalkInput(view.renderer.domElement, {
-  groundPoint: view.groundPoint, forward: view.forward,
-  pickNode: (x, y) => nodeView.pick(view.camera, view.renderer.domElement, x, y, resources.pickPx),
+  groundPoint: tapPoint, forward: view.forward,
+  // a shown upper floor in front wins over a node hidden behind the building (M3 step 5b)
+  pickNode: (x, y) => buildView.upperHit((h) => view.groundPoint(x, y, h)) ? null
+    : nodeView.pick(view.camera, view.renderer.domElement, x, y, resources.pickPx),
 }, {
-  moveTo: (x, z) => send({ type: 'moveTo', player: ME, x, z }),
+  moveTo: (x, z, level) => send({ type: 'moveTo', player: ME, x, z, ...(level ? { level } : {}) }),
   walk: (dx, dz) => send({ type: 'walk', player: ME, dx, dz }),
   gather: (node) => send({ type: 'gatherAt', player: ME, node, view: view.forward() }), // stand beside it (B-017)
 }, () => shown && !buildMode.active());
@@ -146,7 +172,7 @@ function frame(now: number): void {
     nodeMarks.update(view.zoom.zoom);
     buildView.sync(state.buildings);
     const feet = view.explorer();
-    buildView.frame(dt, { x: feet.x, z: feet.z }, view.forward());
+    buildView.frame(dt, { x: feet.x, z: feet.z, level: floorOf(me) }, view.forward());
     const fp = buildView.footprints(), key = fp.join(';');
     if (key !== coverKey) { coverKey = key; view.coverProps(fp); }
     const mode = buildMode.frame();

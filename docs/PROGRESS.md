@@ -1,9 +1,9 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 32
-Version: 0.3.32
+PR counter: 33
+Version: 0.3.33
 Milestone: M3 Gather and build (0.3.x): steps 1–4 done (PRs 24, 26–28), readability fixes (PR 29), Audit 30,
-smoke hotfix 31; step 5 (`systems/floors.md`, D-085): 5a stack and switch done (PR 32). M2 Map done
+smoke hotfix 31; step 5 (`systems/floors.md`, D-085): 5a stack and switch (PR 32), 5b ladder (PR 33). M2 done
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/
@@ -20,10 +20,14 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once every check is 
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 33 (0.3.33): M3 step 5b, the ladder (`systems/floors.md`, D-085, D-087): the ladder part, `Player.level`,
-per-level walls and pathing, the climb (about 1 s), the cutaway by the explorer's floor.
+Build 34 (0.3.34): M3 step 5c, the window part (`systems/floors.md`, D-085): wall-side parts in a plain wall side of
+a finished piece (2 stone), refunded with it, a see-through pane; looks only until M4 daylight.
 
 ## Waiting on the owner
+- **Climb upstairs on your phone (PR 33):** build a shelter with a room on top (PR 32 below), then in build mode
+  pick **Ladder** and tap inside the shelter, ✓. Leave build mode and tap the room upstairs: does the explorer
+  walk in, climb (about 1 s) and stand up there with the roof faded? Tap outside to come down. Is the dark hatch
+  easy to spot? Is 1 s of climbing right?
 - **Build upstairs on your phone (PR 32):** build a shelter, tap Build, then **Upper** (left, above Build). Tap
   the shelter, pick the storage room, tap ✓. Does it sit right on top? Do the dimmed rooms below and the
   Upper / Ground buttons read well? Try taking the shelter down: does "Something stands on it" make sense?
@@ -41,11 +45,7 @@ per-level walls and pathing, the climb (about 1 s), the cutaway by the explorer'
 - **Try gathering on your phone (PR 24):** tap a pale stone pile, a rusty scrap heap or a dry fibre clump near the
   start. The explorer walks over and fills the pack (top of the screen). Do the three read at a glance, and does
   the pace feel right (about a second a piece, 30 to fill)?
-- **Walk with the new explorer (PR 23):** your pick, A, the sturdy work suit, is now the explorer. Walk around on
-  your phone at the overview and up close: does it read well, and does it feel like yours?
-- **Map reveal and the closed zone (PR 21):** walk east from the start: a long fall of boulders closes off the Salt
-  Flats. Dev tools → Map → Seen shows what you have walked. Does a rockfall read as "not yet"?
-- Older asks (PRs 16–19) moved word for word to `archive/progress-asks.md`; answer any time.
+- Older asks (PRs 16–23) moved word for word to `archive/progress-asks.md`; answer any time.
 - **Look v1 on your phone:** does the look feel right, and is HQ smooth on your phone? (LQ if not.)
 - **Asset gallery (look is your call):** Dev tools → Assets. Tell me any model that feels off.
 - **Feedback destination (Q-012):** you chose to decide at M7.

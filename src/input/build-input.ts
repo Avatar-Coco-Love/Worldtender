@@ -6,9 +6,12 @@
 // M3 step 3: a ghost within one tile of a free opening snaps to it (the joint glows); the door part goes in the
 // free opening nearest the tapped tile. M3 step 5a (systems/floors.md): the floor switch (PageUp / PageDown) picks the
 // floor shown and edited; on the upper floor taps land on a flat plane at the wall tops, pieces need a finished room
-// under them, and a piece with something on it cannot be lifted or taken down.
+// under them, and a piece with something on it cannot be lifted or taken down. Step 5b: the ladder part goes on the
+// tapped tile of a finished ground room with a finished room over it; build mode opens on the explorer's floor.
 import { available } from '../sim/storage';
-import { buildingAtTile, cornerFor, footprint, levelOf, missing, siteProblem, standingOn, type BuildConfig, type SiteProblem } from '../sim/build';
+import { buildingAtTile, cornerFor, footprint, LADDER_PART, ladderTarget, levelOf, missing, siteProblem, standingOn, type BuildConfig,
+  type LadderWhy, type SiteProblem } from '../sim/build';
+import { floorOf } from '../sim/walk';
 import { doorTarget, snapSite, SIDES, type Opening } from '../sim/modules';
 import { tileOf } from '../sim/grid';
 import type { Command, GameState, World } from '../sim/state';
@@ -17,18 +20,19 @@ import { footprintPose } from '../render/building-view';
 import type { BuildUi, CardView } from '../ui/build-ui';
 
 /** The one-line reasons shown over a ghost that does not fit (Claude-led wording). */
-export type GhostWhy = SiteProblem | 'noOpening' | 'joined' | 'hasDoor' | 'upperDoor';
+export type GhostWhy = SiteProblem | Exclude<LadderWhy, ''> | 'noOpening' | 'joined' | 'hasDoor' | 'upperDoor';
 export const WHY: Record<GhostWhy, string> = {
   '': '', unknown: '', outside: 'Off the map', closed: 'Not open yet', water: 'Under water', steep: 'Too steep',
   inTheWay: 'Something is in the way', spawn: 'Too close to the landing spot',
   noOpening: 'Tap next to an opening', joined: 'Already a passage', hasDoor: 'Already has a door',
   noSupport: 'Needs a finished room under it', upperDoor: 'Doors go on the ground floor',
+  noRoom: 'Tap inside a finished room', noRoomAbove: 'Needs a finished room above', hasLadder: 'Already has a ladder',
 };
 /** Said over a selected piece that holds another up. */
 export const ON_TOP = 'Something stands on it';
 
 interface Ghost { type: string; tx: number; tz: number; rot: number; why: GhostWhy; ignore: number; joints: Opening[];
-  door: { id: number; opening: Opening } | null; level: number }
+  door: { id: number; opening: Opening } | null; level: number; ladder: { id: number; tx: number; tz: number } | null }
 
 export interface BuildViewLike {
   groundPoint(clientX: number, clientY: number, y?: number): { x: number; z: number } | null;
@@ -99,9 +103,14 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
     const type = lift ? state.buildings.find((b) => b.id === lift!.id)?.type : pick;
     const at = lift ?? site;
     if (!type || !at) return null;
+    if (!lift && type === LADDER_PART) { // the ladder: on the tapped tile, from either floor
+      const t = ladderTarget(cfg, state.buildings, at.cx, at.cz);
+      return { type, tx: at.cx, tz: at.cz, rot: 0, why: t.why, ignore: -1, joints: [], door: null, level: 0,
+        ladder: t.why ? null : { id: t.id, tx: at.cx, tz: at.cz } };
+    }
     if (!lift && cfg.blueprints[type]?.part) {
       const t = floor ? null : doorTarget(cfg, state.buildings, at.cx, at.cz);
-      return { type, tx: at.cx, tz: at.cz, rot: 0, why: floor ? 'upperDoor' : t ? t.why : 'noOpening', ignore: -1, joints: [], door: t, level: floor };
+      return { type, tx: at.cx, tz: at.cz, rot: 0, why: floor ? 'upperDoor' : t ? t.why : 'noOpening', ignore: -1, joints: [], door: t, level: floor, ladder: null };
     }
     const ignore = lift ? lift.id : -1, spawn = world.spawn ?? null;
     const level = lift ? levelOf(state.buildings.find((b) => b.id === lift!.id)!) : floor;
@@ -109,7 +118,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
     const snap = snapSite(cfg, state.buildings, type, c.tx, c.tz, r,
       (tx, tz, rr) => !siteProblem(state, grid, cfg, spawn, type, tx, tz, rr, ignore, level), ignore, level);
     if (snap) { c = { tx: snap.tx, tz: snap.tz }; r = snap.rot; joints = snap.joints; }
-    return { type, ...c, rot: r, why: siteProblem(state, grid, cfg, spawn, type, c.tx, c.tz, r, ignore, level), ignore, joints, door: null, level };
+    return { type, ...c, rot: r, why: siteProblem(state, grid, cfg, spawn, type, c.tx, c.tz, r, ignore, level), ignore, joints, door: null, level, ladder: null };
   };
   const have = (): Record<string, number> => available(grid, cfg, state.buildings, me()); // the pack and nearby storage
   const canPay = (type: string): boolean => state.freeBuild || !Object.keys(missing(me(), cfg, type, have())).length;
@@ -117,7 +126,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
   const setOn = (v: boolean): void => {
     if (v === on) return;
     on = v;
-    site = null; pick = null; selected = null; lift = null; refused = null; floor = 0; // opens on the ground floor
+    site = null; pick = null; selected = null; lift = null; refused = null; floor = floorOf(me()); // opens on the explorer's floor
     if (on) {
       thumbs ??= d.thumbs();
       zoomBefore = view.zoom.target;
@@ -144,6 +153,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
     }
     if (!canPay(g.type)) return;
     if (g.door) { d.send({ type: 'placeDoor', player: d.me, id: g.door.id, opening: g.door.opening.index }); site = null; return; }
+    if (g.ladder) { d.send({ type: 'placeLadder', player: d.me, ...g.ladder }); site = null; return; }
     d.send({ type: 'placeAt', player: d.me, blueprint: g.type, tx: g.tx, tz: g.tz, rot: g.rot, ...(g.level ? { level: g.level } : {}) });
     site = null; pick = null;
   };
@@ -268,7 +278,12 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
       if (g) {
         const ok = !g.why && (lift !== null || canPay(g.type));
         let s: { x: number; y: number };
-        if (g.door || cfg.blueprints[g.type].part) {
+        if (g.type === LADDER_PART) { // a see-through ladder standing on the room's floor
+          d.buildings.doorGhost(null);
+          const c = { x: grid.x0 + (g.tx + 0.5) * grid.tile, z: grid.z0 + (g.tz + 0.5) * grid.tile }, y = d.buildings.floorAt(c.x, c.z) ?? undefined;
+          d.buildings.ghost({ type: g.type, tx: g.tx, tz: g.tz, rot: 0, ok: !g.why, y });
+          s = view.toScreen(c.x, c.z, y);
+        } else if (g.door || cfg.blueprints[g.type].part) {
           d.buildings.ghost(null);
           const o = g.door?.opening;
           d.buildings.doorGhost(o ? { tx: o.tx, tz: o.tz, side: o.side, ok: !g.why } : null);
@@ -292,7 +307,8 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
             : refused === b.id && p.note === 'full' ? 'Pack full' : '');
         } else d.ui.ghost(null, 'place', false, '');
       }
-      d.ui.hint(lift ? 'Drop it on a free spot' : pick && cfg.blueprints[pick]?.part ? 'Tap next to an opening, then ✓'
+      d.ui.hint(lift ? 'Drop it on a free spot' : pick === LADDER_PART ? 'Tap inside a room with a room above, then ✓'
+        : pick && cfg.blueprints[pick]?.part ? 'Tap next to an opening, then ✓'
         : pick ? 'Tap again or ✓ to build' : selected !== null ? (locked(selected) ? 'Take the floor above down first'
         : 'Drag to move, or take it down') : site ? 'Pick what to build'
         : floor ? 'Upper floor: tap a finished room' : 'Tap a spot, or drag a building');

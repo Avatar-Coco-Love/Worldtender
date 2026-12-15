@@ -3,6 +3,8 @@
 // the base looks whole. Reduced motion: instant. Works on the part groups of render/building-models.ts.
 // M3 step 5a (systems/floors.md): only a ground piece counts as "inside"; the link's upper pieces then fade away
 // whole (the floor above fades with the roof). Build mode's floor switch dims every piece on the other floor.
+// Step 5b: "inside" is on the explorer's floor (`floor`): upstairs, the upper room's roof and facing walls fade and the
+// rooms below stay whole.
 import * as THREE from 'three';
 import { footprint, levelOf, type Building, type BuildConfig } from '../sim/build';
 import { linksOf, SIDES } from '../sim/modules';
@@ -10,9 +12,11 @@ import { linksOf, SIDES } from '../sim/modules';
 export interface Cutaway {
   /** Ease every piece's roof and walls toward what the explorer on tile (tx, tz) should see. */
   update(dt: number, cfg: BuildConfig, buildings: Building[], tx: number, tz: number, forward: { x: number; z: number },
-    shellOf: (id: number) => THREE.Object3D | null, show?: number | null): void;
+    shellOf: (id: number) => THREE.Object3D | null, show?: number | null, floor?: number): void;
   /** The lowest opacity of any part of piece `id` now (1 = whole). */
   least(id: number): number;
+  /** The opacity of piece `id`'s floor now (an upper floor faded away takes its lamp and crates with it). */
+  floor(id: number): number;
   /** A piece was redrawn or removed: start it whole again. */
   forget(id: number): void;
   /** Pieces faded at all right now (tests). */
@@ -46,10 +50,10 @@ export function makeCutaway(fade: { seconds: number; wall: number }): Cutaway {
   const now = new Map<number, number[]>(); // per piece: roof, wall0–wall3 opacity
   const reduce = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   return {
-    update(dt, cfg, buildings, tx, tz, forward, shellOf, show = null) {
+    update(dt, cfg, buildings, tx, tz, forward, shellOf, show = null, floor = 0) {
       const inside = buildings.find((b) => {
         const bp = cfg.blueprints[b.type];
-        if (!bp || b.built < 1 || levelOf(b)) return false;
+        if (!bp || b.built < 1 || levelOf(b) !== floor) return false;
         const f = footprint(bp, b.rot);
         return tx >= b.tx && tz >= b.tz && tx < b.tx + f.w && tz < b.tz + f.d;
       });
@@ -59,12 +63,12 @@ export function makeCutaway(fade: { seconds: number; wall: number }): Cutaway {
         if (b.built < 1) continue;
         const shell = shellOf(b.id);
         if (!shell) continue;
-        const cutHere = links?.get(b.id) === mine, up = levelOf(b) > 0;
+        const cutHere = links?.get(b.id) === mine, above = levelOf(b) > floor, below = levelOf(b) < floor;
         const cur = now.get(b.id) ?? PARTS.map(() => 1);
         const want = PARTS.map((_, i) => {
           if (show !== null && levelOf(b) !== show) return DIM;
-          if (!cutHere) return 1;
-          if (i === 0 || up) return 0;
+          if (!cutHere || below) return 1;
+          if (i === 0 || above) return 0;
           if (i > 4) return 1;
           const [dx, dz] = SIDES[(i - 1 + b.rot) % 4]; // the wall's outward side on the map
           return dx * forward.x + dz * forward.z < -FACING ? fade.wall : 1;
@@ -82,6 +86,7 @@ export function makeCutaway(fade: { seconds: number; wall: number }): Cutaway {
     },
     forget: (id) => { now.delete(id); },
     least: (id) => Math.min(...(now.get(id) ?? [1])),
+    floor: (id) => now.get(id)?.[PARTS.indexOf('floor')] ?? 1,
     faded: () => [...now.values()].filter((v) => v.some((o) => o < 0.999)).length,
   };
 }

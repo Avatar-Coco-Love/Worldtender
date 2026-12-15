@@ -274,3 +274,16 @@
   taken down ("Something stands on it"). Slices: 5a stack and switch, 5b ladder and walking up, 5c window. Not
   taken: stairs pieces (a 2-tile stair eats most of a 3 × 3 room); free-standing floors on stilts; three or more
   levels in M3; a lift; manual-only floor view.
+
+## Build 32 (moved in PR 33)
+- **D-087** (Claude-led, Proposed; mechanics follow D-085) (1) An upper piece stands on the **wall tops** of the
+  ground pieces under it (no foundation); the room below hides its roof, and its lamp hangs outside the corner,
+  under the floor above. (2) Upper pieces come **without doors** (the door part is refused upstairs: "Doors go on
+  the ground floor"); the ladder (5b) is the way up. (3) An upper piece joins only upper pieces; its link is the one
+  it stands on (power and storage shared, no cable). (4) Floor switch: "Upper" over "Ground", 56 × 44 px, above the
+  Build button, only in build mode, opens on Ground; the floor not shown dims to 28 %. (5) Upstairs a tap lands on a
+  flat plane at the nearest base's wall tops. (6) A locked piece cannot be lifted; selecting it says "Something
+  stands on it" and greys Take down. (7) Walking into a ground room fades the whole floor above with the roof.
+  Not taken: a floor-height plane picked from the camera's focus (wrong over slopes); hiding the other floor
+  instead of dimming (loses where the rooms below are); keeping the shelter's built-in door upstairs (a door to
+  nowhere); a lock icon on the piece (words are clearer on a phone).

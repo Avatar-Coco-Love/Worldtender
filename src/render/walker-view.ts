@@ -14,7 +14,8 @@ export interface WalkerPose {
   z: number;
   heading: number;
   moving: boolean;
-  target: { x: number; z: number } | null;
+  /** `y`: the floor height there when it is a building's floor (the ring lies flat on it). */
+  target: { x: number; z: number; y?: number | null } | null;
 }
 
 export interface WalkerView {
@@ -42,14 +43,14 @@ function makeRing(inner: number, outer: number, color: number, opacity: number):
   return m;
 }
 
-/** Place a ring at (x, z), its vertices lifted onto the ground. */
-function conform(ring: THREE.Mesh, g: Grid, x: number, z: number, scale = 1): void {
+/** Place a ring at (x, z), its vertices lifted onto the ground, or flat at height `flat` (a floor, M3 step 5b). */
+function conform(ring: THREE.Mesh, g: Grid, x: number, z: number, scale = 1, flat: number | null = null): void {
   const base = ring.userData.base as Float32Array;
   const pos = ring.geometry.attributes.position as THREE.BufferAttribute;
-  const y0 = groundAt(g, x, z);
+  const y0 = flat ?? groundAt(g, x, z);
   for (let i = 0; i < pos.count; i++) {
     const vx = base[i * 3] * scale, vz = base[i * 3 + 2] * scale;
-    pos.setXYZ(i, vx, groundAt(g, x + vx, z + vz) - y0 + LIFT, vz);
+    pos.setXYZ(i, vx, (flat ?? groundAt(g, x + vx, z + vz)) - y0 + LIFT, vz);
   }
   pos.needsUpdate = true;
   ring.geometry.computeBoundingSphere();
@@ -70,7 +71,7 @@ export function makeWalkerView(grid: Grid, facing0: number): WalkerView {
   group.add(dest, halo);
   let shown = facing0, aim = facing0, phase = 0, bob = 0, time = 0;
   let standY = NaN; // eased height: a step up onto a floor or a ramp climbs over about 0.2 s instead of popping
-  let lastX = NaN, lastZ = NaN, haloX = NaN, haloZ = NaN, destKey = '';
+  let lastX = NaN, lastZ = NaN, haloX = NaN, haloZ = NaN, destKey = '', haloY: number | null = null;
   return {
     group,
     heading: () => shown,
@@ -89,17 +90,19 @@ export function makeWalkerView(grid: Grid, facing0: number): WalkerView {
       const haloOpacity = 0.5 * (1 - smoothstep(0, 0.5, zoom));
       halo.visible = haloOpacity > 0.01;
       (halo.material as THREE.MeshBasicMaterial).opacity = haloOpacity;
-      if (halo.visible && Math.hypot(pose.x - haloX, pose.z - haloZ) > 0.005 || Number.isNaN(haloX)) {
-        conform(halo, grid, pose.x, pose.z);
+      const flat = floor != null && floor > groundAt(grid, pose.x, pose.z) + 0.05 ? floor : null; // on a floor: lie flat on it
+      if (halo.visible && (Math.hypot(pose.x - haloX, pose.z - haloZ) > 0.005 || flat !== haloY) || Number.isNaN(haloX)) {
+        conform(halo, grid, pose.x, pose.z, 1, flat);
+        haloY = flat;
         haloX = pose.x; haloZ = pose.z;
       }
       lastX = pose.x; lastZ = pose.z;
 
       dest.visible = pose.target !== null;
       if (pose.target) {
-        const key = `${pose.target.x},${pose.target.z}`;
+        const key = `${pose.target.x},${pose.target.z},${pose.target.y}`;
         if (key !== destKey) { destKey = key; time = 0; }
-        if (time < 1.5) conform(dest, grid, pose.target.x, pose.target.z, 1 + 0.25 * Math.exp(-time * 4) * Math.cos(time * 9));
+        if (time < 1.5) conform(dest, grid, pose.target.x, pose.target.z, 1 + 0.25 * Math.exp(-time * 4) * Math.cos(time * 9), pose.target.y ?? null);
       } else destKey = '';
     },
     dispose() {

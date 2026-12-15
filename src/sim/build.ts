@@ -5,13 +5,14 @@
 // walking through `grid.blocked` until finished; then sim/modules.ts walls them and joins them (M3 step 3). A door part
 // (`placeDoor`) goes in a free opening at once and is paid for like a piece. Costs come from the pack, then nearby
 // storage; a refund that will not fit in the pack goes to storage (sim/storage.ts, M3 step 4). Blueprints and numbers
-// come in from data/blueprints.json (sim never imports data).
+// come in from data/blueprints.json (sim never imports data). M3 step 5b: the ladder part (`placeLadder`) goes on a
+// tile of a finished ground room with a finished room over it, paid for and refunded with its room (systems/floors.md).
 import { cornerHeight, inMap, isClosed, isFlooded, type Grid } from './grid';
 import { jointsOf, keepDoorOut, linksOf, openingsOf, syncWalls, type OpeningDef } from './modules';
 import { baseNear, giveBack, payFrom, roomsOf } from './storage';
 import { findPath, type MoveConfig } from './path';
 import type { ResourceNode } from './gather';
-import type { Player } from './walk';
+import { floorOf, type Player } from './walk';
 
 export interface Blueprint {
   /** Footprint in tiles across (x) and deep (z) before turning. */
@@ -69,6 +70,8 @@ export interface Building {
   store?: Record<string, number>;
   /** Floor (M3 step 5): 0 or left out = the ground, 1 = upper (stands on finished ground pieces of one link). */
   level?: number;
+  /** The tile of this ground room's ladder up (M3 step 5b), if it has one. */
+  ladder?: { tx: number; tz: number };
 }
 
 /** A building's floor (0 when left out, so older states read as ground). */
@@ -83,12 +86,19 @@ export type BuildCommand =
   | { type: 'moveBuilding'; player: string; id: number; tx: number; tz: number; rot: number }
   | { type: 'takeDown'; player: string; id: number }
   /** Put a door part in opening `opening` of building `id` (free, not joined, no door yet). */
-  | { type: 'placeDoor'; player: string; id: number; opening: number };
+  | { type: 'placeDoor'; player: string; id: number; opening: number }
+  /** Put a ladder part on tile (tx, tz) of ground room `id` (M3 step 5b; `ladderTarget` says where it may go). */
+  | { type: 'placeLadder'; player: string; id: number; tx: number; tz: number };
 
-export const BUILD_COMMANDS: readonly string[] = ['placeAt', 'moveBuilding', 'takeDown', 'placeDoor'];
+export const BUILD_COMMANDS: readonly string[] = ['placeAt', 'moveBuilding', 'takeDown', 'placeDoor', 'placeLadder'];
 
-/** The blueprint id of the door part. */
+/** The blueprint ids of the door part and the ladder part. */
 export const DOOR = 'door';
+export const LADDER_PART = 'ladder';
+
+/** Why a ladder cannot go on a tile ('' = it can): not in a finished ground room, no finished room over the tile, or
+ * the room has its ladder already. */
+export type LadderWhy = '' | 'noRoom' | 'noRoomAbove' | 'hasLadder';
 
 /** What build commands read and change. */
 export interface BuildTarget {
@@ -127,6 +137,13 @@ export function buildingAtTile(cfg: BuildConfig, buildings: Building[], tx: numb
     if (tx >= b.tx && tz >= b.tz && tx < b.tx + f.w && tz < b.tz + f.d) return b;
   }
   return null;
+}
+
+/** Where a ladder part goes for tile (tx, tz): the finished ground room holding it (id -1: none) and why not. */
+export function ladderTarget(cfg: BuildConfig, buildings: Building[], tx: number, tz: number): { id: number; why: LadderWhy } {
+  const b = buildingAtTile(cfg, buildings, tx, tz, 0), above = buildingAtTile(cfg, buildings, tx, tz, 1);
+  if (!b || b.built < 1) return { id: -1, why: 'noRoom' };
+  return { id: b.id, why: b.ladder ? 'hasLadder' : !above || above.built < 1 ? 'noRoomAbove' : '' };
 }
 
 /** Corner heights across a footprint: the foundation fills from `min` up to `max`. */
@@ -260,11 +277,26 @@ export function applyBuild(t: BuildTarget, g: Grid, move: MoveConfig, cfg: Build
     p.note = '';
     return;
   }
+  if (cmd.type === 'placeLadder') {
+    const at = ladderTarget(cfg, t.buildings, cmd.tx, cmd.tz);
+    if (at.why || at.id !== b.id || !cfg.blueprints[LADDER_PART]) { p.note = 'badSite'; return; }
+    const cost = t.freeBuild ? {} : { ...cfg.blueprints[LADDER_PART].cost };
+    if (!payFrom(g, cfg, t.buildings, p, cost)) { p.note = 'short'; return; }
+    for (const [k, n] of Object.entries(cost)) b.paid[k] = (b.paid[k] ?? 0) + n;
+    b.ladder = { tx: cmd.tx, tz: cmd.tz };
+    syncBlocked(g, cfg, t.buildings);
+    p.note = '';
+    return;
+  }
   // § locks (M3 step 5): a piece with something standing on it cannot be moved or taken down.
   if (standingOn(cfg, t.buildings, b).length) { p.note = 'onTop'; return; }
   if (cmd.type === 'moveBuilding') {
     const rot = turn(cmd.rot);
     if (siteProblem(t, g, cfg, spawn, b.type, cmd.tx, cmd.tz, rot, b.id, levelOf(b))) { p.note = 'badSite'; return; }
+    if (b.ladder) { // the ladder keeps its place in the room (held inside a turned footprint)
+      const f = footprint(cfg.blueprints[b.type], rot);
+      b.ladder = { tx: cmd.tx + Math.min(b.ladder.tx - b.tx, f.w - 1), tz: cmd.tz + Math.min(b.ladder.tz - b.tz, f.d - 1) };
+    }
     b.tx = cmd.tx; b.tz = cmd.tz; b.rot = rot;
     if (!levelOf(b)) keepDoorOut(cfg, t.buildings, b);
     syncBlocked(g, cfg, t.buildings);
@@ -287,14 +319,14 @@ function goBuild(p: Player, g: Grid, move: MoveConfig, cfg: BuildConfig, level: 
   p.gather = null;
   p.dir = { x: 0, z: 0 };
   if (distToFootprint(g, b.tx, b.tz, f.w, f.d, p.x, p.z) <= cfg.reach) { p.path = []; p.target = null; return; }
-  const r = findPath(g, move, level, p.x, p.z, g.x0 + (b.tx + f.w / 2) * g.tile, g.z0 + (b.tz + f.d / 2) * g.tile);
+  const r = findPath(g, move, level, p.x, p.z, g.x0 + (b.tx + f.w / 2) * g.tile, g.z0 + (b.tz + f.d / 2) * g.tile, floorOf(p));
   p.path = r.points;
   p.target = r.points.length ? r.points[r.points.length - 1] : null;
 }
 
 /** The unfinished building a player is working on right now (idle and within reach), or null. */
 export function buildingWorkedBy(p: Player, g: Grid, cfg: BuildConfig, buildings: Building[]): Building | null {
-  if (p.path.length || p.dir.x !== 0 || p.dir.z !== 0 || p.gather) return null;
+  if (p.path.length || p.climb || p.dir.x !== 0 || p.dir.z !== 0 || p.gather) return null;
   let best: Building | null = null, bd = Infinity;
   for (const b of buildings) {
     const bp = cfg.blueprints[b.type];

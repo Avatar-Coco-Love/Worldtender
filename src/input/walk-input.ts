@@ -4,14 +4,15 @@
 import { LOOK } from '../render/walker-view';
 
 export interface WalkTarget {
-  groundPoint(clientX: number, clientY: number): { x: number; z: number } | null;
+  /** `level`: the floor the point is on (M3 step 5b; left out = the ground). */
+  groundPoint(clientX: number, clientY: number): { x: number; z: number; level?: number } | null;
   forward(): { x: number; z: number };
   /** The resource node under a screen point, or null (none yet: every tap walks). */
   pickNode?(clientX: number, clientY: number): number | null;
 }
 
 export interface WalkSink {
-  moveTo(x: number, z: number): void;
+  moveTo(x: number, z: number, level?: number): void;
   walk(dx: number, dz: number): void;
   gather?(node: number): void;
 }
@@ -53,7 +54,7 @@ export function attachWalkInput(
     const node = view.pickNode?.(e.clientX, e.clientY) ?? null;
     if (node !== null && sink.gather) { sink.gather(node); return; }
     const p = view.groundPoint(e.clientX, e.clientY);
-    if (p) sink.moveTo(p.x, p.z);
+    if (p) sink.moveTo(p.x, p.z, p.level);
   });
   surface.addEventListener('pointercancel', (e) => { down.delete(e.pointerId); spoiled = true; });
 

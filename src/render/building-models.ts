@@ -7,8 +7,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PALETTE } from './materials';
 import blueprints from '../data/blueprints.json';
 
-export type BuildingKind = 'shelter' | 'storage' | 'power' | 'corridor' | 'door';
-export const BUILDING_KINDS: BuildingKind[] = ['shelter', 'storage', 'power', 'corridor', 'door'];
+export type BuildingKind = 'shelter' | 'storage' | 'power' | 'corridor' | 'door' | 'ladder';
+export const BUILDING_KINDS: BuildingKind[] = ['shelter', 'storage', 'power', 'corridor', 'door', 'ladder'];
 
 /** Colours and sizes (Claude-led picks): pale panels, the suit's orange as the trim that ties them to the explorer.
  * `floor`: the floor's top above the foundation; `wall`/`corridorWall`: wall heights above it; `margin`: the gap
@@ -168,9 +168,19 @@ function doorModel(): THREE.Group {
   return merge(p, 'building door');
 }
 
+/** The ladder part (M3 step 5b): two metal rails and suit-orange rungs every 0.3 m, `height` metres tall, standing
+ * on y = 0 at the tile's centre, rungs along x. */
+export function ladderModel(height = BUILDING_LOOK.wall + BUILDING_LOOK.floor + 0.9): THREE.Group {
+  const p: Parts = {}, half = 0.26;
+  for (const x of [-half, half]) box(p, 'metal', 0.07, height, 0.07, x, height / 2, 0);
+  for (let y = 0.3; y < height - 0.05; y += 0.3) add(p, 'trim', new THREE.CylinderGeometry(0.028, 0.028, half * 2, 8).rotateZ(Math.PI / 2).translate(0, y, 0));
+  return merge(p, 'building ladder');
+}
+
 /** One piece with its default walls, merged per material (gallery and tray thumbnails). Unknown kinds: a shelter. */
 export function buildingModel(kind: string): THREE.Group {
   if (kind === 'door') return doorModel();
+  if (kind === 'ladder') return ladderModel();
   const bp = (blueprints.blueprints as Record<string, { size: number[] }>)[kind];
   const parts: Parts = {};
   const src = moduleModel(kind, bp?.size ?? [3, 3], defaultFills(kind));
