@@ -15,3 +15,10 @@
   your phone at the overview and up close: does it read well, and does it feel like yours?
 - **Map reveal and the closed zone (PR 21):** walk east from the start: a long fall of boulders closes off the Salt
   Flats. Dev tools → Map → Seen shows what you have walked. Does a rockfall read as "not yet"?
+
+## Moved in PR 34
+- **Try gathering on your phone (PR 24):** tap a pale stone pile, a rusty scrap heap or a dry fibre clump near the
+  start. The explorer walks over and fills the pack (top of the screen). Do the three read at a glance, and does
+  the pace feel right (about a second a piece, 30 to fill)?
+- **Build on your phone (PR 26):** tap Build (bottom left), tap a spot, pick the shelter, tap ✓. Drag it, take
+  it down. Do the grid, the tray and the teal / amber preview read well? Is 4 s of building right?

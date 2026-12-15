@@ -37,11 +37,11 @@ function setOpacity(part: THREE.Object3D, o: number): void {
     if (!m.isMesh) continue;
     const src = (m.userData.src ??= m.material) as THREE.Material;
     m.visible = o > 0.001;
-    m.castShadow = o >= 0.999;
+    m.castShadow = o >= 0.999 && !src.transparent; // the window pane never casts
     if (o >= 0.999) { m.material = src; continue; }
     const step = Math.round(o * 20) / 20, key = `${src.uuid}|${step}`;
     let mat = copies.get(key);
-    if (!mat) { mat = src.clone(); Object.assign(mat, { transparent: true, opacity: step, depthWrite: false }); copies.set(key, mat); }
+    if (!mat) { mat = src.clone(); Object.assign(mat, { transparent: true, opacity: step * src.opacity, depthWrite: false }); copies.set(key, mat); }
     m.material = mat;
   }
 }

@@ -9,10 +9,11 @@
 // a ground piece with something on it hides its roof and hangs its lamp lower, outside; build mode's floor switch dims
 // the other floor (`level`). Step 5b: a ground room's ladder rises through a dark hatch in the floor above; the
 // explorer stands on the floor it is on (`floorAt`); a tap can land on a shown upper floor (`upperHit`).
+// Step 5c: a piece's windows are wall fills (a see-through pane); the door ghost, cut to pane size, shows a window's.
 import * as THREE from 'three';
 import { groundAt, tileOf, type Grid } from '../sim/grid';
 import { footprint, footprintHeights, levelOf, standingOn, type Blueprint, type BuildConfig, type Building } from '../sim/build';
-import { jointsOf, openingsOf, SIDES, type Opening } from '../sim/modules';
+import { jointsOf, openingsOf, SIDE_NAMES, SIDES, type Opening } from '../sim/modules';
 import { powerOf } from '../sim/power';
 import { heldIn } from '../sim/storage';
 import { BASE_LOOK, cableMesh, crateStack, rampMesh } from './base-parts';
@@ -51,15 +52,16 @@ export interface BuildingView {
   /** Height an upper floor would stand at over the footprint (tx, tz, w, d): the wall tops of the finished ground
    * pieces under it, or of the nearest within `near` tiles; null when there is none. */
   upperY(tx: number, tz: number, w: number, d: number, near?: number): number | null;
-  /** Show where a door part would go: the opening on tile (tx, tz) facing `side`. Null hides it. */
-  doorGhost(g: { tx: number; tz: number; side: number; ok: boolean } | null): void;
+  /** Show where a door part would go: the opening on tile (tx, tz) facing `side` (`window`: a window part's pane-sized
+   * box in that wall side, on floor `level`). Null hides it. */
+  doorGhost(g: { tx: number; tz: number; side: number; ok: boolean; window?: boolean; level?: number } | null): void;
   /** Grid lines around (x, z), or hidden with null. */
   grid(at: { x: number; z: number } | null): void;
   /** Drawn counts (tests): buildings, unfinished ones, ghost shown, grid line segments, lit lamps, open joints and
    * doorways drawn, glowing ghost joints, the door ghost, and pieces the cutaway has faded now. */
   info(): { buildings: number; unfinished: number; ghost: boolean; gridSegments: number; lit: number; open: number;
     doors: number; ghostJoints: number; doorGhost: boolean; cutaway: number; cables: number; crates: number; ramps: number;
-    upper: number; covered: number; level: number | null; ladders: number; hatches: number };
+    upper: number; covered: number; level: number | null; ladders: number; hatches: number; windows: number };
 }
 
 /** World centre of a footprint and the height its floor stands at (the foundation fills down to the lowest corner). */
@@ -77,7 +79,7 @@ function faded(model: THREE.Group, opacity: number): THREE.Group {
     if (!m.isMesh) return;
     const src = m.material as THREE.MeshStandardMaterial, key = `${src.uuid}|${opacity}`;
     let mat = seeThrough.get(key);
-    if (!mat) { mat = src.clone(); Object.assign(mat, { transparent: true, opacity, depthWrite: false }); seeThrough.set(key, mat); }
+    if (!mat) { mat = src.clone(); Object.assign(mat, { transparent: true, opacity: opacity * src.opacity, depthWrite: false }); seeThrough.set(key, mat); }
     m.material = mat;
     m.castShadow = false;
   });
@@ -173,13 +175,15 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
     obj.rotation.y = rot * (Math.PI / 2);
     return p;
   };
-  /** Wall fills per side from the blueprint's openings: joined → open, a door in it → doorway, else a wall. */
+  /** Wall fills per side from the blueprint's openings: joined → open, a door in it → doorway, else a wall; then the
+   * piece's windows (M3 step 5c, never in an opening). */
   const fillsOf = (b: Building, joined: Map<number, number> | undefined): Fill[][] => {
     const bp = blueprints[b.type], fills: Fill[][] = [0, 1, 2, 3].map((s) => Array<Fill>(s % 2 === 0 ? bp.size[0] : bp.size[1]).fill('wall'));
     (bp.openings ?? []).forEach((o, i) => {
       const s = ['s', 'e', 'n', 'w'].indexOf(o.side);
       fills[s][o.at] = joined?.has(i) ? 'open' : b.doors.includes(i) ? 'door' : 'wall';
     });
+    for (const w of b.windows ?? []) if (fills[SIDE_NAMES.indexOf(w.side)]?.[w.at] === 'wall') fills[SIDE_NAMES.indexOf(w.side)][w.at] = 'window';
     return fills;
   };
   /** Ramps at a finished piece's doors whose ground a tile out lies more than `rampMin` below the floor. */
@@ -450,8 +454,9 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
     doorGhost(dg) {
       doorObj.visible = !!dg;
       if (!dg) return;
-      const x = grid.x0 + (dg.tx + 0.5) * grid.tile, z = grid.z0 + (dg.tz + 0.5) * grid.tile, d = floorUnder(x, z);
-      edgeAt(dg, d ?? groundAt(grid, x, z), doorObj);
+      const x = grid.x0 + (dg.tx + 0.5) * grid.tile, z = grid.z0 + (dg.tz + 0.5) * grid.tile, d = floorUnder(x, z, dg.level);
+      edgeAt(dg, (d ?? groundAt(grid, x, z)) + (dg.window ? BUILDING_LOOK.sill : 0), doorObj);
+      doorObj.scale.set(dg.window ? 0.9 : 1, dg.window ? (BUILDING_LOOK.head - BUILDING_LOOK.sill) / 2.2 : 1, 1);
       (doorObj.children[0] as THREE.Mesh).material = dg.ok ? okMat : badMat;
     },
     grid(at) {
@@ -470,6 +475,7 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
       upper: [...drawn.values()].filter((d) => levelOf(d.b) > 0).length,
       covered: [...drawn.values()].filter((d) => d.covered).length, level: showLevel,
       ladders: [...drawn.values()].filter((d) => d.hatch).length, hatches: [...drawn.values()].filter((d) => d.hatch?.visible).length,
+      windows: [...drawn.values()].reduce((n, d) => n + d.fills.flat().filter((f) => f === 'window').length, 0),
     }),
   };
   return view;

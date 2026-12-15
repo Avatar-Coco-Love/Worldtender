@@ -287,3 +287,18 @@
   Not taken: a floor-height plane picked from the camera's focus (wrong over slopes); hiding the other floor
   instead of dimming (loses where the rooms below are); keeping the shelter's built-in door upstairs (a door to
   nowhere); a lock icon on the piece (words are clearer on a phone).
+
+## Build 33 (moved in PR 34)
+- **D-088** (Claude-led looks and code; mechanics Shared, the recommended option per the owner's "I will take all
+  of your recommendations for now", Proposed) (1) The ladder is stored on its **ground room** (`Building.ladder`,
+  one a room), goes on any tile of a finished room with a finished room over that tile, from either floor, and is
+  paid and refunded with the room; moving the room keeps its tile in the room. (2) The upper floor gets its own
+  floor and wall masks (`grid.upper`); A* searches both floors, a climb counts as `climbSeconds` (1 s) of walking.
+  (3) The climb: standing still on the ladder tile for 1 s, the explorer rising with it; keys climb on stepping onto
+  the ladder. (4) A tap lands on a shown upper floor first (and then beats a node hidden behind the building); a tap
+  on the ladder on your own floor climbs it. (5) Someone upstairs whose floor is taken down is back on the ground.
+  (6) Upstairs the cutaway fades that room's roof and facing walls; rooms below stay whole; build mode opens on the
+  explorer's floor. (7) Look: metal rails, suit-orange rungs 0.3 m apart, a dark hatch in the floor above.
+  Not taken: the ladder as a building of its own (it would need its own locks and lifts); one ladder per link (two
+  rooms side by side would share one hatch far away); a Climb button (one more button on a phone; the ladder tap
+  does it); auto-climbing whenever a route crosses the tile (walking through a room would bounce upstairs).

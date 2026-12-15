@@ -7,12 +7,14 @@
 // storage; a refund that will not fit in the pack goes to storage (sim/storage.ts, M3 step 4). Blueprints and numbers
 // come in from data/blueprints.json (sim never imports data). M3 step 5b: the ladder part (`placeLadder`) goes on a
 // tile of a finished ground room with a finished room over it, paid for and refunded with its room (systems/floors.md).
+// Step 5c: the window part (`placeWindow`) goes in a plain wall side of a finished piece (sim/windows.ts), the same way.
 import { cornerHeight, inMap, isClosed, isFlooded, type Grid } from './grid';
 import { jointsOf, keepDoorOut, linksOf, openingsOf, syncWalls, type OpeningDef } from './modules';
 import { baseNear, giveBack, payFrom, roomsOf } from './storage';
 import { findPath, type MoveConfig } from './path';
 import type { ResourceNode } from './gather';
 import { floorOf, type Player } from './walk';
+import { WINDOW_PART, windowWhy } from './windows';
 
 export interface Blueprint {
   /** Footprint in tiles across (x) and deep (z) before turning. */
@@ -72,6 +74,8 @@ export interface Building {
   level?: number;
   /** The tile of this ground room's ladder up (M3 step 5b), if it has one. */
   ladder?: { tx: number; tz: number };
+  /** Wall sides with a window in them (M3 step 5c), in blueprint terms like openings: they move and turn with it. */
+  windows?: OpeningDef[];
 }
 
 /** A building's floor (0 when left out, so older states read as ground). */
@@ -88,9 +92,11 @@ export type BuildCommand =
   /** Put a door part in opening `opening` of building `id` (free, not joined, no door yet). */
   | { type: 'placeDoor'; player: string; id: number; opening: number }
   /** Put a ladder part on tile (tx, tz) of ground room `id` (M3 step 5b; `ladderTarget` says where it may go). */
-  | { type: 'placeLadder'; player: string; id: number; tx: number; tz: number };
+  | { type: 'placeLadder'; player: string; id: number; tx: number; tz: number }
+  /** Put a window part in wall side `side`/`at` (blueprint terms) of piece `id` (M3 step 5c, sim/windows.ts). */
+  | { type: 'placeWindow'; player: string; id: number; side: OpeningDef['side']; at: number };
 
-export const BUILD_COMMANDS: readonly string[] = ['placeAt', 'moveBuilding', 'takeDown', 'placeDoor', 'placeLadder'];
+export const BUILD_COMMANDS: readonly string[] = ['placeAt', 'moveBuilding', 'takeDown', 'placeDoor', 'placeLadder', 'placeWindow'];
 
 /** The blueprint ids of the door part and the ladder part. */
 export const DOOR = 'door';
@@ -285,6 +291,16 @@ export function applyBuild(t: BuildTarget, g: Grid, move: MoveConfig, cfg: Build
     for (const [k, n] of Object.entries(cost)) b.paid[k] = (b.paid[k] ?? 0) + n;
     b.ladder = { tx: cmd.tx, tz: cmd.tz };
     syncBlocked(g, cfg, t.buildings);
+    p.note = '';
+    return;
+  }
+  if (cmd.type === 'placeWindow') {
+    const def = { side: cmd.side, at: cmd.at };
+    if (windowWhy(cfg, t.buildings, b, def) || !cfg.blueprints[WINDOW_PART]) { p.note = 'badSite'; return; }
+    const cost = t.freeBuild ? {} : { ...cfg.blueprints[WINDOW_PART].cost };
+    if (!payFrom(g, cfg, t.buildings, p, cost)) { p.note = 'short'; return; }
+    for (const [k, n] of Object.entries(cost)) b.paid[k] = (b.paid[k] ?? 0) + n;
+    (b.windows ??= []).push(def);
     p.note = '';
     return;
   }

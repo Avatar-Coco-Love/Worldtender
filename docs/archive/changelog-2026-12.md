@@ -1,5 +1,20 @@
 # Changelog archive (word for word from `CHANGELOG.md`; grep only)
 
+## 0.2.21 (2026-12-14)
+- The map now fills in as you walk: everything around the explorer counts as seen. The land itself stays in view
+  everywhere; only the map waits for you.
+- The Salt Flats are closed for now behind a long fall of boulders. Taps and keys stop at its edge; a later stage
+  will open the way.
+- Dev tools: the Map tab has a **Seen** layer, a **Reveal all** button, and a button to open or close the area of
+  the picked spot.
+
+## 0.2.20 (2026-12-14)
+- Zoomed in close, the camera no longer dips inside a hill behind the explorer when you turn the view: it rises
+  over the ground and settles back down gently.
+- Tapping or sending the explorer past the edge of the map now stops at the edge instead of walking off it.
+- Dev tools on small phones: the tab buttons keep their size (the row scrolls sideways) and the Map tab's layer
+  buttons stay whole at the top while you scroll. On a phone turned sideways the panel sits on the right.
+
 ## 0.2.19 (2026-12-14)
 - Dev tools have a new **Map** tab: a flat map of the seabed by height, ground type, area, water depth or how
   hard it is to walk. Tap a spot to see everything about it, and "Look here" to send the camera there.
