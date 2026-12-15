@@ -1,24 +1,6 @@
 # Log (one entry per PR; read the tail only)
 
-PRs 0 to 28 moved word for word to `archive/log-2026-12.md`.
-
-## PR 29 / 0.3.29 (2026-12-15): Build 29, readability fixes B-017 to B-019
-- What changed: `gatherAt` takes the camera's ground facing (`view`); `sim/gather.ts` `standBeside` routes to the
-  nearer side spot 1.7 m from the node, square to the view, else the old stop-short route (bots send no view).
-  New `render/node-marks.ts`: one InstancedMesh of slope-tilted discs with a small shader (overview glow while a
-  node holds anything, fading with zoom; a regrow ring filling clockwise under nodes that are not full);
-  `__wt.nodeMarks`. Owner took every recommendation (2026-12-15): Q-023, Q-024 → D-082 (both already built).
-  D-080, D-081 and changelog 0.2.17–0.2.19 moved word for word to the archive (caps).
-- Bugs fixed: **B-017** the explorer hid the node it gathered at the overview (now beside it, 16 of 16 test taps
-  on the test map); **B-018** nodes read as scenery at the overview (the glow); **B-019** an emptied node looked
-  like a pebble (the ring).
-- Observed: tests 137 (+1 in `gather.test.ts`, failed on the old sim: 0 of 16 beside; +3 in
-  `node-marks.test.ts`); smoke checks one disc per node. Phone shot at 390×844: the explorer stands to the side of
-  the scrap heap, the glows show under nearby nodes, faint but clear on sand. A side spot is skipped when the walk
-  there is more than 5.1 m longer than the plain route (a node by a cliff).
-- Claude-led picks: D-083 (side spot by the camera's view; detour cap 3 × stand-off; disc 1.3 m, lift 4 cm; glow
-  `#fff1cf` at 70 %, fading over zoom 0.2–0.55; ring 62–72 % of the radius, `#a8f0b0` filled, white 30 % unfilled,
-  95 %; one colour for all kinds); changelog wording.
+PRs 0 to 29 moved word for word to `archive/log-2026-12.md`.
 
 ## PR 30 / 0.3.30 (2026-12-15): Audit 30, M3 so far
 - What changed: joints and power are found once per layout (`layoutKey`, `memoByLayout` in `sim/modules.ts`;
@@ -66,3 +48,19 @@ PRs 0 to 28 moved word for word to `archive/log-2026-12.md`.
 - Claude-led picks: D-086 (game-second budgets: walk-in 30 s, stop 10 s, build 40 s, gather 30 s; smoke at low
   quality except the view checks; merge through the script). Not done: branch protection on `main` (a repo setting only the owner can turn on; offered in the
   handoff).
+
+## PR 32 / 0.3.32 (2026-12-15): Build 32, M3 step 5a: stack and switch
+- What changed: `Building.level` (left out = ground, so older states read as ground) and `levels: 2` in
+  `data/blueprints.json`. `sim/build.ts`: `supportOf`, `standingOn`, `siteProblem(..., level)` (upper: whole
+  footprint on finished ground pieces of one link, else `noSupport`), locks (`onTop`) on move and take-down, no
+  doors upstairs. `sim/modules.ts`: joints per floor, links through what a piece stands on (now memoised like
+  joints), ground-only walls and doors, snapping per floor. `sim/storage.ts`: the explorer's piece is a ground one.
+  Render: upper pieces on the wall tops, covered roofs hidden, lamps moved, ghost and tint at the upper height,
+  dimming and the cutaway by floor; `groundPoint` / `toScreen` take a height. Build mode: floor switch (buttons,
+  PageUp / PageDown), upper taps on a plane, locked pieces cannot lift, new words. Smoke: `smoke-floors.mjs`.
+- Observed: tests 144 (+5 in `floors.test.ts`; all 5 failed on the old sim). Smoke 158 (+8). Tapping the tile the
+  card already chose confirms at once (as on the ground), so the smoke taps first, then picks. Shot at 390 × 844:
+  the storage room stands on the shelter, the rest of the base dims, the switch reads.
+- Claude-led picks: D-087. Wording: "Upper" / "Ground", "Build mode · upper floor", "Upper floor: tap a finished
+  room", "Needs a finished room under it", "Something stands on it", "Take the floor above down first", "Doors go
+  on the ground floor". Slices renumbered: 5a Build 32, 5b Build 33, 5c Build 34 (PR 31 was a hotfix).

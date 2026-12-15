@@ -37,7 +37,7 @@ export interface GatherTask { node: number; progress: number }
 /** Why the last errand ended, for the HUD: '' (still going, or a new command), 'full', 'empty', 'unreachable';
  * building (sim/build.ts): 'built', 'badSite' (refused site), 'short' (the pack cannot pay); storage (sim/storage.ts):
  * 'stored' (the pack went into storage), 'storeFull' (walked in, nothing fit). */
-export type GatherNote = '' | 'full' | 'empty' | 'unreachable' | 'done' | 'built' | 'badSite' | 'short' | 'stored' | 'storeFull';
+export type GatherNote = '' | 'full' | 'empty' | 'unreachable' | 'done' | 'built' | 'badSite' | 'short' | 'stored' | 'storeFull' | 'onTop';
 
 /** `view`: the camera's facing on the ground (any length). With it the explorer stands beside the node, square to
  * the view, so it does not hide the node from the camera (B-017); without it (bots), it stops short on its route. */

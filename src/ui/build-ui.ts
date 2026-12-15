@@ -1,6 +1,8 @@
 // § build UI (M3 steps 2–3, D-073): the Build button (bottom left, 56 px, key B), the blueprint tray (a bottom sheet
 // of five cards: three rooms, the corridor, the door; a right-hand column in landscape), and the ✓ / ✗ / turn buttons
 // (48 px) that float above the ghost with a one-line reason when the spot does not fit. DOM only: input/build-input.ts decides what each press does.
+// M3 step 5a (systems/floors.md, D-087): in build mode a floor switch, "Upper" over "Ground" (56 × 44 px), stands
+// above the Build button (keys PageUp / PageDown); the pressed one is the floor shown and edited.
 
 const CSS = `
 .wt-bbtn { position: fixed; z-index: 6; left: max(12px, var(--wt-safe-left)); bottom: max(16px, var(--wt-safe-bottom));
@@ -9,7 +11,15 @@ const CSS = `
   font: 600 10px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .wt-bbtn svg { display: block; width: 26px; height: 26px; margin: 2px auto 2px; }
 .wt-bbtn[aria-pressed="true"] { background: #e9b44c; color: #1d2b3a; }
-.wt-bbtn[hidden], .wt-tray[hidden], .wt-ghost[hidden] { display: none; }
+.wt-bbtn[hidden], .wt-tray[hidden], .wt-ghost[hidden], .wt-floors[hidden] { display: none; }
+.wt-floors { position: fixed; z-index: 6; left: max(12px, var(--wt-safe-left)); display: flex; flex-direction: column; gap: 6px;
+  bottom: calc(max(10px, var(--wt-safe-bottom)) + 190px + 64px); }
+.wt-floors button { width: 56px; height: 44px; padding: 0; border-radius: 12px; border: 1px solid rgba(255,255,255,.25);
+  background: rgba(15,26,36,.72); color: #f3ead8; cursor: pointer; touch-action: manipulation;
+  font: 600 11px/1.1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wt-floors button span { display: block; font-size: 13px; line-height: 1; margin-bottom: 1px; }
+.wt-floors button[aria-pressed="true"] { background: #52d6c4; color: #10202b; border-color: #52d6c4; }
+.wt-floors button:focus-visible { outline: 3px solid #f3ead8; outline-offset: 2px; }
 .wt-tray { position: fixed; z-index: 6; left: max(10px, var(--wt-safe-left)); right: max(10px, var(--wt-safe-right));
   bottom: max(10px, var(--wt-safe-bottom)); padding: 8px; border-radius: 16px; background: rgba(15,26,36,.78);
   border: 1px solid rgba(255,255,255,.18); color: #f3ead8; font: 500 12px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -32,7 +42,7 @@ const CSS = `
   background: rgba(15,26,36,.78); color: #f3ead8; font: 600 20px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   cursor: pointer; touch-action: manipulation; }
 .wt-ghost button.wt-ok { background: #2f8f83; }
-.wt-ghost button.wt-ok:disabled { background: rgba(15,26,36,.78); opacity: .45; cursor: default; }
+.wt-ghost button.wt-ok:disabled, .wt-ghost button.wt-words:disabled { background: rgba(15,26,36,.78); opacity: .45; cursor: default; }
 .wt-ghost button.wt-words { font-size: 13px; }
 .wt-ghost-why { padding: 3px 9px; border-radius: 10px; background: rgba(15,26,36,.82); color: #f6c873;
   font: 600 12px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -46,6 +56,7 @@ body.wt-build-on .wt-bbtn { bottom: calc(max(10px, var(--wt-safe-bottom)) + 190p
   .wt-card img, .wt-card .wt-thumb { width: 44px; height: 44px; grid-row: span 2; }
   body.wt-build-on .wt-view { bottom: max(16px, var(--wt-safe-bottom)); right: calc(max(10px, var(--wt-safe-right)) + 188px); }
   body.wt-build-on .wt-bbtn { bottom: max(16px, var(--wt-safe-bottom)); }
+  .wt-floors { bottom: calc(max(16px, var(--wt-safe-bottom)) + 64px); }
 }
 `;
 
@@ -64,12 +75,18 @@ export interface BuildUi {
   /** Redraw the cards (on change only): which one is picked. */
   cards(list: CardView[], picked: string | null): void;
   hint(text: string): void;
+  /** The floor switch (Upper over Ground). */
+  floors: HTMLElement;
+  /** Show which floor build mode is on (0 = ground, 1 = upper). */
+  floor(level: number): void;
   /** Float the ghost buttons at a screen point; `mode` 'place' shows ✓ ✗ turn, 'selected' shows Take down ✗; null hides. */
   ghost(at: { x: number; y: number } | null, mode: 'place' | 'selected', ok: boolean, why: string): void;
 }
 
 export interface BuildUiSink {
   toggle(): void; pick(id: string): void; confirm(): void; cancel(): void; turn(): void; takeDown(): void;
+  /** The floor switch: show and edit floor `level`. */
+  floor(level: number): void;
 }
 
 export function showBuildUi(parent: HTMLElement, sink: BuildUiSink): BuildUi {
@@ -110,12 +127,27 @@ export function showBuildUi(parent: HTMLElement, sink: BuildUiSink): BuildUi {
   const no = btn('', '✕', 'Cancel (Esc)', sink.cancel);
   ghostRow.append(ok, turn, down, no);
   ghostEl.append(why, ghostRow);
-  parent.append(button, tray, ghostEl);
+  const floors = document.createElement('div');
+  floors.className = 'wt-floors';
+  floors.hidden = true;
+  floors.setAttribute('role', 'group');
+  floors.setAttribute('aria-label', 'Floor');
+  const upper = btn('', '<span aria-hidden="true">▲</span>Upper', 'Upper floor (Page Up)', () => sink.floor(1));
+  const ground = btn('', '<span aria-hidden="true">▼</span>Ground', 'Ground floor (Page Down)', () => sink.floor(0));
+  upper.dataset.level = '1';
+  ground.dataset.level = '0';
+  floors.append(upper, ground);
+  parent.append(button, floors, tray, ghostEl);
   let cardsKey = '';
   return {
-    button, tray,
+    button, tray, floors,
+    floor(level) {
+      upper.setAttribute('aria-pressed', String(level === 1));
+      ground.setAttribute('aria-pressed', String(level !== 1));
+    },
     setOn(on) {
       tray.hidden = !on;
+      floors.hidden = !on;
       button.setAttribute('aria-pressed', String(on));
       document.body.classList.toggle('wt-build-on', on);
       if (!on) ghostEl.hidden = true;
@@ -145,6 +177,7 @@ export function showBuildUi(parent: HTMLElement, sink: BuildUiSink): BuildUi {
       ok.hidden = turn.hidden = mode !== 'place';
       down.hidden = mode !== 'selected';
       ok.disabled = !good;
+      down.disabled = mode === 'selected' && !good; // something stands on it
       if (why.textContent !== reason) why.textContent = reason;
     },
   };

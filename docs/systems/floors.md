@@ -24,11 +24,16 @@ working names (Q-009). Builds on `build-mode.md` (pieces, openings, links, cutaw
   adds daylight and comfort. Take-down refunds it with the piece.
 
 ## Slices (each one playable)
-- **5a, Build 31:** `Building.level`, support and locks in `sim/build.ts`; the floor switch in build mode; upper
+- **5a, Build 32 (built, D-087):** `Building.level`, support and locks in `sim/build.ts`; the floor switch in build mode; upper
   pieces drawn on top (walls, roof, lamp, link power). The explorer stays on the ground (no ladder yet): the upper
   floor can be built, seen, moved and taken down. Tests: support refused / allowed, locks, link shared, old states.
-- **5b, Build 32:** the ladder part, `Player.level`, per-level walls and pathing, the climb, cutaway by level.
-- **5c, Build 33:** the window part (wall-side parts, refund, a see-through pane).
+- **5b, Build 33:** the ladder part, `Player.level`, per-level walls and pathing, the climb, cutaway by level.
+- **5c, Build 34:** the window part (wall-side parts, refund, a see-through pane).
+
+## As built in 5a (D-087, Proposed)
+Upper pieces stand on the wall tops below (no foundation) and come without doors; the room below hides its roof
+and hangs its lamp outside, under the floor above. The switch opens on Ground; the floor not shown dims to 28 %.
+Upstairs, taps land on a flat plane at the nearest base's wall tops. Walls and pathing are the ground's only.
 
 ## Not in step 5
 Three or more levels; stairs pieces; lifts; balconies and roofs you can walk on; floors over water (M5 floods).

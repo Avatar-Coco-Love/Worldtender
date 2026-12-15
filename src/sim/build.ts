@@ -7,7 +7,7 @@
 // storage; a refund that will not fit in the pack goes to storage (sim/storage.ts, M3 step 4). Blueprints and numbers
 // come in from data/blueprints.json (sim never imports data).
 import { cornerHeight, inMap, isClosed, isFlooded, type Grid } from './grid';
-import { jointsOf, keepDoorOut, openingsOf, syncWalls, type OpeningDef } from './modules';
+import { jointsOf, keepDoorOut, linksOf, openingsOf, syncWalls, type OpeningDef } from './modules';
 import { baseNear, giveBack, payFrom, roomsOf } from './storage';
 import { findPath, type MoveConfig } from './path';
 import type { ResourceNode } from './gather';
@@ -47,6 +47,8 @@ export interface BuildConfig {
   packCapacity: number;
   /** A powered link reaches buildings within this many metres of its pieces (M3 step 4). */
   powerReach?: number;
+  /** Floors a base may have (M3 step 5, systems/floors.md): 2 = the ground and one upper floor. Left out: 1. */
+  levels?: number;
 }
 
 export interface Building {
@@ -65,13 +67,19 @@ export interface Building {
   doors: number[];
   /** What a storage room holds now, units per resource (M3 step 4). */
   store?: Record<string, number>;
+  /** Floor (M3 step 5): 0 or left out = the ground, 1 = upper (stands on finished ground pieces of one link). */
+  level?: number;
 }
 
+/** A building's floor (0 when left out, so older states read as ground). */
+export const levelOf = (b: { level?: number }): number => b.level ?? 0;
+
 /** Why a site is refused ('' = fine). The UI words each one. */
-export type SiteProblem = '' | 'unknown' | 'outside' | 'closed' | 'water' | 'steep' | 'inTheWay' | 'spawn';
+export type SiteProblem = '' | 'unknown' | 'outside' | 'closed' | 'water' | 'steep' | 'inTheWay' | 'spawn' | 'noSupport';
 
 export type BuildCommand =
-  | { type: 'placeAt'; player: string; blueprint: string; tx: number; tz: number; rot: number }
+  /** `level`: the floor (M3 step 5); left out = the ground. */
+  | { type: 'placeAt'; player: string; blueprint: string; tx: number; tz: number; rot: number; level?: number }
   | { type: 'moveBuilding'; player: string; id: number; tx: number; tz: number; rot: number }
   | { type: 'takeDown'; player: string; id: number }
   /** Put a door part in opening `opening` of building `id` (free, not joined, no door yet). */
@@ -110,11 +118,11 @@ export function distToFootprint(g: Grid, tx: number, tz: number, w: number, d: n
   return Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1));
 }
 
-/** The building whose footprint holds tile (tx, tz), or null. */
-export function buildingAtTile(cfg: BuildConfig, buildings: Building[], tx: number, tz: number): Building | null {
+/** The building on floor `level` whose footprint holds tile (tx, tz), or null. */
+export function buildingAtTile(cfg: BuildConfig, buildings: Building[], tx: number, tz: number, level = 0): Building | null {
   for (const b of buildings) {
     const bp = cfg.blueprints[b.type];
-    if (!bp) continue;
+    if (!bp || levelOf(b) !== level) continue;
     const f = footprint(bp, b.rot);
     if (tx >= b.tx && tz >= b.tz && tx < b.tx + f.w && tz < b.tz + f.d) return b;
   }
@@ -132,12 +140,53 @@ export function footprintHeights(g: Grid, tx: number, tz: number, w: number, d: 
   return { min, max };
 }
 
-/** Can blueprint `type` stand with its lowest corner on tile (tx, tz)? `ignore`: a building being moved. */
+/** Do two footprints (corner, size) share a tile? */
+const overlap = (ax: number, az: number, aw: number, ad: number, bx: number, bz: number, bw: number, bd: number): boolean =>
+  bx < ax + aw && ax < bx + bw && bz < az + ad && az < bz + bd;
+
+/** The finished ground pieces a footprint stands on, or null unless every tile of it lies on one (M3 step 5). */
+export function supportOf(cfg: BuildConfig, buildings: Building[], tx: number, tz: number, w: number, d: number): Building[] | null {
+  const under = new Set<Building>();
+  for (let z = tz; z < tz + d; z++) for (let x = tx; x < tx + w; x++) {
+    const b = buildingAtTile(cfg, buildings, x, z, 0);
+    if (!b || b.built < 1) return null;
+    under.add(b);
+  }
+  return [...under];
+}
+
+/** The pieces standing on building `b` (upper pieces over a ground piece's footprint, finished or not). */
+export function standingOn(cfg: BuildConfig, buildings: Building[], b: Building): Building[] {
+  const bp = cfg.blueprints[b.type];
+  if (!bp) return [];
+  const f = footprint(bp, b.rot);
+  return buildings.filter((o) => {
+    const ob = cfg.blueprints[o.type];
+    if (!ob || levelOf(o) !== levelOf(b) + 1) return false;
+    const of = footprint(ob, o.rot);
+    return overlap(b.tx, b.tz, f.w, f.d, o.tx, o.tz, of.w, of.d);
+  });
+}
+
+/** Can blueprint `type` stand with its lowest corner on tile (tx, tz) on floor `level`? `ignore`: a building being
+ * moved. An upper piece (level 1) needs its whole footprint on finished ground pieces of one link; the ground under
+ * it was checked when those were placed. */
 export function siteProblem(t: BuildTarget, g: Grid, cfg: BuildConfig, spawn: { x: number; z: number } | null,
-  type: string, tx: number, tz: number, rot: number, ignore = -1): SiteProblem {
+  type: string, tx: number, tz: number, rot: number, ignore = -1, level = 0): SiteProblem {
   const bp = cfg.blueprints[type];
-  if (!bp || bp.part) return 'unknown';
+  if (!bp || bp.part || level < 0 || level >= (cfg.levels ?? 1)) return 'unknown';
   const f = footprint(bp, rot);
+  if (level > 0) {
+    const under = supportOf(cfg, t.buildings, tx, tz, f.w, f.d), links = under && linksOf(cfg, t.buildings);
+    if (!under || new Set(under.map((b) => links!.get(b.id))).size !== 1) return 'noSupport';
+    for (const b of t.buildings) {
+      const o = cfg.blueprints[b.type];
+      if (b.id === ignore || !o || levelOf(b) !== level) continue;
+      const of = footprint(o, b.rot);
+      if (overlap(tx, tz, f.w, f.d, b.tx, b.tz, of.w, of.d)) return 'inTheWay';
+    }
+    return '';
+  }
   for (let z = tz; z < tz + f.d; z++) for (let x = tx; x < tx + f.w; x++) {
     if (!inMap(g, x, z)) return 'outside';
     if (isClosed(g, x, z)) return 'closed';
@@ -147,9 +196,9 @@ export function siteProblem(t: BuildTarget, g: Grid, cfg: BuildConfig, spawn: { 
   if (h.max - h.min > cfg.maxSpread) return 'steep';
   for (const b of t.buildings) {
     const o = cfg.blueprints[b.type];
-    if (b.id === ignore || !o) continue;
+    if (b.id === ignore || !o || levelOf(b) !== 0) continue;
     const of = footprint(o, b.rot);
-    if (b.tx < tx + f.w && tx < b.tx + of.w && b.tz < tz + f.d && tz < b.tz + of.d) return 'inTheWay';
+    if (overlap(tx, tz, f.w, f.d, b.tx, b.tz, of.w, of.d)) return 'inTheWay';
   }
   const inside = (x: number, z: number): boolean => distToFootprint(g, tx, tz, f.w, f.d, x, z) === 0;
   if (t.nodes.some((n) => inside(n.x, n.z)) || t.players.some((p) => inside(p.x, p.z))) return 'inTheWay';
@@ -182,14 +231,16 @@ export function applyBuild(t: BuildTarget, g: Grid, move: MoveConfig, cfg: Build
   const p = t.players.find((q) => q.id === cmd.player);
   if (!p) return;
   if (cmd.type === 'placeAt') {
-    const rot = turn(cmd.rot);
-    if (siteProblem(t, g, cfg, spawn, cmd.blueprint, cmd.tx, cmd.tz, rot)) { p.note = 'badSite'; return; }
+    const rot = turn(cmd.rot), level = Math.round(cmd.level ?? 0);
+    if (siteProblem(t, g, cfg, spawn, cmd.blueprint, cmd.tx, cmd.tz, rot, -1, level)) { p.note = 'badSite'; return; }
     const bp = cfg.blueprints[cmd.blueprint], cost = t.freeBuild ? {} : { ...bp.cost };
     if (!payFrom(g, cfg, t.buildings, p, cost)) { p.note = 'short'; return; }
+    // An upper piece comes without built-in doors: the ladder (step 5b) is its way in.
     const b: Building = { id: t.nextBuildingId++, type: cmd.blueprint, tx: cmd.tx, tz: cmd.tz, rot, built: t.freeBuild ? 1 : 0,
-      paid: cost, doors: [...(bp.doors ?? [])] };
+      paid: cost, doors: level ? [] : [...(bp.doors ?? [])] };
+    if (level) b.level = level;
     t.buildings.push(b);
-    keepDoorOut(cfg, t.buildings, b);
+    if (!level) keepDoorOut(cfg, t.buildings, b);
     syncBlocked(g, cfg, t.buildings);
     p.note = '';
     if (b.built < 1) goBuild(p, g, move, cfg, t.water.level, b);
@@ -200,7 +251,7 @@ export function applyBuild(t: BuildTarget, g: Grid, move: MoveConfig, cfg: Build
   if (cmd.type === 'placeDoor') {
     const free = openingsOf(cfg, b).some((o) => o.index === cmd.opening) && !b.doors.includes(cmd.opening) &&
       !jointsOf(cfg, t.buildings, false).get(b.id)?.has(cmd.opening);
-    if (!free || !cfg.blueprints[DOOR]) { p.note = 'badSite'; return; }
+    if (!free || levelOf(b) || !cfg.blueprints[DOOR]) { p.note = 'badSite'; return; }
     const cost = t.freeBuild ? {} : { ...cfg.blueprints[DOOR].cost };
     if (!payFrom(g, cfg, t.buildings, p, cost)) { p.note = 'short'; return; }
     for (const [k, n] of Object.entries(cost)) b.paid[k] = (b.paid[k] ?? 0) + n;
@@ -209,11 +260,13 @@ export function applyBuild(t: BuildTarget, g: Grid, move: MoveConfig, cfg: Build
     p.note = '';
     return;
   }
+  // § locks (M3 step 5): a piece with something standing on it cannot be moved or taken down.
+  if (standingOn(cfg, t.buildings, b).length) { p.note = 'onTop'; return; }
   if (cmd.type === 'moveBuilding') {
     const rot = turn(cmd.rot);
-    if (siteProblem(t, g, cfg, spawn, b.type, cmd.tx, cmd.tz, rot, b.id)) { p.note = 'badSite'; return; }
+    if (siteProblem(t, g, cfg, spawn, b.type, cmd.tx, cmd.tz, rot, b.id, levelOf(b))) { p.note = 'badSite'; return; }
     b.tx = cmd.tx; b.tz = cmd.tz; b.rot = rot;
-    keepDoorOut(cfg, t.buildings, b);
+    if (!levelOf(b)) keepDoorOut(cfg, t.buildings, b);
     syncBlocked(g, cfg, t.buildings);
     return;
   }

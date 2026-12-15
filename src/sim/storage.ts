@@ -6,7 +6,7 @@
 import { tileOf, type Grid } from './grid';
 import { linksOf } from './modules';
 import { powerOf } from './power';
-import { distToFootprint, footprint, type BuildConfig, type Building } from './build';
+import { distToFootprint, footprint, levelOf, type BuildConfig, type Building } from './build';
 import { packCount } from './gather';
 import type { Player } from './walk';
 
@@ -28,12 +28,12 @@ export function stockOf(cfg: BuildConfig, rooms: Building[]): { held: number; ca
   return { held: rooms.reduce((a, r) => a + heldIn(r), 0), capacity: rooms.reduce((a, r) => a + (cfg.blueprints[r.type].holds ?? 0), 0), items };
 }
 
-/** The finished piece a point stands inside, or null. */
-export function pieceAt(g: Grid, cfg: BuildConfig, buildings: Building[], x: number, z: number): Building | null {
+/** The finished piece on floor `level` a point stands inside, or null (the explorer walks the ground in step 5a). */
+export function pieceAt(g: Grid, cfg: BuildConfig, buildings: Building[], x: number, z: number, level = 0): Building | null {
   const t = tileOf(g, x, z);
   for (const b of buildings) {
     const bp = cfg.blueprints[b.type];
-    if (!bp || b.built < 1) continue;
+    if (!bp || b.built < 1 || levelOf(b) !== level) continue;
     const f = footprint(bp, b.rot);
     if (t.tx >= b.tx && t.tz >= b.tz && t.tx < b.tx + f.w && t.tz < b.tz + f.d) return b;
   }
@@ -47,7 +47,7 @@ export function baseNear(g: Grid, cfg: BuildConfig, buildings: Building[], p: { 
   let best: Building | null = null, bd = Infinity;
   for (const b of buildings) {
     const bp = cfg.blueprints[b.type];
-    if (!bp || b.built < 1) continue;
+    if (!bp || b.built < 1 || levelOf(b)) continue;
     const f = footprint(bp, b.rot), d = distToFootprint(g, b.tx, b.tz, f.w, f.d, p.x, p.z);
     if (d <= cfg.reach && d < bd) { bd = d; best = b; }
   }

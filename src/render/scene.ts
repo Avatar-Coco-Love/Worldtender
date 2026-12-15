@@ -39,10 +39,11 @@ export interface SceneHandle {
   frame(dt: number): void;
   /** The terrain chunk meshes (one per chunk; the tap raycast and tests read them). */
   chunks(): THREE.Mesh[];
-  /** The ground point under a screen point (CSS pixels), or null (sky, off the map). */
-  groundPoint(clientX: number, clientY: number): { x: number; z: number } | null;
-  /** Where world (x, z) on the ground is on screen, in CSS pixels (tests tap there). */
-  toScreen(x: number, z: number): { x: number; y: number };
+  /** The ground point under a screen point (CSS pixels), or null (sky, off the map). With `y`: the point on the flat
+   * plane at that height instead (an upper floor in build mode, M3 step 5a). */
+  groundPoint(clientX: number, clientY: number, y?: number): { x: number; z: number } | null;
+  /** Where world (x, z) on the ground (or at height `y`) is on screen, in CSS pixels (tests tap there). */
+  toScreen(x: number, z: number, y?: number): { x: number; y: number };
   /** The camera's facing on the ground (unit x, z away from the viewer): WASD walks relative to it. */
   forward(): { x: number; z: number };
   /** The explorer as drawn: position and facing (tests read it). */
@@ -247,15 +248,19 @@ export function createScene(
       renderer.render(scene, camera);
     },
     chunks: () => terrain?.meshes ?? [],
-    groundPoint(clientX, clientY) {
+    groundPoint(clientX, clientY, y) {
       const r = renderer.domElement.getBoundingClientRect();
       ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
       ray.setFromCamera(ndc, camera);
+      if (y !== undefined) {
+        const p = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -y), new THREE.Vector3());
+        return p ? { x: p.x, z: p.z } : null;
+      }
       const hit = ray.intersectObjects(handle.chunks(), false)[0];
       return hit ? { x: hit.point.x, z: hit.point.z } : null;
     },
-    toScreen(x, z) {
-      const v = new THREE.Vector3(x, groundAt(map.grid, x, z), z).project(camera);
+    toScreen(x, z, y) {
+      const v = new THREE.Vector3(x, y ?? groundAt(map.grid, x, z), z).project(camera);
       const r = renderer.domElement.getBoundingClientRect();
       return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
     },
