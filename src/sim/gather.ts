@@ -2,8 +2,8 @@
 // the explorer walks to just short of it, then takes one unit every `gatherSeconds` until the node is empty or the
 // pack is full. Empty or part-used nodes regrow one unit every `regrowSeconds`. Numbers come in from
 // data/resources.json (sim never imports data); node spots come from world/nodes.ts.
-import { findPath, type MoveConfig } from './path';
-import type { Grid } from './grid';
+import { findPath, standable, type MoveConfig } from './path';
+import { inMap, tileOf, type Grid } from './grid';
 import type { Player } from './walk';
 
 /** One kind of node: how many units it holds and how fast it gives and regrows them (sim seconds). */
@@ -39,7 +39,9 @@ export interface GatherTask { node: number; progress: number }
  * 'stored' (the pack went into storage), 'storeFull' (walked in, nothing fit). */
 export type GatherNote = '' | 'full' | 'empty' | 'unreachable' | 'done' | 'built' | 'badSite' | 'short' | 'stored' | 'storeFull';
 
-export type GatherCommand = { type: 'gatherAt'; player: string; node: number };
+/** `view`: the camera's facing on the ground (any length). With it the explorer stands beside the node, square to
+ * the view, so it does not hide the node from the camera (B-017); without it (bots), it stops short on its route. */
+export type GatherCommand = { type: 'gatherAt'; player: string; node: number; view?: { x: number; z: number } };
 
 /** A spot from world/nodes.ts. */
 export interface NodeSpot { type: string; x: number; z: number }
@@ -64,10 +66,38 @@ export function applyGather(players: Player[], nodes: ResourceNode[], grid: Grid
   if (!p || !n) return;
   p.dir = { x: 0, z: 0 };
   p.note = '';
-  const r = findPath(grid, move, level, p.x, p.z, n.x, n.z);
-  p.path = standShort(r.points, p, n, cfg.standOff);
+  const plain = standShort(findPath(grid, move, level, p.x, p.z, n.x, n.z).points, p, n, cfg.standOff);
+  const side = cmd.view ? standBeside(grid, move, level, p, n, cmd.view, cfg.standOff, routeLength(p, plain)) : null;
+  p.path = side ?? plain;
   p.target = p.path.length ? p.path[p.path.length - 1] : null;
   p.gather = { node: n.id, progress: 0 };
+}
+
+/** A route to the spot `standOff` metres beside the node, square to the camera's view: the nearer of the two sides
+ * that can be walked to without a long detour, or null when neither can (then the caller stops short on the plain route). */
+function standBeside(grid: Grid, move: MoveConfig, level: number, from: { x: number; z: number }, n: ResourceNode,
+  view: { x: number; z: number }, standOff: number, plainLength: number): { x: number; z: number }[] | null {
+  const len = Math.hypot(view.x, view.z);
+  if (!(len > 1e-6)) return null;
+  const sx = (-view.z / len) * standOff, sz = (view.x / len) * standOff; // across the view, on the ground
+  const spots = [{ x: n.x + sx, z: n.z + sz }, { x: n.x - sx, z: n.z - sz }]
+    .sort((a, b) => Math.hypot(a.x - from.x, a.z - from.z) - Math.hypot(b.x - from.x, b.z - from.z));
+  for (const s of spots) {
+    const { tx, tz } = tileOf(grid, s.x, s.z);
+    if (!inMap(grid, tx, tz) || !standable(grid, move, level, tx, tz)) continue;
+    const r = findPath(grid, move, level, from.x, from.z, s.x, s.z);
+    if (!r.reached) continue;
+    // no long detour round a cliff or a building just to stand on the far side
+    if (routeLength(from, r.points) <= plainLength + 3 * standOff) return r.points;
+  }
+  return null;
+}
+
+/** Metres walked along a route from a start point. */
+function routeLength(from: { x: number; z: number }, points: { x: number; z: number }[]): number {
+  let d = 0, ax = from.x, az = from.z;
+  for (const q of points) { d += Math.hypot(q.x - ax, q.z - az); ax = q.x; az = q.z; }
+  return d;
 }
 
 /** Trim a route to a node so it ends `standOff` metres before the node's centre, on its last straight leg. */

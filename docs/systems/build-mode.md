@@ -2,8 +2,8 @@
 
 Spec from Design 25. Rules behind it: `building.md` (Confirmed lines there win). Each step is one playable PR.
 Marks: **Confirmed** (owner's call), **Proposed** (may change), **Open** (a Q-xxx waits). Names are working names
-until the owner names them (Q-009). Q-019 to Q-022 answered (D-075 to D-078); Q-023 and Q-024 still open, so
-their lines keep the recommended option as Proposed. Built: step 2 in Build 26 (D-079), step 3 in Build 27 (D-080), step 4 in Build 28 (D-081).
+until the owner names them (Q-009). Q-019 to Q-022 answered (D-075 to D-078); Q-023 and Q-024 answered with the
+recommended options (D-082). Built: step 2 in Build 26 (D-079), step 3 in Build 27 (D-080), step 4 in Build 28 (D-081).
 
 ## Step 2: build mode, placing, moving (Build 26, 0.3.26)
 **Plays as:** tap Build, see the grid, place one of three buildings from what is in the pack, drag it elsewhere.
@@ -52,7 +52,7 @@ their lines keep the recommended option as Proposed. Built: step 2 in Build 26 (
 - **Snap (Confirmed idea D-041; rules Proposed):** a ghost whose opening comes within one tile of a free opening
   of the same width and facing jumps to line up; the joint glows. Joined openings become open passages.
   An unjoined opening is a plain wall until a door part goes in it; the shelter comes with one door built in.
-- **Link (Proposed, Q-023):** pieces joined through openings form one **link** (a connected group in the sim).
+- **Link (Confirmed, D-082):** pieces joined through openings form one **link** (a connected group in the sim).
   A power unit in a link powers every piece in it; each piece shows a small lamp (lit / dark, plus a shape cue).
   The whole link is one safe zone when M4 adds it (D-041).
 - **Walking:** inside floors are walkable; walls block; passage only through doors and joints (`sim` grid gets a
@@ -64,11 +64,11 @@ their lines keep the recommended option as Proposed. Built: step 2 in Build 26 (
 
 ## Step 4: power reach, storage, auto-deposit (Build 28)
 **Plays as:** a separate building lights up from the base's power; walk into storage and the pack empties.
-- **Power reach (Proposed, Q-023):** a powered link reaches any building within **12 m** of one of its pieces; a
+- **Power reach (Confirmed, D-082):** a powered link reaches any building within **12 m** of one of its pieces; a
   thin code-drawn cable appears on its own (no wiring screens, Confirmed). Power units give a steady output for
   now (day/night comes in M4); output and draw per piece in `data/blueprints.json`, shown as "Power 6 / 10".
 - **Storage (Proposed, balance Shared):** a storage room holds 120 units in all; more rooms add up across a link.
-- **Auto-deposit (Proposed, Q-024; building.md already Proposed):** walking into a storage room (or any room of its
+- **Auto-deposit (Confirmed, D-082):** walking into a storage room (or any room of its
   link) moves the whole pack into storage, with a short "Stored 23" line. Build costs then come from the pack
   first, then the link's storage when the explorer is inside or next to it.
 - **Words "power node":** building.md's "power nodes" are the base's powered pieces, not resource nodes.

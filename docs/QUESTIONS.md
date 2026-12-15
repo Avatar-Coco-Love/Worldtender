@@ -12,7 +12,3 @@ decision (D-xxx) and move to `archive/questions-answered.md`.
   somewhere to send to. Options: (a) a tiny free serverless endpoint the owner sets up (recommended once players
   arrive); (b) feedback opens a pre-filled GitHub issue or email, no stats; (c) stats stay on the device and the
   feedback button copies a report to paste. Needed by M7.
-- **Q-023 Power reach** (Shared, steps 3–4). Options: (a) a linked base shares power and reaches 12 m
-  (recommended); (b) only joined pieces share power; (c) placed poles carry power.
-- **Q-024 Auto-deposit** (Shared, step 4). Options: (a) walking into a storage room empties the whole pack
-  (recommended); (b) tap the storage room to deposit; (c) walking near any base piece deposits.

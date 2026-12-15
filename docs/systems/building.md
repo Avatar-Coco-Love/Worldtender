@@ -19,7 +19,7 @@ M3 steps 2–4 (build mode, modules, power, storage) are specified in `build-mod
 - **Cutaway** (D-040): stepping inside fades the roof and the walls between camera and player, and hides the floors
   above. Stairs/ladders change floors; a small floor switch (▲▼) peeks at other floors. Outside, the base looks whole.
 - Piece list, sizes, snapping and power reach: specified in `build-mode.md` (Design 25; starter blueprints, paying
-  and room size Confirmed, D-075 to D-077; power reach and auto-deposit still Open, Q-023, Q-024).
+  and room size Confirmed, D-075 to D-077; power reach and auto-deposit Confirmed with the recommended options, D-082).
   A big linked base relocates per piece, with the full refund of D-017 (Proposed).
 
 ## Floods and relocation (Confirmed, D-017)

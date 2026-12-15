@@ -1,5 +1,13 @@
 # Changelog (player-facing; newest first)
 
+## 0.3.29 (2026-12-15)
+- Easier to see what you gather: at the overview a soft cream glow sits under every stone pile, scrap heap and
+  fibre clump that still holds something. It fades away as you zoom in, where they read on their own.
+- A spot you have used shows a thin ring on the ground that fills round, green, as it grows back, so an emptied
+  spot no longer looks like just a pebble.
+- The explorer now steps beside a spot to gather, side-on to your view, instead of standing in front of it and
+  hiding it.
+
 ## 0.3.28 (2026-12-15)
 - Power reaches out: a power unit now lights any building within 12 m of its base, and a thin cable hangs across
   to it. Each unit gives 10 power; a shelter takes 3, a storage room 2, a corridor 1. Near a base, the pack
@@ -76,23 +84,3 @@
 - Tapping or sending the explorer past the edge of the map now stops at the edge instead of walking off it.
 - Dev tools on small phones: the tab buttons keep their size (the row scrolls sideways) and the Map tab's layer
   buttons stay whole at the top while you scroll. On a phone turned sideways the panel sits on the right.
-
-## 0.2.19 (2026-12-14)
-- Dev tools have a new **Map** tab: a flat map of the seabed by height, ground type, area, water depth or how
-  hard it is to walk. Tap a spot to see everything about it, and "Look here" to send the camera there.
-- A water slider in the Map tab raises or lowers the sea to preview flooding: the water in the world rises with
-  it and the map shows how many spots are under water. Reset water puts it back.
-- A new dev switch shows the terrain's chunk borders; a chunk flashes when it is redrawn.
-
-## 0.2.18 (2026-12-14)
-- Turn and tilt the view. On a phone, twist two fingers to spin all the way round and drag two fingers up or down
-  to tilt; pinch still zooms, and each gesture sticks once it starts, so they never fight.
-- On a PC, right-drag spins (Shift + right-drag tilts), or hold Q/E to spin and R/F to tilt.
-- A new compass-needle button under the zoom buttons shows how far the view is turned; tap it (or press Home) to
-  glide back to the usual view. Walking with WASD follows the way the camera faces.
-
-## 0.2.17 (2026-12-14)
-- You can walk. Tap or click the ground and the explorer finds a way there, around cliffs and deep water; a ring
-  marks the spot. On a keyboard, WASD or the arrow keys walk too.
-- The camera follows the explorer at every zoom, and a soft ring under them keeps them easy to find when zoomed out.
-- The explorer turns to face where they walk, with a small bob in their step.

@@ -1,5 +1,25 @@
 # Changelog archive (word for word from `CHANGELOG.md`; grep only)
 
+## 0.2.19 (2026-12-14)
+- Dev tools have a new **Map** tab: a flat map of the seabed by height, ground type, area, water depth or how
+  hard it is to walk. Tap a spot to see everything about it, and "Look here" to send the camera there.
+- A water slider in the Map tab raises or lowers the sea to preview flooding: the water in the world rises with
+  it and the map shows how many spots are under water. Reset water puts it back.
+- A new dev switch shows the terrain's chunk borders; a chunk flashes when it is redrawn.
+
+## 0.2.18 (2026-12-14)
+- Turn and tilt the view. On a phone, twist two fingers to spin all the way round and drag two fingers up or down
+  to tilt; pinch still zooms, and each gesture sticks once it starts, so they never fight.
+- On a PC, right-drag spins (Shift + right-drag tilts), or hold Q/E to spin and R/F to tilt.
+- A new compass-needle button under the zoom buttons shows how far the view is turned; tap it (or press Home) to
+  glide back to the usual view. Walking with WASD follows the way the camera faces.
+
+## 0.2.17 (2026-12-14)
+- You can walk. Tap or click the ground and the explorer finds a way there, around cliffs and deep water; a ring
+  marks the spot. On a keyboard, WASD or the arrow keys walk too.
+- The camera follows the explorer at every zoom, and a soft ring under them keeps them easy to find when zoomed out.
+- The explorer turns to face where they walk, with a small bob in their step.
+
 ## 0.2.16 (2026-12-13)
 - The seabed is now a real map: 256 m across, built from a readable recipe, with two areas (the Landing Basin
   and the Salt Flats) ready for walking and exploring in the next updates.

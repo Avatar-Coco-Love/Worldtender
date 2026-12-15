@@ -45,3 +45,21 @@ PRs 0 to 26 moved word for word to `archive/log-2026-12.md`.
   one tile long, foundation colour; step ease 14/s, snap under 0.12 m; base line colour `#bfe9e1`; wording
   ("Stored n", "Storage full", "Power u / o", "Storage h / c", "Not enough materials" replacing "Not enough in the
   pack"). D-075 to D-079, PR 26's log entry and changelog 0.2.16 moved word for word to the archive (caps).
+
+## PR 29 / 0.3.29 (2026-12-15): Build 29, readability fixes B-017 to B-019
+- What changed: `gatherAt` takes the camera's ground facing (`view`); `sim/gather.ts` `standBeside` routes to the
+  nearer side spot 1.7 m from the node, square to the view, else the old stop-short route (bots send no view).
+  New `render/node-marks.ts`: one InstancedMesh of slope-tilted discs with a small shader (overview glow while a
+  node holds anything, fading with zoom; a regrow ring filling clockwise under nodes that are not full);
+  `__wt.nodeMarks`. Owner took every recommendation (2026-12-15): Q-023, Q-024 → D-082 (both already built).
+  D-080, D-081 and changelog 0.2.17–0.2.19 moved word for word to the archive (caps).
+- Bugs fixed: **B-017** the explorer hid the node it gathered at the overview (now beside it, 16 of 16 test taps
+  on the test map); **B-018** nodes read as scenery at the overview (the glow); **B-019** an emptied node looked
+  like a pebble (the ring).
+- Observed: tests 137 (+1 in `gather.test.ts`, failed on the old sim: 0 of 16 beside; +3 in
+  `node-marks.test.ts`); smoke checks one disc per node. Phone shot at 390×844: the explorer stands to the side of
+  the scrap heap, the glows show under nearby nodes, faint but clear on sand. A side spot is skipped when the walk
+  there is more than 5.1 m longer than the plain route (a node by a cliff).
+- Claude-led picks: D-083 (side spot by the camera's view; detour cap 3 × stand-off; disc 1.3 m, lift 4 cm; glow
+  `#fff1cf` at 70 %, fading over zoom 0.2–0.55; ring 62–72 % of the radius, `#a8f0b0` filled, white 30 % unfilled,
+  95 %; one colour for all kinds); changelog wording.
