@@ -28,13 +28,20 @@ export interface Grid {
   /** Per tile: walls on its edges, one bit per side (1 = +z, 2 = +x, 4 = −z, 8 = −x; sim/modules.ts keeps it in step
    * with finished pieces). A step across a walled edge is refused; doors and joints leave the edge open. */
   walls: Uint8Array;
+  /** The upper floor (M3 step 5b, systems/floors.md): `floor` per tile is 1 where a finished upper piece's floor
+   * can be stood on, plus `LADDER` (2) where a ladder joins it to the room below; `walls` as for the ground. */
+  upper: { floor: Uint8Array; walls: Uint8Array };
 }
+
+/** Bit in `grid.upper.floor`: a ladder joins the two floors on this tile. */
+export const LADDER = 2;
 
 export function createGrid(w: number, h: number, tile: number): Grid {
   return {
     w, h, tile, x0: (-w * tile) / 2, z0: (-h * tile) / 2,
     heights: new Float32Array((w + 1) * (h + 1)), biome: new Uint8Array(w * h), zone: new Uint8Array(w * h),
     closed: new Uint8Array(256), blocked: new Uint8Array(w * h), walls: new Uint8Array(w * h),
+    upper: { floor: new Uint8Array(w * h), walls: new Uint8Array(w * h) },
   };
 }
 

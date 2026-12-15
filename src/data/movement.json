@@ -1,5 +1,5 @@
 {
-  "about": "Walking numbers (systems/map.md steps 2 and 5, D-060, D-062, D-064). sim reads `walk`; render reads `look`.",
+  "about": "Walking numbers (systems/map.md steps 2 and 5, D-060, D-062, D-064; climbSeconds: a ladder climb, M3 step 5b, Proposed). sim reads `walk`; render reads `look`.",
   "walk": {
     "walkSpeed": 3,
     "slopeFrom": 0.6,
@@ -7,7 +7,8 @@
     "slopeWeight": 2,
     "maxWade": 0.8,
     "searchCap": 4000,
-    "revealRadius": 24
+    "revealRadius": 24,
+    "climbSeconds": 1
   },
   "look": {
     "turnRate": 12,

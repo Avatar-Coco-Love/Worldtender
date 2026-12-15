@@ -62,62 +62,23 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   batch has more than one PR (the old rule); the main conversation builds each PR itself, using subagents only for
   wide reading.
 
-## Design 15 (Claude, M1 wrap-up)
-- D-058 to D-060 moved word for word to `archive/decisions-2026-12.md`.
+## Archived since Design 15
+- Moved word for word to `archive/decisions-2026-12.md`, under their PR headings: D-058 to D-064 (Design 15 and
+  its answers), D-068 to D-070 (Builds 19, 21, 22), D-071 to D-084 (Q-018, Builds 24 to 29, Design 25 and its
+  answers, the owner taking the recommendations, Audit 30), D-085 (step 5 stacked floors; the rules live in
+  `systems/floors.md`), D-086 (Hotfix 31) and D-087 (Build 32, step 5a as built; moved in PR 33).
 
-## Owner answers to Design 15 (2026-12-13, all the recommended options)
-- D-061 to D-064 moved word for word to `archive/decisions-2026-12.md`.
-
-## Build 19 (Claude, M2 step 4: dev tools T3, the Map tab)
-- D-068 moved word for word to `archive/decisions-2026-12.md`.
-
-## Build 21 (Claude, M2 step 5: reveal and zones)
-- D-069 moved word for word to `archive/decisions-2026-12.md`.
-
-## Build 22 (Claude, M2 step 6: explorer mock-ups)
-- D-070 moved word for word to `archive/decisions-2026-12.md`.
-
-## Owner answer to Q-018 and Build 24 (2026-12-14)
-- D-071 and D-072 moved word for word to `archive/decisions-2026-12.md`.
-
-## Design 25 (Claude, M3 steps 2–4 spec in `systems/build-mode.md`)
-- D-073 and D-074 moved word for word to `archive/decisions-2026-12.md`.
-
-## Owner answers to Design 25 (2026-12-14, all the recommended options)
-- D-075 to D-078 moved word for word to `archive/decisions-2026-12.md`.
-
-## Build 26 (Claude, M3 step 2: build mode, placing, moving)
-- D-079 moved word for word to `archive/decisions-2026-12.md`.
-
-## Build 27 (Claude, M3 step 3: modules, door, power, cutaway)
-- D-080 moved word for word to `archive/decisions-2026-12.md`.
-
-## Build 28 (Claude, M3 step 4: power reach, storage, auto-deposit)
-- D-081 moved word for word to `archive/decisions-2026-12.md`.
-
-## Owner accepts the recommendations (2026-12-15)
-- D-082 moved word for word to `archive/decisions-2026-12.md`.
-
-## Build 29 (Claude, readability B-017 to B-019)
-- D-083 moved word for word to `archive/decisions-2026-12.md`.
-
-## Audit 30 (Claude; the owner takes Claude's recommendations for now, 2026-12-15)
-- D-084 moved word for word to `archive/decisions-2026-12.md`.
-- D-085 (step 5 stacked floors; the rules live in `systems/floors.md`) moved word for word to
-  `archive/decisions-2026-12.md` in PR 32.
-
-## Hotfix 31 (Claude: the smoke that went red in Audit 30)
-- D-086 moved word for word to `archive/decisions-2026-12.md`.
-
-## Build 32 (Claude, M3 step 5a: stack and switch, `systems/floors.md`)
-- **D-087** (Claude-led, Proposed; mechanics follow D-085) (1) An upper piece stands on the **wall tops** of the
-  ground pieces under it (no foundation); the room below hides its roof, and its lamp hangs outside the corner,
-  under the floor above. (2) Upper pieces come **without doors** (the door part is refused upstairs: "Doors go on
-  the ground floor"); the ladder (5b) is the way up. (3) An upper piece joins only upper pieces; its link is the one
-  it stands on (power and storage shared, no cable). (4) Floor switch: "Upper" over "Ground", 56 × 44 px, above the
-  Build button, only in build mode, opens on Ground; the floor not shown dims to 28 %. (5) Upstairs a tap lands on a
-  flat plane at the nearest base's wall tops. (6) A locked piece cannot be lifted; selecting it says "Something
-  stands on it" and greys Take down. (7) Walking into a ground room fades the whole floor above with the roof.
-  Not taken: a floor-height plane picked from the camera's focus (wrong over slopes); hiding the other floor
-  instead of dimming (loses where the rooms below are); keeping the shelter's built-in door upstairs (a door to
-  nowhere); a lock icon on the piece (words are clearer on a phone).
+## Build 33 (Claude, M3 step 5b: the ladder, `systems/floors.md`)
+- **D-088** (Claude-led looks and code; mechanics Shared, the recommended option per the owner's "I will take all
+  of your recommendations for now", Proposed) (1) The ladder is stored on its **ground room** (`Building.ladder`,
+  one a room), goes on any tile of a finished room with a finished room over that tile, from either floor, and is
+  paid and refunded with the room; moving the room keeps its tile in the room. (2) The upper floor gets its own
+  floor and wall masks (`grid.upper`); A* searches both floors, a climb counts as `climbSeconds` (1 s) of walking.
+  (3) The climb: standing still on the ladder tile for 1 s, the explorer rising with it; keys climb on stepping onto
+  the ladder. (4) A tap lands on a shown upper floor first (and then beats a node hidden behind the building); a tap
+  on the ladder on your own floor climbs it. (5) Someone upstairs whose floor is taken down is back on the ground.
+  (6) Upstairs the cutaway fades that room's roof and facing walls; rooms below stay whole; build mode opens on the
+  explorer's floor. (7) Look: metal rails, suit-orange rungs 0.3 m apart, a dark hatch in the floor above.
+  Not taken: the ladder as a building of its own (it would need its own locks and lifts); one ladder per link (two
+  rooms side by side would share one hatch far away); a Climb button (one more button on a phone; the ladder tap
+  does it); auto-climbing whenever a route crosses the tile (walking through a room would bounce upstairs).

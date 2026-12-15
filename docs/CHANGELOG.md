@@ -1,5 +1,14 @@
 # Changelog (player-facing; newest first)
 
+## 0.3.33 (2026-12-15)
+- Climb up: in build mode, pick the new **Ladder** card and tap inside a room that has a room on top, then confirm.
+  The ladder goes in (2 metal) and comes back with the room if you take it down.
+- Tap the room upstairs and the explorer walks in through the door, climbs the ladder (about a second) and walks
+  to the spot. Tap anywhere outside to climb back down. Tap the ladder itself to go up or down; with the keys, just
+  walk onto it.
+- Upstairs, that room's roof and the walls in front fade so you can see yourself; the rooms below stay whole.
+  Build mode now opens on the floor you are standing on.
+
 ## 0.3.32 (2026-12-15)
 - Build up: in build mode, tap **Upper** (left, above Build) to work on the floor above. Tap a finished room, pick
   a room card and confirm: it goes on top, shares the power and storage of the base below, and the room under it

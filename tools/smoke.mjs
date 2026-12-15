@@ -13,6 +13,7 @@ import { checkBuild } from './smoke-build.mjs';
 import { checkModules } from './smoke-modules.mjs';
 import { checkStorage } from './smoke-storage.mjs';
 import { checkFloors } from './smoke-floors.mjs';
+import { checkLadder } from './smoke-ladder.mjs';
 
 const PORT = 4178;
 const URL_ = `http://localhost:${PORT}/`;
@@ -33,6 +34,7 @@ const BUILD_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-build.png');
 const MODULES_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-modules.png');
 const STORAGE_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-storage.png');
 const FLOORS_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-floors.png');
+const LADDER_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-ladder.png');
 /** Draw calls allowed at the HQ overview, shadow pass included (systems/map.md step 1; it was 1,156 before PR 16). */
 const MAX_DRAW_CALLS = 150;
 
@@ -73,6 +75,7 @@ async function run(browser) {
   await checkModules(page, check, MODULES_SHOT);
   await checkStorage(page, check, STORAGE_SHOT);
   await checkFloors(page, check, FLOORS_SHOT);
+  await checkLadder(page, check, LADDER_SHOT);
   await checkCamera(page, context, check, SPIN_SHOT);
   await page.evaluate(() => window.__wt.view.setQuality('high'));
   await checkView(page);

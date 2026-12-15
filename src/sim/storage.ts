@@ -28,7 +28,7 @@ export function stockOf(cfg: BuildConfig, rooms: Building[]): { held: number; ca
   return { held: rooms.reduce((a, r) => a + heldIn(r), 0), capacity: rooms.reduce((a, r) => a + (cfg.blueprints[r.type].holds ?? 0), 0), items };
 }
 
-/** The finished piece on floor `level` a point stands inside, or null (the explorer walks the ground in step 5a). */
+/** The finished piece on floor `level` a point stands inside, or null. */
 export function pieceAt(g: Grid, cfg: BuildConfig, buildings: Building[], x: number, z: number, level = 0): Building | null {
   const t = tileOf(g, x, z);
   for (const b of buildings) {
@@ -41,8 +41,8 @@ export function pieceAt(g: Grid, cfg: BuildConfig, buildings: Building[], x: num
 }
 
 /** The finished piece a player is in, or else the nearest within `reach` (the base they can draw from), or null. */
-export function baseNear(g: Grid, cfg: BuildConfig, buildings: Building[], p: { x: number; z: number }): Building | null {
-  const inside = pieceAt(g, cfg, buildings, p.x, p.z);
+export function baseNear(g: Grid, cfg: BuildConfig, buildings: Building[], p: { x: number; z: number; level?: number }): Building | null {
+  const inside = pieceAt(g, cfg, buildings, p.x, p.z, p.level ?? 0);
   if (inside) return inside;
   let best: Building | null = null, bd = Infinity;
   for (const b of buildings) {
@@ -123,7 +123,7 @@ export function giveBack(cfg: BuildConfig, p: Player, capacity: number, rooms: B
 /** One tick: a player inside a link with storage puts the pack away ("Stored n"; "Storage full" if none fits). */
 export function stepStorage(t: { buildings: Building[]; players: Player[] }, g: Grid, cfg: BuildConfig): void {
   for (const p of t.players) {
-    const at = pieceAt(g, cfg, t.buildings, p.x, p.z), was = p.inBase;
+    const at = pieceAt(g, cfg, t.buildings, p.x, p.z, p.level), was = p.inBase;
     p.inBase = at ? at.id : -1;
     if (!at || !packCount(p)) continue;
     const rooms = roomsOf(cfg, t.buildings, at.id);

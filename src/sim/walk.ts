@@ -1,8 +1,10 @@
 // § walk: players and their movement (D-060). Players are a list (co-op rule, D-048); every move is a command with
 // a player id: `moveTo` (a tap: A* route) or `walk` (a held direction; zero stops). Movement runs in the fixed tick;
-// render interpolates between `prev` and the current position.
-import { canStep, findPath, type MoveConfig } from './path';
-import { tileOf, type Grid } from './grid';
+// render interpolates between `prev` and the current position. M3 step 5b (systems/floors.md): a player is on a floor
+// (`level`); a route that changes floor climbs the ladder (`climbSeconds`, standing still); walking onto a ladder
+// tile by keys climbs it too. Someone left upstairs with no floor under them (it was taken down) is back downstairs.
+import { canStep, findPath, ladderAt, type MoveConfig, type PathPoint } from './path';
+import { tileCentre, tileOf, type Grid } from './grid';
 import { revealAround } from './reveal';
 import type { GatherNote, GatherTask } from './gather';
 
@@ -15,10 +17,14 @@ export interface Player {
   prevZ: number;
   /** Direction of the last step (radians, 0 = +z, π/2 = +x): the way the explorer faces. */
   heading: number;
-  /** Points still to walk through (from a `moveTo`), in order. */
-  path: { x: number; z: number }[];
+  /** Points still to walk through (from a `moveTo`), in order; a point on another floor is a climb. */
+  path: PathPoint[];
   /** Where the current `moveTo` ends (null when idle or walking by keys): the destination ring. */
-  target: { x: number; z: number } | null;
+  target: PathPoint | null;
+  /** Floor (M3 step 5b): 0 the ground, 1 upper. */
+  level: number;
+  /** A ladder climb under way: the floor it goes to and how far it is (0–1), or null. */
+  climb: { to: number; t: number } | null;
   /** Held walking direction (unit length or zero), from `walk`. */
   dir: { x: number; z: number };
   /** True if a step happened in the last tick (render bobs and turns). */
@@ -40,14 +46,15 @@ export interface Player {
 }
 
 export type WalkCommand =
-  | { type: 'moveTo'; player: string; x: number; z: number }
+  /** `level`: the floor tapped (left out = the ground). */
+  | { type: 'moveTo'; player: string; x: number; z: number; level?: number }
   | { type: 'walk'; player: string; dx: number; dz: number };
 
 /** What movement needs besides the state: the map grid and the walking numbers. */
 export interface WalkWorld { grid: Grid; move: MoveConfig }
 
 export function makePlayer(id: string, x: number, z: number): Player {
-  return { id, x, z, prevX: x, prevZ: z, heading: 0, path: [], target: null, dir: { x: 0, z: 0 }, moving: false,
+  return { id, x, z, prevX: x, prevZ: z, heading: 0, path: [], target: null, level: 0, climb: null, dir: { x: 0, z: 0 }, moving: false,
     seen: new Uint8Array(0), seenAt: -1, pack: {}, gather: null, note: '', inBase: -1, stored: 0 };
 }
 
@@ -63,28 +70,42 @@ export function applyWalk(players: Player[], world: WalkWorld, level: number, cm
     return;
   }
   p.dir = { x: 0, z: 0 };
-  const r = findPath(world.grid, world.move, level, p.x, p.z, cmd.x, cmd.z);
+  const r = findPath(world.grid, world.move, level, p.x, p.z, cmd.x, cmd.z, floorOf(p), Math.round(cmd.level ?? 0) ? 1 : 0);
   p.path = r.points;
   p.target = r.points.length ? r.points[r.points.length - 1] : null;
 }
 
+/** The floor a player is on, or is climbing to: where a new route starts. */
+export const floorOf = (p: { level: number; climb: { to: number } | null }): number => p.climb ? p.climb.to : p.level;
+
 /** Move every player for one tick of `dt` seconds. */
 export function stepPlayers(players: Player[], world: WalkWorld, level: number, dt: number): void {
+  const g = world.grid;
   for (const p of players) {
     p.prevX = p.x; p.prevZ = p.z;
     const sx = p.x, sz = p.z;
     let budget = world.move.walkSpeed * dt;
-    if (p.dir.x !== 0 || p.dir.z !== 0) {
+    const here = tileOf(g, p.x, p.z);
+    if (p.level > 0 && !p.climb && !(g.upper.floor[here.tz * g.w + here.tx] & 1)) { p.level = 0; p.path = []; p.target = null; }
+    if (p.climb) { // § climb: standing on the ladder tile; the rest of the route waits
+      p.climb.t += dt / (world.move.climbSeconds ?? 1);
+      if (p.climb.t >= 1 - 1e-9) { p.level = p.climb.to; p.climb = null; }
+      budget = 0;
+    } else if (p.dir.x !== 0 || p.dir.z !== 0) {
       stepFree(p, world, level, p.dir.x * budget, p.dir.z * budget);
     } else {
       while (budget > 1e-9 && p.path.length) {
         const to = p.path[0];
+        if ((to.level ?? 0) !== p.level) { // a climb: the route reached the ladder
+          p.climb = { to: to.level ?? 0, t: 0 }; // the point (on the ladder tile, the new floor) is walked to after it
+          break;
+        }
         const d = Math.hypot(to.x - p.x, to.z - p.z);
         if (d <= budget) { p.x = to.x; p.z = to.z; budget -= d; p.path.shift(); continue; }
         p.x += ((to.x - p.x) / d) * budget; p.z += ((to.z - p.z) / d) * budget;
         budget = 0;
       }
-      if (!p.path.length) p.target = null;
+      if (!p.path.length && !p.climb) p.target = null;
     }
     const mx = p.x - sx, mz = p.z - sz;
     p.moving = Math.hypot(mx, mz) > 1e-6;
@@ -95,15 +116,22 @@ export function stepPlayers(players: Player[], world: WalkWorld, level: number, 
   }
 }
 
-/** A held-direction step: blocked steps slide along x or z alone, else stop. Stays inside the map. */
+/** A held-direction step: blocked steps slide along x or z alone, else stop. Stays inside the map. Stepping onto a
+ * ladder tile climbs to the other floor from its centre. */
 function stepFree(p: Player, world: WalkWorld, level: number, dx: number, dz: number): void {
-  const g = world.grid;
+  const g = world.grid, a = tileOf(g, p.x, p.z);
   const ok = (x: number, z: number): boolean => {
     const inside = x > g.x0 && z > g.z0 && x < g.x0 + g.w * g.tile && z < g.z0 + g.h * g.tile;
     if (!inside) return false;
-    const a = tileOf(g, p.x, p.z), b = tileOf(g, x, z);
-    return (a.tx === b.tx && a.tz === b.tz) || canStep(g, world.move, level, a.tx, a.tz, b.tx, b.tz);
+    const b = tileOf(g, x, z);
+    return (a.tx === b.tx && a.tz === b.tz) || canStep(g, world.move, level, a.tx, a.tz, b.tx, b.tz, p.level);
   };
   if (ok(p.x + dx, p.z + dz)) { p.x += dx; p.z += dz; } else if (dx !== 0 && ok(p.x + dx, p.z)) p.x += dx;
   else if (dz !== 0 && ok(p.x, p.z + dz)) p.z += dz;
+  const b = tileOf(g, p.x, p.z);
+  if ((b.tx !== a.tx || b.tz !== a.tz) && ladderAt(g, b.tx, b.tz)) {
+    const c = tileCentre(g, b.tx, b.tz);
+    p.x = c.x; p.z = c.z;
+    p.climb = { to: 1 - p.level, t: 0 };
+  }
 }

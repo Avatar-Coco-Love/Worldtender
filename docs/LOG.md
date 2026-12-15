@@ -1,29 +1,6 @@
 # Log (one entry per PR; read the tail only)
 
-PRs 0 to 29 moved word for word to `archive/log-2026-12.md`.
-
-## PR 30 / 0.3.30 (2026-12-15): Audit 30, M3 so far
-- What changed: joints and power are found once per layout (`layoutKey`, `memoByLayout` in `sim/modules.ts`;
-  `jointsOf` and `powerOf` return the last answer while the layout is unchanged). Build mode: a cancelled drag puts
-  the piece back; a refused take-down keeps the piece selected with "Pack full". New `systems/floors.md` (M3 step 5
-  spec, slices 5a–5c, D-085). Docs: build-mode.md no longer lists step 5 as "Not in M3"; paid Debt items, D-082,
-  D-083 and LOG PRs 27–28 moved word for word to the archive.
-- Bugs fixed: **B-023** a touch the system cancels mid-drag (`pointercancel`: a call, a system swipe) moved the
-  piece to wherever the finger was; **B-024** a refused take-down (refund will not fit) deselected the piece with
-  no word, and the next piece selected showed a stale "Pack full"; **B-025** joints and power were found 4–5 times a
-  frame, each O(n²) in pieces (1.12 ms a frame at 100 pieces on a desktop CPU; 0.14 ms now).
-- Observed: tests 139 (+2 in `layout-memo.test.ts`; the first failed on the old sim: a fresh answer each call).
-  Smoke 149 (+2 in `smoke-build.mjs`: cancelled drag, refused take-down); both failed on the old build
-  input (shelter left at 64,57, wanted 64,54; no "Pack full"). Swept by hand (no subagent tool in this run): sim
-  build, modules, power, storage, gather; build input and UI; main loop; build-mode.md against the data. Four
-  smaller finds went to Debt. The pack readout and tray fit at 320 px (five cards are 52 px each).
-- Stale branches: `claude/eager-cray-q9ybt4` (inbox note: the owner picked explorer A, Q-018) and
-  `claude/zen-carson-210ux4` (inbox note: breath underwater, rocket travel, lock-file version) are both processed
-  (D-071; `IDEAS.md` §15, `s1-drained-ocean.md`, `future.md`; the lock file fixed in Audit 10). Both can be deleted.
-- Claude-led picks: D-084 (memo by layout, read-only results; cancel puts back; refusal keeps the selection) and,
-  as the owner takes the recommendations for now, D-085 (step 5: two levels, support on one link, ladder part,
-  automatic floor view plus a build-mode switch, window part; slices). Wording: "Needs a finished room under it",
-  "Something stands on it", "Ground" / "Upper".
+PRs 0 to 30 moved word for word to `archive/log-2026-12.md`.
 
 ## PR 31 / 0.3.31 (2026-12-15): Hotfix 31, the smoke Audit 30 was merged with red
 - What changed: new `untilSim` in `tools/browser.mjs` waits for a state with a budget in game seconds (real-time
@@ -64,3 +41,19 @@ PRs 0 to 29 moved word for word to `archive/log-2026-12.md`.
 - Claude-led picks: D-087. Wording: "Upper" / "Ground", "Build mode · upper floor", "Upper floor: tap a finished
   room", "Needs a finished room under it", "Something stands on it", "Take the floor above down first", "Doors go
   on the ground floor". Slices renumbered: 5a Build 32, 5b Build 33, 5c Build 34 (PR 31 was a hotfix).
+
+## PR 33 / 0.3.33 (2026-12-15): Build 33, M3 step 5b: the ladder
+- What changed: `grid.upper` (floor and walls per tile, `LADDER` bit); `sim/path.ts` takes a floor in every
+  query and A* searches both floors (`climbCost`); points upstairs carry `level: 1`. `Player.level` and
+  `Player.climb`; `moveTo` takes `level`; key-walking onto a ladder climbs; no floor under you drops you down.
+  `sim/build.ts`: ladder part (`placeLadder`, `ladderTarget`, 2 metal), `sim/modules.ts` writes the upper masks.
+  Gathering and storage use the explorer's floor. Render: ladder model and hatch, `floorAt(x, z, level)`,
+  `upperHit`, cutaway by floor, flat rings on floors, the camera rises upstairs. Build mode: Ladder card and ghost,
+  opens on the explorer's floor. Smoke: `smoke-ladder.mjs`; tray check now 6 cards, each ≥ 44 px.
+- Bug found while building it: a tap on the upper room picked a resource node hidden behind the building (node
+  picking is by screen distance) and walked off to gather; the upper floor now wins.
+- Observed: tests 148 (+4 in `ladder.test.ts`; all 4 failed on the old sim). Smoke 168 (+10). The climb takes
+  10 ticks. Shot at 390 × 844: the explorer stands upstairs, roof and front walls faded, the ladder's top shows.
+  The hatch is dark and small beside the crates: a playtest ask.
+- Claude-led picks: D-088. Wording: card "Ladder", "Tap inside a room with a room above, then ✓", "Tap inside a
+  finished room", "Needs a finished room above", "Already has a ladder".

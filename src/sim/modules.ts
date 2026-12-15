@@ -4,8 +4,9 @@
 // (Q-023 option a, Proposed). A finished piece's floor is walkable; its outer edges are walls except where an opening
 // is joined or has a door (`grid.walls`, a per-tile, per-side mask). An unfinished piece blocks its footprint whole.
 // M3 step 5 (systems/floors.md): pieces join only pieces on their own floor; an upper piece joins the link of the
-// ground pieces it stands on; walls and pathing are the ground floor's only until the ladder (step 5b).
-import { inMap, type Grid } from './grid';
+// ground pieces it stands on. Step 5b: the upper floor has its own floor and wall masks (`grid.upper`), and a ladder
+// in a ground room joins the floors on its tile while a finished upper piece is over it.
+import { inMap, LADDER, type Grid } from './grid';
 import type { Blueprint, Building, BuildConfig } from './build';
 
 /** Sides in order: 0 = +z (the front at rot 0), 1 = +x, 2 = −z, 3 = −x. A quarter turn moves side s to s + 1. */
@@ -151,28 +152,41 @@ export function passable(b: Building, index: number, joints: Map<number, Map<num
   return b.doors.includes(index) || !!joints.get(b.id)?.has(index);
 }
 
-/** Rewrite `grid.blocked` (unfinished footprints) and `grid.walls` (finished pieces' outer edges) from the buildings. */
+/** Rewrite `grid.blocked` (unfinished ground footprints), `grid.walls` (finished ground pieces' outer edges) and
+ * `grid.upper` (finished upper floors, their walls and the ladders up to them) from the buildings. */
 export function syncWalls(g: Grid, cfg: BuildConfig, buildings: Building[]): void {
   g.blocked.fill(0);
   g.walls.fill(0);
+  g.upper.floor.fill(0);
+  g.upper.walls.fill(0);
   const joints = jointsOf(cfg, buildings);
+  let mask = g.walls;
   const wall = (tx: number, tz: number, s: number): void => {
-    if (inMap(g, tx, tz)) g.walls[tz * g.w + tx] |= wallBit(s);
+    if (inMap(g, tx, tz)) mask[tz * g.w + tx] |= wallBit(s);
     const nx = tx + SIDES[s][0], nz = tz + SIDES[s][1];
-    if (inMap(g, nx, nz)) g.walls[nz * g.w + nx] |= wallBit((s + 2) % 4);
+    if (inMap(g, nx, nz)) mask[nz * g.w + nx] |= wallBit((s + 2) % 4);
   };
   for (const b of buildings) {
     const bp = cfg.blueprints[b.type];
-    if (!bp || lv(b)) continue; // upper floors get their own mask with the ladder (step 5b)
-    const odd = b.rot % 2 === 1, w = odd ? bp.size[1] : bp.size[0], d = odd ? bp.size[0] : bp.size[1];
+    if (!bp) continue;
+    const odd = b.rot % 2 === 1, w = odd ? bp.size[1] : bp.size[0], d = odd ? bp.size[0] : bp.size[1], up = lv(b) > 0;
     if (b.built < 1) {
-      for (let z = b.tz; z < b.tz + d; z++) for (let x = b.tx; x < b.tx + w; x++) if (inMap(g, x, z)) g.blocked[z * g.w + x] = 1;
+      if (!up) for (let z = b.tz; z < b.tz + d; z++) for (let x = b.tx; x < b.tx + w; x++) if (inMap(g, x, z)) g.blocked[z * g.w + x] = 1;
       continue;
     }
+    mask = up ? g.upper.walls : g.walls;
+    if (up) for (let z = b.tz; z < b.tz + d; z++) for (let x = b.tx; x < b.tx + w; x++) if (inMap(g, x, z)) g.upper.floor[z * g.w + x] |= 1;
     const open = new Set(openingsOf(cfg, b).filter((o) => passable(b, o.index, joints)).map((o) => `${o.tx},${o.tz},${o.side}`));
     const edge = (x: number, z: number, s: number): void => { if (!open.has(`${x},${z},${s}`)) wall(x, z, s); };
     for (let x = b.tx; x < b.tx + w; x++) { edge(x, b.tz + d - 1, 0); edge(x, b.tz, 2); }
     for (let z = b.tz; z < b.tz + d; z++) { edge(b.tx + w - 1, z, 1); edge(b.tx, z, 3); }
+  }
+  // § ladders: a finished ground room's ladder joins the floors where a finished upper floor is over it
+  for (const b of buildings) {
+    const l = b.ladder;
+    if (!l || lv(b) || b.built < 1 || !inMap(g, l.tx, l.tz)) continue;
+    const i = l.tz * g.w + l.tx;
+    if (g.upper.floor[i] & 1) g.upper.floor[i] |= LADDER;
   }
 }
 

@@ -220,13 +220,15 @@ export function createScene(
       easeZoom(zoom, dt);
       easeOrbit(orbit, dt);
       const p = pose();
-      walker.update(explorer, p, dt, zoom.zoom, floorAt(p.x, p.z));
-      // § follow: the focus eases to the explorer at every zoom (systems/map.md step 2), or to a dev "Look here".
+      const under = floorAt(p.x, p.z);
+      walker.update(explorer, p, dt, zoom.zoom, under);
+      // § follow: the focus eases to the explorer at every zoom (systems/map.md step 2), or to a dev "Look here";
+      // upstairs it rises with the explorer's floor (M3 step 5b).
       if (p.moving) look = null;
-      const f = look ?? p;
+      const f = look ?? p, fy = Math.max(groundAt(map.grid, f.x, f.z), look ? -Infinity : under ?? -Infinity);
       const k = 1 - Math.exp(-LOOK.cameraFollow * dt);
       focus[0] += (f.x - focus[0]) * k;
-      focus[1] += (groundAt(map.grid, f.x, f.z) + 1 - focus[1]) * k;
+      focus[1] += (fy + 1 - focus[1]) * k;
       focus[2] += (f.z - focus[2]) * k;
       placeSun();
       if (dust) { dust.position.x = focus[0]; dust.position.z = focus[2]; }

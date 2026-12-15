@@ -32,7 +32,7 @@ PR-sized and **Proposed**: a Design PR refines the next 3–5 before they're bui
    D-080); B-020 fixed with it.
 4. Power: auto-links to nearby nodes; storage and auto-deposit. Done (PR 28, D-081); B-021 and B-022 fixed with it.
 5. Stacked floors: stairs/ladders and the floor switch; the window part (moved from step 3 in Design 25). Spec
-   `systems/floors.md` (Audit 30, D-085): 5a stack and switch done (PR 32, D-087), 5b ladder (Build 33), 5c window (34).
+   `systems/floors.md` (Audit 30, D-085): 5a stack and switch done (PR 32, D-087), 5b ladder done (PR 33, D-088), 5c window (34).
 - Readability fixes from the Design 25 playtest (B-017 to B-019): done in Build 29 (D-083).
 
 ## M4 Survival (0.4.x)

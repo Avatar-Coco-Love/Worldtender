@@ -7,7 +7,8 @@
 // crates, and a door above the ground outside gets a ramp the explorer walks up (render/base-parts.ts).
 // M3 step 5a (systems/floors.md): an upper piece stands on the wall tops of the ground pieces under it (no foundation);
 // a ground piece with something on it hides its roof and hangs its lamp lower, outside; build mode's floor switch dims
-// the other floor (`level`).
+// the other floor (`level`). Step 5b: a ground room's ladder rises through a dark hatch in the floor above; the
+// explorer stands on the floor it is on (`floorAt`); a tap can land on a shown upper floor (`upperHit`).
 import * as THREE from 'three';
 import { groundAt, tileOf, type Grid } from '../sim/grid';
 import { footprint, footprintHeights, levelOf, standingOn, type Blueprint, type BuildConfig, type Building } from '../sim/build';
@@ -15,7 +16,7 @@ import { jointsOf, openingsOf, SIDES, type Opening } from '../sim/modules';
 import { powerOf } from '../sim/power';
 import { heldIn } from '../sim/storage';
 import { BASE_LOOK, cableMesh, crateStack, rampMesh } from './base-parts';
-import { BUILDING_LOOK, buildingMaterials, buildingModel, moduleModel, type Fill } from './building-models';
+import { BUILDING_LOOK, buildingMaterials, buildingModel, ladderModel, moduleModel, type Fill } from './building-models';
 import { makeCutaway, type Cutaway } from './cutaway';
 
 /** Look numbers (Claude-led picks): ghost and unfinished opacity, tint colours, grid line colour and lift. */
@@ -33,15 +34,18 @@ export interface BuildingView {
   group: THREE.Group;
   /** Match the drawn buildings to the sim's list (cheap when nothing changed): walls, doors and lamps follow joints. */
   sync(buildings: Building[]): void;
-  /** Per frame: the cutaway around the explorer at (x, z), seen along the camera's ground `forward`. */
-  frame(dt: number, at: { x: number; z: number }, forward: { x: number; z: number }): void;
-  /** Floor height under (x, z) inside a finished piece, or null (the explorer stands on it). */
-  floorAt(x: number, z: number): number | null;
+  /** Per frame: the cutaway around the explorer at (x, z) on floor `level`, seen along the camera's ground `forward`. */
+  frame(dt: number, at: { x: number; z: number; level?: number }, forward: { x: number; z: number }): void;
+  /** Floor height under (x, z) inside a finished piece on floor `level` (0 when left out), or null (the explorer
+   * stands on it). */
+  floorAt(x: number, z: number, level?: number): number | null;
+  /** Where a screen ray first meets a shown upper floor: `at(y)` gives the ray's point at height y. Null: none. */
+  upperHit(at: (y: number) => { x: number; z: number } | null): { x: number; z: number } | null;
   /** Footprints in world metres, x0 z0 x1 z1 (scenery props under them are hidden, B-020). */
   footprints(): [number, number, number, number][];
   /** Show the ghost of `type` with its lowest corner on (tx, tz) on floor `level` (0 when left out); `ok` tints it;
-   * `joints` glow. Null hides it. */
-  ghost(g: { type: string; tx: number; tz: number; rot: number; ok: boolean; joints?: Opening[]; level?: number } | null): void;
+   * `joints` glow; `y`: the height it stands at (a part on a room's floor). Null hides it. */
+  ghost(g: { type: string; tx: number; tz: number; rot: number; ok: boolean; joints?: Opening[]; level?: number; y?: number } | null): void;
   /** Build mode's floor switch: show floor `l` and dim the other; null shows every floor whole. */
   level(l: number | null): void;
   /** Height an upper floor would stand at over the footprint (tx, tz, w, d): the wall tops of the finished ground
@@ -55,7 +59,7 @@ export interface BuildingView {
    * doorways drawn, glowing ghost joints, the door ghost, and pieces the cutaway has faded now. */
   info(): { buildings: number; unfinished: number; ghost: boolean; gridSegments: number; lit: number; open: number;
     doors: number; ghostJoints: number; doorGhost: boolean; cutaway: number; cables: number; crates: number; ramps: number;
-    upper: number; covered: number; level: number | null };
+    upper: number; covered: number; level: number | null; ladders: number; hatches: number };
 }
 
 /** World centre of a footprint and the height its floor stands at (the foundation fills down to the lowest corner). */
@@ -145,8 +149,10 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
   // § placed buildings: one group each (a few at most in M3), rebuilt only when its spot, state or walls change.
   /** A ramp outside a door: the doorway's edge centre (x, z) at height `top`, pointing out along (nx, nz) one tile. */
   interface Ramp { x: number; z: number; nx: number; nz: number; top: number; bottom: number }
-  const drawn = new Map<number, { key: string; obj: THREE.Group; b: Building; floor: number; fills: Fill[][]; ramps: Ramp[];
-    crates: ReturnType<typeof crateStack> | null; covered: boolean }>();
+  interface Drawn { key: string; obj: THREE.Group; b: Building; floor: number; fills: Fill[][]; ramps: Ramp[];
+    crates: ReturnType<typeof crateStack> | null; covered: boolean; hatch: THREE.Object3D | null }
+  const drawn = new Map<number, Drawn>();
+  const hatchMat = new THREE.MeshStandardMaterial({ color: 0x1b1f24, roughness: 0.9 }), hatchGeo = new THREE.BoxGeometry(1.3, 0.03, 1.3);
   let showLevel: number | null = null;
   /** Wall tops of the finished, drawn ground pieces overlapping a footprint (the highest), else null. */
   const topsUnder = (tx: number, tz: number, w: number, d: number, near = 0): number | null => {
@@ -213,6 +219,19 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
     }
     obj.userData.id = b.id;
     return { obj, floor: p.y + BUILDING_LOOK.floor };
+  };
+  /** A ground room's ladder (in world metres) and the hatch it rises through, added to the room's group. */
+  const addLadder = (obj: THREE.Group, b: Building, floor: number): THREE.Object3D => {
+    const l = b.ladder!, x = grid.x0 + (l.tx + 0.5) * grid.tile, z = grid.z0 + (l.tz + 0.5) * grid.tile, wall = wallOf(b.type);
+    const ladder = ladderModel(wall + BUILDING_LOOK.floor + 0.9), hatch = new THREE.Mesh(hatchGeo, hatchMat);
+    ladder.name = 'ladder';
+    ladder.position.set(x, floor, z);
+    hatch.name = 'hatch';
+    hatch.position.set(x, floor + wall + BUILDING_LOOK.floor + 0.02, z);
+    obj.updateMatrix();
+    const inv = obj.matrix.clone().invert();
+    for (const o of [ladder, hatch]) { o.applyMatrix4(inv); obj.add(o); }
+    return hatch;
   };
   const drop = (obj: THREE.Group): void => {
     group.remove(obj);
@@ -300,13 +319,21 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
     gridGeo.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
   };
 
-  /** The floor under (x, z) inside a finished piece, or null. */
-  function floorUnder(x: number, z: number): number | null {
-    const t = tileOf(grid, x, z);
+  /** The drawn finished piece on floor `level` holding tile (tx, tz), if any. */
+  const drawnAt = (tx: number, tz: number, level: number): Drawn | null => {
     for (const d of drawn.values()) {
       const f = footprint(blueprints[d.b.type], d.b.rot);
-      if (d.b.built >= 1 && !levelOf(d.b) && t.tx >= d.b.tx && t.tz >= d.b.tz && t.tx < d.b.tx + f.w && t.tz < d.b.tz + f.d) return d.floor;
+      if (d.b.built >= 1 && levelOf(d.b) === level && tx >= d.b.tx && tz >= d.b.tz && tx < d.b.tx + f.w && tz < d.b.tz + f.d) return d;
     }
+    return null;
+  };
+  /** The floor under (x, z) inside a finished piece on floor `level`, or null. */
+  function floorUnder(x: number, z: number, level = 0): number | null {
+    const t = tileOf(grid, x, z);
+    const up = level > 0 ? drawnAt(t.tx, t.tz, level) : null;
+    if (up) return up.floor;
+    const here = drawnAt(t.tx, t.tz, 0);
+    if (here) return here.floor;
     for (const d of drawn.values()) for (const r of d.ramps) { // on a ramp: from the floor down to the ground a tile out
       const out = (x - r.x) * r.nx + (z - r.z) * r.nz, side = Math.abs((x - r.x) * r.nz - (z - r.z) * r.nx);
       if (out >= 0 && out <= grid.tile && side <= grid.tile / 2) return r.top + (r.bottom - r.top) * (out / grid.tile);
@@ -330,12 +357,13 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
         const fills = fillsOf(b, joints.get(b.id)), f = footprint(blueprints[b.type], b.rot);
         const covered = standingOn(cfg, buildings, b).length > 0;
         const upY = levelOf(b) ? topsUnder(b.tx, b.tz, f.w, f.d) ?? footprintPose(grid, b.tx, b.tz, f.w, f.d).y + BUILDING_LOOK.floor + wallOf(b.type) : null;
-        const key = `${b.type},${b.tx},${b.tz},${b.rot},${b.built >= 1},${fills.flat().join('')},${levelOf(b)},${upY?.toFixed(2)},${covered}`;
+        const key = `${b.type},${b.tx},${b.tz},${b.rot},${b.built >= 1},${fills.flat().join('')},${levelOf(b)},${upY?.toFixed(2)},${covered},${b.ladder?.tx},${b.ladder?.tz}`;
         let have = drawn.get(b.id);
         if (have?.key !== key) {
           if (have) { drop(have.obj); cut.forget(b.id); }
           const m = make(b, fills, upY, covered), holds = blueprints[b.type].holds ?? 0;
-          have = { key, obj: m.obj, b, floor: m.floor, fills, ramps: b.built >= 1 ? rampsOf(b, m.floor, joints.get(b.id)) : [], crates: null, covered };
+          have = { key, obj: m.obj, b, floor: m.floor, fills, ramps: b.built >= 1 ? rampsOf(b, m.floor, joints.get(b.id)) : [], crates: null, covered,
+            hatch: b.ladder && b.built >= 1 && !levelOf(b) ? addLadder(m.obj, b, m.floor) : null };
           for (const r of have.ramps) {
             m.obj.add(rampMesh(new THREE.Vector3(r.x, r.top, r.z), new THREE.Vector3(r.x + r.nx * grid.tile, r.bottom, r.z + r.nz * grid.tile), slab, rampMat));
             m.obj.children[m.obj.children.length - 1].name = 'ramp';
@@ -366,12 +394,26 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
     },
     frame(dt, at, forward) {
       const t = tileOf(grid, at.x, at.z), list = [...drawn.values()].map((d) => d.b);
-      cut.update(dt, cfg, list, t.tx, t.tz, forward, (id) => drawn.get(id)?.obj.getObjectByName('shell') ?? null, showLevel);
-      for (const d of drawn.values()) { // an upper piece faded away takes its lamp and crates with it
-        if (!levelOf(d.b)) continue;
-        const gone = cut.least(d.b.id) < 0.5;
+      cut.update(dt, cfg, list, t.tx, t.tz, forward, (id) => drawn.get(id)?.obj.getObjectByName('shell') ?? null, showLevel, at.level ?? 0);
+      for (const d of drawn.values()) {
+        if (d.hatch) { // the hatch shows with the floor it is cut in
+          const up = drawnAt(d.b.ladder!.tx, d.b.ladder!.tz, 1);
+          d.hatch.visible = !!up && cut.floor(up.b.id) >= 0.5;
+        }
+        if (!levelOf(d.b)) continue; // an upper piece faded away takes its lamp and crates with it
+        const gone = cut.floor(d.b.id) < 0.5;
         for (const c of d.obj.children) if (c.name !== 'shell') c.visible = !gone && (c.name !== 'lamp' || d.b.built >= 1);
       }
+    },
+    upperHit(rayAt) {
+      for (const d of drawn.values()) {
+        if (!levelOf(d.b) || d.b.built < 1 || cut.floor(d.b.id) < 0.5) continue;
+        const p = rayAt(d.floor), f = footprint(blueprints[d.b.type], d.b.rot);
+        if (!p) continue;
+        const t = tileOf(grid, p.x, p.z);
+        if (t.tx >= d.b.tx && t.tz >= d.b.tz && t.tx < d.b.tx + f.w && t.tz < d.b.tz + f.d) return p;
+      }
+      return null;
     },
     level(l) { showLevel = l; },
     upperY: (tx, tz, w, d, near = 0) => topsUnder(tx, tz, w, d, near),
@@ -399,8 +441,9 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
       const f = footprint(blueprints[gh.type], gh.rot);
       place(ghostObj!, gh.tx, gh.tz, f.w, f.d, gh.rot);
       if (upY !== null) ghostObj!.position.y = upY;
+      if (gh.y !== undefined) ghostObj!.position.y = gh.y;
       ghostObj!.visible = true;
-      drapeTint(gh.tx, gh.tz, f.w, f.d, upY === null ? null : upY + BUILDING_LOOK.floor);
+      drapeTint(gh.tx, gh.tz, f.w, f.d, gh.y ?? (upY === null ? null : upY + BUILDING_LOOK.floor));
       tint.material = gh.ok ? okMat : badMat;
       tint.visible = true;
     },
@@ -426,6 +469,7 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
       crates: [...drawn.values()].reduce((n, d) => n + (d.crates?.obj.children.filter((c) => c.visible).length ?? 0), 0),
       upper: [...drawn.values()].filter((d) => levelOf(d.b) > 0).length,
       covered: [...drawn.values()].filter((d) => d.covered).length, level: showLevel,
+      ladders: [...drawn.values()].filter((d) => d.hatch).length, hatches: [...drawn.values()].filter((d) => d.hatch?.visible).length,
     }),
   };
   return view;
