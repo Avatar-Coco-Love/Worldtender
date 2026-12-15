@@ -1,5 +1,17 @@
 # Changelog (player-facing; newest first)
 
+## 0.3.27 (2026-12-15)
+- Rooms join up. Each room has an opening in the middle of every side, and there is a new **corridor** (1 × 3
+  tiles). Bring a piece near another's opening and it jumps into line; the joint glows. Joined openings become open
+  passages, so two rooms and a corridor make one base.
+- A **door** card: tap next to a free opening, then ✓, to put a door in it (2 metal). The shelter comes with one.
+  Openings without a door or a joint are plain wall.
+- Walk inside: through a door, along the corridor, into the next room. Walls block you everywhere else.
+- See in: step inside and the roofs fade away, and the walls between you and the camera turn see-through. Step out
+  and the base looks whole again.
+- Power: a finished power unit lights a small lamp on every piece joined to it (a ring round the bulb when lit).
+- Fixed: rocks and coral no longer poke through a building's floor.
+
 ## 0.3.26 (2026-12-15)
 - You can build now. Tap **Build** (bottom left, or press B): a grid appears around the explorer and a tray shows
   three buildings: a **shelter**, a **storage room** and a **power unit** (working names), each with what it costs
@@ -81,18 +93,3 @@
 - Much lighter to draw: about 1,150 draw calls down to about 100 at the overview, so it runs smoother, most of
   all on low quality.
 - Dead coral is lighter to draw too (one piece instead of forty), and there are three coral and three rock shapes.
-
-## 0.1.15 (2026-12-12)
-- Behind the scenes: the first milestone (the scaffold) is done. The plan for the next one is written: a real
-  map in pieces, walking by tap, click or keys with the camera following, and turning and tilting the view.
-
-## 0.1.14 (2026-12-12)
-- Dev tools get an **Assets** tab: every model in the game (seabed, water, explorer, rocks, coral, dust) as a
-  picture grid. Pick one to turn it on a turntable (drag, pinch or scroll), light it as day, dusk, night, dust
-  storm, fog, rain or underwater, see its wireframe, the game's own camera angle, its size and colours, and a bar
-  showing how heavy it is to draw. A palette page checks every colour against the menus and the water.
-- The same viewer as its own page, the asset gallery (`tools/gallery.html`), for reviewing the look on a phone.
-
-## 0.1.13 (2026-12-12)
-- Dev tools now open on iPhone too, also in the installed app: tap the version number on the title 5 times
-  quickly. From the second tap it counts down ("3 more taps for dev tools").

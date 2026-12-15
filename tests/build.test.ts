@@ -19,6 +19,7 @@ const map = loadMap('test');
 
 function setup(): { state: GameState; world: World } {
   map.grid.blocked.fill(0); // the test map is shared between tests
+  map.grid.walls.fill(0);
   const state = createState(map.recipe.waterLevel, map.spawn, makeNodes(placeNodes(map), GATHER));
   state.running = true;
   return { state, world: { grid: map.grid, move: MOVE, gather: GATHER, build: BUILD, spawn: map.spawn } };
@@ -40,10 +41,12 @@ const place = (state: GameState, world: World, at: { tx: number; tz: number }, b
   command(state, world, { type: 'placeAt', player: 'p1', blueprint, tx: at.tx, tz: at.tz, rot: 0 });
 
 describe('blueprints', () => {
-  it('three starter buildings, 3×3 tiles, costs from the pack kinds; together one full pack', () => {
-    expect(Object.keys(BUILD.blueprints)).toEqual(['shelter', 'storage', 'power']);
+  it('three starter rooms, 3×3 tiles, costs from the pack kinds; together one full pack; then a corridor and the door', () => {
+    expect(Object.keys(BUILD.blueprints)).toEqual(['shelter', 'storage', 'power', 'corridor', 'door']);
+    expect(BUILD.blueprints.corridor.size).toEqual([1, 3]);
+    expect(BUILD.blueprints.door.part).toBe(true);
     let total = 0;
-    for (const bp of Object.values(BUILD.blueprints)) {
+    for (const bp of [BUILD.blueprints.shelter, BUILD.blueprints.storage, BUILD.blueprints.power]) {
       expect(bp.size).toEqual([3, 3]);
       for (const [k, n] of Object.entries(bp.cost)) { expect(GATHER.nodes[k], k).toBeDefined(); total += n; }
     }
@@ -83,7 +86,7 @@ describe('site checks', () => {
 });
 
 describe('placing and building', () => {
-  it('takes the cost from the pack, walks there, builds in 4 s and blocks walking', () => {
+  it('takes the cost from the pack, walks there, builds in 4 s; blocks walking while unfinished, then walls it', () => {
     const { state, world } = setup();
     const at = sites(state)[0];
     full(state);
@@ -160,7 +163,8 @@ describe('moving and taking down', () => {
     expect([b.tx, b.tz, b.rot, b.built]).toEqual([to.tx, to.tz, 1, 1]);
     expect(packCount(me(state))).toBe(before);
     expect(standable(map.grid, MOVE, state.water.level, a.tx + 1, a.tz + 1)).toBe(true);
-    expect(standable(map.grid, MOVE, state.water.level, to.tx + 1, to.tz + 1)).toBe(false);
+    expect(map.grid.walls[(to.tz + 1) * map.grid.w + to.tx]).not.toBe(0); // walled where it stands now
+    expect(map.grid.walls[(a.tz + 1) * map.grid.w + a.tx]).toBe(0); // and no longer where it stood
     me(state).pack = { metal: 25 };
     command(state, world, { type: 'takeDown', player: 'p1', id: b.id });
     expect(state.buildings).toHaveLength(1);
@@ -169,7 +173,7 @@ describe('moving and taking down', () => {
     command(state, world, { type: 'takeDown', player: 'p1', id: b.id });
     expect(state.buildings).toHaveLength(0);
     expect(me(state).pack).toEqual({ stone: 8, fibre: 4 });
-    expect(standable(map.grid, MOVE, state.water.level, to.tx + 1, to.tz + 1)).toBe(true);
+    expect(map.grid.walls.every((v) => v === 0)).toBe(true);
   });
 
   it('turning swaps a footprint', () => {

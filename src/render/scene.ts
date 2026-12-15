@@ -57,6 +57,10 @@ export interface SceneHandle {
   chunkInfo(): { borders: boolean; flashing: number; rebuilds: number; flashes: number };
   /** Boulders in the closed zones' barriers now, and how often the barrier was rebuilt (a zone opened or closed). */
   barrierInfo(): { rocks: number; rebuilds: number };
+  /** Inside buildings (M3 step 3): the floor height under a point, or null; the explorer stands on it. */
+  setFloor(fn: (x: number, z: number) => number | null): void;
+  /** Hide scenery props on these world rectangles (building footprints, B-020). Returns how many are hidden. */
+  coverProps(rects: [number, number, number, number][]): number;
 }
 
 const SUN = { position: [-60, 38, 30] as const, intensity: 3.2, shadowHalf: 55 };
@@ -110,6 +114,8 @@ export function createScene(
   scene.add(borders.lines);
   let rebuilds = 0, flashes = 0;
   let look: { x: number; z: number } | null = null; // "Look here": followed instead of the explorer until it walks
+  let floorAt: (x: number, z: number) => number | null = () => null;
+  let covered: [number, number, number, number][] = [];
 
   // § world: rebuilt whenever the quality changes (detail, shadows and counts all depend on it)
   let world = new THREE.Group();
@@ -147,6 +153,7 @@ export function createScene(
     // Coarse low-quality shadow maps streak where hills shadow themselves, so low terrain casts none.
     terrain = makeTerrainChunks(map, preset.vertsPerTile, builtLevel, t, preset.softShadows);
     props = makeChunkProps(map, { tex: t, rockDetail: preset.detail ? 4 : 2, pebblesPerChunk: preset.pebblesPerChunk });
+    if (covered.length) props.cover(covered);
     const was = explorer;
     explorer = explorerModel();
     explorer.position.copy(was.position);
@@ -212,7 +219,7 @@ export function createScene(
       easeZoom(zoom, dt);
       easeOrbit(orbit, dt);
       const p = pose();
-      walker.update(explorer, p, dt, zoom.zoom);
+      walker.update(explorer, p, dt, zoom.zoom, floorAt(p.x, p.z));
       // § follow: the focus eases to the explorer at every zoom (systems/map.md step 2), or to a dev "Look here".
       if (p.moving) look = null;
       const f = look ?? p;
@@ -262,6 +269,8 @@ export function createScene(
     setChunkBorders(on) { borders.lines.visible = on; },
     barrierInfo: () => ({ rocks: barrier?.count() ?? 0, rebuilds: barrierRebuilds }),
     chunkInfo: () => ({ borders: borders.lines.visible, flashing: borders.flashing(), rebuilds, flashes }),
+    setFloor(fn) { floorAt = fn; },
+    coverProps(rects) { covered = rects; return props?.cover(rects) ?? 0; },
   };
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();

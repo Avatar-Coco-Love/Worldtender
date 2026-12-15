@@ -1,27 +1,41 @@
-// § building view (M3 step 2, systems/build-mode.md, D-073): placed buildings on their foundations, scaffold lines
-// that rise with `built`, the 45 % ghost of a picked blueprint with its footprint tinted soft teal (fits) or amber and
-// hatched (does not; never colour alone, D-025), and the build-mode grid lines within `gridRadius` of the explorer.
+// § building view (M3 steps 2–3, systems/build-mode.md, D-073): placed pieces on their foundations, walls cut where
+// pieces join (open) or a door is in (doorway), a power lamp on each piece (lit / dark), scaffold lines that rise with
+// `built`, the 45 % ghost of a picked blueprint with its footprint tinted soft teal (fits) or amber and hatched (does
+// not; never colour alone, D-025) and its joints glowing, the door part's ghost in an opening, and the build-mode grid
+// lines within `gridRadius` of the explorer. The cutaway (render/cutaway.ts) fades roofs and walls around the explorer.
 import * as THREE from 'three';
-import { groundAt, type Grid } from '../sim/grid';
-import { footprint, footprintHeights, type Blueprint, type Building } from '../sim/build';
-import { BUILDING_LOOK, buildingModel } from './building-models';
+import { groundAt, tileOf, type Grid } from '../sim/grid';
+import { footprint, footprintHeights, type Blueprint, type BuildConfig, type Building } from '../sim/build';
+import { jointsOf, poweredIds, SIDES, type Opening } from '../sim/modules';
+import { BUILDING_LOOK, buildingMaterials, buildingModel, moduleModel, type Fill } from './building-models';
+import { makeCutaway, type Cutaway } from './cutaway';
 
 /** Look numbers (Claude-led picks): ghost and unfinished opacity, tint colours, grid line colour and lift. */
 export const BUILD_LOOK = {
   ghost: 0.45, unfinished: 0.3, ok: 0x52d6c4, bad: 0xe9a23b, okAlpha: 0.38, badAlpha: 0.6,
-  grid: 0xf3ead8, gridAlpha: 0.32, lift: 0.05, foundation: 0x8a8178, scaffold: 0xe0c48a,
+  grid: 0xf3ead8, gridAlpha: 0.32, lift: 0.05, foundation: 0x8a8178, scaffold: 0xe0c48a, joint: 0x7ff5e4,
 };
 
 export interface BuildingView {
   group: THREE.Group;
-  /** Match the drawn buildings to the sim's list (cheap when nothing changed). */
+  /** Match the drawn buildings to the sim's list (cheap when nothing changed): walls, doors and lamps follow joints. */
   sync(buildings: Building[]): void;
-  /** Show the ghost of `type` with its lowest corner on (tx, tz); `ok` tints it. Null hides it. */
-  ghost(g: { type: string; tx: number; tz: number; rot: number; ok: boolean } | null): void;
+  /** Per frame: the cutaway around the explorer at (x, z), seen along the camera's ground `forward`. */
+  frame(dt: number, at: { x: number; z: number }, forward: { x: number; z: number }): void;
+  /** Floor height under (x, z) inside a finished piece, or null (the explorer stands on it). */
+  floorAt(x: number, z: number): number | null;
+  /** Footprints in world metres, x0 z0 x1 z1 (scenery props under them are hidden, B-020). */
+  footprints(): [number, number, number, number][];
+  /** Show the ghost of `type` with its lowest corner on (tx, tz); `ok` tints it; `joints` glow. Null hides it. */
+  ghost(g: { type: string; tx: number; tz: number; rot: number; ok: boolean; joints?: Opening[] } | null): void;
+  /** Show where a door part would go: the opening on tile (tx, tz) facing `side`. Null hides it. */
+  doorGhost(g: { tx: number; tz: number; side: number; ok: boolean } | null): void;
   /** Grid lines around (x, z), or hidden with null. */
   grid(at: { x: number; z: number } | null): void;
-  /** Drawn counts (tests): buildings, unfinished ones, ghost shown, grid line segments. */
-  info(): { buildings: number; unfinished: number; ghost: boolean; gridSegments: number };
+  /** Drawn counts (tests): buildings, unfinished ones, ghost shown, grid line segments, lit lamps, open joints and
+   * doorways drawn, glowing ghost joints, the door ghost, and pieces the cutaway has faded now. */
+  info(): { buildings: number; unfinished: number; ghost: boolean; gridSegments: number; lit: number; open: number;
+    doors: number; ghostJoints: number; doorGhost: boolean; cutaway: number };
 }
 
 /** World centre of a footprint and the height its floor stands at (the foundation fills down to the lowest corner). */
@@ -72,10 +86,13 @@ function hatchTexture(): THREE.Texture {
   return t;
 }
 
-/** `blueprints`: from data/blueprints.json. `gridRadius`: metres of grid around the explorer. */
-export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprint>, gridRadius: number): BuildingView {
+/** `blueprints`: from data/blueprints.json. `gridRadius`: metres of grid around the explorer. `fade`: the cutaway's
+ * seconds and the faded walls' opacity. */
+export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprint>, gridRadius: number,
+  fade = { seconds: 0.25, wall: 0.15 }): BuildingView {
   const group = new THREE.Group();
   group.name = 'buildings';
+  const cfg = { blueprints } as BuildConfig; // joints and power read only the blueprints
   const models = new Map<string, THREE.Group>();
   const model = (type: string): THREE.Group => {
     let m = models.get(type);
@@ -85,19 +102,44 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
   const foundationMat = new THREE.MeshStandardMaterial({ color: BUILD_LOOK.foundation, roughness: 0.9 });
   const scaffoldMat = new THREE.LineBasicMaterial({ color: BUILD_LOOK.scaffold });
   const unit = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+  // § lamp: a bulb on a short post at the front right corner; lit it glows warm and wears a ring (the shape cue).
+  const lampOn = new THREE.MeshStandardMaterial({ color: BUILDING_LOOK.lampOn, emissive: BUILDING_LOOK.lampOn, emissiveIntensity: 2.2 });
+  const lampOff = new THREE.MeshStandardMaterial({ color: BUILDING_LOOK.lampOff, roughness: 0.6 });
+  const bulb = new THREE.SphereGeometry(0.17, 16, 10), ringGeo = new THREE.TorusGeometry(0.34, 0.05, 8, 24).rotateX(Math.PI / 2);
+  const postGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.35, 8).translate(0, -0.17, 0);
+  const makeLamp = (): THREE.Group => {
+    const l = new THREE.Group();
+    l.name = 'lamp';
+    l.add(new THREE.Mesh(postGeo, buildingMaterials().metal), new THREE.Mesh(bulb, lampOff), new THREE.Mesh(ringGeo, lampOn));
+    return l;
+  };
+  const setLamp = (l: THREE.Object3D, lit: boolean): void => {
+    (l.children[1] as THREE.Mesh).material = lit ? lampOn : lampOff;
+    l.children[2].visible = lit;
+  };
 
-  // § placed buildings: one group each (a few at most in M3), rebuilt only when its spot or state changes.
-  const drawn = new Map<number, { key: string; obj: THREE.Group }>();
+  // § placed buildings: one group each (a few at most in M3), rebuilt only when its spot, state or walls change.
+  const drawn = new Map<number, { key: string; obj: THREE.Group; b: Building; floor: number; fills: Fill[][] }>();
   const place = (obj: THREE.Object3D, tx: number, tz: number, w: number, d: number, rot: number): { y: number; min: number } => {
     const p = footprintPose(grid, tx, tz, w, d);
     obj.position.set(p.x, p.y, p.z);
     obj.rotation.y = rot * (Math.PI / 2);
     return p;
   };
-  const make = (b: Building): THREE.Group => {
+  /** Wall fills per side from the blueprint's openings: joined → open, a door in it → doorway, else a wall. */
+  const fillsOf = (b: Building, joined: Map<number, number> | undefined): Fill[][] => {
+    const bp = blueprints[b.type], fills: Fill[][] = [0, 1, 2, 3].map((s) => Array<Fill>(s % 2 === 0 ? bp.size[0] : bp.size[1]).fill('wall'));
+    (bp.openings ?? []).forEach((o, i) => {
+      const s = ['s', 'e', 'n', 'w'].indexOf(o.side);
+      fills[s][o.at] = joined?.has(i) ? 'open' : b.doors.includes(i) ? 'door' : 'wall';
+    });
+    return fills;
+  };
+  const make = (b: Building, fills: Fill[][]): { obj: THREE.Group; floor: number } => {
     const bp = blueprints[b.type], f = footprint(bp, b.rot), obj = new THREE.Group();
-    const done = b.built >= 1;
-    obj.add(done ? model(b.type).clone() : faded(model(b.type), BUILD_LOOK.unfinished));
+    const done = b.built >= 1, shell = moduleModel(b.type, bp.size, fills);
+    shell.name = 'shell';
+    obj.add(done ? shell : faded(shell, BUILD_LOOK.unfinished));
     const p = place(obj, b.tx, b.tz, f.w, f.d, b.rot);
     const fw = f.w * grid.tile - 0.2, fd = f.d * grid.tile - 0.2, depth = p.y - p.min + 0.3;
     const base = new THREE.Mesh(unit, foundationMat);
@@ -105,6 +147,11 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
     base.position.y = -depth;
     base.receiveShadow = true;
     obj.add(base);
+    const top = BUILDING_LOOK.floor + (b.type === 'corridor' ? BUILDING_LOOK.corridorWall : BUILDING_LOOK.wall);
+    const lamp = makeLamp();
+    lamp.position.set(bp.size[0] * grid.tile / 2 - 0.35, top + 0.55, bp.size[1] * grid.tile / 2 - 0.35);
+    lamp.visible = done;
+    obj.add(lamp);
     if (!done) {
       const s = new THREE.LineSegments(scaffoldGeometry(bp.size[0] * grid.tile - 0.1, bp.size[1] * grid.tile - 0.1), scaffoldMat);
       s.scale.y = Math.max(0.02, b.built) * BUILDING_LOOK.height;
@@ -112,12 +159,15 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
       obj.add(s);
     }
     obj.userData.id = b.id;
-    return obj;
+    return { obj, floor: p.y + BUILDING_LOOK.floor };
   };
   const drop = (obj: THREE.Group): void => {
     group.remove(obj);
     (obj.getObjectByName('scaffold') as THREE.LineSegments | undefined)?.geometry.dispose();
+    obj.getObjectByName('shell')?.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
   };
+  const cut: Cutaway = makeCutaway(fade);
+  let lit = 0;
 
   // § ghost: the picked blueprint, see-through, over a tinted footprint that follows the ground.
   let ghostObj: THREE.Group | null = null, ghostType = '';
@@ -126,6 +176,21 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
   const badMat = new THREE.MeshBasicMaterial({ color: BUILD_LOOK.bad, map: hatch, transparent: true, opacity: BUILD_LOOK.badAlpha, depthWrite: false });
   const tint = new THREE.Mesh(new THREE.BufferGeometry(), okMat);
   tint.renderOrder = 2;
+  // § joints and door ghost: glowing bars on the edges a ghost would join; a tinted doorway where a door would go.
+  const glowMat = new THREE.MeshBasicMaterial({ color: BUILD_LOOK.joint, transparent: true, opacity: 0.9, depthWrite: false });
+  const bar = new THREE.BoxGeometry(1.7, 0.16, 0.34);
+  const glows: THREE.Mesh[] = [];
+  const edgeAt = (o: { tx: number; tz: number; side: number }, y: number, m: THREE.Object3D): void => {
+    const [dx, dz] = SIDES[o.side];
+    const x = grid.x0 + (o.tx + 0.5 + dx * 0.5) * grid.tile, z = grid.z0 + (o.tz + 0.5 + dz * 0.5) * grid.tile;
+    m.position.set(x, y ?? groundAt(grid, x, z), z);
+    m.rotation.y = o.side % 2 ? Math.PI / 2 : 0;
+  };
+  const doorObj = new THREE.Group();
+  doorObj.add(new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.2, 0.36).translate(0, 1.1, 0), okMat));
+  doorObj.visible = false;
+  doorObj.renderOrder = 3;
+  group.add(doorObj);
   tint.visible = false;
   group.add(tint);
   let tintKey = '';
@@ -181,27 +246,58 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
     gridGeo.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
   };
 
-  return {
+  /** The floor under (x, z) inside a finished piece, or null. */
+  function floorUnder(x: number, z: number): number | null {
+    const t = tileOf(grid, x, z);
+    for (const d of drawn.values()) {
+      const f = footprint(blueprints[d.b.type], d.b.rot);
+      if (d.b.built >= 1 && t.tx >= d.b.tx && t.tz >= d.b.tz && t.tx < d.b.tx + f.w && t.tz < d.b.tz + f.d) return d.floor;
+    }
+    return null;
+  }
+  const view: BuildingView = {
     group,
     sync(buildings) {
-      const seen = new Set<number>();
+      const seen = new Set<number>(), joints = jointsOf(cfg, buildings, false), power = poweredIds(cfg, buildings);
+      lit = 0;
       for (const b of buildings) {
+        if (!blueprints[b.type]) continue;
         seen.add(b.id);
-        const key = `${b.type},${b.tx},${b.tz},${b.rot},${b.built >= 1}`;
+        const fills = fillsOf(b, joints.get(b.id));
+        const key = `${b.type},${b.tx},${b.tz},${b.rot},${b.built >= 1},${fills.flat().join('')}`;
         let have = drawn.get(b.id);
         if (have?.key !== key) {
-          if (have) drop(have.obj);
-          have = { key, obj: make(b) };
+          if (have) { drop(have.obj); cut.forget(b.id); }
+          const m = make(b, fills);
+          have = { key, obj: m.obj, b, floor: m.floor, fills };
           group.add(have.obj);
           drawn.set(b.id, have);
         }
+        have.b = b;
+        const on = b.built >= 1 && power.has(b.id);
+        if (on) lit++;
+        setLamp(have.obj.getObjectByName('lamp')!, on);
         const s = have.obj.getObjectByName('scaffold');
         if (s) s.scale.y = Math.max(0.02, b.built) * BUILDING_LOOK.height;
       }
-      for (const [id, d] of drawn) if (!seen.has(id)) { drop(d.obj); drawn.delete(id); }
+      for (const [id, d] of drawn) if (!seen.has(id)) { drop(d.obj); drawn.delete(id); cut.forget(id); }
     },
+    frame(dt, at, forward) {
+      const t = tileOf(grid, at.x, at.z), list = [...drawn.values()].map((d) => d.b);
+      cut.update(dt, cfg, list, t.tx, t.tz, forward, (id) => drawn.get(id)?.obj.getObjectByName('shell') ?? null);
+    },
+    floorAt: floorUnder,
+    footprints: () => [...drawn.values()].map(({ b }) => {
+      const f = footprint(blueprints[b.type], b.rot), x0 = grid.x0 + b.tx * grid.tile, z0 = grid.z0 + b.tz * grid.tile;
+      return [x0, z0, x0 + f.w * grid.tile, z0 + f.d * grid.tile] as [number, number, number, number];
+    }),
     ghost(gh) {
+      const js = gh?.joints ?? [];
+      while (glows.length < js.length) { const m = new THREE.Mesh(bar, glowMat); m.renderOrder = 3; glows.push(m); group.add(m); }
+      glows.forEach((m, i) => { m.visible = !!gh && i < js.length; });
       if (!gh || !blueprints[gh.type]) { if (ghostObj) ghostObj.visible = false; tint.visible = false; return; }
+      const gy = footprintPose(grid, gh.tx, gh.tz, footprint(blueprints[gh.type], gh.rot).w, footprint(blueprints[gh.type], gh.rot).d).y;
+      js.forEach((o, i) => edgeAt(o, gy + BUILDING_LOOK.floor + 0.1, glows[i]));
       if (gh.type !== ghostType) {
         if (ghostObj) group.remove(ghostObj);
         ghostObj = faded(model(gh.type), BUILD_LOOK.ghost);
@@ -216,6 +312,13 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
       tint.material = gh.ok ? okMat : badMat;
       tint.visible = true;
     },
+    doorGhost(dg) {
+      doorObj.visible = !!dg;
+      if (!dg) return;
+      const x = grid.x0 + (dg.tx + 0.5) * grid.tile, z = grid.z0 + (dg.tz + 0.5) * grid.tile, d = floorUnder(x, z);
+      edgeAt(dg, d ?? groundAt(grid, x, z), doorObj);
+      (doorObj.children[0] as THREE.Mesh).material = dg.ok ? okMat : badMat;
+    },
     grid(at) {
       gridLines.visible = !!at;
       if (!at) return;
@@ -223,7 +326,11 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
     },
     info: () => ({
       buildings: drawn.size, unfinished: [...drawn.values()].filter((d) => d.obj.getObjectByName('scaffold')).length,
-      ghost: !!ghostObj?.visible, gridSegments: gridLines.visible ? gridSegments : 0,
+      ghost: !!ghostObj?.visible, gridSegments: gridLines.visible ? gridSegments : 0, lit,
+      open: [...drawn.values()].reduce((n, d) => n + d.fills.flat().filter((f) => f === 'open').length, 0),
+      doors: [...drawn.values()].reduce((n, d) => n + d.fills.flat().filter((f) => f === 'door').length, 0),
+      ghostJoints: glows.filter((m) => m.visible).length, doorGhost: doorObj.visible, cutaway: cut.faded(),
     }),
   };
+  return view;
 }

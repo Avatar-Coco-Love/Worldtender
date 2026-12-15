@@ -183,3 +183,13 @@
 - **D-062** (Q-015) Unwalked land stays visible; only the map fills in, finds show once found. Not taken: dust haze; dark.
 - **D-063** (Q-016) Locked zones end at natural barriers a later stage opens. Not taken: fast suit drain; invisible edge.
 - **D-064** (Q-017) Map 256 m (128 tiles of 2 m), walk 3 m/s. Not taken: 384 m; 512 m.
+
+## Design 25 (Claude, M3 steps 2–4 spec in `systems/build-mode.md`)
+- **D-073** (Claude-led, Proposed) Build mode layout: a 56 px Build button bottom left (key B); the camera eases to
+  zoom 0.25; grid lines within 24 m; valid footprints soft teal, blocked ones amber and hatched with a one-line
+  reason; a bottom tray of three 72 px cards (right column in landscape) showing have / need; a 45 % ghost with
+  48 px ✓, ✗ and turn (key T) buttons; drag lifts after 10 px; arrow keys move a selected building. Not taken: a
+  Build button in the right-hand zoom column (crowded, off the thumb); a full-screen blueprint menu (hides the site).
+- **D-074** (Claude-led, Proposed) M3 cut check: nothing cut; every step serves "Touch first" or "Terrain rewards
+  planning". The window part moves from step 3 to step 5 (it only matters once rooms have walls to look through
+  from several floors). Not taken: keeping it in step 3 (a bigger slice); moving it to IDEAS (D-041 is Confirmed).

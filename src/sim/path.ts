@@ -45,9 +45,15 @@ function risePerTile(g: Grid, ax: number, az: number, bx: number, bz: number): n
   return Math.abs(tileHeight(g, bx, bz) - tileHeight(g, ax, az)) / d;
 }
 
-/** One step between straight neighbours: both standable and the rise within `maxStep`. */
+/** Is the edge between straight neighbours a and b walled (M3 step 3: a building's wall)? */
+export function walled(g: Grid, ax: number, az: number, bx: number, bz: number): boolean {
+  const side = bz > az ? 1 : bx > ax ? 2 : bz < az ? 4 : 8;
+  return (g.walls[az * g.w + ax] & side) !== 0;
+}
+
+/** One step between straight neighbours: both standable, no wall between, and the rise within `maxStep`. */
 function straightOk(g: Grid, cfg: MoveConfig, level: number, ax: number, az: number, bx: number, bz: number): boolean {
-  return standable(g, cfg, level, bx, bz) && risePerTile(g, ax, az, bx, bz) <= cfg.maxStep;
+  return standable(g, cfg, level, bx, bz) && !walled(g, ax, az, bx, bz) && risePerTile(g, ax, az, bx, bz) <= cfg.maxStep;
 }
 
 /** A step to any of the 8 neighbours. A diagonal also needs both side tiles open from both ends (no corner cutting). */

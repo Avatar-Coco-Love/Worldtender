@@ -55,9 +55,13 @@ view.renderer.domElement.style.visibility = 'hidden';
 const nodeView = makeNodeView(map.grid, map.recipe.seed, () => state.nodes, null);
 view.scene.add(nodeView.group);
 const labels = Object.fromEntries(Object.entries(resources.nodes).map(([k, v]) => [k, v.label]));
-// § buildings (M3 step 2): placed ones, the ghost and the build-mode grid.
-const buildView = makeBuildingView(map.grid, build.blueprints, blueprints.gridRadius);
+// § buildings (M3 steps 2–3): placed ones, the ghost and the build-mode grid; the explorer stands on their floors
+// and scenery props under them are hidden (B-020).
+const buildView = makeBuildingView(map.grid, build.blueprints, blueprints.gridRadius,
+  { seconds: blueprints.fadeSeconds, wall: blueprints.wallFade });
 view.scene.add(buildView.group);
+view.setFloor(buildView.floorAt);
+let coverKey = '';
 const buildLabels = Object.fromEntries(Object.entries(blueprints.blueprints).map(([k, v]) => [k, v.label]));
 
 // § debug handle: tests and dev tools read the game through this.
@@ -134,6 +138,10 @@ function frame(now: number): void {
     const me = state.players[0], at = gatheringAt(me, state.nodes), site = buildingWorkedBy(me, map.grid, build, state.buildings);
     nodeView.update(dt, at?.id ?? null);
     buildView.sync(state.buildings);
+    const feet = view.explorer();
+    buildView.frame(dt, { x: feet.x, z: feet.z }, view.forward());
+    const fp = buildView.footprints(), key = fp.join(';');
+    if (key !== coverKey) { coverKey = key; view.coverProps(fp); }
     const mode = buildMode.frame();
     hud.update({ pack: me.pack, capacity: gather.pack.capacity, note: me.note, mode,
       working: at && me.gather ? { kind: at.type, progress: me.gather.progress / gather.nodes[at.type].gatherSeconds }

@@ -3,7 +3,10 @@
 // T turns, ✗ or Esc cancels (Esc again leaves). In build mode a finger on a building that moves 10 px lifts it: the
 // ghost follows, snapped to tiles, and drops on release where it fits (otherwise it stays put). Keyboard: tap/click
 // selects a building, the arrows move it a tile, Enter drops it. Walking taps and walk keys are off in build mode.
+// M3 step 3: a ghost within one tile of a free opening snaps to it (the joint glows); the door part goes in the
+// free opening nearest the tapped tile.
 import { buildingAtTile, cornerFor, footprint, missing, siteProblem, type BuildConfig, type SiteProblem } from '../sim/build';
+import { doorTarget, snapSite, SIDES, type Opening } from '../sim/modules';
 import { tileOf } from '../sim/grid';
 import type { Command, GameState, World } from '../sim/state';
 import type { BuildingView } from '../render/building-view';
@@ -11,10 +14,15 @@ import { footprintPose } from '../render/building-view';
 import type { BuildUi, CardView } from '../ui/build-ui';
 
 /** The one-line reasons shown over a ghost that does not fit (Claude-led wording). */
-export const WHY: Record<SiteProblem, string> = {
+export type GhostWhy = SiteProblem | 'noOpening' | 'joined' | 'hasDoor';
+export const WHY: Record<GhostWhy, string> = {
   '': '', unknown: '', outside: 'Off the map', closed: 'Not open yet', water: 'Under water', steep: 'Too steep',
   inTheWay: 'Something is in the way', spawn: 'Too close to the landing spot',
+  noOpening: 'Tap next to an opening', joined: 'Already a passage', hasDoor: 'Already has a door',
 };
+
+interface Ghost { type: string; tx: number; tz: number; rot: number; why: GhostWhy; ignore: number; joints: Opening[];
+  door: { id: number; opening: Opening } | null }
 
 export interface BuildViewLike {
   groundPoint(clientX: number, clientY: number): { x: number; z: number } | null;
@@ -43,8 +51,9 @@ export interface BuildInput {
   frame(): string;
   /** Why blueprint `type` centred on tile (cx, cz) would not fit ('' = it fits). Tests and bots look for spots. */
   check(type: string, cx: number, cz: number, rot?: number): SiteProblem;
-  /** Tests: the controller's picks. */
-  debug(): { site: { cx: number; cz: number } | null; pick: string | null; rot: number; selected: number | null; lifted: boolean };
+  /** Tests: the controller's picks, and the ghost now (corner, turn, joints it would make, the door's opening). */
+  debug(): { site: { cx: number; cz: number } | null; pick: string | null; rot: number; selected: number | null; lifted: boolean;
+    ghost: { tx: number; tz: number; rot: number; why: GhostWhy; joints: number; door: number | null } | null };
 }
 
 export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () => boolean): BuildInput {
@@ -63,13 +72,22 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
     const f = footprint(cfg.blueprints[b.type], b.rot);
     return { cx: b.tx + Math.floor((f.w - 1) / 2), cz: b.tz + Math.floor((f.d - 1) / 2) };
   };
-  /** The ghost now: a lifted building or a picked blueprint on the chosen tile. */
-  const ghost = (): { type: string; tx: number; tz: number; rot: number; why: SiteProblem; ignore: number } | null => {
+  /** The ghost now: a lifted building or a picked blueprint on the chosen tile, snapped to a free opening when one
+   * is within a tile; or, for the door part, the opening it would go in. */
+  const ghost = (): Ghost | null => {
     const type = lift ? state.buildings.find((b) => b.id === lift!.id)?.type : pick;
     const at = lift ?? site;
     if (!type || !at) return null;
-    const r = lift ? lift.rot : rot, c = cornerFor(cfg.blueprints[type], r, at.cx, at.cz), ignore = lift ? lift.id : -1;
-    return { type, ...c, rot: r, why: siteProblem(state, grid, cfg, world.spawn ?? null, type, c.tx, c.tz, r, ignore), ignore };
+    if (!lift && cfg.blueprints[type]?.part) {
+      const t = doorTarget(cfg, state.buildings, at.cx, at.cz);
+      return { type, tx: at.cx, tz: at.cz, rot: 0, why: t ? t.why : 'noOpening', ignore: -1, joints: [], door: t };
+    }
+    const ignore = lift ? lift.id : -1, spawn = world.spawn ?? null;
+    let r = lift ? lift.rot : rot, c = cornerFor(cfg.blueprints[type], r, at.cx, at.cz), joints: Opening[] = [];
+    const snap = snapSite(cfg, state.buildings, type, c.tx, c.tz, r,
+      (tx, tz, rr) => !siteProblem(state, grid, cfg, spawn, type, tx, tz, rr, ignore), ignore);
+    if (snap) { c = { tx: snap.tx, tz: snap.tz }; r = snap.rot; joints = snap.joints; }
+    return { type, ...c, rot: r, why: siteProblem(state, grid, cfg, spawn, type, c.tx, c.tz, r, ignore), ignore, joints, door: null };
   };
   const canPay = (type: string): boolean => state.freeBuild || !Object.keys(missing(me(), cfg, type)).length;
 
@@ -94,6 +112,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
       return;
     }
     if (!canPay(g.type)) return;
+    if (g.door) { d.send({ type: 'placeDoor', player: d.me, id: g.door.id, opening: g.door.opening.index }); site = null; return; }
     d.send({ type: 'placeAt', player: d.me, blueprint: g.type, tx: g.tx, tz: g.tz, rot: g.rot });
     site = null; pick = null;
   };
@@ -179,14 +198,18 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
   return {
     active: () => on,
     toggle: () => setOn(!on),
-    debug: () => ({ site, pick, rot, selected, lifted: !!lift }),
+    debug: () => {
+      const g = ghost();
+      return { site, pick, rot, selected, lifted: !!lift, ghost: g && { tx: g.tx, tz: g.tz, rot: g.rot, why: g.why,
+        joints: g.joints.length, door: g.door ? g.door.opening.index : null } };
+    },
     check(type, cx, cz, r = 0) {
       if (!cfg.blueprints[type]) return 'unknown';
       const c = cornerFor(cfg.blueprints[type], r, cx, cz);
       return siteProblem(state, grid, cfg, world.spawn ?? null, type, c.tx, c.tz, r);
     },
     frame() {
-      if (!on) { d.buildings.ghost(null); d.buildings.grid(null); return ''; }
+      if (!on) { d.buildings.ghost(null); d.buildings.doorGhost(null); d.buildings.grid(null); return ''; }
       if (selected !== null && !state.buildings.some((b) => b.id === selected)) selected = null;
       const p = me(), g = ghost();
       d.buildings.grid({ x: p.x, z: p.z });
@@ -197,12 +220,23 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
       })), pick);
       if (g) {
         const ok = !g.why && (lift !== null || canPay(g.type));
-        d.buildings.ghost({ type: g.type, tx: g.tx, tz: g.tz, rot: g.rot, ok: !g.why });
-        const f = footprint(cfg.blueprints[g.type], g.rot), pose = footprintPose(grid, g.tx, g.tz, f.w, f.d);
-        const s = view.toScreen(pose.x, pose.z);
+        let s: { x: number; y: number };
+        if (g.door || cfg.blueprints[g.type].part) {
+          d.buildings.ghost(null);
+          const o = g.door?.opening;
+          d.buildings.doorGhost(o ? { tx: o.tx, tz: o.tz, side: o.side, ok: !g.why } : null);
+          const x = grid.x0 + ((o?.tx ?? g.tx) + 0.5 + (o ? SIDES[o.side][0] * 0.5 : 0)) * grid.tile;
+          s = view.toScreen(x, grid.z0 + ((o?.tz ?? g.tz) + 0.5 + (o ? SIDES[o.side][1] * 0.5 : 0)) * grid.tile);
+        } else {
+          d.buildings.doorGhost(null);
+          d.buildings.ghost({ type: g.type, tx: g.tx, tz: g.tz, rot: g.rot, ok: !g.why, joints: g.joints });
+          const f = footprint(cfg.blueprints[g.type], g.rot), pose = footprintPose(grid, g.tx, g.tz, f.w, f.d);
+          s = view.toScreen(pose.x, pose.z);
+        }
         d.ui.ghost({ x: s.x, y: s.y - 60 }, 'place', ok, g.why ? WHY[g.why] : ok ? '' : 'Not enough in the pack');
       } else {
         d.buildings.ghost(null);
+        d.buildings.doorGhost(null);
         const b = selected !== null ? state.buildings.find((q) => q.id === selected) : null;
         if (b) {
           const f = footprint(cfg.blueprints[b.type], b.rot), pose = footprintPose(grid, b.tx, b.tz, f.w, f.d);
@@ -210,7 +244,8 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
           d.ui.ghost({ x: s.x, y: s.y - 60 }, 'selected', true, p.note === 'full' ? 'Pack full' : '');
         } else d.ui.ghost(null, 'place', false, '');
       }
-      d.ui.hint(lift ? 'Drop it on a free spot' : pick ? 'Tap again or ✓ to build' : selected !== null
+      d.ui.hint(lift ? 'Drop it on a free spot' : pick && cfg.blueprints[pick]?.part ? 'Tap next to an opening, then ✓'
+        : pick ? 'Tap again or ✓ to build' : selected !== null
         ? 'Drag to move, or take it down' : site ? 'Pick what to build' : 'Tap a spot, or drag a building');
       return 'Build mode';
     },
