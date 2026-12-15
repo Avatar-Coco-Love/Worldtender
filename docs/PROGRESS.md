@@ -1,8 +1,8 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 26
-Version: 0.3.26
-Milestone: M3 Gather and build (0.3.x): steps 1–2 done (PRs 24, 26); steps 3–4 specified (`systems/build-mode.md`). M2 Map done
+PR counter: 27
+Version: 0.3.27
+Milestone: M3 Gather and build (0.3.x): steps 1–3 done (PRs 24, 26, 27); step 4 specified (`systems/build-mode.md`). M2 Map done
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/
@@ -19,14 +19,17 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once tests are green
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 27 (0.3.27): M3 step 3 per `systems/build-mode.md`: rooms and a corridor snap together at their openings,
-a door part, linked power (Q-023's recommended option as the Proposed default), walking inside, the cutaway.
+Build 28 (0.3.28): M3 step 4 per `systems/build-mode.md`: power reach 12 m with code-drawn cables, storage rooms
+(120 units, summed per link), auto-deposit on walking in (Q-023 / Q-024 recommended options as Proposed defaults).
 
 ## Waiting on the owner
+- **Join rooms on your phone (PR 27):** build a power unit, then a corridor next to an opening (it jumps into place),
+  then a shelter. Do the lamps light? Walk in through the shelter's door: do the fading roof and walls let you see
+  well? Try the Door card on a free opening.
 - **Build on your phone (PR 26):** tap Build (bottom left), tap a spot, pick the shelter, tap ✓. Drag it, take
   it down. Do the grid, the tray and the teal / amber preview read well? Is 4 s of building right?
 - **Two building questions (Q-023, Q-024, `QUESTIONS.md`):** how far power reaches, and when the pack empties into
-  storage. Steps 3–4 start with the recommended options; any answer changes them.
+  storage. Step 3 uses the recommended options, step 4 will too; any answer changes them.
 - **Try gathering on your phone (PR 24):** tap a pale stone pile, a rusty scrap heap or a dry fibre clump near the
   start. The explorer walks over and fills the pack (top of the screen). Do the three read at a glance, and does
   the pace feel right (about a second a piece, 30 to fill)?

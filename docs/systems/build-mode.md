@@ -3,7 +3,7 @@
 Spec from Design 25. Rules behind it: `building.md` (Confirmed lines there win). Each step is one playable PR.
 Marks: **Confirmed** (owner's call), **Proposed** (may change), **Open** (a Q-xxx waits). Names are working names
 until the owner names them (Q-009). Q-019 to Q-022 answered (D-075 to D-078); Q-023 and Q-024 still open, so
-their lines keep the recommended option as Proposed. Built in Build 26: step 2 (D-079).
+their lines keep the recommended option as Proposed. Built: step 2 in Build 26 (D-079), step 3 in Build 27 (D-080).
 
 ## Step 2: build mode, placing, moving (Build 26, 0.3.26)
 **Plays as:** tap Build, see the grid, place one of three buildings from what is in the pack, drag it elsewhere.

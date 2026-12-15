@@ -2,8 +2,11 @@
 // cost from the pack and sends the explorer to the site; any idle player within reach of an unfinished building
 // builds it (`buildSeconds` in all), so walking away pauses it and coming back resumes it. `moveBuilding` is free
 // and instant; `takeDown` refunds what was paid to the pack (refused when it will not fit). Footprints block
-// walking through `grid.blocked`. Blueprints and numbers come in from data/blueprints.json (sim never imports data).
+// walking through `grid.blocked` until finished; then sim/modules.ts walls them and joins them (M3 step 3). A door part
+// (`placeDoor`) goes in a free opening at once and is paid for like a piece. Blueprints and numbers come in from
+// data/blueprints.json (sim never imports data).
 import { cornerHeight, inMap, isClosed, isFlooded, type Grid } from './grid';
+import { jointsOf, openingsOf, syncWalls, type OpeningDef } from './modules';
 import { findPath, type MoveConfig } from './path';
 import { packCount, type ResourceNode } from './gather';
 import type { Player } from './walk';
@@ -13,6 +16,14 @@ export interface Blueprint {
   size: [number, number];
   /** Units per resource id. */
   cost: Record<string, number>;
+  /** Openings before turning (M3 step 3): where pieces join and doors go. */
+  openings?: OpeningDef[];
+  /** Openings (indices) that come with a door built in. */
+  doors?: number[];
+  /** A finished piece of this kind powers its whole link. */
+  makesPower?: boolean;
+  /** A part that goes into another piece (the door), not a piece of its own: `placeAt` refuses it. */
+  part?: boolean;
 }
 
 export interface BuildConfig {
@@ -39,8 +50,10 @@ export interface Building {
   rot: number;
   /** Work done, 0–1 (1 = finished). */
   built: number;
-  /** What was taken from the pack (a take-down gives exactly this back). */
+  /** What was taken from the pack, doors included (a take-down gives exactly this back). */
   paid: Record<string, number>;
+  /** Openings (indices into the blueprint's list) that have a door in them. */
+  doors: number[];
 }
 
 /** Why a site is refused ('' = fine). The UI words each one. */
@@ -49,9 +62,14 @@ export type SiteProblem = '' | 'unknown' | 'outside' | 'closed' | 'water' | 'ste
 export type BuildCommand =
   | { type: 'placeAt'; player: string; blueprint: string; tx: number; tz: number; rot: number }
   | { type: 'moveBuilding'; player: string; id: number; tx: number; tz: number; rot: number }
-  | { type: 'takeDown'; player: string; id: number };
+  | { type: 'takeDown'; player: string; id: number }
+  /** Put a door part in opening `opening` of building `id` (free, not joined, no door yet). */
+  | { type: 'placeDoor'; player: string; id: number; opening: number };
 
-export const BUILD_COMMANDS: readonly string[] = ['placeAt', 'moveBuilding', 'takeDown'];
+export const BUILD_COMMANDS: readonly string[] = ['placeAt', 'moveBuilding', 'takeDown', 'placeDoor'];
+
+/** The blueprint id of the door part. */
+export const DOOR = 'door';
 
 /** What build commands read and change. */
 export interface BuildTarget {
@@ -107,7 +125,7 @@ export function footprintHeights(g: Grid, tx: number, tz: number, w: number, d: 
 export function siteProblem(t: BuildTarget, g: Grid, cfg: BuildConfig, spawn: { x: number; z: number } | null,
   type: string, tx: number, tz: number, rot: number, ignore = -1): SiteProblem {
   const bp = cfg.blueprints[type];
-  if (!bp) return 'unknown';
+  if (!bp || bp.part) return 'unknown';
   const f = footprint(bp, rot);
   for (let z = tz; z < tz + f.d; z++) for (let x = tx; x < tx + f.w; x++) {
     if (!inMap(g, x, z)) return 'outside';
@@ -138,15 +156,16 @@ export function missing(p: Player, cfg: BuildConfig, type: string): Record<strin
   return out;
 }
 
-/** Rewrite `grid.blocked` from every building's footprint. */
+/** Rewrite `grid.blocked` (unfinished footprints) and `grid.walls` (finished pieces) from every building. */
 export function syncBlocked(g: Grid, cfg: BuildConfig, buildings: Building[]): void {
-  g.blocked.fill(0);
-  for (const b of buildings) {
-    const bp = cfg.blueprints[b.type];
-    if (!bp) continue;
-    const f = footprint(bp, b.rot);
-    for (let z = b.tz; z < b.tz + f.d; z++) for (let x = b.tx; x < b.tx + f.w; x++) if (inMap(g, x, z)) g.blocked[z * g.w + x] = 1;
-  }
+  syncWalls(g, cfg, buildings);
+}
+
+/** Take `cost` from the pack if it is all there (free build: nothing). False: short, nothing taken. */
+function pay(p: Player, cost: Record<string, number>): boolean {
+  if (Object.entries(cost).some(([k, n]) => (p.pack[k] ?? 0) < n)) return false;
+  for (const [k, n] of Object.entries(cost)) { p.pack[k] -= n; if (p.pack[k] <= 0) delete p.pack[k]; }
+  return true;
 }
 
 const turn = (rot: number): number => ((Math.round(rot) % 4) + 4) % 4;
@@ -159,10 +178,10 @@ export function applyBuild(t: BuildTarget, g: Grid, move: MoveConfig, cfg: Build
   if (cmd.type === 'placeAt') {
     const rot = turn(cmd.rot);
     if (siteProblem(t, g, cfg, spawn, cmd.blueprint, cmd.tx, cmd.tz, rot)) { p.note = 'badSite'; return; }
-    const cost = t.freeBuild ? {} : { ...cfg.blueprints[cmd.blueprint].cost };
-    if (Object.entries(cost).some(([k, n]) => (p.pack[k] ?? 0) < n)) { p.note = 'short'; return; }
-    for (const [k, n] of Object.entries(cost)) { p.pack[k] -= n; if (p.pack[k] <= 0) delete p.pack[k]; }
-    const b: Building = { id: t.nextBuildingId++, type: cmd.blueprint, tx: cmd.tx, tz: cmd.tz, rot, built: t.freeBuild ? 1 : 0, paid: cost };
+    const bp = cfg.blueprints[cmd.blueprint], cost = t.freeBuild ? {} : { ...bp.cost };
+    if (!pay(p, cost)) { p.note = 'short'; return; }
+    const b: Building = { id: t.nextBuildingId++, type: cmd.blueprint, tx: cmd.tx, tz: cmd.tz, rot, built: t.freeBuild ? 1 : 0,
+      paid: cost, doors: [...(bp.doors ?? [])] };
     t.buildings.push(b);
     syncBlocked(g, cfg, t.buildings);
     p.note = '';
@@ -171,6 +190,18 @@ export function applyBuild(t: BuildTarget, g: Grid, move: MoveConfig, cfg: Build
   }
   const b = t.buildings.find((q) => q.id === cmd.id);
   if (!b) return;
+  if (cmd.type === 'placeDoor') {
+    const free = openingsOf(cfg, b).some((o) => o.index === cmd.opening) && !b.doors.includes(cmd.opening) &&
+      !jointsOf(cfg, t.buildings, false).get(b.id)?.has(cmd.opening);
+    if (!free || !cfg.blueprints[DOOR]) { p.note = 'badSite'; return; }
+    const cost = t.freeBuild ? {} : { ...cfg.blueprints[DOOR].cost };
+    if (!pay(p, cost)) { p.note = 'short'; return; }
+    for (const [k, n] of Object.entries(cost)) b.paid[k] = (b.paid[k] ?? 0) + n;
+    b.doors.push(cmd.opening);
+    syncBlocked(g, cfg, t.buildings);
+    p.note = '';
+    return;
+  }
   if (cmd.type === 'moveBuilding') {
     const rot = turn(cmd.rot);
     if (siteProblem(t, g, cfg, spawn, b.type, cmd.tx, cmd.tz, rot, b.id)) { p.note = 'badSite'; return; }
@@ -217,6 +248,6 @@ export function stepBuild(t: BuildTarget, g: Grid, cfg: BuildConfig, dt: number)
     const f = footprint(cfg.blueprints[b.type], b.rot);
     p.heading = Math.atan2(g.x0 + (b.tx + f.w / 2) * g.tile - p.x, g.z0 + (b.tz + f.d / 2) * g.tile - p.z);
     b.built = Math.min(1, b.built + dt / cfg.buildSeconds + 1e-9);
-    if (b.built >= 1) { b.built = 1; p.note = 'built'; }
+    if (b.built >= 1) { b.built = 1; p.note = 'built'; syncBlocked(g, cfg, t.buildings); } // now walled, walkable inside
   }
 }

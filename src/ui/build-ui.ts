@@ -1,6 +1,6 @@
-// § build UI (M3 step 2, D-073): the Build button (bottom left, 56 px, key B), the blueprint tray (a bottom sheet of
-// three cards; a right-hand column in landscape), and the ✓ / ✗ / turn buttons (48 px) that float above the ghost
-// with a one-line reason when the spot does not fit. DOM only: input/build-input.ts decides what each press does.
+// § build UI (M3 steps 2–3, D-073): the Build button (bottom left, 56 px, key B), the blueprint tray (a bottom sheet
+// of five cards: three rooms, the corridor, the door; a right-hand column in landscape), and the ✓ / ✗ / turn buttons
+// (48 px) that float above the ghost with a one-line reason when the spot does not fit. DOM only: input/build-input.ts decides what each press does.
 
 const CSS = `
 .wt-bbtn { position: fixed; z-index: 6; left: max(12px, var(--wt-safe-left)); bottom: max(16px, var(--wt-safe-bottom));
@@ -15,12 +15,12 @@ const CSS = `
   border: 1px solid rgba(255,255,255,.18); color: #f3ead8; font: 500 12px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .wt-tray-hint { text-align: center; margin: 0 0 6px; opacity: .9; }
-.wt-tray-cards { display: flex; gap: 8px; justify-content: center; }
-.wt-card { flex: 1 1 0; max-width: 132px; min-height: 44px; padding: 4px 4px 6px; border-radius: 12px; cursor: pointer;
+.wt-tray-cards { display: flex; gap: 6px; justify-content: center; }
+.wt-card { flex: 1 1 0; min-width: 0; max-width: 132px; min-height: 44px; padding: 4px 2px 6px; border-radius: 12px; cursor: pointer;
   border: 2px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: inherit; font: inherit; touch-action: manipulation; }
-.wt-card img, .wt-card .wt-thumb { display: block; width: 72px; height: 72px; margin: 0 auto; }
-.wt-card b { display: block; font-size: 12px; margin: 2px 0; }
-.wt-card .wt-cost { font-size: 11px; opacity: .9; }
+.wt-card img, .wt-card .wt-thumb { display: block; width: 100%; max-width: 72px; aspect-ratio: 1; height: auto; margin: 0 auto; }
+.wt-card b { display: block; font-size: 11px; margin: 2px 0; overflow-wrap: anywhere; }
+.wt-card .wt-cost { font-size: 10px; opacity: .9; }
 .wt-card .wt-cost .wt-short { color: #e9a23b; font-weight: 700; }
 .wt-card[aria-pressed="true"] { border-color: #52d6c4; background: rgba(82,214,196,.16); }
 .wt-card.wt-cant { opacity: .5; }

@@ -81,14 +81,7 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - D-071 and D-072 moved word for word to `archive/decisions-2026-12.md`.
 
 ## Design 25 (Claude, M3 steps 2–4 spec in `systems/build-mode.md`)
-- **D-073** (Claude-led, Proposed) Build mode layout: a 56 px Build button bottom left (key B); the camera eases to
-  zoom 0.25; grid lines within 24 m; valid footprints soft teal, blocked ones amber and hatched with a one-line
-  reason; a bottom tray of three 72 px cards (right column in landscape) showing have / need; a 45 % ghost with
-  48 px ✓, ✗ and turn (key T) buttons; drag lifts after 10 px; arrow keys move a selected building. Not taken: a
-  Build button in the right-hand zoom column (crowded, off the thumb); a full-screen blueprint menu (hides the site).
-- **D-074** (Claude-led, Proposed) M3 cut check: nothing cut; every step serves "Touch first" or "Terrain rewards
-  planning". The window part moves from step 3 to step 5 (it only matters once rooms have walls to look through
-  from several floors). Not taken: keeping it in step 3 (a bigger slice); moving it to IDEAS (D-041 is Confirmed).
+- D-073 and D-074 moved word for word to `archive/decisions-2026-12.md`.
 
 ## Owner answers to Design 25 (2026-12-14, all the recommended options)
 - **D-075** (Q-020) The starter blueprints are a shelter, a storage room and a power unit (working names; they set up
@@ -108,3 +101,11 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   The bar under the pack readout shows the work ("Building shelter"). Not taken: a build errand that ends when
   you walk off (you would have to tap the site again); a separate ring under the explorer (the readout bar
   already reads as progress); footprints that do not block (walking through walls).
+
+## Build 27 (Claude, M3 step 3: modules, door, power, cutaway)
+- **D-080** (Claude-led, Proposed) Pieces join where openings face across one tile edge (`sim/modules.ts`); a
+  link is a connected group of finished pieces. Finished floors are walkable; `grid.walls` (a bit per tile side)
+  walls every outer edge but joints and doors; unfinished pieces still block whole. Snap: the nearest spot within
+  one tile, at the chosen turn or a quarter more. The door part: 2 metal, instant, added to the piece's refund.
+  Cutaway: the link's roofs to 0, camera-facing walls to 15 % (fade 0.25 s). Not taken: door as a placed piece;
+  walls as blocked tiles (rooms would shrink to 1×1 inside); cutaway of the one room only.

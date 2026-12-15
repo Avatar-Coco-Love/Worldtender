@@ -12,7 +12,7 @@ export async function checkBuild(page, check, shot) {
   await btn.tap();
   check(await until(() => window.__wt.buildMode.active() && window.__wt.buildings.info().gridSegments > 100, null, 3000), 'the Build button did not open build mode with a grid');
   check(await until(() => /Build mode/.test(document.querySelector('.wt-pack')?.textContent ?? ''), null, 3000), 'the pack readout does not say "Build mode"');
-  check(await page.locator('.wt-card').count() === 3, 'the tray does not show three blueprints');
+  check(await page.locator('.wt-card').count() === 5, 'the tray does not show five blueprints (three rooms, corridor, door)');
 
   // § place: a fitting spot near the explorer, on screen above the tray.
   const spot = async (min = 0) => page.evaluate((min) => {

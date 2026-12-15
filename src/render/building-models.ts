@@ -1,15 +1,28 @@
-// § building models (M3 step 2, systems/build-mode.md): the three starter buildings, made in code in the realistic,
-// smooth look (D-054). Each fits a 3×3-tile (6 m) footprint, stands on y = 0, centred, with its door facing +z (rot 0).
-// Parts are merged per material, so a building is a handful of draw calls. Working names (Q-009).
+// § building models (M3 steps 2–3, systems/build-mode.md): the starter pieces, made in code in the realistic, smooth
+// look (D-054). A piece is a shell: a floor, four walls (one group per side, so the cutaway can fade the ones facing
+// the camera), a roof and its kind's details. Each wall is cut per tile: a plain panel, a doorway with a rolled-up
+// shutter (the door part), or open (a joint). Centred, standing on y = 0, front (+z) at rot 0. Working names (Q-009).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PALETTE } from './materials';
+import blueprints from '../data/blueprints.json';
 
-export type BuildingKind = 'shelter' | 'storage' | 'power';
-export const BUILDING_KINDS: BuildingKind[] = ['shelter', 'storage', 'power'];
+export type BuildingKind = 'shelter' | 'storage' | 'power' | 'corridor' | 'door';
+export const BUILDING_KINDS: BuildingKind[] = ['shelter', 'storage', 'power', 'corridor', 'door'];
 
-/** Colours (Claude-led picks): pale panels, the suit's orange as the trim that ties them to the explorer. */
-export const BUILDING_LOOK = { hull: 0xd9d4c8, hull2: 0xb9ae98, glass: 0x27405a, height: 3.6 };
+/** Colours and sizes (Claude-led picks): pale panels, the suit's orange as the trim that ties them to the explorer.
+ * `floor`: the floor's top above the foundation; `wall`/`corridorWall`: wall heights above it; `margin`: the gap
+ * left at the footprint's edge; `lampOn`/`lampOff`: the power lamp lit and dark. */
+export const BUILDING_LOOK = {
+  hull: 0xd9d4c8, hull2: 0xb9ae98, glass: 0x27405a, height: 3.6, floor: 0.3, wall: 2.6, corridorWall: 2.3,
+  thick: 0.2, margin: 0.1, tile: 2, door: 1.25, lampOn: 0xffd27a, lampOff: 0x3a3f46,
+};
+
+/** What fills one tile of a wall: a panel, a doorway (door part) or nothing (joined to the next piece). */
+export type Fill = 'wall' | 'door' | 'open';
+/** Part names: `wall0`–`wall3` are the sides 0 = +z, 1 = +x, 2 = −z, 3 = −x before turning (sim/modules.ts SIDES). */
+export const PART_NAMES = ['floor', 'roof', 'detail', 'wall0', 'wall1', 'wall2', 'wall3'] as const;
+export type PartName = (typeof PART_NAMES)[number];
 
 type Mat = 'hull' | 'hull2' | 'trim' | 'dark' | 'glass' | 'metal';
 let mats: Record<Mat, THREE.MeshStandardMaterial> | null = null;
@@ -37,60 +50,85 @@ function cyl(p: Parts, m: Mat, r: number, h: number, x: number, y: number, z: nu
   add(p, m, new THREE.CylinderGeometry(r, r, h, seg).translate(x, y, z));
 }
 
-// § shelter: a low panelled cabin under a rounded vault, orange trim, a door at the front, two side windows.
-function shelter(p: Parts): void {
-  box(p, 'dark', 5.6, 0.3, 5.6, 0, 0.15, 0);
-  box(p, 'hull', 5.2, 2.2, 5.2, 0, 1.4, 0);
-  const vault = new THREE.CylinderGeometry(2.7, 2.7, 5.4, 28, 1, false, 0, Math.PI);
-  vault.rotateZ(Math.PI / 2).scale(1, 0.45, 1).translate(0, 2.5, 0);
-  add(p, 'hull', vault);
-  box(p, 'trim', 5.32, 0.18, 5.32, 0, 2.45, 0);
-  box(p, 'trim', 1.45, 2.15, 0.1, 0, 1.38, 2.62);
-  box(p, 'dark', 1.1, 1.9, 0.14, 0, 1.28, 2.64);
-  for (const s of [-1, 1]) box(p, 'glass', 0.12, 0.55, 1.1, s * 2.62, 1.7, 0);
-  cyl(p, 'metal', 0.22, 0.5, -1.2, 3.55, -0.8, 14);
+interface Shell { w: number; d: number; F: number; top: number; kind: BuildingKind }
+
+// § walls: one side, cut per tile. Built along +x at z = 0 (outer face toward +z), then turned and moved into place.
+function wallSide(p: Parts, s: Shell, side: number, fills: Fill[]): void {
+  const L = BUILDING_LOOK, n = fills.length, len = n * L.tile - 2 * L.margin, h = s.top - L.floor, y = L.floor + h / 2;
+  const half = (side % 2 === 0 ? s.d : s.w) / 2 - L.margin - L.thick / 2; // the wall's distance from the centre
+  const mat: Mat = s.kind === 'storage' ? 'hull2' : 'hull';
+  const local: Parts = {};
+  fills.forEach((f, k) => {
+    const a = Math.max(-len / 2, (k - n / 2) * L.tile), b = Math.min(len / 2, (k + 1 - n / 2) * L.tile), c = (a + b) / 2;
+    if (f === 'wall') {
+      box(local, mat, b - a, h, L.thick, c, y, 0);
+      if (s.kind === 'shelter' && n === 3 && k === 1) box(local, 'glass', 1.1, 0.55, 0.06, c, L.floor + 1.45, L.thick / 2);
+      if (s.kind === 'storage') box(local, 'metal', 0.12, h, 0.12, a + 0.06, y, L.thick / 2 + 0.04);
+      return;
+    }
+    box(local, 'dark', b - a, 0.06, L.thick + 2 * L.margin + 0.04, c, L.floor - 0.02, L.margin); // threshold to the edge
+    if (f === 'open') return;
+    const post = (b - a - L.door) / 2, lintel = h - 2.05;
+    for (const x of [a + post / 2, b - post / 2]) box(local, mat, post, h, L.thick, x, y, 0);
+    box(local, mat, L.door, lintel, L.thick, c, L.floor + 2.05 + lintel / 2, 0);
+    for (const x of [a + post, b - post]) box(local, 'trim', 0.08, 2.1, L.thick + 0.06, x, L.floor + 1.05, 0);
+    box(local, 'trim', L.door + 0.16, 0.1, L.thick + 0.06, c, L.floor + 2.07, 0);
+    const roll = new THREE.CylinderGeometry(0.13, 0.13, L.door, 14);
+    roll.rotateZ(Math.PI / 2).translate(c, L.floor + 2.0, L.thick / 2 + 0.12);
+    add(local, 'metal', roll);
+  });
+  const turn = [0, Math.PI / 2, Math.PI, -Math.PI / 2][side];
+  for (const [m, list] of Object.entries(local) as [Mat, THREE.BufferGeometry[]][])
+    for (const g of list) add(p, m, g.translate(0, 0, half).rotateY(turn));
 }
 
-// § storage room: a taller ribbed box with a flat roof, a wide shutter at the front and an orange band.
-function storage(p: Parts): void {
-  box(p, 'dark', 5.6, 0.3, 5.6, 0, 0.15, 0);
-  box(p, 'hull2', 5.2, 2.6, 5.2, 0, 1.6, 0);
-  for (let i = 0; i < 5; i++) {
-    const t = -2 + i;
-    box(p, 'metal', 0.12, 2.6, 0.12, 2.62, 1.6, t);
-    box(p, 'metal', 0.12, 2.6, 0.12, -2.62, 1.6, t);
-    box(p, 'metal', 0.12, 2.6, 0.12, t, 1.6, -2.62);
+// § kinds: floor and roof shapes and details per kind.
+function floorAndRoof(floor: Parts, roof: Parts, detail: Parts, s: Shell): void {
+  const L = BUILDING_LOOK, W = s.w - 2 * L.margin, D = s.d - 2 * L.margin;
+  box(floor, 'dark', W, L.floor, D, 0, L.floor / 2, 0);
+  box(floor, 'hull2', W - 0.4, 0.02, D - 0.4, 0, L.floor + 0.01, 0);
+  if (s.kind === 'corridor') {
+    box(roof, 'hull', W, 0.16, D, 0, s.top + 0.08, 0);
+    box(roof, 'trim', 0.3, 0.1, D, 0, s.top + 0.21, 0);
+    return;
   }
-  box(p, 'trim', 5.3, 0.25, 5.3, 0, 2.55, 0);
-  box(p, 'dark', 5.5, 0.2, 5.5, 0, 3.0, 0);
-  box(p, 'dark', 2.7, 2.05, 0.1, 0, 1.33, 2.62);
-  for (let i = 0; i < 7; i++) box(p, 'metal', 2.6, 0.06, 0.06, 0, 0.5 + i * 0.27, 2.69);
-}
-
-// § power unit: a platform with a round generator housing, a cabinet, two tilted panels and a mast with a lamp.
-function power(p: Parts): void {
-  box(p, 'dark', 5.6, 0.35, 5.6, 0, 0.175, 0);
-  cyl(p, 'hull', 1.1, 1.8, -1.2, 1.25, -1.0, 28);
-  cyl(p, 'metal', 0.9, 0.22, -1.2, 2.26, -1.0, 28);
-  box(p, 'hull', 1.6, 1.4, 1.0, 1.4, 1.05, -1.6);
-  box(p, 'trim', 1.64, 0.16, 1.04, 1.4, 1.45, -1.6);
-  for (const x of [-1.1, 1.5]) {
-    box(p, 'glass', 2.3, 0.08, 1.5, x, 1.45, 1.3, -0.5);
-    box(p, 'metal', 2.4, 0.1, 1.6, x, 1.4, 1.3, -0.5);
-    cyl(p, 'metal', 0.07, 1.1, x, 0.85, 1.3, 10);
+  box(roof, 'trim', W + 0.04, 0.14, D + 0.04, 0, s.top + 0.07, 0);
+  if (s.kind === 'shelter') {
+    const vault = new THREE.CylinderGeometry(W / 2, W / 2, D, 28, 1, false, 0, Math.PI);
+    vault.rotateZ(Math.PI / 2).rotateY(Math.PI / 2).scale(1, 0.38, 1).translate(0, s.top + 0.12, 0);
+    add(roof, 'hull', vault);
+    cyl(roof, 'metal', 0.22, 0.5, -1.2, s.top + 1.15, -0.8, 14);
+  } else if (s.kind === 'storage') {
+    box(roof, 'dark', W + 0.1, 0.2, D + 0.1, 0, s.top + 0.24, 0);
+    for (let i = 0; i < 3; i++) box(detail, 'hull', 0.9, 0.8 + i * 0.25, 0.7, -1.8, L.floor + 0.4 + i * 0.12, -1.0 + i * 1.0);
+  } else {
+    box(roof, 'hull', W, 0.16, D, 0, s.top + 0.22, 0);
+    for (const x of [-1.2, 1.2]) {
+      box(roof, 'glass', 2.1, 0.08, 1.5, x, s.top + 0.75, 0.9, -0.45);
+      box(roof, 'metal', 2.2, 0.1, 1.6, x, s.top + 0.7, 0.9, -0.45);
+    }
+    cyl(roof, 'metal', 0.06, 2.0, 2.2, s.top + 1.3, -2.2, 10);
+    cyl(detail, 'hull', 0.9, 1.6, -1.6, L.floor + 0.8, -1.6, 28);
+    cyl(detail, 'metal', 0.75, 0.2, -1.6, L.floor + 1.7, -1.6, 28);
+    box(detail, 'trim', 1.2, 1.1, 0.6, 1.7, L.floor + 0.55, -2.1);
   }
-  cyl(p, 'metal', 0.06, 3.0, 2.3, 1.85, -0.2, 10);
-  add(p, 'trim', new THREE.SphereGeometry(0.16, 14, 10).translate(2.3, 3.4, -0.2));
 }
 
-const BUILDERS: Record<BuildingKind, (p: Parts) => void> = { shelter, storage, power };
+/** Default wall fills for a kind: every tile a wall, the blueprint's built-in doors as doorways. */
+export function defaultFills(kind: string): Fill[][] {
+  const bp = (blueprints.blueprints as Record<string, { size: number[]; openings?: { side: string; at: number }[]; doors?: number[] }>)[kind];
+  const [w, d] = bp?.size ?? [3, 3];
+  const fills: Fill[][] = [0, 1, 2, 3].map((s) => Array<Fill>(s % 2 === 0 ? w : d).fill('wall'));
+  for (const i of bp?.doors ?? []) {
+    const o = bp!.openings![i], s = ['s', 'e', 'n', 'w'].indexOf(o.side);
+    fills[s][o.at] = 'door';
+  }
+  return fills;
+}
 
-/** One building as a group of merged meshes (one per material). Unknown kinds draw as a shelter. */
-export function buildingModel(kind: string): THREE.Group {
-  const parts: Parts = {};
-  (BUILDERS[kind as BuildingKind] ?? shelter)(parts);
+const merge = (parts: Parts, name: string): THREE.Group => {
   const m = buildingMaterials(), group = new THREE.Group();
-  group.name = `building ${kind}`;
+  group.name = name;
   for (const [key, list] of Object.entries(parts) as [Mat, THREE.BufferGeometry[]][]) {
     const g = mergeGeometries(list.map((x) => (x.index ? x.toNonIndexed() : x)));
     list.forEach((x) => x.dispose());
@@ -99,4 +137,57 @@ export function buildingModel(kind: string): THREE.Group {
     group.add(mesh);
   }
   return group;
+};
+
+/** A piece as named part groups (PART_NAMES). `fills[side][k]`: tile k along side `side`, counted along +x (sides 0
+ * and 2) or +z (sides 1 and 3), as blueprint openings count `at`. */
+export function moduleModel(kind: string, size: number[], fills: Fill[][]): THREE.Group {
+  const k = (BUILDING_KINDS.includes(kind as BuildingKind) ? kind : 'shelter') as BuildingKind;
+  const s: Shell = { w: size[0] * BUILDING_LOOK.tile, d: size[1] * BUILDING_LOOK.tile, F: BUILDING_LOOK.floor, kind: k,
+    top: BUILDING_LOOK.floor + (k === 'corridor' ? BUILDING_LOOK.corridorWall : BUILDING_LOOK.wall) };
+  const floor: Parts = {}, roof: Parts = {}, detail: Parts = {};
+  floorAndRoof(floor, roof, detail, s);
+  const group = new THREE.Group();
+  group.name = `building ${kind}`;
+  group.add(merge(floor, 'floor'), merge(roof, 'roof'), merge(detail, 'detail'));
+  for (let side = 0; side < 4; side++) {
+    const wall: Parts = {};
+    // a wall is built along +x and turned into place: sides 1 and 2 then run against +z and +x, so reverse them
+    wallSide(wall, s, side, side === 1 || side === 2 ? [...fills[side]].reverse() : fills[side]);
+    group.add(merge(wall, `wall${side}`));
+  }
+  return group;
+}
+
+/** The door part on its own (gallery and tray card): a doorway in a short wall. */
+function doorModel(): THREE.Group {
+  const s: Shell = { w: 2, d: 0.6, F: BUILDING_LOOK.floor, top: BUILDING_LOOK.floor + BUILDING_LOOK.wall, kind: 'door' };
+  const p: Parts = {};
+  box(p, 'dark', 2, BUILDING_LOOK.floor, 0.6, 0, BUILDING_LOOK.floor / 2, 0);
+  wallSide(p, s, 0, ['door']);
+  return merge(p, 'building door');
+}
+
+/** One piece with its default walls, merged per material (gallery and tray thumbnails). Unknown kinds: a shelter. */
+export function buildingModel(kind: string): THREE.Group {
+  if (kind === 'door') return doorModel();
+  const bp = (blueprints.blueprints as Record<string, { size: number[] }>)[kind];
+  const parts: Parts = {};
+  const src = moduleModel(kind, bp?.size ?? [3, 3], defaultFills(kind));
+  src.updateMatrixWorld(true);
+  const all = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  src.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    const list = all.get(m.material as THREE.Material) ?? [];
+    list.push(m.geometry);
+    all.set(m.material as THREE.Material, list);
+  });
+  const ms = buildingMaterials();
+  for (const [mat, list] of all) {
+    const key = (Object.keys(ms) as Mat[]).find((k) => ms[k] === mat)!;
+    for (const g of list) add(parts, key, g.clone());
+  }
+  src.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
+  return merge(parts, `building ${kind}`);
 }

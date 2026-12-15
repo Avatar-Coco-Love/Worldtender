@@ -33,7 +33,18 @@ function matrixFor(kind: PropKind, p: Placed, o: THREE.Object3D): THREE.Matrix4 
   return o.matrix;
 }
 
-export interface ChunkProps { group: THREE.Group; dispose(): void }
+export interface ChunkProps {
+  group: THREE.Group;
+  /** Hide the props standing on these world rectangles (x0, z0, x1, z1): building footprints (B-020). Returns how
+   * many are hidden. */
+  cover(rects: [number, number, number, number][]): number;
+  dispose(): void;
+}
+
+/** Props this close to a footprint's edge (metres) are hidden too: their shapes reach past their centre (rocks by
+ * their radius, `size` metres for a unit rock). */
+const COVER_MARGIN = 0.4;
+const HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);
 
 export function makeChunkProps(map: GameMap, opt: PropOptions): ChunkProps {
   const group = new THREE.Group(), o = new THREE.Object3D();
@@ -54,6 +65,7 @@ export function makeChunkProps(map: GameMap, opt: PropOptions): ChunkProps {
         im.castShadow = true;
         im.receiveShadow = kind !== 'coral';
         im.name = `${kind} ${c}.${v}`;
+        im.userData = { kind, placed: mine, hidden: new Uint8Array(mine.length) };
         chunk.add(im);
       }
     }
@@ -61,6 +73,24 @@ export function makeChunkProps(map: GameMap, opt: PropOptions): ChunkProps {
   }
   return {
     group,
+    cover(rects) {
+      let n = 0;
+      for (const chunk of group.children) for (const child of chunk.children) {
+        const im = child as THREE.InstancedMesh, { kind, placed, hidden } = im.userData as { kind: PropKind; placed: Placed[]; hidden: Uint8Array };
+        let changed = false;
+        placed.forEach((p, i) => {
+          const m = COVER_MARGIN + (kind === 'rocks' ? p.size : 0);
+          const under = rects.some((r) => p.x > r[0] - m && p.z > r[1] - m && p.x < r[2] + m && p.z < r[3] + m) ? 1 : 0;
+          n += under;
+          if (under === hidden[i]) return;
+          hidden[i] = under;
+          im.setMatrixAt(i, under ? HIDDEN : matrixFor(kind, p, o));
+          changed = true;
+        });
+        if (changed) im.instanceMatrix.needsUpdate = true;
+      }
+      return n;
+    },
     dispose() { Object.values(geos).flat().forEach((g) => g.dispose()); rockMat.dispose(); coralMat.dispose(); },
   };
 }

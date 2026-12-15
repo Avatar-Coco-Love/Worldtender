@@ -22,7 +22,8 @@ export interface WalkerView {
   group: THREE.Group;
   /** The explorer's facing as drawn (radians; tests read it). */
   heading(): number;
-  update(explorer: THREE.Object3D, pose: WalkerPose, dt: number, zoom: number): void;
+  /** `floor`: the floor height under the explorer inside a building, if any (it stands on it). */
+  update(explorer: THREE.Object3D, pose: WalkerPose, dt: number, zoom: number, floor?: number | null): void;
   dispose(): void;
 }
 
@@ -69,14 +70,14 @@ export function makeWalkerView(grid: Grid, facing0: number): WalkerView {
   return {
     group,
     heading: () => shown,
-    update(explorer, pose, dt, zoom) {
+    update(explorer, pose, dt, zoom, floor) {
       time += dt;
       if (pose.moving) aim = pose.heading;
       shown = wrap(shown + wrap(aim - shown) * (1 - Math.exp(-LOOK.turnRate * dt)));
       const moved = Number.isNaN(lastX) ? 0 : Math.hypot(pose.x - lastX, pose.z - lastZ);
       if (pose.moving) { phase += (moved / LOOK.stride) * Math.PI; bob = Math.abs(Math.sin(phase)) * LOOK.bobHeight; }
       else bob *= Math.exp(-10 * dt);
-      explorer.position.set(pose.x, groundAt(grid, pose.x, pose.z) + bob, pose.z);
+      explorer.position.set(pose.x, Math.max(groundAt(grid, pose.x, pose.z), floor ?? -Infinity) + bob, pose.z);
       explorer.rotation.y = shown;
 
       const haloOpacity = 0.5 * (1 - smoothstep(0, 0.5, zoom));
