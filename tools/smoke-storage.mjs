@@ -2,9 +2,11 @@
 // into one link, and a power unit 6 m away powers it across a gap (one cable, four lamps lit). With a pack of 23, the
 // explorer walks into the shelter through its door: the pack empties into the storage room ("Stored 23"), crates show,
 // and the base line reads "Power 6 / 10 · Storage 23 / 120". One screenshot inside.
+import { untilSim } from './browser.mjs';
 
 /** The game is running, out of build mode, pack empty. `check(ok, line)` records a result. */
 export async function checkStorage(page, check, shot) {
+  const walk = (fn, arg, simSeconds) => untilSim(page, fn, arg, simSeconds); // game time, not real time (B-026)
   const until = (fn, arg, timeout = 15000) => page.waitForFunction(fn, arg, { timeout }).then(() => true, () => false);
   await page.evaluate(() => { window.__wt.command({ type: 'setFreeBuild', player: 'p1', on: true }); window.__wt.view.setZoom(0.25, true); });
   const s = await page.evaluate(() => {
@@ -32,12 +34,12 @@ export async function checkStorage(page, check, shot) {
   // § walk in with 23 in the pack: it all goes into the storage room
   await page.evaluate((s) => { const w = window.__wt, g = w.map.grid; w.state.players[0].pack = { stone: 12, metal: 8, fibre: 3 };
     w.command({ type: 'moveTo', player: 'p1', x: g.x0 + (s.cx + 0.5) * g.tile, z: g.z0 + (s.cz + 0.5) * g.tile }); }, s);
-  check(await until(() => { const p = window.__wt.state.players[0]; return !Object.keys(p.pack).length && p.note === 'stored'; }, null, 25000),
+  check(await walk(() => { const p = window.__wt.state.players[0]; return !Object.keys(p.pack).length && p.note === 'stored'; }, null, 30),
     `walking in did not store the pack: ${JSON.stringify(await page.evaluate(() => window.__wt.state.players[0].pack))}`);
   const hud = await page.locator('.wt-pack').innerText();
   check(/Stored 23/.test(hud) && /Power 6 \/ 10/.test(hud) && /Storage 23 \/ 120/.test(hud), `the pack readout does not say it: ${hud.replace(/\n/g, ' | ')}`);
   check(await page.evaluate(() => window.__wt.buildings.info().crates === 2), 'the storage room shows no crates');
-  check(await until(() => !window.__wt.state.players[0].moving, null, 5000), 'the explorer did not stop inside');
+  check(await walk(() => !window.__wt.state.players[0].moving, null, 10), 'the explorer did not stop inside');
   if (shot) {
     const mid = await page.evaluate((s) => { const g = window.__wt.map.grid, x = g.x0 + (s.cx + 1.5) * g.tile, z = g.z0 + (s.cz - 2.5) * g.tile;
       window.__wt.view.lookAt(x, z); window.__wt.view.setZoom(0.3, true); return { x, z }; }, s);

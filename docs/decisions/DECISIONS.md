@@ -102,12 +102,7 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - D-083 moved word for word to `archive/decisions-2026-12.md`.
 
 ## Audit 30 (Claude; the owner takes Claude's recommendations for now, 2026-12-15)
-- **D-084** (Claude-led, Proposed) Audit 30 fixes. (1) Joints and power are found once per layout: a memo keyed by
-  each counted piece's id, kind, spot, turn and finished state returns the last answer while that is unchanged
-  (100 pieces: 1.12 → 0.14 ms a frame on a desktop CPU); results are read-only. (2) A drag that the system cancels
-  (`pointercancel`) puts the piece back; only a real lift-off moves it. (3) A refused take-down (refund will not fit)
-  keeps the piece selected and shows "Pack full" under it, only for that piece. Not taken: a dirty flag set by
-  every command (misses dev commands and direct test edits); caching in render only (the sim's tick asks too).
+- D-084 moved word for word to `archive/decisions-2026-12.md`.
 - **D-085** (Shared mechanics; Claude picked the recommended option per the owner's "I will take all of your
   recommendations for now", Proposed) M3 step 5, stacked floors (`systems/floors.md`): one upper floor (two
   levels) in M3; an upper piece must sit wholly on finished pieces of one link; a **ladder part** (1 tile, inside a
@@ -117,3 +112,11 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   taken down ("Something stands on it"). Slices: 5a stack and switch, 5b ladder and walking up, 5c window. Not
   taken: stairs pieces (a 2-tile stair eats most of a 3 × 3 room); free-standing floors on stilts; three or more
   levels in M3; a lift; manual-only floor view.
+
+## Hotfix 31 (Claude: the smoke that went red in Audit 30)
+- **D-086** (Claude-led, Proposed) (1) Smoke waits on a walk, build or gather get a budget in **game seconds**
+  (`untilSim`, `tools/browser.mjs`), not real seconds. (2) The smoke plays at **low quality** and switches to high
+  only for the view checks (software WebGL draws high ~5× slower). (3) PRs merge through `npm run merge-pr -- <n>`,
+  which stops unless every check run on the PR head succeeded. Not taken: longer real-time timeouts (a guess);
+  retrying a failed smoke (hides real bugs); a smaller viewport (layout checks need 390×844); GitHub branch
+  protection (a repo setting only the owner can change).

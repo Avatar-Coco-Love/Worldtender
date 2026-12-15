@@ -24,3 +24,14 @@ export async function launch() {
   const { chromium } = createRequire(import.meta.url)('playwright');
   try { return await chromium.launch(); } catch { return chromium.launch({ executablePath: FALLBACK_CHROMIUM }); }
 }
+
+/** Wait for `fn(arg)` in the page while the game plays up to `simSeconds` of game time (not real time): a slow CI
+ * browser plays slower than real time, so walks and builds get a game-time budget (B-026: Audit 30's smoke timed out
+ * on a slow runner and passed on a rerun). `ceilingMs` caps the real wait. Resolves with whether `fn` came true. */
+export async function untilSim(page, fn, arg, simSeconds, ceilingMs = 240000) {
+  const end = await page.evaluate((s) => window.__wt.state.time + s, simSeconds);
+  const src = fn.toString();
+  await page.waitForFunction(({ src, arg, end }) => new Function(`return (${src})`)()(arg) || window.__wt.state.time >= end,
+    { src, arg, end }, { timeout: ceilingMs }).catch(() => undefined);
+  return page.evaluate(({ src, arg }) => !!new Function(`return (${src})`)()(arg), { src, arg });
+}

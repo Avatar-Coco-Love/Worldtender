@@ -1,5 +1,6 @@
 // § smoke gather (M3 step 1, D-072): every node is drawn; a tap on a node walks the explorer there and it gathers
 // into the pack; the pack readout says so. One screenshot while gathering. Waits for states, never a fixed time.
+import { untilSim } from './browser.mjs';
 
 /** The game is running. `check(ok, line)` records a result. */
 export async function checkGather(page, check, shot) {
@@ -29,7 +30,7 @@ export async function checkGather(page, check, shot) {
   await page.touchscreen.tap(at.x, at.y - 8);
   const started = await until((id) => window.__wt.state.players[0].gather?.node === id, node.id, 3000);
   check(started, `a tap on node ${node.id} did not start gathering it`);
-  const got = await until((type) => (window.__wt.state.players[0].pack[type] ?? 0) >= 1, node.type, 30000);
+  const got = await untilSim(page, (type) => (window.__wt.state.players[0].pack[type] ?? 0) >= 1, node.type, 30);
   check(got, `nothing gathered from node ${node.id} (${node.type})`);
   if (shot) await page.screenshot({ path: shot });
   const hud = await page.locator('.wt-pack').textContent().catch(() => '');

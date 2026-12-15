@@ -46,6 +46,7 @@ async function run(browser) {
   const version = await page.locator('.wt-version').textContent({ timeout: 5000 }).catch(() => null);
   check(version?.includes(VERSION), `title shows "${version}", expected v${VERSION}`);
   check(await page.evaluate(() => window.__wt?.state.running === false), 'sim is running before Start');
+  check(await page.evaluate(() => window.__wt.view.quality) === 'high', 'a fresh start is not at high quality');
 
   await page.getByRole('button', { name: 'Start' }).click();
   await page.waitForFunction(() => window.__wt?.state.running, null, { timeout: 5000 }).catch(() => undefined);
@@ -60,6 +61,9 @@ async function run(browser) {
   await page.waitForFunction((t) => window.__wt.state.tick > t, after.tick, { timeout: 10000 }).catch(() => undefined);
   const tick = await page.evaluate(() => window.__wt?.state.tick ?? -1);
   check(tick > after.tick, `sim tick did not advance (${after.tick} -> ${tick})`);
+  // Low quality until the view checks: software WebGL draws high about 5× slower (B-028: ~0.5 s a frame locally,
+  // slower in CI), which starved every real-time wait. The view checks switch back to high and test the switch.
+  await page.evaluate(() => window.__wt.view.setQuality('low'));
   await checkWalk(page, context);
   await checkReveal(page, check, EDGE_SHOT);
   await checkGather(page, check, GATHER_SHOT);
@@ -67,6 +71,7 @@ async function run(browser) {
   await checkModules(page, check, MODULES_SHOT);
   await checkStorage(page, check, STORAGE_SHOT);
   await checkCamera(page, context, check, SPIN_SHOT);
+  await page.evaluate(() => window.__wt.view.setQuality('high'));
   await checkView(page);
 
   // § offline: the service worker takes control, then a reload with the network off still opens the game.
@@ -197,6 +202,7 @@ async function checkView(page) {
 // it; a flag switch shows the frame-time overlay; tabs show the log and performance; dev mode survives a reload.
 async function runDev(browser) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
+  await context.addInitScript(() => { try { localStorage.setItem('wt.quality', 'low'); } catch { /* none */ } }); // B-028
   const page = await context.newPage();
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
