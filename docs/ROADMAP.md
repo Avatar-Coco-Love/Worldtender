@@ -31,7 +31,8 @@ PR-sized and **Proposed**: a Design PR refines the next 3–5 before they're bui
 3. Modules snap together: corridor, door part, linked power; the cutaway when inside (D-040, D-041). Done (PR 27,
    D-080); B-020 fixed with it.
 4. Power: auto-links to nearby nodes; storage and auto-deposit. Done (PR 28, D-081); B-021 and B-022 fixed with it.
-5. Stacked floors: stairs/ladders and the floor switch; the window part (moved from step 3 in Design 25).
+5. Stacked floors: stairs/ladders and the floor switch; the window part (moved from step 3 in Design 25). Spec
+   `systems/floors.md` (Audit 30, D-085): 5a stack and switch (Build 31), 5b ladder and walking up, 5c window.
 - Readability fixes from the Design 25 playtest (B-017 to B-019): done in Build 29 (D-083).
 
 ## M4 Survival (0.4.x)
@@ -86,8 +87,6 @@ Scenario select and Scenario 2 (from `scenarios/future.md`), store builds and mo
   Look v1 animates the water every frame, so this stays until a still scene needs saving battery.
 - Quality defaults to high everywhere: pick it from the first seconds' measured frame time when nothing is stored,
   once a real phone has been measured (M7) (PR 11).
-- Paid in PR 16: 1,156 draw calls and 807 geometries at HQ overview (PR 12), and a coral head at 40 draw calls
-  (PR 14). Now 107 calls, 30 geometries, coral 1 call (props instanced per chunk, coral merged).
 - Steep faces have no rock grain of their own (full triplanar cost +20 % HQ frame time in software GL, PR 16).
   Try a cheaper side lookup after the real-phone check (M7).
 - The sim has no pause flag for a hidden page; add one with saves (M5.4) (Audit 10).
@@ -96,10 +95,14 @@ Scenario select and Scenario 2 (from `scenarios/future.md`), store builds and mo
 - At the overview a hill can hide the explorer and its ring (the ring is depth-tested); fade the hill or draw the ring
   on top when the camera is lifted or tilted low (Audit 20).
 - The Map tab's sticky layer row takes half the body at 320×568; a layer dropdown could replace it there (Audit 20).
-- B-017 (Design 25): at the overview the explorer stands between the camera and the node it gathers (11 px apart
-  on a 390 px screen), hiding it. Stand beside the node, square to the camera's view, instead of in front.
-- B-018 (Design 25): at the overview (about 9 px per metre) nodes are 10–20 px and read as scenery: stone piles
-  match the pale salt patches and pebbles, fibre the dry tufts, rusty scrap the orange suit. A soft marker under
-  gatherable nodes at the overview (fading when close) and shape cues; the models' look stays the owner's call.
-- B-019 (Design 25): an emptied node (35 % size) looks like any pebble up close; nothing says it regrows.
-  B-017 to B-019 fixed in Build 29 (D-083); the owner's phone check is still to come.
+- Paid items (PR 16's draw calls; B-017 to B-019, fixed in Build 29) moved word for word to
+  `archive/roadmap-debt.md` (Audit 30).
+- Audit 30: build mode works out the ghost (snap tries up to 18 sites) twice a frame (`frame` and `canPay`), and
+  the HUD's base line asks for the nearby base every frame; cheap now, cache per frame if build mode shows in a
+  frame-time check.
+- Audit 30: costs and the base line use the nearest finished piece within reach (`baseNear`); standing between a
+  link without storage and one with it, the nearer one wins and storage is not counted. Prefer a link with storage.
+- Audit 30: opening build mode stops the explorer (a held-key stop), so a walk to an unfinished site ends there and
+  the work pauses until it walks back. Stop only a held direction, not a tap route.
+- Audit 30: a door that moves out on its own (`keepDoorOut`, D-081) is free; take-down refunds only what was paid,
+  so nothing is gained, but moving pieces about can add doors. Fine until doors cost more than 2 metal.

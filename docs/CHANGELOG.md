@@ -1,5 +1,12 @@
 # Changelog (player-facing; newest first)
 
+## 0.3.30 (2026-12-15)
+- Dragging a building and getting interrupted (a call, a system swipe) now puts it back where it was, instead of
+  dropping it wherever your finger happened to be.
+- Taking down a building when your pack can't hold the refund now keeps it selected and says "Pack full" right
+  there, instead of quietly letting go.
+- Bigger bases stay smooth: who has power and which rooms join up is worked out once, not every frame.
+
 ## 0.3.29 (2026-12-15)
 - Easier to see what you gather: at the overview a soft cream glow sits under every stone pile, scrap heap and
   fibre clump that still holds something. It fades away as you zoom in, where they read on their own.

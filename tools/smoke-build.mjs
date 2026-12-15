@@ -64,12 +64,36 @@ export async function checkBuild(page, check, shot) {
     check(moved.tx === to.cx - 1 && moved.tz === to.cz - 1, `the drag left the shelter at ${moved.tx}, ${moved.tz} (want ${to.cx - 1}, ${to.cz - 1})`);
   }
 
-  // § take down: the selected building comes down and the pack gets its cost back.
+  // § cancelled drag (Audit 30): a touch the system cancels mid-drag puts the shelter back instead of moving it.
+  if (to) {
+    const before = await page.evaluate(() => { const b = window.__wt.state.buildings[0]; return `${b.tx},${b.tz}`; });
+    await page.mouse.move(to.x, to.y);
+    await page.mouse.down();
+    await page.mouse.move(to.x + 6, to.y + 6, { steps: 2 });
+    await page.mouse.move(to.x + 70, to.y + 40, { steps: 6 });
+    const lifted = await page.evaluate(() => window.__wt.buildMode.debug().lifted);
+    await page.evaluate(({ x, y }) => window.__wt.renderer.domElement.dispatchEvent(new PointerEvent('pointercancel',
+      { pointerId: 1, pointerType: 'mouse', clientX: x, clientY: y, bubbles: true })), { x: to.x + 70, y: to.y + 40 });
+    await page.mouse.up();
+    const after = await page.evaluate(() => { const b = window.__wt.state.buildings[0]; return `${b.tx},${b.tz}`; });
+    check(lifted && after === before && !(await page.evaluate(() => window.__wt.buildMode.debug().lifted)),
+      `a cancelled drag left the shelter at ${after} (want ${before}, lifted ${lifted})`);
+  }
+
+  // § take down: with a full pack it is refused, the shelter stays selected and says why (Audit 30); then the
+  // selected building comes down and the pack gets its cost back.
   check(await page.evaluate(() => window.__wt.buildMode.debug().selected !== null), 'the dropped shelter is not selected');
+  await page.evaluate(() => window.__wt.command({ type: 'fillPack', player: 'p1' }));
+  await page.getByRole('button', { name: 'Take down' }).tap();
+  const kept = await until(() => window.__wt.buildMode.debug().selected !== null &&
+    document.querySelector('.wt-ghost-why')?.textContent === 'Pack full', null, 3000);
+  check(kept && await page.evaluate(() => window.__wt.state.buildings.length) === 1,
+    'a refused take-down (full pack) did not keep the shelter selected with "Pack full"');
+  await page.evaluate(() => window.__wt.command({ type: 'emptyPack', player: 'p1' }));
   await page.getByRole('button', { name: 'Take down' }).tap();
   check(await until(() => window.__wt.state.buildings.length === 0, null, 3000), 'Take down did not remove the shelter');
   const back = await page.evaluate(() => Object.values(window.__wt.state.players[0].pack).reduce((a, b) => a + b, 0));
-  check(back === 30, `the pack holds ${back} after the refund (want 30)`);
+  check(back === 12, `the pack holds ${back} after the refund (want the shelter's 12)`);
   await page.keyboard.press('b');
   check(await until(() => !window.__wt.buildMode.active() && window.__wt.buildings.info().gridSegments === 0, null, 3000), 'B did not leave build mode');
   await page.evaluate(() => { window.__wt.command({ type: 'emptyPack', player: 'p1' }); window.__wt.view.setZoom(0, true); });
