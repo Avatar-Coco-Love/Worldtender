@@ -53,3 +53,7 @@ Moved in Audit 40 (word for word):
 
 ## Moved in PR 44
 - **Build mode (Audit 40):** tap a far spot, then Build while the explorer walks: it should keep walking.
+
+## Moved in Design 45
+- **Suit charge (PR 38):** Start, walk far for a few minutes: the S bar (top left) runs down and pulses under 25.
+  Stand near a shelter with a power unit: it fills. Tap the strip for numbers. Readable? Is ~5 min away right?

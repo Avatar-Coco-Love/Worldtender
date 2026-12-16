@@ -1,10 +1,10 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 44
-Version: 0.4.44
+PR counter: 45
+Version: 0.4.45
 Milestone: M3 Gather and build (0.3.x) done (PRs 24–34) with the owner extras free build (36) and Random base
 (37), spec `systems/free-build.md`. M4 Survival (0.4.x): step 1 done in Builds 38 (suit charge) and 39 (beacon); Audit 40 done. Spec `systems/survival.md`. M1, M2 done.
-Owner batch 41–46 (`ROADMAP.md`, D-102 to D-105) runs before M4 step 2: 41–44 done.
+Owner batch 41–46 (`ROADMAP.md`, D-102 to D-105) runs before M4 step 2: 41–45 done.
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/
@@ -21,12 +21,14 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once every check is 
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Design 45 (owner batch, `ROADMAP.md` § Owner batch 41–46, D-103): spec for building on slopes (level + foundation
-fill, automatic support legs, the "needs support, +cost" sign) and playtest screenshots of 41–44. After 46, M4
-step 2 (water and food) is Next up again.
+Build 46 (owner batch, D-103): building on slopes, slice 1, as written in `systems/slopes.md` § Build 46 (bands,
+support legs, the "Needs support · +N metal" sign and its cost; D-110 to D-113). Then M4 step 2 (water and food).
 
 ## Waiting on the owner
 Each on your phone, from the playtest link; one line back is plenty ("fine" counts).
+- **Slopes (Design 45, Q-025, Q-026):** how steep may you build (recommended: 4.8 m across a room, about half the
+  spots near the landing; or 3.6 m; or 6 m)? Support cost: metal per metre of leg, +1 to +5 a room (recommended),
+  +50 % of the piece, or a flat +2 metal? Build 46 uses the recommended ones until you say.
 - **Placing (PR 44):** Build, pick Corridor, put one finger on the see-through corridor and slide it next to a
   room's doorway: does it jump in? Keep that finger down and twist a second one round it: does a 40° twist per
   quarter turn feel right? Should letting go build it (now it waits for ✓)?
@@ -39,8 +41,6 @@ Each on your phone, from the playtest link; one line back is plenty ("fine" coun
   water. Does it always head where you tapped? Is 2× speed right for now? (Dev tools → Map → Walk speed to try.)
 - **Beacon (PR 39):** Start, Build, swipe to **Beacon**, place it 20 m out, ✓. Walk out until the S bar is low,
   then into its teal ring: does the bar fill? Do the mast and light say "charge here"? Rings clear enough?
-- **Suit charge (PR 38):** Start, walk far for a few minutes: the S bar (top left) runs down and pulses under 25.
-  Stand near a shelter with a power unit: it fills. Tap the strip for numbers. Readable? Is ~5 min away right?
 - **Delete two old branches** (processed, nothing lost): `claude/eager-cray-q9ybt4`, `claude/zen-carson-210ux4`.
-- Older asks (PRs 16–40, Look v1, assets) are in `archive/progress-asks.md`; answer any time.
+- Older asks (PRs 16–40 incl. suit charge 38, Look v1, assets) are in `archive/progress-asks.md`; answer any time.
 - **Feedback destination (Q-012):** you chose to decide at M7. Co-op (M8) will need one small free server.

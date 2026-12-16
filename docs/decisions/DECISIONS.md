@@ -67,7 +67,8 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   (Design 35, survival numbers and step 1 order; the rules live in `systems/survival.md`), moved in Build 41;
   D-101 (Audit 40, build mode stops only a held walk key) and D-106 (Build 41, where taps go), moved in Build 42;
   D-107 (Build 42, the camera drag mapping; the rules live in `controls-ui.md`), moved in Build 43; D-108 (Build 43,
-  the walk stick and walk options), moved in Build 44.
+  the walk stick and walk options), moved in Build 44; D-109 (Build 44, placing as built) and
+  D-104, D-105 (owner batch: placing, walk speed; built in 41 and 44), moved in Design 45.
 
 ## Owner batch 41–46 (owner's answers, 2026-12-16; the plan is in `ROADMAP.md`)
 - **D-102** Phone controls: **split screen**. One-finger drag on the left half walks like a joystick, on the right
@@ -78,18 +79,20 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   foundation fills down so it looks built in; steeper, support legs appear under it on their own. The ghost shows
   that it needs support, and that costs extra. Owner's call. Not taken: support pieces placed by hand; levelling
   the ground only.
-- **D-104** Placing: **drag + magnet**. Drag the see-through ghost with a finger; it slides on the grid and jumps
-  into place near another piece's opening; the turn button or a two-finger twist turns it 90°. Owner's call. Not
-  taken: any angle; nudge buttons.
-- **D-105** Speed: **2× walk speed for now** (`speedBoost` in `movement.json`, back to 1 for release) **and a dev
-  speed slider** (Map tab, the `setWalkBoost` command, 0.5–5×, per player). Owner's call (the slider's range and
-  place are Claude's). Not taken: 3× fixed; hold to sprint.
 
-## Build 44 (Claude-led, Proposed; change any with one line)
-- **D-109** Placing (D-104 as built): a one-finger drag that starts on the ghost slides it once past 10 px; it keeps
-  where the finger grabbed it (no jump to the finger) and the one-tile magnet snaps it to an opening it nears (a
-  short buzz where phones can). Lifting leaves it unbuilt: ✓, Enter or a tap on its centre builds (no surprise cost).
-  A part's ghost (door, ladder, window) is grabbed within a tile of its tapped tile. A second finger while the first
-  holds the ghost or a building: a twist turns it a quarter turn per 40° (`twistDeg`), the way the fingers turn on
-  screen; a pinch or tilt stays the camera's. ⟳ and T turn clockwise on screen (was always rot + 1), Shift+T back.
-  Not taken: dropping a dragged ghost builds it; a wider magnet (2 tiles); twist turning by any angle (D-104).
+## Design 45: building on slopes (Proposed; Shared mechanics, the rules live in `systems/slopes.md`)
+- **D-110** Slope bands: the spread (highest minus lowest corner under a piece) decides. ≤ 1.2 m: the foundation
+  fills down (as now); ≤ 4.8 m: a 1.2 m slab plus legs under edge corners whose gap is deeper; more: "Too steep".
+  The floor stays at the highest corner. Numbers in `blueprints.json` → `slopes`. How steep waits on Q-025. Not taken:
+  a slope angle per tile (players cannot see it, and the spread already rules); legs under every corner, inner too;
+  fill only, deeper (heavy blocks on hillsides).
+- **D-111** Support cost: 0.25 metal per metre of leg, rounded up, at least 1; paid with the piece into `paid`
+  (a take-down refunds it), free in free build; a move pays or refunds the difference. Waits on Q-026. Not taken:
+  +50 % of the piece's own cost; a flat +2 metal.
+- **D-112** Showing it (Claude-led): legs and slab in the see-through ghost, live while dragging; a teal sign
+  "Needs support · +N metal" in the reason pill's place; the tray keeps the base cost; built legs are one merged
+  mesh. Not taken: a confirm step for the extra; legs hidden until built; an amber ghost (amber means "does not fit").
+- **D-113** Slices: Build 46 = bands, legs, cost, sign; slice 2 (after M4 step 2) = "levels a little": the high
+  side is cut down up to 0.5 m in the grid, the piece keeps its `floorY`, the ground stays cut after a take-down;
+  slice 3 = braces, legs rise first, steps between joined floors, a novice bot. Not taken: levelling drawn only
+  (walking and water would not match); raising the low side with earth; one big PR.
