@@ -1,5 +1,13 @@
 # Changelog (player-facing; newest first)
 
+## 0.4.46 (2026-12-16)
+- **Build on slopes.** Rooms, corridors and beacons now fit on much steeper ground: about half the spots near the
+  landing take a room, up from about one in seven. On a gentle slope the foundation fills down as before; steeper,
+  metal support legs appear under the low side on their own, in the see-through piece too, growing and shrinking
+  as you slide it.
+- **Support costs a little metal.** Over a slope the piece says "Needs support · +2 metal" (more legs, more metal;
+  1 to 5 for a room). It is paid with the piece and given back when you take it down; moving it to flatter ground
+  gives the difference back. Free build stays free. Too steep still says "Too steep".
 ## 0.4.45 (2026-12-16)
 - No game change: the plan for building on slopes. Soon a piece on a hillside gets a foundation or support legs on
   its own, and the see-through piece tells you when it needs support and what that costs.

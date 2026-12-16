@@ -34,3 +34,15 @@ Moved from `ROADMAP.md` in Design 35.
    `systems/floors.md` (Audit 30, D-085): 5a stack and switch (PR 32, D-087), 5b ladder (PR 33, D-088), 5c window
    (PR 34, D-089). Done.
 - Readability fixes from the Design 25 playtest (B-017 to B-019): done in Build 29 (D-083).
+
+## Owner batch 41–46 (D-102 to D-105): before M4 step 2
+The owner's ask: better pathfinding and movement, faster walking for now, full camera turning, drag-and-snap
+placing, building on uneven ground. M4 step 2 (water and food) is Next up again after 46.
+41. Build: pathfinding (a tap ahead never turns the explorer round, B-031) + 2× walk speed and a dev speed slider.
+42. Build: camera: one-finger drag on the right half turns and tilts, full 360° spin, wider tilt, close view too.
+43. Build: left-half joystick walk + a walk-options setting (tap to walk and others, Claude's pick).
+44. Build: placing: drag the ghost, magnet snap to another piece's opening, two-finger twist turns it 90°.
+45. Design: spec for building on slopes (level + foundation fill, automatic support legs, the "needs support,
+    +cost" sign) and playtest screenshots of 41–44.
+46. Build: slopes slice 1 (`systems/slopes.md`, D-110 to D-113): bands, support legs, the support sign and cost
+    (done in PR 46). Slices 2 (level a little) and 3 (braces, steps between floors, a novice bot) come after M4 step 2.

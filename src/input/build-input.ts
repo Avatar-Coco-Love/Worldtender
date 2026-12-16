@@ -13,7 +13,7 @@
 // Build 44 (D-104, D-109): drag the ghost to slide it (it keeps where the finger grabbed it and snaps to an opening it
 // nears); a second finger's twist turns the held piece; ⟳ and T turn it clockwise on screen, Shift+T back.
 import { available } from '../sim/storage';
-import { buildingAtTile, cornerFor, footprint, LADDER_PART, ladderTarget, levelOf, missing, siteProblem, standingOn, type BuildConfig,
+import { buildingAtTile, cornerFor, footprint, LADDER_PART, ladderTarget, levelOf, missing, pieceSupport, siteProblem, standingOn, type BuildConfig,
   type LadderWhy, type SiteProblem } from '../sim/build';
 import { floorOf } from '../sim/walk';
 import { doorTarget, snapSite, SIDES, type Opening } from '../sim/modules';
@@ -72,6 +72,10 @@ export interface BuildInput {
   /** Why blueprint `type` centred on tile (cx, cz) on floor `level` would not fit ('' = it fits). Tests and bots
    * look for spots. */
   check(type: string, cx: number, cz: number, rot?: number, level?: number): SiteProblem;
+  /** Support legs blueprint `type` centred on tile (cx, cz) would stand on (Build 46; 0 on an upper floor). */
+  legs(type: string, cx: number, cz: number, rot?: number, level?: number): number;
+  /** `check`, but a spot that needs legs reads 'steep' (smokes written before Build 46 look for level ground). */
+  checkFlat(type: string, cx: number, cz: number, rot?: number, level?: number): SiteProblem;
   /** The floor switch: show and edit floor `level` (0 ground, 1 upper). */
   setFloor(level: number): void;
   /** Would a drag starting at this screen point be build mode's (it is on and the point is on a building or the
@@ -82,7 +86,7 @@ export interface BuildInput {
   /** Tests: the controller's picks, and the ghost now (corner, turn, joints it would make, the door's opening). */
   debug(): { site: { cx: number; cz: number } | null; pick: string | null; rot: number; selected: number | null; lifted: boolean;
     ghost: { tx: number; tz: number; rot: number; why: GhostWhy; joints: number; door: number | null; level: number;
-      window: { id: number; side: string; at: number } | null } | null; floor: number };
+      window: { id: number; side: string; at: number } | null; legs: number; extra: Record<string, number> } | null; floor: number };
 }
 
 export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () => boolean): BuildInput {
@@ -143,7 +147,16 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
     return { type, ...c, rot: r, why: siteProblem(state, grid, cfg, spawn, type, c.tx, c.tz, r, ignore, level), ignore, joints, door: null, level, ladder: null };
   };
   const have = (): Record<string, number> => available(grid, cfg, state.buildings, me()); // the pack and nearby storage
-  const canPay = (type: string): boolean => state.freeBuild || !Object.keys(missing(me(), cfg, type, have())).length;
+  const canPay = (type: string, extra: Record<string, number> = {}): boolean =>
+    state.freeBuild || !Object.keys(missing(me(), cfg, lift ? '' : type, have(), extra)).length; // a move pays only the legs' difference
+  /** § support: the ghost's legs (the sign names a resource by its label's first word: "+5 metal", ≤ 26 characters) and what they add (a lifted piece: only what its new spot needs more; free build: nothing). */
+  const support = (g: { type: string; tx: number; tz: number; rot: number; level: number }): { legs: number; extra: Record<string, number> } => {
+    const s = pieceSupport(grid, cfg, g.type, g.tx, g.tz, g.rot, g.level), extra: Record<string, number> = {};
+    const b = lift ? state.buildings.find((q) => q.id === lift!.id) : null;
+    const was = b ? pieceSupport(grid, cfg, b.type, b.tx, b.tz, b.rot, levelOf(b))?.extra ?? {} : {};
+    if (!state.freeBuild) for (const [k, n] of Object.entries(s?.extra ?? {})) if (n - (was[k] ?? 0) > 0) extra[k] = n - (was[k] ?? 0);
+    return { legs: s?.legs.length ?? 0, extra };
+  };
 
   const setOn = (v: boolean): void => {
     if (v === on) return;
@@ -333,7 +346,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
     }
   });
 
-  return {
+  const input: BuildInput = {
     active: () => on,
     toggle: () => setOn(!on),
     setFloor,
@@ -347,8 +360,14 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
       const g = ghost();
       return { site, pick, rot, selected, lifted: !!lift, floor, ghost: g && { tx: g.tx, tz: g.tz, rot: g.rot, why: g.why,
         joints: g.joints.length, door: g.door ? g.door.opening.index : null, level: g.level,
-        window: g.window ? { id: g.window.id, side: g.window.def.side, at: g.window.def.at } : null } };
+        window: g.window ? { id: g.window.id, side: g.window.def.side, at: g.window.def.at } : null, ...support(g) } };
     },
+    legs(type, cx, cz, r = 0, level = 0) {
+      if (!cfg.blueprints[type]) return 0;
+      const c = cornerFor(cfg.blueprints[type], r, cx, cz);
+      return pieceSupport(grid, cfg, type, c.tx, c.tz, r, level)?.legs.length ?? 0;
+    },
+    checkFlat(type, cx, cz, r = 0, level = 0) { return input.check(type, cx, cz, r, level) || (input.legs(type, cx, cz, r, level) ? 'steep' : ''); },
     check(type, cx, cz, r = 0, level = 0) {
       if (!cfg.blueprints[type]) return 'unknown';
       const c = cornerFor(cfg.blueprints[type], r, cx, cz);
@@ -366,7 +385,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
         ...(state.mode === 'free' ? { free: true } : {}),
       })), pick);
       if (g) {
-        const ok = !g.why && (lift !== null || canPay(g.type));
+        const sup = support(g), paid = canPay(g.type, sup.extra), ok = !g.why && paid;
         let s: { x: number; y: number };
         if (g.type === LADDER_PART) { // a see-through ladder standing on the room's floor
           d.buildings.doorGhost(null);
@@ -391,7 +410,9 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
           const f = footprint(cfg.blueprints[g.type], g.rot), pose = footprintPose(grid, g.tx, g.tz, f.w, f.d);
           s = view.toScreen(pose.x, pose.z, g.level ? d.buildings.upperY(g.tx, g.tz, f.w, f.d, 12) ?? undefined : undefined);
         }
-        d.ui.ghost({ x: s.x, y: s.y - 60 }, 'place', ok, g.why ? WHY[g.why] : ok ? '' : 'Not enough materials');
+        const sign = !g.why && sup.legs ? { extra: Object.entries(sup.extra).map(([k, n]) => `+${n} ${(d.resources[k] ?? k).split(' ')[0].toLowerCase()}`).join(', '),
+          short: !paid } : undefined;
+        d.ui.ghost({ x: s.x, y: s.y - 60 }, 'place', ok, g.why ? WHY[g.why] : ok || sign ? '' : 'Not enough materials', sign);
       } else {
         d.buildings.ghost(null);
         d.buildings.doorGhost(null);
@@ -412,6 +433,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
       return floor ? 'Build mode · upper floor' : 'Build mode';
     },
   };
+  return input;
 }
 
 /** The controller the build UI calls back into (set by attachBuildInput; the UI is made first). */

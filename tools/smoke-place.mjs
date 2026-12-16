@@ -26,7 +26,7 @@ export async function checkPlace(page, context, check, shot) {
     const on = (v) => v.y > 200 && v.y < 600 && v.x > 40 && v.x < 350;
     for (let dz = -12; dz <= 12; dz++) for (let dx = -12; dx <= 12; dx++) for (const v of [true, false]) {
       const cx = pt + dx, cz = pz + dz, ax = v ? 0 : 1, az = v ? 1 : 0;
-      if (m.check('power', cx, cz) || m.check('corridor', cx + 3 * ax, cz + 3 * az, v ? 0 : 1) || m.check('corridor', cx + 8 * ax, cz + 8 * az)) continue;
+      if (m.checkFlat('power', cx, cz) || m.checkFlat('corridor', cx + 3 * ax, cz + 3 * az, v ? 0 : 1) || m.checkFlat('corridor', cx + 8 * ax, cz + 8 * az)) continue;
       const from = scr(cx + 8 * ax, cz + 8 * az), to = scr(cx + 3 * ax + az, cz + 3 * az + ax), mid = scr(cx + 3 * ax, cz + 3 * az);
       if (on(scr(cx, cz)) && on(from) && on(to) && Math.hypot(from.x - to.x, from.y - to.y) > 60)
         out.push({ cx, cz, v, ax, az, from, to, mid, far: { tx: cx + 8 * ax, tz: cz + 8 * az }, d: Math.hypot(dx, dz) });

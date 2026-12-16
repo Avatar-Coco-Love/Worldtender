@@ -2,8 +2,8 @@
 
 The owner's ask (D-103, **Confirmed**): on a small slope the ground under a piece levels a little and a foundation
 fills down so it looks built in; steeper, support legs appear under it on their own; the ghost shows that it needs
-support, and that costs extra. Everything below is **Proposed** (mechanics and numbers Shared, D-110 to D-113;
-look, wording and code Claude-led). Two choices wait on the owner: Q-025 (how steep) and Q-026 (what support costs).
+support, and that costs extra. The bands (D-110) and the cost (D-111) are **Confirmed** (the owner's answers to
+Q-025 and Q-026, D-114); the rest is **Proposed** (slicing Shared, D-113; look, wording, code Claude-led, D-112, D-115).
 
 ## § Why (measured on the test map, Design 45)
 Today a piece fits only if its corner heights differ by ≤ 1.2 m (`maxSpread`). Dry, open spots within 40 m of the
@@ -53,6 +53,10 @@ state; M5.4's first save format carries them from the start, so no bump is neede
 
 ## § Slices
 ### Build 46 (0.4.46): bands, legs, cost, sign (one PR)
+**Done in PR 46.** As built: `sim/slopes.ts` `supportFor`, `build.ts` `pieceSupport`; `render/support-legs.ts`;
+`buildMode.legs()` and `checkFlat()` (older smokes look for level spots); `info().legs` / `ghostLegs`. The sign
+names a resource by its label's first word ("+2 metal"). Measured on the test map, within 40 m of the landing:
+rooms fit 14 % → 51 %, corridors 26 % → 76 %; a room's mean extra 2 metal. The plan as written:
 - **Data:** `blueprints.json` gains `"slopes": { "fill": 1.2, "legMax": 3.6, "legCost": { "metal": 0.25 },
   "minExtra": 1 }`; the top-level `maxSpread` goes (its job is `slopes.fill`); `BuildConfig.slopes` typed.
 - **Sim** (new `src/sim/slopes.ts`, pure, imports only sim): `supportFor(g, cfg, tx, tz, w, d)` →

@@ -204,5 +204,5 @@ describe('bots over many seeds', () => {
       }
     });
     expect(problems).toEqual([]);
-  });
+  }, 20000); // many seeds: ~2 s locally, past 5 s on a slow CI runner (B-038)
 });

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { tileOf } from '../src/sim/grid';
 import { findPath, standable, type MoveConfig } from '../src/sim/path';
 import { makeNodes, packCount, type GatherConfig } from '../src/sim/gather';
-import { buildingWorkedBy, cornerFor, footprint, siteProblem, type BuildConfig } from '../src/sim/build';
+import { buildingWorkedBy, cornerFor, footprint, pieceSupport, siteProblem, type BuildConfig } from '../src/sim/build';
 import { command, createState, step, TICK_SECONDS, type GameState, type World } from '../src/sim/state';
 import { loadMap } from '../src/world/maps';
 import { placeNodes } from '../src/world/nodes';
@@ -28,12 +28,14 @@ const run = (state: GameState, world: World, s: number): void => { for (let i = 
 const me = (s: GameState) => s.players[0];
 const full = (s: GameState): void => { me(s).pack = { stone: 14, metal: 10, fibre: 6 }; };
 
-/** Valid site corners nearest the spawn first (centred on a tile within `r` tiles). */
+/** Valid site corners that need no support legs (Build 46; legs are tested in slopes.test.ts), nearest the spawn first
+ * (centred on a tile within `r` tiles). */
 function sites(state: GameState, type = 'shelter', r = 12): { tx: number; tz: number }[] {
   const s = tileOf(map.grid, map.spawn.x, map.spawn.z), out: { tx: number; tz: number; d: number }[] = [];
   for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
     const c = cornerFor(BUILD.blueprints[type], 0, s.tx + dx, s.tz + dz);
-    if (!siteProblem(state, map.grid, BUILD, map.spawn, type, c.tx, c.tz, 0)) out.push({ ...c, d: Math.hypot(dx, dz) });
+    if (!siteProblem(state, map.grid, BUILD, map.spawn, type, c.tx, c.tz, 0) && !pieceSupport(map.grid, BUILD, type, c.tx, c.tz, 0)?.legs.length)
+      out.push({ ...c, d: Math.hypot(dx, dz) });
   }
   return out.sort((a, b) => a.d - b.d);
 }

@@ -8,6 +8,8 @@
 // come in from data/blueprints.json (sim never imports data). M3 step 5b: the ladder part (`placeLadder`) goes on a
 // tile of a finished ground room with a finished room over it, paid for and refunded with its room (systems/floors.md).
 // Step 5c: the window part (`placeWindow`) goes in a plain wall side of a finished piece (sim/windows.ts), the same way.
+// Build 46 (systems/slopes.md): a ground piece on a slope gets support legs (sim/slopes.ts); they cost extra, paid with
+// the piece into `paid`; a move pays or refunds the difference.
 import { cornerHeight, inMap, isClosed, isFlooded, type Grid } from './grid';
 import { jointsOf, keepDoorOut, linksOf, openingsOf, syncWalls, type OpeningDef } from './modules';
 import { baseNear, giveBack, payFrom, roomsOf } from './storage';
@@ -15,6 +17,7 @@ import { findPath, type MoveConfig } from './path';
 import type { ResourceNode } from './gather';
 import { floorOf, type Player } from './walk';
 import { WINDOW_PART, windowWhy } from './windows';
+import { addCost, supportFor, type SlopeConfig, type Support } from './slopes';
 
 export interface Blueprint {
   /** Footprint in tiles across (x) and deep (z) before turning. */
@@ -43,8 +46,8 @@ export interface BuildConfig {
   blueprints: Record<string, Blueprint>;
   /** Sim seconds of work to finish a building. */
   buildSeconds: number;
-  /** Most height difference between the footprint's corners (metres): a foundation fills down to the lowest. */
-  maxSpread: number;
+  /** Slope bands and the support legs' cost (Build 46, sim/slopes.ts): past `fill` + `legMax` a site is too steep. */
+  slopes: SlopeConfig;
   /** No footprint tile within this many metres of the spawn. */
   spawnClear: number;
   /** A player works on a building within this many metres of its footprint. */
@@ -219,8 +222,7 @@ export function siteProblem(t: BuildTarget, g: Grid, cfg: BuildConfig, spawn: { 
     if (isClosed(g, x, z)) return 'closed';
     if (isFlooded(g, x, z, t.water.level)) return 'water';
   }
-  const h = footprintHeights(g, tx, tz, f.w, f.d);
-  if (h.max - h.min > cfg.maxSpread) return 'steep';
+  if (supportFor(g, cfg.slopes, tx, tz, f.w, f.d).steep) return 'steep';
   for (const b of t.buildings) {
     const o = cfg.blueprints[b.type];
     if (b.id === ignore || !o || levelOf(b) !== 0) continue;
@@ -235,13 +237,23 @@ export function siteProblem(t: BuildTarget, g: Grid, cfg: BuildConfig, spawn: { 
 
 /** Resources a player still lacks for blueprint `type` (empty = can pay). `have`: what they can spend (the pack and
  * nearby storage, sim/storage.ts `available`); the pack alone when left out. */
-export function missing(p: Player, cfg: BuildConfig, type: string, have0?: Record<string, number>): Record<string, number> {
+export function missing(p: Player, cfg: BuildConfig, type: string, have0?: Record<string, number>,
+  extra: Record<string, number> = {}): Record<string, number> {
   const out: Record<string, number> = {};
-  for (const [k, n] of Object.entries(cfg.blueprints[type]?.cost ?? {})) {
+  for (const [k, n] of Object.entries(addCost(cfg.blueprints[type]?.cost ?? {}, extra))) {
     const have = (have0 ?? p.pack)[k] ?? 0;
     if (have < n) out[k] = n - have;
   }
   return out;
+}
+
+/** The support a piece of `type` needs at (tx, tz, rot) on floor `level` (sim/slopes.ts); null for an upper piece
+ * or a part (they stand on rooms, no legs). */
+export function pieceSupport(g: Grid, cfg: BuildConfig, type: string, tx: number, tz: number, rot: number, level = 0): Support | null {
+  const bp = cfg.blueprints[type];
+  if (!bp || bp.part || level > 0) return null;
+  const f = footprint(bp, rot);
+  return supportFor(g, cfg.slopes, tx, tz, f.w, f.d);
 }
 
 /** Rewrite `grid.blocked` (unfinished footprints) and `grid.walls` (finished pieces) from every building. */
@@ -260,7 +272,8 @@ export function applyBuild(t: BuildTarget, g: Grid, move: MoveConfig, cfg: Build
   if (cmd.type === 'placeAt') {
     const rot = turn(cmd.rot), level = Math.round(cmd.level ?? 0);
     if (siteProblem(t, g, cfg, spawn, cmd.blueprint, cmd.tx, cmd.tz, rot, -1, level)) { p.note = 'badSite'; return; }
-    const bp = cfg.blueprints[cmd.blueprint], cost = t.freeBuild ? {} : { ...bp.cost };
+    const bp = cfg.blueprints[cmd.blueprint], legs = pieceSupport(g, cfg, cmd.blueprint, cmd.tx, cmd.tz, rot, level);
+    const cost = t.freeBuild ? {} : addCost(bp.cost, legs?.extra ?? {});
     if (!payFrom(g, cfg, t.buildings, p, cost)) { p.note = 'short'; return; }
     // An upper piece comes without built-in doors: the ladder (step 5b) is its way in.
     const b: Building = { id: t.nextBuildingId++, type: cmd.blueprint, tx: cmd.tx, tz: cmd.tz, rot, built: t.freeBuild ? 1 : 0,
@@ -313,6 +326,7 @@ export function applyBuild(t: BuildTarget, g: Grid, move: MoveConfig, cfg: Build
   if (cmd.type === 'moveBuilding') {
     const rot = turn(cmd.rot);
     if (siteProblem(t, g, cfg, spawn, b.type, cmd.tx, cmd.tz, rot, b.id, levelOf(b))) { p.note = 'badSite'; return; }
+    if (!t.freeBuild && !payLegDifference(t, g, cfg, p, b, cmd.tx, cmd.tz, rot)) return;
     if (b.ladder) { // the ladder keeps its place in the room (held inside a turned footprint)
       const f = footprint(cfg.blueprints[b.type], rot);
       b.ladder = { tx: cmd.tx + Math.min(b.ladder.tx - b.tx, f.w - 1), tz: cmd.tz + Math.min(b.ladder.tz - b.tz, f.d - 1) };
@@ -331,6 +345,27 @@ export function applyBuild(t: BuildTarget, g: Grid, move: MoveConfig, cfg: Build
   if (!giveBack(cfg, p, cfg.packCapacity, rooms, back)) { p.note = 'full'; return; }
   t.buildings.splice(t.buildings.indexOf(b), 1);
   syncBlocked(g, cfg, t.buildings);
+}
+
+/** § move support: more legs at the new spot pay the difference, fewer give it back (never more than was paid).
+ * False (with the note set) when the pack and storage are short or the refund will not fit: the piece stays. */
+function payLegDifference(t: BuildTarget, g: Grid, cfg: BuildConfig, p: Player, b: Building, tx: number, tz: number, rot: number): boolean {
+  const was = pieceSupport(g, cfg, b.type, b.tx, b.tz, b.rot, levelOf(b))?.extra ?? {};
+  const now = pieceSupport(g, cfg, b.type, tx, tz, rot, levelOf(b))?.extra ?? {};
+  const pay: Record<string, number> = {}, back: Record<string, number> = {};
+  for (const k of new Set([...Object.keys(was), ...Object.keys(now)])) {
+    const d = (now[k] ?? 0) - (was[k] ?? 0);
+    if (d > 0) pay[k] = d;
+    else if (d < 0 && Math.min(-d, b.paid[k] ?? 0) > 0) back[k] = Math.min(-d, b.paid[k] ?? 0);
+  }
+  if (Object.keys(pay).length && !payFrom(g, cfg, t.buildings, p, pay)) { p.note = 'short'; return false; }
+  if (Object.keys(back).length && !giveBack(cfg, p, cfg.packCapacity, roomsOf(cfg, t.buildings, b.id).filter((r) => r !== b), back)) {
+    p.note = 'full';
+    return false;
+  }
+  for (const [k, n] of Object.entries(pay)) b.paid[k] = (b.paid[k] ?? 0) + n;
+  for (const [k, n] of Object.entries(back)) { b.paid[k] -= n; if (!b.paid[k]) delete b.paid[k]; }
+  return true;
 }
 
 /** Send a player to just outside a building's footprint (the route ends at the nearest tile it can stand on). */

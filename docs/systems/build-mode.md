@@ -18,7 +18,8 @@ recommended options (D-082). Built: step 2 in Build 26 (D-079), step 3 in Build 
   site and builds for **4 s** (same errand shape as `gatherAt`: walking away pauses it; the half-built piece
   stays and resumes on return). No pack room or not enough: the card says what is missing and stays greyed.
 - **Valid tiles (Proposed, numbers Claude may tune):** every footprint tile dry at today's water, in an open zone,
-  height spread across the footprint ≤ 1.2 m (a foundation fills down to the lowest corner), no building or
+  height spread across the footprint ≤ 4.8 m (≤ 1.2 m a foundation fills down; more, support legs: `slopes.md`,
+  Build 46, D-114), no building or
   resource node on it, 4 m clear of the spawn. Building below a future waterline is allowed: floods relocate (D-017).
 - **Moving (Confirmed, D-076):** free and instant, only in build mode. Take down: a full refund to the pack; refused
   with "Pack full" if it won't fit (step 4 sends the rest to storage).

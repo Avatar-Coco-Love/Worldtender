@@ -50,6 +50,8 @@ const CSS = `
 .wt-ghost-why { padding: 3px 9px; border-radius: 10px; background: rgba(15,26,36,.82); color: #f6c873;
   font: 600 12px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 .wt-ghost-why:empty { display: none; }
+.wt-ghost-why.wt-support { color: #7ff5e4; }
+.wt-ghost-why.wt-support b { color: #f6c873; } .wt-ghost-why.wt-support b.wt-short { color: #ff7a59; text-decoration: underline; }
 body.wt-build-on .wt-view { bottom: calc(max(10px, var(--wt-safe-bottom)) + 190px); }
 body.wt-build-on .wt-bbtn { bottom: calc(max(10px, var(--wt-safe-bottom)) + 190px); }
 @media (orientation: landscape) {
@@ -84,8 +86,10 @@ export interface BuildUi {
   floors: HTMLElement;
   /** Show which floor build mode is on (0 = ground, 1 = upper). */
   floor(level: number): void;
-  /** Float the ghost buttons at a screen point; `mode` 'place' shows ✓ ✗ turn, 'selected' shows Take down ✗; null hides. */
-  ghost(at: { x: number; y: number } | null, mode: 'place' | 'selected', ok: boolean, why: string): void;
+  /** Float the ghost buttons at a screen point; `mode` 'place' shows ✓ ✗ turn, 'selected' shows Take down ✗; null hides.
+   * `sign` (Build 46): the teal "Needs support" sign in the reason's place, with the extra ("+5 metal") in bold, the
+   * short colour when it cannot be paid. */
+  ghost(at: { x: number; y: number } | null, mode: 'place' | 'selected', ok: boolean, why: string, sign?: { extra: string; short: boolean }): void;
 }
 
 export interface BuildUiSink {
@@ -174,7 +178,7 @@ export function showBuildUi(parent: HTMLElement, sink: BuildUiSink): BuildUi {
       }));
     },
     hint(text) { if (hintEl.textContent !== text) hintEl.textContent = text; },
-    ghost(at, mode, good, reason) {
+    ghost(at, mode, good, reason, sign) {
       ghostEl.hidden = !at;
       if (!at) return;
       ghostEl.style.left = `${Math.min(innerWidth - 110, Math.max(110, at.x))}px`;
@@ -183,7 +187,13 @@ export function showBuildUi(parent: HTMLElement, sink: BuildUiSink): BuildUi {
       down.hidden = mode !== 'selected';
       ok.disabled = !good;
       down.disabled = mode === 'selected' && !good; // something stands on it
-      if (why.textContent !== reason) why.textContent = reason;
+      const key = sign ? `s|${sign.extra}|${sign.short}` : `r|${reason}`;
+      if (why.dataset.key === key) return;
+      why.dataset.key = key;
+      why.classList.toggle('wt-support', !!sign);
+      if (!sign) { why.textContent = reason; return; }
+      why.textContent = sign.extra ? 'Needs support · ' : 'Needs support'; // free build: no extra
+      if (sign.extra) { const b = document.createElement('b'); b.textContent = sign.extra; b.classList.toggle('wt-short', sign.short); why.append(b); }
     },
   };
 }

@@ -1,48 +1,6 @@
 # Log (one entry per PR; read the tail only)
 
-PRs 0 to 41 moved word for word to `archive/log-2026-12.md`.
-
-## PR 42 / 0.4.42 (2026-12-16): Build 42, owner batch: full camera rotation (D-102, D-107)
-- What changed: `input/camera-gesture.ts` one finger: `halfOf`, `oneFingerTurns`, `DragTracker` (locks past
-  `tapMaxPx`, no jump; smoothed sideways speed), `flingStep`. `camera-input.ts`: a one-finger drag turns
-  (0.6°/px) and tilts (0.25°/px), a fling after a quick release (off with reduced motion; Reset, Home, a new touch
-  or the title stop it); a drag only starts with one finger down; right-drag spins and tilts, Shift only tilts.
-  `camera-rig.ts`: tilt 15°–85°, `elevationFor` scales the tilt around each zoom's own angle (the close view tilts
-  too, never below its default). `build-input.ts` `grabs(x, y)`: a drag on a building or the ghost stays build
-  mode's. Docs: `map.md` step 3, `controls-ui.md` camera. D-101, D-106 to the archive (DECISIONS cap); PR 39 log too.
-- Observed: tests 195 (+9 in `camera-drag.test.ts`, +1 in `camera.test.ts` for the range; on the old code 8 failed:
-  range, close-view tilt, the drag turns, the fling). Smoke 251 green (+9: a one-finger drag of 370 px turns ~215°
-  and tilts, sends no walk, drag up reaches 15°; plain right-drag tilts, Shift does not spin); also green at 6× CPU
-  throttling (camera smoke alone, plus a tap that walks after it). At 15° in the overview the far hills fade into the
-  haze at the top: no sky, the ground lift keeps clearance. No new bugs found.
-- Claude-led picks: D-107 (left half turns until Build 43, free both-axis drag, speeds 0.6 and 0.25°/px, drag down
-  = steeper as the two-finger drag, fling decay 5/s capped 720°/s, R/F 40°/s, mouse tilt 0.25°/px, close view never
-  below its own low angle). Screenshot of the low tilt: `smoke-low-tilt.png` (smoke shot folder).
-
-## PR 43 / 0.4.43 (2026-12-16): Build 43, owner batch: left-half walk stick + walk options (D-102, D-108)
-- What changed: `input/stick.ts` (pure): `StickTracker` (a tap within 12 px, then the knob offset, held on a 56 px
-  rim), `stickDirection` (screen-up = camera facing, the WASD turn), `turnedEnough` (resend past 2°), the four
-  `WALK_OPTIONS` stored in `wt.walk` (try/catch). `input/stick-input.ts` wires it (touch and pen only, the first
-  finger only; a second finger before walking cancels it; one stop on lift, cancel, hidden page or build mode).
-  `camera-gesture.ts` `leftTurns: false`, `oneFingerTurns` takes the stick's half. `camera-input.ts` never turns
-  with a finger the stick owns and lets go of one that walks (the other thumb then turns; its lift no longer ends
-  the other finger's turn). `walk-input.ts` `tapWalks` ("Stick only"). `ui/stick-view.ts` (ring + knob),
-  `ui/walk-options.ts` (Walk button above +, a sheet of four radio choices, arrows and Escape). `__wt.walk`.
-  `controls-ui.md` touch rules. D-107, LOG 40–41 and CHANGELOG 0.3.28–0.3.34 archived word for word (size caps).
-- Observed: tests 206 (+11 in `stick.test.ts`; `camera-drag.test.ts` reworded; on the old camera input the
-  walk-and-turn test failed, on the old `leftTurns` the left-half test did). Smoke +12 (`smoke-stick.mjs`: a held
-  left drag walks 1.5 m forward with no turn, the stick is drawn, lifting stops, a quick left tap walks, the sheet
-  stores a pick); smoke 263 locally; the two-finger twist across the middle and the right-half drag stay green.
-- B-033 (smoke only, not the game): the left-tap check failed twice in CI. Reproduced at 6× CPU throttle from
-  CI's spot: (1) CDP sends the lift only after the press is handled, so the "tap" lasted 430–1,190 ms in the
-  events' own stamps, over the 350 ms limit (real touches carry hardware times); (2) the guessed spot was behind a
-  cliff, so the route's best end was where the explorer stood (D-106 as designed). Fix: press and lift stamped
-  60 ms apart; the tap spot and the stick's push way are probed with real routes; the check asserts the tap's
-  decision (`__wt.lastTap`, new) and its route. 2 of 2 green at 6× from that spot. `page.touchscreen.tap` in the
-  walk check has the same timing weakness (green so far); a later Audit may stamp it too.
-- Claude-led picks: D-108 (floating stick, full speed, 12 px dead zone = the tap limit, 56 px reach, 2° resend,
-  touch only, first finger only, the four options and their wording, the Walk button above + with a stick icon,
-  no stick in build mode). Screenshot: `smoke-stick.png` (smoke shot folder).
+PRs 0 to 43 moved word for word to `archive/log-2026-12.md`.
 
 ## PR 44 / 0.4.44 (2026-12-16): Build 44, owner batch: drag, magnet snap and twist placing (D-104, D-109)
 - What changed: `input/place-gesture.ts` (pure): `TwistSteps` (a quarter turn per `twistDeg` of twist, no jitter
@@ -78,3 +36,28 @@ PRs 0 to 41 moved word for word to `archive/log-2026-12.md`.
   cascade. The CI order stays green. Also: the reason does not say what is in the way. All three: ROADMAP Debt.
 - Claude-led picks: D-112 (legs and slab drawn live in the ghost, teal sign with the extra in amber, tray keeps
   the base cost, merged leg mesh, round 0.16 m posts); D-113 slicing; mock-up kept out of the repo.
+
+## PR 46 / 0.4.46 (2026-12-16): Build 46, owner batch: building on slopes, slice 1 (D-110, D-111, D-114, D-115)
+- Inbox: the owner's note `2026-12-16-slope-answers.md` (on branch `claude/hopeful-albattani-10fgf1`, not merged)
+  is processed here: Q-025 → 4.8 m, Q-026 → metal per metre of leg (D-114; D-110 and D-111 Confirmed); both
+  questions to `archive/questions-answered.md`. That branch can be deleted (added to the PROGRESS ask).
+- What changed: new `sim/slopes.ts` (`supportFor`: spread, fill, edge-corner legs, leg metres, extra, steep);
+  `blueprints.json` `slopes` replaces `maxSpread`; `build.ts` `pieceSupport`, `placeAt` pays base + extra,
+  `missing()` takes an extra, a move pays or refunds the difference (at most what was paid). Render: new
+  `render/support-legs.ts` (one merged leg mesh), the slab depth `min(spread, fill) + 0.3`, slab and legs in the
+  ghost; `faded`, `scaffoldGeometry`, `hatchTexture` moved word for word to `render/ghost-parts.ts` (500-line cap).
+  `build-input.ts`: the teal "Needs support · +N metal" sign, `debug().ghost.legs/extra`, `legs()`, `checkFlat()`.
+  Docs: D-102, D-103, D-112, D-113 to the archive (DECISIONS cap); the owner-batch ROADMAP section to
+  `archive/roadmap-done.md`; LOG PRs 42–43 to the archive; ROADMAP M4 step 2 split into 2a (Build 47) and 2b (48).
+- Observed: tests 218 (+6 in `slopes.test.ts`; all 6 fail on the old code). Measured on the test map within 40 m
+  of the landing: rooms fit 14 % → 51 %, corridors 26 % → 76 %; mean extra for a room 2 metal. The nearest
+  fitting spots now often need legs, so `build.test`, `beacon.test` and ten older smokes look for level spots
+  (`checkFlat`); before that fix the full smoke had 4 failures (exact refunds, the ladder's spot, the stick's
+  open way, one tap timeout). New smoke `smoke-slopes.mjs` (15 checks; shot `smoke-slopes.png`). The built legs
+  cost exactly one draw call. Full smoke 288 green (unit 218 green, build green).
+- B-037: in one full smoke run the slopes page closed mid-check (it runs last, after ~10 min of pages); the rerun
+  and the file alone were green. Watch it; if it comes back, give the slopes check its own browser.
+- B-038: CI went red on PR 47: the novice bot test (many seeds, ~2 s locally on main and branch alike, not
+  slower with slopes) passed its 5 s limit on a slow runner. Now 20 s for that test.
+- Claude-led picks: D-115 (leg look, beacon legs, sign wording from the label's first word, colours, lifted
+  piece shows only the added extra, refunds capped at what was paid, `checkFlat` for older smokes).

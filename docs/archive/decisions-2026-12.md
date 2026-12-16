@@ -452,3 +452,24 @@
 - **D-105** Speed: **2× walk speed for now** (`speedBoost` in `movement.json`, back to 1 for release) **and a dev
   speed slider** (Map tab, the `setWalkBoost` command, 0.5–5×, per player). Owner's call (the slider's range and
   place are Claude's). Not taken: 3× fixed; hold to sprint.
+
+## Owner batch 41–46 (owner's answers, 2026-12-16), moved in Build 46
+- **D-102** Phone controls: **split screen**. One-finger drag on the left half walks like a joystick, on the right
+  half turns and tilts the camera; a quick tap still walks to that spot. Walk options (tap to walk and others) go
+  in the settings, Claude's pick of which. Owner's call. Not taken: a fixed visible joystick; tap-only walking with
+  drag-anywhere turning.
+
+## Design 45: building on slopes (Proposed), moved in Build 46
+- **D-112** Showing it (Claude-led): legs and slab in the see-through ghost, live while dragging; a teal sign
+  "Needs support · +N metal" in the reason pill's place; the tray keeps the base cost; built legs are one merged
+  mesh. Not taken: a confirm step for the extra; legs hidden until built; an amber ghost (amber means "does not fit").
+- **D-113** Slices: Build 46 = bands, legs, cost, sign; slice 2 (after M4 step 2) = "levels a little": the high
+  side is cut down up to 0.5 m in the grid, the piece keeps its `floorY`, the ground stays cut after a take-down;
+  slice 3 = braces, legs rise first, steps between joined floors, a novice bot. Not taken: levelling drawn only
+  (walking and water would not match); raising the low side with earth; one big PR.
+
+## Owner batch 41–46 (owner's answers, 2026-12-16), moved in Build 46 (2)
+- **D-103** Uneven ground: **both, automatically**. On a small slope the ground under a piece levels a little and a
+  foundation fills down so it looks built in; steeper, support legs appear under it on their own. The ghost shows
+  that it needs support, and that costs extra. Owner's call. Not taken: support pieces placed by hand; levelling
+  the ground only.
