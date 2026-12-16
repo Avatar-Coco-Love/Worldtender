@@ -10,6 +10,7 @@
 // the other floor (`level`). Step 5b: a ground room's ladder rises through a dark hatch in the floor above; the
 // explorer stands on the floor it is on (`floorAt`); a tap can land on a shown upper floor (`upperHit`).
 // Step 5c: a piece's windows are wall fills (a see-through pane); the door ghost, cut to pane size, shows a window's.
+// M4 step 1b: a beacon (blueprint `field`) is drawn as its mast on a small foundation, with no power lamp.
 import * as THREE from 'three';
 import { groundAt, tileOf, type Grid } from '../sim/grid';
 import { footprint, footprintHeights, levelOf, standingOn, type Blueprint, type BuildConfig, type Building } from '../sim/build';
@@ -17,7 +18,7 @@ import { jointsOf, openingsOf, SIDE_NAMES, SIDES, type Opening } from '../sim/mo
 import { powerOf } from '../sim/power';
 import { heldIn } from '../sim/storage';
 import { BASE_LOOK, cableMesh, crateStack, rampMesh } from './base-parts';
-import { BUILDING_LOOK, buildingMaterials, buildingModel, ladderModel, moduleModel, type Fill } from './building-models';
+import { BUILDING_LOOK, beaconModel, buildingMaterials, buildingModel, ladderModel, moduleModel, type Fill } from './building-models';
 import { makeCutaway, type Cutaway } from './cutaway';
 
 /** Look numbers (Claude-led picks): ghost and unfinished opacity, tint colours, grid line colour and lift. */
@@ -195,7 +196,7 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
     });
   const make = (b: Building, fills: Fill[][], upY: number | null, covered: boolean): { obj: THREE.Group; floor: number } => {
     const bp = blueprints[b.type], f = footprint(bp, b.rot), obj = new THREE.Group();
-    const done = b.built >= 1, shell = moduleModel(b.type, bp.size, fills);
+    const done = b.built >= 1, shell = bp.field ? beaconModel() : moduleModel(b.type, bp.size, fills); // a beacon: a mast
     shell.name = 'shell';
     obj.add(done ? shell : faded(shell, BUILD_LOOK.unfinished));
     const p = place(obj, b.tx, b.tz, f.w, f.d, b.rot);
@@ -213,7 +214,7 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
     const top = BUILDING_LOOK.floor + wallOf(b.type);
     const lamp = makeLamp(), out = covered ? 0.15 : -0.35; // covered: outside the corner, under the floor above
     lamp.position.set(bp.size[0] * grid.tile / 2 + out, covered ? top - 0.4 : top + 0.55, bp.size[1] * grid.tile / 2 + out);
-    lamp.visible = done;
+    lamp.visible = done && !bp.field; // a beacon's own light is its lamp
     obj.add(lamp);
     if (!done) {
       const s = new THREE.LineSegments(scaffoldGeometry(bp.size[0] * grid.tile - 0.1, bp.size[1] * grid.tile - 0.1), scaffoldMat);

@@ -47,7 +47,7 @@ export function baseNear(g: Grid, cfg: BuildConfig, buildings: Building[], p: { 
   let best: Building | null = null, bd = Infinity;
   for (const b of buildings) {
     const bp = cfg.blueprints[b.type];
-    if (!bp || b.built < 1 || levelOf(b)) continue;
+    if (!bp || b.built < 1 || levelOf(b) || bp.field) continue; // a beacon is not a base
     const f = footprint(bp, b.rot), d = distToFootprint(g, b.tx, b.tz, f.w, f.d, p.x, p.z);
     if (d <= cfg.reach && d < bd) { bd = d; best = b; }
   }

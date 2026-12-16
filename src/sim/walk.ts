@@ -49,6 +49,8 @@ export interface Player {
   suit?: number;
   /** Walk-speed factor from the meters (sim/survival.ts); missing = 1. */
   slow?: number;
+  /** The id of the last beacon whose field this player stood in (M4 step 1b; M4 step 3 wakes the explorer there). */
+  lastBeacon?: number;
 }
 
 export type WalkCommand =

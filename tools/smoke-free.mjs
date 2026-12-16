@@ -50,7 +50,7 @@ export async function runFree(browser, url, check, titleShot, shot) {
   await page.keyboard.press('b');
   await until(() => window.__wt.buildMode.active() && Math.abs(window.__wt.view.zoom.zoom - 0.25) < 0.02);
   const costs = await page.locator('.wt-card .wt-cost').allInnerTexts();
-  check(costs.length === 7 && costs.every((c) => c.trim() === 'Free'), `the cards' cost lines do not read Free: ${JSON.stringify(costs)}`);
+  check(costs.length === 8 && costs.every((c) => c.trim() === 'Free'), `the cards' cost lines do not read Free: ${JSON.stringify(costs)}`);
   const s = await page.evaluate(() => {
     const w = window.__wt, g = w.map.grid, p = w.state.players[0], m = w.buildMode;
     const pt = Math.floor((p.x - g.x0) / g.tile), pz = Math.floor((p.z - g.z0) / g.tile), out = [];

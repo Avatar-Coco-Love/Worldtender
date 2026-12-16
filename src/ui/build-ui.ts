@@ -1,5 +1,5 @@
 // § build UI (M3 steps 2–3, D-073): the Build button (bottom left, 56 px, key B), the blueprint tray (a bottom sheet
-// of cards: three rooms, the corridor, the door, ladder and window parts; a right-hand column in landscape), and the ✓ / ✗ / turn buttons
+// of cards: three rooms, the corridor, the door, ladder and window parts, the beacon (M4); a right-hand column in landscape), and the ✓ / ✗ / turn buttons
 // (48 px) that float above the ghost with a one-line reason when the spot does not fit. DOM only: input/build-input.ts decides what each press does.
 // M3 step 5a (systems/floors.md, D-087): in build mode a floor switch, "Upper" over "Ground" (56 × 44 px), stands
 // above the Build button (keys PageUp / PageDown); the pressed one is the floor shown and edited.

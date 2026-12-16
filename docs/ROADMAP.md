@@ -15,7 +15,7 @@ Steps 1–5 (PRs 24, 26–29, 32–34) moved word for word to `archive/roadmap-d
 ## M4 Survival (0.4.x): spec `systems/survival.md` (Design 35, D-093 to D-096)
 1. Suit charge and beacons; HUD v1 (four meters), in two slices:
    1a. Suit charge, the base field and the HUD meter strip (Build 38, done in PR 38).
-   1b. The Beacon building and its field; low-charge warnings (Build 39). Audit 40 follows.
+   1b. The Beacon building and its field; low-charge warnings (Build 39, done in PR 39). Audit 40 follows.
 2. Food and water production; habitat safe zone.
 3. Health, waking at the last beacon, the dropped pack.
 4. Day/night cycle with lights.

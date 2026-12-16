@@ -28,7 +28,8 @@ import { showModeBadge } from './ui/mode-badge';
 import { showRandomBase } from './ui/random-base';
 import prefabs from './data/prefabs.json';
 import survival from './data/survival.json';
-import type { SurvivalConfig } from './sim/survival';
+import { fieldRings, type SurvivalConfig } from './sim/survival';
+import { makeFieldView, type FieldView } from './render/field-view';
 import { survivalOn } from './sim/mode';
 import { showMeters, type MeterStrip } from './ui/meters';
 import type { PrefabRecipe } from './sim/prefab';
@@ -77,6 +78,9 @@ const labels = Object.fromEntries(Object.entries(resources.nodes).map(([k, v]) =
 const buildView = makeBuildingView(map.grid, build.blueprints, blueprints.gridRadius,
   { seconds: blueprints.fadeSeconds, wall: blueprints.wallFade }, blueprints.powerReach);
 view.scene.add(buildView.group);
+// § fields (M4 step 1b): faint rings round each beacon and powered link, in build mode and while the charge is low.
+const fieldView = makeFieldView(map.grid);
+view.scene.add(fieldView.group);
 // § floors (M3 step 5b): the explorer stands on its own floor; on the ladder it rises (or drops) with the climb.
 view.setFloor((x, z) => {
   const p = state.players[0], here = buildView.floorAt(x, z, p.level);
@@ -103,6 +107,8 @@ declare global {
       command(cmd: Command): void;
       /** The survival numbers (data/survival.json) and the meter strip (M4, Build 38). */
       survival: SurvivalConfig; meters: MeterStrip;
+      /** The field rings and the beacon lights' pulse (M4, Build 39). */
+      fields: FieldView;
     };
   }
 }
@@ -128,7 +134,7 @@ const hud = showPackHud(app, labels);
 hud.el.hidden = true;
 const meters = showMeters(app, hud.el); // the survival strip, top left (story world only); its note avoids the pack strip
 window.__wt = { version: VERSION, state, map, renderer: view.renderer, view, dev, nodes: nodeView, nodeMarks, gather, command: send,
-  build, buildings: buildView, buildMode, survival: world.survival, meters };
+  build, buildings: buildView, buildMode, survival: world.survival, meters, fields: fieldView };
 
 const turnView = attachCameraInput(view.renderer.domElement, view, () => shown);
 /** Where a tap walks to (M3 step 5b): a shown upper floor first, else the ground (inside a room: its floor's plane).
@@ -196,6 +202,9 @@ function frame(now: number): void {
     const fp = buildView.footprints(), key = fp.join(';');
     if (key !== coverKey) { coverKey = key; view.coverProps(fp); }
     const mode = buildMode.frame();
+    const low = survivalOn(state) && (me.suit ?? survival.max) <= survival.lowAt, rings = buildMode.active() || low;
+    fieldView.sync(rings ? fieldRings(state, world) : [], rings);
+    fieldView.frame(dt);
     randomBtn.hidden = !canRandom();
     hud.update({ pack: me.pack, capacity: gather.pack.capacity, note: me.note, mode, stored: me.stored, placed: me.placed, seq: state.prefabs, time: state.time,
       base: baseStatus(map.grid, build, state.buildings, me),

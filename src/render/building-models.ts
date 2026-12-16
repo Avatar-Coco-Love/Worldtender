@@ -8,8 +8,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PALETTE } from './materials';
 import blueprints from '../data/blueprints.json';
 
-export type BuildingKind = 'shelter' | 'storage' | 'power' | 'corridor' | 'door' | 'ladder' | 'window';
-export const BUILDING_KINDS: BuildingKind[] = ['shelter', 'storage', 'power', 'corridor', 'door', 'ladder', 'window'];
+export type BuildingKind = 'shelter' | 'storage' | 'power' | 'corridor' | 'door' | 'ladder' | 'window' | 'beacon';
+export const BUILDING_KINDS: BuildingKind[] = ['shelter', 'storage', 'power', 'corridor', 'door', 'ladder', 'window', 'beacon'];
 
 /** Colours and sizes (Claude-led picks): pale panels, the suit's orange as the trim that ties them to the explorer.
  * `floor`: the floor's top above the foundation; `wall`/`corridorWall`: wall heights above it; `margin`: the gap
@@ -19,7 +19,17 @@ export const BUILDING_LOOK = {
   thick: 0.2, margin: 0.1, tile: 2, door: 1.25, lampOn: 0xffd27a, lampOff: 0x3a3f46,
   /** The window part: pane width, sill and head heights above the floor, the pane's tint and opacity. */
   pane: 1.3, sill: 0.95, head: 1.95, paneTint: 0xcfe6ee, paneAlpha: 0.3,
+  /** The beacon (M4 step 1b): mast height to the light, the light's teal, and its glow's slow pulse (low, high, seconds). */
+  mast: 2.2, beacon: 0x4fe3cf, beaconGlow: [0.8, 2.4] as [number, number], beaconPulse: 2.6,
 };
+
+let beaconMat: THREE.MeshStandardMaterial | null = null;
+/** The beacon light's material, shared by every beacon so one pulse (render/field-view.ts) drives them all. */
+export function beaconLight(): THREE.MeshStandardMaterial {
+  beaconMat ??= new THREE.MeshStandardMaterial({ color: BUILDING_LOOK.beacon, emissive: BUILDING_LOOK.beacon,
+    emissiveIntensity: BUILDING_LOOK.beaconGlow[1], roughness: 0.3 });
+  return beaconMat;
+}
 
 /** What fills one tile of a wall: a panel, a doorway (door part), a window (window part) or nothing (joined). */
 export type Fill = 'wall' | 'door' | 'open' | 'window';
@@ -203,8 +213,35 @@ export function ladderModel(height = BUILDING_LOOK.wall + BUILDING_LOOK.floor + 
   return merge(p, 'building ladder');
 }
 
+/** The beacon (M4 step 1b): a 2.2 m mast on a low plinth with its own cell (a dark box with an orange band), guy
+ * fins at the foot and a soft teal light on top in a metal cage. Centred on its 2 m tile, standing on y = 0. */
+export function beaconModel(): THREE.Group {
+  const p: Parts = {}, H = BUILDING_LOOK.mast, F = BUILDING_LOOK.floor;
+  box(p, 'hull2', 1.1, F, 1.1, 0, F / 2, 0);
+  box(p, 'dark', 0.5, 0.42, 0.34, 0, F + 0.21, 0.32);
+  box(p, 'trim', 0.52, 0.07, 0.36, 0, F + 0.32, 0.32);
+  add(p, 'metal', new THREE.CylinderGeometry(0.05, 0.08, H - F, 12).translate(0, F + (H - F) / 2, 0));
+  for (let i = 0; i < 3; i++) {
+    const fin = new THREE.BoxGeometry(0.04, 0.5, 0.36).translate(0, F + 0.25, 0.2);
+    add(p, 'hull', fin.rotateY((i * 2 * Math.PI) / 3 + Math.PI / 6));
+  }
+  box(p, 'trim', 0.2, 0.08, 0.2, 0, H - 0.5, 0);
+  cyl(p, 'metal', 0.2, 0.04, 0, H - 0.16, 0, 16);
+  cyl(p, 'metal', 0.2, 0.04, 0, H + 0.2, 0, 16);
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2 + Math.PI / 4;
+    cyl(p, 'metal', 0.014, 0.36, Math.cos(a) * 0.19, H + 0.02, Math.sin(a) * 0.19, 6);
+  }
+  const g = merge(p, 'building beacon'), light = new THREE.Mesh(new THREE.SphereGeometry(0.17, 18, 12), beaconLight());
+  light.name = 'beaconLight';
+  light.position.y = H + 0.02;
+  g.add(light);
+  return g;
+}
+
 /** One piece with its default walls, merged per material (gallery and tray thumbnails). Unknown kinds: a shelter. */
 export function buildingModel(kind: string): THREE.Group {
+  if (kind === 'beacon') return beaconModel();
   if (kind === 'door') return doorModel();
   if (kind === 'ladder') return ladderModel();
   if (kind === 'window') return windowModel();

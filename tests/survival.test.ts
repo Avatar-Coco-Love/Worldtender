@@ -113,7 +113,8 @@ describe('suit charge', () => {
   });
 
   it('the data keeps all four rows and the numbers the spec names', () => {
-    expect(SV).toMatchObject({ max: 100, lowAt: 25, slowLow: 0.85, slowEmpty: 0.6, suit: { drain: 0.3, refill: 4 }, field: { base: 8, beacon: 10 } });
+    expect(SV).toMatchObject({ max: 100, lowAt: 25, slowLow: 0.85, slowEmpty: 0.6, suit: { drain: 0.3, refill: 4 }, field: { base: 8 } });
+    expect(BUILD.blueprints.beacon.field).toBe(10); // the beacon's field lives on its blueprint (Build 39)
     expect(Object.keys(survival)).toEqual(expect.arrayContaining(['water', 'food', 'health']));
   });
 });

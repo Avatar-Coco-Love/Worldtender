@@ -28,7 +28,7 @@ export const WHY: Record<GhostWhy, string> = {
   '': '', unknown: '', outside: 'Off the map', closed: 'Not open yet', water: 'Under water', steep: 'Too steep',
   inTheWay: 'Something is in the way', spawn: 'Too close to the landing spot',
   noOpening: 'Tap next to an opening', joined: 'Already a passage', hasDoor: 'Already has a door',
-  noSupport: 'Needs a finished room under it', upperDoor: 'Doors go on the ground floor',
+  noSupport: 'Needs a finished room under it', groundOnly: 'Goes on the ground floor', upperDoor: 'Doors go on the ground floor',
   noRoom: 'Tap inside a finished room', noRoomAbove: 'Needs a finished room above', hasLadder: 'Already has a ladder',
   noWall: 'Tap next to a wall', opening: 'An opening: doors go there', hasWindow: 'Already has a window', facesRoom: 'Faces another room',
 };
