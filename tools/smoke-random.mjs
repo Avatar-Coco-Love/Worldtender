@@ -56,6 +56,15 @@ export async function runRandom(browser, url, check, shot) {
   check(Math.abs(cam1.z - cam0.z) < 1e-3 && Math.abs(cam1.a - cam0.a) < 1e-3, `the camera moved: ${JSON.stringify({ cam0, cam1 })}`);
   check(await untilSim(page, () => !/Random base/.test(document.querySelector('.wt-pack').innerText), null, 6),
     'the Random base note did not clear after 3 s of game time');
+  // § held keys (Audit 40): a held N builds one base, not one per key repeat; a held B opens build mode once.
+  await page.keyboard.down('n'); await page.keyboard.down('n'); await page.keyboard.down('n'); // the 2nd and 3rd repeat
+  await page.keyboard.up('n');
+  const taps = await page.evaluate(() => window.__wt.state.prefabs);
+  check(taps === 3, `a held N built ${taps - 2} bases (want 1)`);
+  await page.keyboard.down('b'); await page.keyboard.down('b');
+  await page.keyboard.up('b');
+  check(await page.evaluate(() => window.__wt.buildMode.active()), 'a held B opened and closed build mode (key repeat)');
+  await page.keyboard.press('b');
   check(!errors.length, `page errors with Random base: ${errors.join(' | ')}`);
   await context.close();
 }

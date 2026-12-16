@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch, startServer, wait } from './browser.mjs';
+import { launch, startServer, steadyScreen, wait } from './browser.mjs';
 import { checkCamera } from './smoke-camera.mjs';
 import { checkMapTab } from './smoke-map.mjs';
 import { checkReveal } from './smoke-reveal.mjs';
@@ -133,14 +133,24 @@ async function checkWalk(page, context) {
   check(along > 1, `W did not walk away from the camera (${along.toFixed(2)} m)`);
 
   await page.evaluate(() => window.__wt.view.setZoom(0.55, true));
-  await wait(400);
-  const goal = { x: p1.x + fwd.z * -5 + fwd.x * 3, z: p1.z + fwd.x * 5 + fwd.z * 3 }; // right and ahead
-  const at = await page.evaluate(({ x, z }) => window.__wt.view.toScreen(x, z), goal);
+  // B-030 (a flake: the tap set a far target): tap only once the camera has settled, on a spot whose ray meets the
+  // ground near the goal with no resource node under it (a node tap gathers instead of walking).
+  let goal = null, at = null;
+  for (const [r, a] of [[5, 3], [4, 5], [-5, 3], [6, 1], [3, 6]]) {
+    const g = { x: p1.x + fwd.z * -r + fwd.x * a, z: p1.z + fwd.x * r + fwd.z * a }; // right (or left) and ahead
+    const s = await steadyScreen(page, g.x, g.z);
+    const clear = await page.evaluate(({ g, s }) => { const w = window.__wt, hit = w.view.groundPoint(s.x, s.y);
+      return !!hit && Math.hypot(hit.x - g.x, hit.z - g.z) < 1 && w.nodes.pick(w.view.camera, w.renderer.domElement, s.x, s.y, 30) === null; }, { g, s });
+    if (clear) { goal = g; at = s; break; }
+  }
+  check(goal, 'no clear ground to tap near the explorer');
+  if (!goal) return;
   await page.touchscreen.tap(at.x, at.y);
-  await wait(100);
+  await page.waitForFunction(() => window.__wt.state.players[0].target !== null, null, { timeout: 15000 }).catch(() => undefined);
   const p2 = await me();
+  const errand = await page.evaluate(() => window.__wt.state.players[0].gather);
   check(p2.target && Math.hypot(p2.target.x - goal.x, p2.target.z - goal.z) < 3,
-    `tap did not set a destination near the tapped ground (${JSON.stringify(p2.target)})`);
+    `tap did not set a destination near the tapped ground (${JSON.stringify(p2.target)}, goal ${goal.x.toFixed(1)}, ${goal.z.toFixed(1)}, gather ${JSON.stringify(errand)})`);
   await wait(900);
   await page.screenshot({ path: WALK_SHOT });
   const arrived = await page.waitForFunction(() => window.__wt.state.players[0].target === null, null, { timeout: 20000 })

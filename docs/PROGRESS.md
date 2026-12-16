@@ -1,9 +1,9 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 39
-Version: 0.4.39
+PR counter: 40
+Version: 0.4.40
 Milestone: M3 Gather and build (0.3.x) done (PRs 24–34) with the owner extras free build (36) and Random base
-(37), spec `systems/free-build.md`. M4 Survival (0.4.x) began in Build 38 (suit charge) and 39 (beacon), spec `systems/survival.md`. M1, M2 done
+(37), spec `systems/free-build.md`. M4 Survival (0.4.x): step 1 done in Builds 38 (suit charge) and 39 (beacon); Audit 40 done. Spec `systems/survival.md`. M1, M2 done
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/
@@ -20,23 +20,19 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once every check is 
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Audit 40 (n % 10 == 0, `WORKFLOW.md` § PR types: Audit): parallel sweeps (bugs, performance, mobile/touch UX, code
-health, docs vs code), fix the top issues, log the rest under Debt, archive old LOG entries. Pay first the debt
-Design 35 picked (`ROADMAP.md` Debt): opening build mode stops the explorer, so a walk to an unfinished site ends
-there and the work pauses; stop only a held direction, not a tap route. Then Build 41 (M4 step 2, food and water).
+Build 41 (M4 step 2, `systems/survival.md` § Numbers and § Next slices; `ROADMAP.md` M4): water and food meters
+go live (drain, low ×0.85, empty ×0.6); the shelter is the habitat safe zone that refills both; a water tap and a
+ration as the first sources. Shared picks on the recommendation (D-093), logged. Spec the slice in survival.md first.
 
 ## Waiting on the owner
-- **Beacon on your phone (PR 39):** tap Start, Build, swipe the cards to **Beacon** (3 metal, 2 fibre), place it
-  well away from the start, ✓. Walk out until the S bar is low: faint teal rings show each field; walk into the
-  beacon's ring and the bar fills. Does the mast and its light read as "charge here"? Are the rings clear enough?
-- **Suit charge on your phone (PR 38):** tap Start, walk far from the start for a few minutes: the S bar (top
-  left) runs down; under 25 it pulses and says to head back. Build a shelter and a power unit and stand near them:
-  it fills. Tap the strip for numbers. Are the bars readable? Is about 5 minutes away the right length?
-- **Free build and Random base (PRs 36–37):** on the title tap **Free build**, build anything (free, at once),
-  then tap **Random base** (above Build) a few times. Do the bases look like places someone would build? Anything to add or change?
+Each on your phone, from the playtest link; one line back is plenty ("fine" counts).
+- **Beacon (PR 39):** Start, Build, swipe to **Beacon**, place it 20 m out, ✓. Walk out until the S bar is low,
+  then into its teal ring: does the bar fill? Do the mast and light say "charge here"? Rings clear enough?
+- **Suit charge (PR 38):** Start, walk far for a few minutes: the S bar (top left) runs down and pulses under 25.
+  Stand near a shelter with a power unit: it fills. Tap the strip for numbers. Readable? Is ~5 min away right?
+- **Free build (PR 36):** on the title tap **Free build**, build anything: free and at once. Missing anything?
+- **Random base (PR 37):** in free build tap **Random base** (above Build) 3–4 times. Do they look like real bases?
+- **Build mode (Audit 40):** tap a far spot, then Build while the explorer walks: it should keep walking.
 - **Delete two old branches** (processed, nothing lost): `claude/eager-cray-q9ybt4`, `claude/zen-carson-210ux4`.
-- Older asks (PRs 16–34) moved word for word to `archive/progress-asks.md`; answer any time.
-- **Look v1 on your phone:** does the look feel right, and is HQ smooth on your phone? (LQ if not.)
-- **Asset gallery (look is your call):** Dev tools → Assets. Tell me any model that feels off.
-- **Feedback destination (Q-012):** you chose to decide at M7.
-- Co-op (M8) will need you to set up one small free server; Claude writes it and the steps.
+- Older asks (PRs 16–34, Look v1, assets) are in `archive/progress-asks.md`; answer any time.
+- **Feedback destination (Q-012):** you chose to decide at M7. Co-op (M8) will need one small free server.

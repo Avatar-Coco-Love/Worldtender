@@ -32,7 +32,7 @@ export function showRandomBase(parent: HTMLElement, onTap: () => void, canUse: (
   parent.appendChild(b);
   window.addEventListener('keydown', (e) => {
     const el = e.target as HTMLElement | null;
-    if (e.ctrlKey || e.metaKey || e.altKey || (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
     if (e.key.toLowerCase() === 'n' && canUse()) onTap();
   });
   return b;

@@ -142,8 +142,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
     if (on) {
       thumbs ??= d.thumbs();
       zoomBefore = view.zoom.target;
-      view.setZoom(d.zoom);
-      d.send({ type: 'walk', player: d.me, dx: 0, dz: 0 }); // held walk keys stop
+      view.setZoom(d.zoom); // held walk keys stop on the next frame (walk-input.ts); a tap route goes on (Audit 40)
     } else view.setZoom(zoomBefore);
     d.ui.setOn(on);
     d.ui.floor(floor);
@@ -247,7 +246,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
     const el = e.target as HTMLElement | null;
     if (!shown() || e.ctrlKey || e.metaKey || e.altKey || (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
     const k = e.key.toLowerCase();
-    if (k === 'b') { setOn(!on); return; }
+    if (k === 'b') { if (!e.repeat) setOn(!on); return; } // held B: one toggle
     if (!on) return;
     if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); setFloor(e.key === 'PageUp' ? floor + 1 : floor - 1); return; }
     if (k === 't') ui.turn();

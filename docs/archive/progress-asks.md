@@ -42,3 +42,7 @@
   the shelter, pick the storage room, tap ✓. Does it sit right on top? Do the dimmed rooms below and the
   Upper / Ground buttons read well? Try taking the shelter down: does "Something stands on it" make sense?
   (Plan D-085 goes on: a ladder next, then a window. Change any part with one line.)
+
+Moved in Audit 40 (word for word):
+- **Look v1 on your phone:** does the look feel right, and is HQ smooth on your phone? (LQ if not.)
+- **Asset gallery (look is your call):** Dev tools → Assets. Tell me any model that feels off.

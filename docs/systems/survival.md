@@ -47,7 +47,7 @@ Slow-downs do not stack below ×0.6. Storms double suit drain (M6); a filter hal
 ## § Build 38 (0.4.38), M4 step 1a: suit charge and the meter strip
 - `src/sim/survival.ts` (pure, `sim` only): `Player.suit` (charge 0–100; older states read as full),
   `inField(t, world, p)`, `stepSurvival(t, world, dt)` called from `step` only when `survivalOn(t)`
-  (`t.mode === 'story'`; until Build 36 lands, `!t.freeBuild`). Walk speed reads `speedFactor(p)` in `sim/walk.ts`.
+  (`t.mode === 'story'`). Walk speed reads `speedFactor(p)` in `sim/walk.ts`.
 - `src/data/survival.json`: the table above (all four rows, so later slices only read more of it), field radii,
   `lowAt: 25`, `slowEmpty: 0.6`, `slowLow: 0.85`.
 - **Meter strip** (`src/ui/meters.ts`, Claude-led layout): top left under the safe area, four short bars stacked

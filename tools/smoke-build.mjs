@@ -99,5 +99,16 @@ export async function checkBuild(page, check, shot) {
   check(back === 12, `the pack holds ${back} after the refund (want the shelter's 12)`);
   await page.keyboard.press('b');
   check(await until(() => !window.__wt.buildMode.active() && window.__wt.buildings.info().gridSegments === 0, null, 3000), 'B did not leave build mode');
-  await page.evaluate(() => { window.__wt.command({ type: 'emptyPack', player: 'p1' }); window.__wt.view.setZoom(0, true); });
+
+  // § a walk goes on (Audit 40): opening build mode stops only a held direction, never a tap route (or a walk to a
+  // site), so the explorer still walks with build mode open; leaving it changes nothing either.
+  const from = await page.evaluate(() => { const p = window.__wt.state.players[0];
+    window.__wt.command({ type: 'moveTo', player: 'p1', x: p.x + 12, z: p.z + 12 }); return { x: p.x, z: p.z }; });
+  await page.keyboard.press('b');
+  const walked = await untilSim(page, (f) => { const p = window.__wt.state.players[0];
+    return window.__wt.buildMode.active() && Math.hypot(p.x - f.x, p.z - f.z) > 2; }, from, 10);
+  check(walked, 'opening build mode stopped a tap route (Audit 40: only a held direction stops)');
+  await page.keyboard.press('b');
+  await page.evaluate(() => { window.__wt.command({ type: 'walk', player: 'p1', dx: 0, dz: 0 });
+    window.__wt.command({ type: 'emptyPack', player: 'p1' }); window.__wt.view.setZoom(0, true); });
 }
