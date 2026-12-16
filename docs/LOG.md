@@ -32,8 +32,9 @@ PRs 0 to 41 moved word for word to `archive/log-2026-12.md`.
 - Observed: tests 206 (+11 in `stick.test.ts`; `camera-drag.test.ts` reworded; on the old camera input the
   walk-and-turn test failed, on the old `leftTurns` the left-half test did). Smoke +11 (`smoke-stick.mjs`: a held
   left drag walks 1.5 m forward with no turn, the stick is drawn, lifting stops, a quick left tap walks, the sheet
-  stores a pick); the two-finger twist across the middle and the right-half drag checks stay green. First run: the
-  left tap landed on a rock ridge (no walk); the check now aims at clear ground. No new bugs found.
+  stores a pick); smoke 262 green; the two-finger twist across the middle and the right-half drag stay green. Two
+  red runs first: the left tap hit a rock ridge, then (likely) a building an earlier check left there; it now aims
+  at clear ground with no node or building. No new bugs found.
 - Claude-led picks: D-108 (floating stick, full speed, 12 px dead zone = the tap limit, 56 px reach, 2° resend,
   touch only, first finger only, the four options and their wording, the Walk button above + with a stick icon,
   no stick in build mode). Screenshot: `smoke-stick.png` (smoke shot folder).

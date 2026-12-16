@@ -42,8 +42,10 @@ export async function checkStick(page, context, check, shot) {
     const g = { x: me.x + side.x * r, z: me.z + side.z * r };
     const s = await steadyScreen(page, g.x, g.z);
     const ok = await page.evaluate(({ g, s }) => { const w = window.__wt, hit = w.view.groundPoint(s.x, s.y);
+      // clear ground: no node under it, and no building (earlier checks built near here; a roof tap goes upstairs)
       return s.x < innerWidth / 2 && !!hit && Math.hypot(hit.x - g.x, hit.z - g.z) < 1
-        && w.nodes.pick(w.view.camera, w.renderer.domElement, s.x, s.y, 30) === null; }, { g, s });
+        && w.nodes.pick(w.view.camera, w.renderer.domElement, s.x, s.y, 30) === null
+        && w.buildings.floorAt(hit.x, hit.z) === null && w.buildings.upperHit((y) => w.view.groundPoint(s.x, s.y, y)) === null; }, { g, s });
     if (ok) { at = s; break; }
   }
   check(at, 'no clear ground on the left half to tap');
@@ -54,7 +56,9 @@ export async function checkStick(page, context, check, shot) {
     await touch('touchStart', [[at.x, at.y]]);
     await touch('touchEnd', []);
     const tapped = await untilSim(page, () => window.__wtSeen !== null, null, 1);
-    check(tapped, `a quick tap on the left half (${Math.round(at.x)}, ${Math.round(at.y)}) did not walk there`);
+    const why = tapped ? '' : await page.evaluate(() => { const p = window.__wt.state.players[0];
+      return JSON.stringify({ x: +p.x.toFixed(1), z: +p.z.toFixed(1), target: p.target, gather: p.gather, dir: p.dir, level: p.level }); });
+    check(tapped, `a quick tap on the left half (${Math.round(at.x)}, ${Math.round(at.y)}) did not walk there (${why})`);
   }
   await page.evaluate(() => window.__wt.command({ type: 'walk', player: 'p1', dx: 0, dz: 0 }));
 
