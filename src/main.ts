@@ -109,6 +109,8 @@ declare global {
       survival: SurvivalConfig; meters: MeterStrip;
       /** The field rings and the beacon lights' pulse (M4, Build 39). */
       fields: FieldView;
+      /** The walking numbers (smokes scale walk timings by the real speed, Build 41). */
+      move: MoveConfig;
     };
   }
 }
@@ -134,7 +136,7 @@ const hud = showPackHud(app, labels);
 hud.el.hidden = true;
 const meters = showMeters(app, hud.el); // the survival strip, top left (story world only); its note avoids the pack strip
 window.__wt = { version: VERSION, state, map, renderer: view.renderer, view, dev, nodes: nodeView, nodeMarks, gather, command: send,
-  build, buildings: buildView, buildMode, survival: world.survival, meters, fields: fieldView };
+  build, buildings: buildView, buildMode, survival: world.survival, meters, fields: fieldView, move: world.move };
 
 const turnView = attachCameraInput(view.renderer.domElement, view, () => shown);
 /** Where a tap walks to (M3 step 5b): a shown upper floor first, else the ground (inside a room: its floor's plane).

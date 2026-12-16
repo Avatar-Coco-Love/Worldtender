@@ -62,5 +62,11 @@ PRs 0 to 38 moved word for word to `archive/log-2026-12.md`.
   explorer off to gather a node behind the camera, likely part of the owner's report. Fix: only a node whose
   middle is on screen can be tapped. `node-pick.test.ts` (+2; the first failed on the old code, 48 taps caught).
   The smoke's failure line now lists, per spot tried, the ground-hit distance and any node picked.
+- Then CI failed the walk-tap smoke three ways, all the 2× speed against old timings: a slow frame (up to 0.25 s of
+  game time) let the short walk finish between two polls, so `target` read null and the arrival check had nothing
+  to compare; and the freeze check allowed 1 m a frame, which 6 m/s × 0.25 s (1.5 m) passes legitimately. Fixed in
+  the smoke, keeping 2× speed on: a per-frame recorder in the page keeps the first destination seen; the jump limit
+  is walk speed × 0.25 s × 1.35, read from `__wt.move` (new on the debug handle); a replayed 1.5 s freeze is still
+  6× over it. Locally even 10× CPU throttling did not reproduce these three (the walk check passes old and new).
 - Claude-led picks: D-106 (`stopShort` 4, `tapSlack` 0.75 m, look-ahead 24); slider 0.5–5× in 0.25 steps under
   the water slider, per player, not kept over a reload.
