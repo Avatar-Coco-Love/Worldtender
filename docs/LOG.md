@@ -30,15 +30,16 @@ PRs 0 to 41 moved word for word to `archive/log-2026-12.md`.
   `ui/walk-options.ts` (Walk button above +, a sheet of four radio choices, arrows and Escape). `__wt.walk`.
   `controls-ui.md` touch rules. D-107, LOG 40–41 and CHANGELOG 0.3.28–0.3.34 archived word for word (size caps).
 - Observed: tests 206 (+11 in `stick.test.ts`; `camera-drag.test.ts` reworded; on the old camera input the
-  walk-and-turn test failed, on the old `leftTurns` the left-half test did). Smoke +11 (`smoke-stick.mjs`: a held
+  walk-and-turn test failed, on the old `leftTurns` the left-half test did). Smoke +12 (`smoke-stick.mjs`: a held
   left drag walks 1.5 m forward with no turn, the stick is drawn, lifting stops, a quick left tap walks, the sheet
-  stores a pick); smoke 262 green; the two-finger twist across the middle and the right-half drag stay green.
-- B-033 (smoke only, not the game): the left-tap check failed in CI. Cause, reproduced at 6× CPU throttle: CDP
-  sends the lift only after the press is handled, so under a slow frame the "tap" lasted 430–1,190 ms in the
-  events' own time stamps, over the 350 ms tap limit (a long press). Real touches carry the hardware's times, so
-  players are not hit. Fix: the check stamps the press and lift 60 ms apart and probes a grid on the left half for
-  open ground 3–12 m away with no node or building (an earlier guess hit a rock ridge). 3 of 3 green at 6×.
-  `page.touchscreen.tap` in the walk check has the same weakness (green so far); a later Audit may stamp it too.
+  stores a pick); smoke 263 locally; the two-finger twist across the middle and the right-half drag stay green.
+- B-033 (smoke only, not the game): the left-tap check failed twice in CI. Reproduced at 6× CPU throttle from
+  CI's spot: (1) CDP sends the lift only after the press is handled, so the "tap" lasted 430–1,190 ms in the
+  events' own stamps, over the 350 ms limit (real touches carry hardware times); (2) the guessed spot was behind a
+  cliff, so the route's best end was where the explorer stood (D-106 as designed). Fix: press and lift stamped
+  60 ms apart; the tap spot and the stick's push way are probed with real routes; the check asserts the tap's
+  decision (`__wt.lastTap`, new) and its route. 2 of 2 green at 6× from that spot. `page.touchscreen.tap` in the
+  walk check has the same timing weakness (green so far); a later Audit may stamp it too.
 - Claude-led picks: D-108 (floating stick, full speed, 12 px dead zone = the tap limit, 56 px reach, 2° resend,
   touch only, first finger only, the four options and their wording, the Walk button above + with a stick icon,
   no stick in build mode). Screenshot: `smoke-stick.png` (smoke shot folder).

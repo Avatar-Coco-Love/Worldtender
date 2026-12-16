@@ -117,6 +117,8 @@ declare global {
       move: MoveConfig;
       /** The walk options (Build 43): the current pick, `set(id)` as the sheet does, and the sheet itself. */
       walk?: { pick(): WalkOptionId; set(id: WalkOptionId): void; ui: WalkOptionsUi };
+      /** What the last tap or click sent (B-033: smokes check the tap's decision, not only the route it got). */
+      lastTap?: { type: 'moveTo' | 'gatherAt'; x?: number; z?: number; level?: number; node?: number; tick: number };
     };
   }
 }
@@ -171,9 +173,11 @@ const refreshWalk = attachWalkInput(view.renderer.domElement, {
     : nodeView.pick(view.camera, view.renderer.domElement, x, y, resources.pickPx),
   tapWalks: () => walkOption(walkPick).tap,
 }, {
-  moveTo: (x, z, level) => send({ type: 'moveTo', player: ME, x, z, ...(level ? { level } : {}) }),
+  moveTo: (x, z, level) => { window.__wt.lastTap = { type: 'moveTo', x, z, level: level ?? 0, tick: state.tick };
+    send({ type: 'moveTo', player: ME, x, z, ...(level ? { level } : {}) }); },
   walk: (dx, dz) => send({ type: 'walk', player: ME, dx, dz }),
-  gather: (node) => send({ type: 'gatherAt', player: ME, node, view: view.forward() }), // stand beside it (B-017)
+  gather: (node) => { window.__wt.lastTap = { type: 'gatherAt', node, tick: state.tick };
+    send({ type: 'gatherAt', player: ME, node, view: view.forward() }); }, // stand beside it (B-017)
 }, walking);
 const controls = showViewControls(app, view);
 controls.hidden = true;
