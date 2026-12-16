@@ -9,8 +9,8 @@ Their steps moved word for word to `archive/roadmap-done.md` (Design 35). M2 spe
 ## M3 Gather and build (0.3.x): done
 Steps 1–5 (PRs 24, 26–29, 32–34) moved word for word to `archive/roadmap-done.md` (Design 35). Specs:
 `systems/build-mode.md`, `systems/floors.md`. Two owner extras close 0.3.x, spec `systems/free-build.md` (D-090 to D-092):
-6. Free build mode: a title screen choice, its own world, no costs, instant building, no meters (Build 36).
-7. The Random base button in free build: a new seeded base near the explorer per tap (Build 37).
+6. Free build mode: a title screen choice, its own world, no costs, instant building, no meters (Build 36, done).
+7. The Random base button in free build: a new seeded base near the explorer per tap (Build 37, done).
 
 ## M4 Survival (0.4.x): spec `systems/survival.md` (Design 35, D-093 to D-096)
 1. Suit charge and beacons; HUD v1 (four meters), in two slices:

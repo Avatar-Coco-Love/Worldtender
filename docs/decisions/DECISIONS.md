@@ -58,7 +58,8 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   its answers), D-068 to D-070 (Builds 19, 21, 22), D-071 to D-084 (Q-018, Builds 24 to 29, Design 25 and its
   answers, the owner taking the recommendations, Audit 30), D-085 (step 5 stacked floors; the rules live in
   `systems/floors.md`), D-086 (Hotfix 31) D-087 (Build 32, step 5a as built; moved in PR 33) D-088 (Build 33, step 5b as built; moved in PR 34) and D-089 (Build 34, step 5c
-  as built) and D-054, D-055 (look and camera; the rules live in `TECH.md` and `controls-ui.md`), moved in Design 35.
+  as built) and D-054, D-055 (look and camera; the rules live in `TECH.md` and `controls-ui.md`), moved in Design 35;
+  D-094 (free build details; the rules live in `systems/free-build.md`) and D-097 (Build 36), moved in Build 37.
 
 ## Answered 2026-12-16 (owner, relayed while asleep; Design 35)
 - **D-090** Free build is a **title screen choice** ("Free build" next to the normal game) with **its own world**,
@@ -74,12 +75,6 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   can be changed with one line. Owner's call.
 
 ## Design 35 (Claude-led and Shared on the recommendation per D-093; all Proposed)
-- **D-094** Free build details (`systems/free-build.md`): `GameState.mode` set by a `startFree` command before
-  the first tick (one page, one world); same test map, whole map revealed, barriers kept; the dev cheat stays and
-  cannot be turned off in a free world; a "Free build" badge; Random base: a seeded recipe from data built with
-  the player's own rules, ring 8–16 m, earlier bases stay, key N; saves keyed `wt.save.story` / `wt.save.free`.
-  Not taken: a second "free" map (none exists yet); a back-to-title button now (comes with saves); a random base
-  replacing the last one (the owner said "another"); free build reusing the story world's buildings.
 - **D-095** Q-008 survival numbers (Shared): meters 0–100, start full; suit −0.3/s outside a field, +4/s inside;
   water −0.14/s, food −0.08/s, refills 5/s at the habitat; health only from hazards; ≤ 25 warns and slows ×0.85
   (food, water), empty slows ×0.6, never kills except health. Not taken: a harsher set (suit ≈ 2 min, starving
@@ -92,8 +87,11 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   and suit charge is Confirmed first); only the live meter on the HUD (the owner could not judge the layout);
   beacons needing power (no outposts far from base).
 
-## Build 36 (Claude-led, Proposed; change any with one line)
-- **D-097** Free build as built: `startFree` in `sim/mode.ts` (with `survivalOn`); `command` stays void, a refused
-  `startFree` changes nothing. Title: Free build amber outlined, 200 px wide like Start; key F. Badge: amber pill
-  (12 px), top left; the dev badge covers it in dev mode. Cards read "Free" only in a free world (the story's dev
-  cheat still shows costs). Not taken: `command` returning a refusal flag (every caller); badge under the pack.
+## Build 37 (Claude-led, Proposed; change any with one line)
+- **D-098** Random base as built (`sim/prefab.ts`, recipe `data/prefabs.json`): every piece goes through the
+  player's own `applyBuild` commands; a centre that does not end as one link apart from older bases is undone.
+  Centres: **every ring tile (8–16 m) in seeded order, up to 160** (D-094 said 24 random centres: at the test map's
+  sloped spawn that found no room for 6 of 50 seeds; all 50 fit now). A centre with the whole recipe wins; else the
+  biggest base of ≥ 4 pieces. Room upstairs: a storage room or shelter over a shelter or storage room, ladder in a
+  corner tile. Button 56 × 48 px with a die-and-roof glyph above Build; note in the pack strip for 3 s of game
+  time. Not taken: random centres only; snapping by `snapSite` (spots are exact, it adds nothing); a toast of its own.

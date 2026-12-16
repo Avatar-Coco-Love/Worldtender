@@ -32,13 +32,21 @@ export interface PackView {
   mode?: string;
   /** Units put away, for the 'stored' note. */
   stored?: number;
+  /** Pieces the last Random base built, for the 'prefab' note; `seq` (the tap count) restarts its timer. */
+  placed?: number;
+  seq?: number;
+  /** Sim seconds now: timed notes count game time, so a slow frame (or a paused game) does not cut them short. */
+  time?: number;
   /** Near a base: its power (used, output) and storage (held, capacity), each null when it has none. */
   base?: { power: [number, number] | null; storage: [number, number] | null } | null;
 }
 
 const NOTES: Record<string, string> = { full: 'Pack full', empty: 'Nothing left here', done: 'Nothing left here', unreachable: "Can't reach that",
   built: 'Built', badSite: "Can't build there", short: 'Not enough materials', storeFull: 'Storage full',
-  onTop: 'Something stands on it' };
+  onTop: 'Something stands on it', noRoom: 'No room here: try open ground' };
+/** Notes that show for a few seconds of game time only (Build 37), then clear. */
+const TIMED = new Set(['prefab', 'noRoom']);
+export const TIMED_SECONDS = 3;
 
 /** `labels`: resource id → working name (data/resources.json). Returns the element and `update`. */
 export function showPackHud(parent: HTMLElement, labels: Record<string, string>): { el: HTMLElement; update(v: PackView): void } {
@@ -63,13 +71,18 @@ export function showPackHud(parent: HTMLElement, labels: Record<string, string>)
   bar.appendChild(fill);
   el.append(count, items, status, baseLine, bar);
   parent.appendChild(el);
-  let shown = '';
+  let shown = '', timedKey = '', timedUntil = 0;
   return {
     el,
     update(v) {
+      if (TIMED.has(v.note)) { // a Random base note: 3 s from each tap, then nothing
+        const k = `${v.note}|${v.seq ?? 0}`, now = v.time ?? performance.now() / 1000;
+        if (k !== timedKey) { timedKey = k; timedUntil = now + TIMED_SECONDS; }
+        if (now > timedUntil) v = { ...v, note: '' };
+      }
       const total = Object.values(v.pack).reduce((a, b) => a + b, 0);
       const pct = v.working ? Math.round(Math.min(1, v.working.progress) * 20) * 5 : -1; // 5 % steps: few redraws
-      const key = `${JSON.stringify(v.pack)}|${v.capacity}|${v.working?.kind ?? ''}|${v.working?.label ?? ''}|${pct}|${v.note}|${v.mode ?? ''}|${v.stored ?? 0}|${JSON.stringify(v.base ?? null)}`;
+      const key = `${JSON.stringify(v.pack)}|${v.capacity}|${v.working?.kind ?? ''}|${v.working?.label ?? ''}|${pct}|${v.note}|${v.mode ?? ''}|${v.stored ?? 0}|${v.placed ?? 0}|${v.seq ?? 0}|${JSON.stringify(v.base ?? null)}`;
       if (key === shown) return;
       shown = key;
       count.textContent = `Pack ${total} / ${v.capacity}`;
@@ -78,7 +91,7 @@ export function showPackHud(parent: HTMLElement, labels: Record<string, string>)
       items.textContent = list.join(' · ');
       items.hidden = !list.length;
       status.textContent = v.mode || (v.working ? v.working.label ?? `Gathering ${(labels[v.working.kind] ?? v.working.kind).toLowerCase()}`
-        : v.note === 'stored' ? `Stored ${v.stored ?? 0}` : NOTES[v.note] ?? '');
+        : v.note === 'stored' ? `Stored ${v.stored ?? 0}` : v.note === 'prefab' ? `Random base: ${v.placed ?? 0} pieces` : NOTES[v.note] ?? '');
       status.hidden = !status.textContent;
       const parts = [v.base?.power && `Power ${v.base.power[0]} / ${v.base.power[1]}`,
         v.base?.storage && `Storage ${v.base.storage[0]} / ${v.base.storage[1]}`].filter((x): x is string => !!x);

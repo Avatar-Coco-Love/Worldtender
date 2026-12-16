@@ -16,6 +16,7 @@ import { checkFloors } from './smoke-floors.mjs';
 import { checkLadder } from './smoke-ladder.mjs';
 import { checkWindows } from './smoke-windows.mjs';
 import { runFree } from './smoke-free.mjs';
+import { runRandom } from './smoke-random.mjs';
 
 const PORT = 4178;
 const URL_ = `http://localhost:${PORT}/`;
@@ -38,6 +39,7 @@ const STORAGE_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-storage.png')
 const FLOORS_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-floors.png');
 const LADDER_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-ladder.png');
 const WINDOWS_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-windows.png');
+const RANDOM_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-random-base.png');
 const TITLE_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-title.png');
 const FREE_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-free.png');
 /** Draw calls allowed at the HQ overview, shadow pass included (systems/map.md step 1; it was 1,156 before PR 16). */
@@ -375,6 +377,7 @@ try {
   await runGallery(browser);
   await runFramed(browser);
   await runFree(browser, URL_, check, TITLE_SHOT, FREE_SHOT);
+  await runRandom(browser, URL_, check, RANDOM_SHOT);
 } catch (e) {
   failures.push(`smoke crashed: ${String(e?.message ?? e).split('\n')[0]}`);
 } finally {

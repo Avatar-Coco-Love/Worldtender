@@ -43,6 +43,8 @@ export interface Player {
   inBase: number;
   /** Units put away on walking in (the HUD says "Stored n" while `note` is 'stored'). */
   stored: number;
+  /** Pieces the last Random base built (the HUD says "Random base: n pieces" while `note` is 'prefab'). */
+  placed?: number;
 }
 
 export type WalkCommand =

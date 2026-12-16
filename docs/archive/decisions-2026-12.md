@@ -326,3 +326,17 @@
 - **D-055** Camera: zooming moves smoothly between the isometric overview (zoomed out) and a low close view behind
   the character (zoomed in), with perspective and visible horizon there. Refines D-038/D-039 (spin, tilt, reset,
   no first person all stay). Not taken: isometric only; close view only.
+
+## Build 36 (Claude-led, Proposed; change any with one line) (moved in Build 37)
+- **D-097** Free build as built: `startFree` in `sim/mode.ts` (with `survivalOn`); `command` stays void, a refused
+  `startFree` changes nothing. Title: Free build amber outlined, 200 px wide like Start; key F. Badge: amber pill
+  (12 px), top left; the dev badge covers it in dev mode. Cards read "Free" only in a free world (the story's dev
+  cheat still shows costs). Not taken: `command` returning a refusal flag (every caller); badge under the pack.
+
+## Design 35 (Claude-led and Shared on the recommendation per D-093; all Proposed) (D-094 moved in Build 37)
+- **D-094** Free build details (`systems/free-build.md`): `GameState.mode` set by a `startFree` command before
+  the first tick (one page, one world); same test map, whole map revealed, barriers kept; the dev cheat stays and
+  cannot be turned off in a free world; a "Free build" badge; Random base: a seeded recipe from data built with
+  the player's own rules, ring 8–16 m, earlier bases stay, key N; saves keyed `wt.save.story` / `wt.save.free`.
+  Not taken: a second "free" map (none exists yet); a back-to-title button now (comes with saves); a random base
+  replacing the last one (the owner said "another"); free build reusing the story world's buildings.
