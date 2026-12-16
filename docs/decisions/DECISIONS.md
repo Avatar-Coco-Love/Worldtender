@@ -68,31 +68,32 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   D-101 (Audit 40, build mode stops only a held walk key) and D-106 (Build 41, where taps go), moved in Build 42;
   D-107 (Build 42, the camera drag mapping; the rules live in `controls-ui.md`), moved in Build 43; D-108 (Build 43,
   the walk stick and walk options), moved in Build 44; D-109 (Build 44, placing as built) and
-  D-104, D-105 (owner batch: placing, walk speed; built in 41 and 44), moved in Design 45.
+  D-104, D-105 (owner batch: placing, walk speed; built in 41 and 44), moved in Design 45; D-102 (owner batch:
+  phone controls; built in 41–43), moved in Build 46.
 
-## Owner batch 41–46 (owner's answers, 2026-12-16; the plan is in `ROADMAP.md`)
-- **D-102** Phone controls: **split screen**. One-finger drag on the left half walks like a joystick, on the right
-  half turns and tilts the camera; a quick tap still walks to that spot. Walk options (tap to walk and others) go
-  in the settings, Claude's pick of which. Owner's call. Not taken: a fixed visible joystick; tap-only walking with
-  drag-anywhere turning.
-- **D-103** Uneven ground: **both, automatically**. On a small slope the ground under a piece levels a little and a
-  foundation fills down so it looks built in; steeper, support legs appear under it on their own. The ghost shows
-  that it needs support, and that costs extra. Owner's call. Not taken: support pieces placed by hand; levelling
-  the ground only.
+## Owner batch 41–46
+- D-102 to D-105 moved word for word to `archive/decisions-2026-12.md` (D-103, uneven ground, in Build 46; its
+  words are quoted in `systems/slopes.md`).
 
-## Design 45: building on slopes (Proposed; Shared mechanics, the rules live in `systems/slopes.md`)
+## Design 45: building on slopes (Shared mechanics, the rules live in `systems/slopes.md`; D-110 and D-111 Confirmed by D-114)
 - **D-110** Slope bands: the spread (highest minus lowest corner under a piece) decides. ≤ 1.2 m: the foundation
   fills down (as now); ≤ 4.8 m: a 1.2 m slab plus legs under edge corners whose gap is deeper; more: "Too steep".
-  The floor stays at the highest corner. Numbers in `blueprints.json` → `slopes`. How steep waits on Q-025. Not taken:
-  a slope angle per tile (players cannot see it, and the spread already rules); legs under every corner, inner too;
-  fill only, deeper (heavy blocks on hillsides).
+  The floor stays at the highest corner. Numbers in `blueprints.json` → `slopes`. How steep: Q-025, answered by
+  D-114 (**Confirmed**). Not taken: a slope angle per tile (players cannot see it, and the spread already rules);
+  legs under every corner, inner too; fill only, deeper (heavy blocks on hillsides).
 - **D-111** Support cost: 0.25 metal per metre of leg, rounded up, at least 1; paid with the piece into `paid`
-  (a take-down refunds it), free in free build; a move pays or refunds the difference. Waits on Q-026. Not taken:
-  +50 % of the piece's own cost; a flat +2 metal.
-- **D-112** Showing it (Claude-led): legs and slab in the see-through ghost, live while dragging; a teal sign
-  "Needs support · +N metal" in the reason pill's place; the tray keeps the base cost; built legs are one merged
-  mesh. Not taken: a confirm step for the extra; legs hidden until built; an amber ghost (amber means "does not fit").
-- **D-113** Slices: Build 46 = bands, legs, cost, sign; slice 2 (after M4 step 2) = "levels a little": the high
-  side is cut down up to 0.5 m in the grid, the piece keeps its `floorY`, the ground stays cut after a take-down;
-  slice 3 = braces, legs rise first, steps between joined floors, a novice bot. Not taken: levelling drawn only
-  (walking and water would not match); raising the low side with earth; one big PR.
+  (a take-down refunds it), free in free build; a move pays or refunds the difference. Q-026, answered by D-114
+  (**Confirmed**). Not taken: +50 % of the piece's own cost; a flat +2 metal.
+- D-112 (showing it) and D-113 (slices) moved word for word to `archive/decisions-2026-12.md` in Build 46; the rules
+  live in `systems/slopes.md`.
+
+## Owner's answers 2026-12-16 (inbox) and Build 46
+- **D-114** Slopes: the owner takes both recommendations. Q-025: build up to a **4.8 m** spread (legs up to 3.6 m).
+  Q-026: support costs **0.25 metal per metre of leg**, rounded up, at least 1. D-110 and D-111 become
+  **Confirmed**. Owner's call. Not taken: 3.6 m; 6 m; +50 % of the piece; a flat +2 metal.
+- **D-115** Build 46 as built (Claude-led, Proposed; change any with one line): legs set 0.3 m in from the corner,
+  0.08 m radius, foot pad, one merged mesh per piece; a beacon gets legs too; the sign names a resource by its
+  label's first word ("+2 metal", fits 26 characters); extra in light amber bold, short in coral and underlined; a
+  lifted piece shows only the extra its new spot needs more; a move refunds at most what was paid (a piece placed
+  in free build gives nothing back); smokes written before 46 look for level spots (`buildMode.checkFlat`). Not
+  taken: the full label ("+2 metal scrap", too long at 320 px); legs under inner corners; charging moves in full.

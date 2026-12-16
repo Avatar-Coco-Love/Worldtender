@@ -40,7 +40,7 @@ export async function runSurvival(browser, url, check, shot, small) {
     const st = Math.floor((sp.x - g.x0) / g.tile), sz = Math.floor((sp.z - g.z0) / g.tile), out = [];
     for (let dz = -12; dz <= 12; dz++) for (let dx = -12; dx <= 12; dx++) {
       const cx = st + dx, cz = sz + dz;
-      if (m.check('shelter', cx, cz) || m.check('power', cx + 4, cz)) continue;
+      if (m.checkFlat('shelter', cx, cz) || m.checkFlat('power', cx + 4, cz)) continue;
       out.push({ cx, cz, d: Math.hypot(dx, dz) });
     }
     return out.sort((a, b) => a.d - b.d)[0] ?? null;

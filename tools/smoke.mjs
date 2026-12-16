@@ -21,6 +21,7 @@ import { runFree } from './smoke-free.mjs';
 import { runRandom } from './smoke-random.mjs';
 import { runSurvival } from './smoke-survival.mjs';
 import { runBeacon } from './smoke-beacon.mjs';
+import { runSlopes } from './smoke-slopes.mjs';
 
 const PORT = 4178;
 const URL_ = `http://localhost:${PORT}/`;
@@ -52,6 +53,7 @@ const FREE_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-free.png');
 const SURVIVAL_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-survival.png');
 const SURVIVAL_SMALL_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-survival-320.png');
 const BEACON_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-beacon.png');
+const SLOPES_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-slopes.png');
 /** Draw calls allowed at the HQ overview, shadow pass included (systems/map.md step 1; it was 1,156 before PR 16). */
 const MAX_DRAW_CALLS = 150;
 
@@ -414,6 +416,7 @@ try {
   await runRandom(browser, URL_, check, RANDOM_SHOT);
   await runSurvival(browser, URL_, check, SURVIVAL_SHOT, SURVIVAL_SMALL_SHOT);
   await runBeacon(browser, URL_, check, BEACON_SHOT);
+  await runSlopes(browser, URL_, check, SLOPES_SHOT);
 } catch (e) {
   failures.push(`smoke crashed: ${String(e?.message ?? e).split('\n')[0]}`);
 } finally {

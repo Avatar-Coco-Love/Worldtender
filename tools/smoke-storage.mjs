@@ -14,7 +14,7 @@ export async function checkStorage(page, check, shot) {
     const pt = Math.floor((p.x - g.x0) / g.tile), pz = Math.floor((p.z - g.z0) / g.tile), out = [];
     for (let dz = -14; dz <= 14; dz++) for (let dx = -14; dx <= 14; dx++) {
       const cx = pt + dx, cz = pz + dz;
-      if (m.check('shelter', cx, cz) || m.check('corridor', cx, cz - 3) || m.check('storage', cx, cz - 6) || m.check('power', cx + 6, cz)) continue;
+      if (m.checkFlat('shelter', cx, cz) || m.checkFlat('corridor', cx, cz - 3) || m.checkFlat('storage', cx, cz - 6) || m.checkFlat('power', cx + 6, cz)) continue;
       out.push({ cx, cz, d: Math.hypot(dx, dz - 2) });
     }
     return out.sort((x, y) => x.d - y.d)[0] ?? null;

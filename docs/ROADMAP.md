@@ -12,23 +12,18 @@ Steps 1–5 (PRs 24, 26–29, 32–34) moved word for word to `archive/roadmap-d
 6. Free build mode: a title screen choice, its own world, no costs, instant building, no meters (Build 36, done).
 7. The Random base button in free build: a new seeded base near the explorer per tap (Build 37, done).
 
-## Owner batch 41–46 (D-102 to D-105): before M4 step 2
-The owner's ask: better pathfinding and movement, faster walking for now, full camera turning, drag-and-snap
-placing, building on uneven ground. M4 step 2 (water and food) is Next up again after 46.
-41. Build: pathfinding (a tap ahead never turns the explorer round, B-031) + 2× walk speed and a dev speed slider.
-42. Build: camera: one-finger drag on the right half turns and tilts, full 360° spin, wider tilt, close view too.
-43. Build: left-half joystick walk + a walk-options setting (tap to walk and others, Claude's pick).
-44. Build: placing: drag the ghost, magnet snap to another piece's opening, two-finger twist turns it 90°.
-45. Design: spec for building on slopes (level + foundation fill, automatic support legs, the "needs support,
-    +cost" sign) and playtest screenshots of 41–44.
-46. Build: slopes slice 1 (`systems/slopes.md`, D-110 to D-113): bands, support legs, the support sign and cost.
-    Slices 2 (level a little) and 3 (braces, steps between floors, a novice bot) come after M4 step 2.
+## Owner batch 41–46: done (PR 46)
+Moved word for word to `archive/roadmap-done.md`. Slopes slices 2 (level a little) and 3 (finish) come
+after M4 step 2 (`systems/slopes.md` § Slices).
 
 ## M4 Survival (0.4.x): spec `systems/survival.md` (Design 35, D-093 to D-096)
 1. Suit charge and beacons; HUD v1 (four meters), in two slices:
    1a. Suit charge, the base field and the HUD meter strip (Build 38, done in PR 38).
    1b. The Beacon building and its field; low-charge warnings (Build 39, done in PR 39). Audit 40 done.
-2. Food and water production; habitat safe zone.
+2. Food and water production; habitat safe zone, in two slices:
+   2a. Water and food meters go live (drain, low/empty slow-downs); the habitat (shelter) refills them as the safe
+       zone (Build 47; spec § Build 47 in `systems/survival.md`, written by that PR).
+   2b. The tap and the ration (Build 48).
 3. Health, waking at the last beacon, the dropped pack.
 4. Day/night cycle with lights.
 5. Workshop crafting v1 (suit battery, filter).

@@ -23,7 +23,7 @@ export async function runBeacon(browser, url, check, shot) {
     const st = Math.floor((sp.x - g.x0) / g.tile), sz = Math.floor((sp.z - g.z0) / g.tile);
     for (let dz = -11; dz <= 11; dz++) for (let dx = -11; dx <= 11; dx++) {
       const d = Math.hypot(dx, dz);
-      if (d < 9 || d > 11 || m.check('beacon', st + dx, sz + dz)) continue;
+      if (d < 9 || d > 11 || m.checkFlat('beacon', st + dx, sz + dz)) continue;
       out.push({ cx: st + dx, cz: sz + dz, d: Math.abs(d - 10) });
     }
     return out.sort((a, b) => a.d - b.d)[0] ?? null;

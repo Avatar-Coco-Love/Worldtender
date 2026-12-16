@@ -15,7 +15,7 @@ export async function checkWindows(page, check, shot) {
     const on = (q) => q.y > 260 && q.y < 560 && q.x > 90 && q.x < 330;
     for (let dz = -14; dz <= 14; dz++) for (let dx = -14; dx <= 14; dx++) {
       const cx = pt + dx, cz = pz + dz;
-      if (m.check('shelter', cx, cz) || !on(scr(cx, cz)) || !on(scr(cx - 2, cz - 1))) continue;
+      if (m.checkFlat('shelter', cx, cz) || !on(scr(cx, cz)) || !on(scr(cx - 2, cz - 1))) continue;
       out.push({ cx, cz, d: Math.hypot(dx, dz - 3) });
     }
     return out.sort((x, y) => x.d - y.d)[0] ?? null;

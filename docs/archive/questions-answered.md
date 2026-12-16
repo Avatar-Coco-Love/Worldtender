@@ -69,3 +69,12 @@
 ## Answered 2026-12-16 (Design 35; the owner takes the recommendations, D-093)
 - **Q-008 Survival numbers** (meter sizes, drain and refill rates) (Shared; Design PR before M4).
   Settled as Proposed by D-095 (numbers in `systems/survival.md`).
+
+## Answered 2026-12-16 (owner, inbox note `2026-12-16-slope-answers.md`; processed in Build 46)
+- **Q-025 How steep can you build?** (Shared; `systems/slopes.md`, D-110.) The most height difference under a room
+  before "Too steep". Rooms that fit within 40 m of the landing today: 13 %. Options: (a) 4.8 m, legs up to 3.6 m:
+  about half the spots fit (recommended; Build 46 uses it); (b) 3.6 m: about a third, shorter legs; (c) 6 m: about
+  two thirds, tall stilts on hillsides.
+- **Q-026 What does support cost?** (Shared; D-111.) Options: (a) metal per metre of leg, about +1 to +5 metal a
+  room (recommended; Build 46 uses it); (b) +50 % of the piece's own cost; (c) a flat +2 metal whenever legs appear.
+- Answers: Q-025 → (a) 4.8 m, Q-026 → (a) metal per metre of leg; both D-114 (D-110 and D-111 Confirmed).

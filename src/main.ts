@@ -80,7 +80,7 @@ const labels = Object.fromEntries(Object.entries(resources.nodes).map(([k, v]) =
 // § buildings (M3 steps 2–4): placed ones, the ghost and the build-mode grid; the explorer stands on their floors
 // and scenery props under them are hidden (B-020).
 const buildView = makeBuildingView(map.grid, build.blueprints, blueprints.gridRadius,
-  { seconds: blueprints.fadeSeconds, wall: blueprints.wallFade }, blueprints.powerReach);
+  { seconds: blueprints.fadeSeconds, wall: blueprints.wallFade }, blueprints.powerReach, build.slopes);
 view.scene.add(buildView.group);
 // § fields (M4 step 1b): faint rings round each beacon and powered link, in build mode and while the charge is low.
 const fieldView = makeFieldView(map.grid);

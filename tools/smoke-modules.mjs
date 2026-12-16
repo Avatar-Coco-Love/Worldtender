@@ -19,7 +19,7 @@ export async function checkModules(page, check, shot) {
     const on = (q) => q.y > 200 && q.y < 620 && q.x > 40 && q.x < 350;
     for (let dz = -14; dz <= 14; dz++) for (let dx = -14; dx <= 14; dx++) for (const v of [true, false]) {
       const cx = pt + dx, cz = pz + dz, ax = v ? 0 : 1, az = v ? 1 : 0; // along the strip
-      if (m.check('power', cx, cz) || m.check('corridor', cx + 3 * ax, cz + 3 * az, v ? 0 : 1) || m.check('shelter', cx + 6 * ax, cz + 6 * az)) continue;
+      if (m.checkFlat('power', cx, cz) || m.checkFlat('corridor', cx + 3 * ax, cz + 3 * az, v ? 0 : 1) || m.checkFlat('shelter', cx + 6 * ax, cz + 6 * az)) continue;
       const far = scr(cx + 6 * ax, cz + 6 * az), off = scr(cx + 3 * ax + az, cz + 3 * az + ax);
       const door = v ? { x: cx + 2, z: cz, i: 1 } : { x: cx, z: cz - 2, i: 2 }; // beside the east (v) or north (h) opening
       if (on(scr(cx, cz)) && on(far) && on(off) && on(scr(door.x, door.z)))

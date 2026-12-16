@@ -23,7 +23,7 @@ export async function checkBuild(page, check, shot) {
     const pt = Math.floor((p.x - g.x0) / g.tile), pz = Math.floor((p.z - g.z0) / g.tile), out = [];
     for (let dz = -8; dz <= 8; dz++) for (let dx = -8; dx <= 8; dx++) {
       const cx = pt + dx, cz = pz + dz, x = g.x0 + (cx + 0.5) * g.tile, z = g.z0 + (cz + 0.5) * g.tile, s = w.view.toScreen(x, z);
-      if (Math.hypot(dx, dz) >= min && !w.buildMode.check('shelter', cx, cz) && s.y > 260 && s.y < 600 && s.x > 60 && s.x < 330) out.push({ cx, cz, ...s, d: Math.hypot(dx, dz) });
+      if (Math.hypot(dx, dz) >= min && !w.buildMode.checkFlat('shelter', cx, cz) && s.y > 260 && s.y < 600 && s.x > 60 && s.x < 330) out.push({ cx, cz, ...s, d: Math.hypot(dx, dz) });
     }
     return out.sort((a, b) => a.d - b.d)[0] ?? null;
   }, min);

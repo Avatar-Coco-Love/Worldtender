@@ -4,7 +4,7 @@
 // goes on the ground floor only. Field rings: one per beacon, one per powered link.
 import { describe, expect, it } from 'vitest';
 import { tileOf } from '../src/sim/grid';
-import { cornerFor, ladderTarget, siteProblem, type Building, type BuildConfig } from '../src/sim/build';
+import { cornerFor, ladderTarget, pieceSupport, siteProblem, type Building, type BuildConfig } from '../src/sim/build';
 import { powerOf } from '../src/sim/power';
 import { wallSidesOf } from '../src/sim/windows';
 import { command, createState, step, TICK_SECONDS, type GameState, type World } from '../src/sim/state';
@@ -86,7 +86,7 @@ describe('the beacon', () => {
     let at: { tx: number; tz: number } | null = null;
     for (let r = 3; r < 12 && !at; r++) for (let dx = -r; dx <= r && !at; dx++) {
       const c = cornerFor(BUILD.blueprints.beacon, 0, s.tx + dx, s.tz + r);
-      if (!siteProblem(state, g, BUILD, map.spawn, 'beacon', c.tx, c.tz, 0)) at = c;
+      if (!siteProblem(state, g, BUILD, map.spawn, 'beacon', c.tx, c.tz, 0) && !pieceSupport(g, BUILD, 'beacon', c.tx, c.tz, 0)?.legs.length) at = c; // no legs (Build 46)
     }
     expect(at).not.toBeNull();
     state.players[0].pack = { metal: 4, fibre: 2, stone: 1 };
