@@ -91,3 +91,9 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   Not taken: beacons first (nothing to show without the meter); food and water before beacons (the roadmap order
   and suit charge is Confirmed first); only the live meter on the HUD (the owner could not judge the layout);
   beacons needing power (no outposts far from base).
+
+## Build 36 (Claude-led, Proposed; change any with one line)
+- **D-097** Free build as built: `startFree` in `sim/mode.ts` (with `survivalOn`); `command` stays void, a refused
+  `startFree` changes nothing. Title: Free build amber outlined, 200 px wide like Start; key F. Badge: amber pill
+  (12 px), top left; the dev badge covers it in dev mode. Cards read "Free" only in a free world (the story's dev
+  cheat still shows costs). Not taken: `command` returning a refusal flag (every caller); badge under the pack.

@@ -69,7 +69,8 @@ const GLYPH = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="c
   'stroke-linecap="round"><path d="M3 20h18"/><path d="M5 17h14" stroke-opacity=".6"/><path d="M8 14 15 7"/>' +
   '<path d="M12.5 4.5l5 5 2-2-5-5z" fill="currentColor"/></svg>';
 
-export interface CardView { id: string; label: string; thumb: string; cost: { label: string; have: number; need: number }[] }
+/** `free`: a free build world (systems/free-build.md): the cost line reads "Free". */
+export interface CardView { id: string; label: string; thumb: string; cost: { label: string; have: number; need: number }[]; free?: boolean }
 
 export interface BuildUi {
   button: HTMLButtonElement;
@@ -162,7 +163,7 @@ export function showBuildUi(parent: HTMLElement, sink: BuildUiSink): BuildUi {
       cardsKey = key;
       row.replaceChildren(...list.map((c) => {
         const short = c.cost.filter((x) => x.have < x.need);
-        const cost = c.cost.map((x) => `<div${x.have < x.need ? ' class="wt-short"' : ''}>${x.label} ${Math.min(x.have, x.need)} / ${x.need}</div>`).join('');
+        const cost = c.free ? '<div>Free</div>' : c.cost.map((x) => `<div${x.have < x.need ? ' class="wt-short"' : ''}>${x.label} ${Math.min(x.have, x.need)} / ${x.need}</div>`).join('');
         const pic = c.thumb ? `<img alt="" src="${c.thumb}">` : '<span class="wt-thumb"></span>';
         const b = btn(`wt-card${short.length ? ' wt-cant' : ''}`, `${pic}<b>${c.label}</b><div class="wt-cost">${cost}</div>`,
           `${c.label}: ${short.length ? `needs ${short.map((x) => `${x.need - x.have} more ${x.label.toLowerCase()}`).join(', ')}` : 'ready'}`,

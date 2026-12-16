@@ -1,5 +1,6 @@
 // § state: pure game state and the fixed-step tick. No Three.js, no DOM (checked by tests/sim-purity.test.ts).
 import { DEV_COMMANDS, applyDev, type DevCommand } from './dev';
+import { MODE_COMMANDS, startFree, type GameMode, type ModeCommand } from './mode';
 import { BUILD_COMMANDS, applyBuild, stepBuild, syncBlocked, type Building, type BuildCommand, type BuildConfig } from './build';
 import { stepStorage } from './storage';
 import { applyGather, stepGather, type GatherCommand, type GatherConfig, type ResourceNode } from './gather';
@@ -23,7 +24,9 @@ export interface GameState {
   /** Placed buildings (M3 step 2, sim/build.ts) and the id the next one gets. */
   buildings: Building[];
   nextBuildingId: number;
-  /** Dev free build: placing costs nothing and is finished at once. */
+  /** Which world this is: the story, or free build (set by `startFree` before the first tick, D-094). */
+  mode: GameMode;
+  /** Free build (the mode, or the dev cheat): placing costs nothing and is finished at once. */
   freeBuild: boolean;
   /** True once any dev command changed this world (telemetry and balance stats leave it out). */
   devUsed: boolean;
@@ -36,17 +39,20 @@ export interface World extends WalkWorld { gather?: GatherConfig; build?: BuildC
 /** A new world; with `spawn`, one player "p1" stands there. `nodes`: from sim/gather.ts `makeNodes`. */
 export function createState(waterLevel = 0, spawn?: { x: number; z: number }, nodes: ResourceNode[] = []): GameState {
   return { tick: 0, time: 0, running: false, water: { level: waterLevel }, players: spawn ? [makePlayer('p1', spawn.x, spawn.z)] : [],
-    nodes, buildings: [], nextBuildingId: 1, freeBuild: false, devUsed: false };
+    nodes, buildings: [], nextBuildingId: 1, mode: 'story', freeBuild: false, devUsed: false };
 }
 
 /** Every sim command: walking, gathering, building and dev. Each carries the player id that issued it. */
-export type Command = WalkCommand | GatherCommand | BuildCommand | DevCommand;
+export type Command = WalkCommand | GatherCommand | BuildCommand | DevCommand | ModeCommand;
 
 const isDev = (cmd: Command): cmd is DevCommand => DEV_COMMANDS.includes(cmd.type);
+const isMode = (cmd: Command): cmd is ModeCommand => MODE_COMMANDS.includes(cmd.type);
 const isBuild = (cmd: Command): cmd is BuildCommand => BUILD_COMMANDS.includes(cmd.type);
 
-/** Apply a command now (between ticks). Walking is ignored while the sim is not running; dev commands are not. */
+/** Apply a command now (between ticks). Walking is ignored while the sim is not running; dev and mode commands are
+ * not (`startFree` itself is refused once the world has run: sim/mode.ts). */
 export function command(state: GameState, world: World, cmd: Command): void {
+  if (isMode(cmd)) { startFree(state, world.grid); return; }
   if (isDev(cmd)) {
     if (applyDev(state, world.grid, cmd, world.gather)) state.devUsed = true;
     if (world.build) syncBlocked(world.grid, world.build, state.buildings); // clearBuildings

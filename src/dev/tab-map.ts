@@ -106,11 +106,17 @@ export const mapTab: DevTab = {
     const freeBtn = button('Free build', () => {
       const on = !state.freeBuild;
       send({ type: 'setFreeBuild', player: ME, on });
-      freeBtn.setAttribute('aria-pressed', String(on));
-      freeBtn.textContent = on ? 'Free build: on' : 'Free build';
+      syncFree();
       dev.note('info', `Free build ${on ? 'on' : 'off'}`);
     });
-    freeBtn.setAttribute('aria-pressed', String(state.freeBuild));
+    /** The button follows the world: on in a free world (the title's Free build) and disabled there (D-094). */
+    const syncFree = (): void => {
+      const text = state.freeBuild ? 'Free build: on' : 'Free build';
+      if (freeBtn.textContent !== text) freeBtn.textContent = text;
+      freeBtn.setAttribute('aria-pressed', String(state.freeBuild));
+      freeBtn.disabled = state.mode === 'free';
+    };
+    syncFree();
     const clearBtn = button('Clear buildings', () => { send({ type: 'clearBuildings', player: ME }); dev.note('info', 'Clear buildings'); });
     cheats.append(revealBtn, zoneBtn, fillBtn, emptyBtn, regrowBtn, freeBtn, clearBtn);
     root.append(layers, row, info, cheats);
@@ -188,6 +194,7 @@ export const mapTab: DevTab = {
         zoneBtn.disabled = !z;
         zoneBtn.textContent = z && isClosed(g, sel.tx, sel.tz) ? 'Open zone' : 'Close zone';
       }
+      syncFree();
       raf = requestAnimationFrame(draw);
     };
     draw();

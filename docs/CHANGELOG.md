@@ -1,5 +1,10 @@
 # Changelog (player-facing; newest first)
 
+## 0.3.36 (2026-12-16)
+- **Free build** on the title screen (below Start, or press F): its own world where the whole map is already
+  shown and everything is free and built at once. The build cards read "Free" and a small "Free build" badge sits
+  at the top left. Reload the page to go back to the title. Start plays the normal game as before.
+
 ## 0.3.35 (2026-12-16)
 - No change to play: plans for what comes next. **Free build** is coming to the title screen: its own world where
   everything is free and built at once, with a **Random base** button. After that, survival begins: a suit charge

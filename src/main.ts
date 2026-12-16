@@ -1,4 +1,5 @@
-// § main: boots the game. Title screen first; Start shows the scene and runs the sim.
+// § main: boots the game. Title screen first; Start (the story) or Free build (its own world, decided before the
+// first tick: systems/free-build.md) shows the scene and runs the sim.
 import { command, createState, step, TICK_SECONDS, type Command, type GameState, type World } from './sim/state';
 import { ladderAt, type MoveConfig } from './sim/path';
 import { floorOf } from './sim/walk';
@@ -23,6 +24,7 @@ import { createScene, type SceneHandle } from './render/scene';
 import { attachCameraInput } from './input/camera-input';
 import { showViewControls } from './ui/view-controls';
 import { showTitle } from './ui/title';
+import { showModeBadge } from './ui/mode-badge';
 import { registerServiceWorker } from './pwa/register';
 import { loadMap } from './world/maps';
 import type { GameMap } from './world/map-load';
@@ -144,14 +146,17 @@ const controls = showViewControls(app, view);
 controls.hidden = true;
 const hud = showPackHud(app, labels);
 hud.el.hidden = true;
-showTitle(app, VERSION, () => {
+const badge = showModeBadge(app);
+showTitle(app, VERSION, (mode) => {
+  if (mode === 'free') send({ type: 'startFree', player: ME }); // before the first tick: refused after it
+  if (state.mode === 'free') badge.show();
   view.renderer.domElement.style.visibility = 'visible';
   controls.hidden = false;
   hud.el.hidden = false;
   buildUi.button.hidden = false;
   shown = true;
   state.running = true;
-  dev.note('info', 'Game started');
+  dev.note('info', state.mode === 'free' ? 'Free build started' : 'Game started');
 });
 
 // § loop: fixed-step sim, render every frame (the water moves). Long gaps (hidden tab) are capped, not replayed.
