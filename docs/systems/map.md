@@ -59,15 +59,14 @@ D-060); map size is Confirmed (D-064); reveal and zone edges are Confirmed (D-06
   the same commands give the same positions (determinism); smoke: tap the ground and the explorer arrives, WASD
   moves it, Start → walk → page hidden → shown does not jump.
 
-## Step 3: camera spin, tilt and reset (D-038; built in PR 18, picks in D-067)
-- Phone: two-finger **twist** spins 360°, two-finger **drag up/down** tilts, pinch zooms. The first ~12 px or 6° of a
-  two-finger gesture decide which one it is, then it locks (no jitter between them).
-- PC: right-drag or Q/E spins, Shift + right-drag or R/F tilts, wheel zooms.
-- Tilt range 30°–60° from the ground at overview (the Proposed range in `controls-ui.md`); the close view keeps
-  its low angle. A **reset** button (44 px, in the +/− stack) and the Home key ease back in 0.4 s.
+## Step 3: camera spin, tilt and reset (D-038; built in PR 18, picks in D-067; wider in Build 42, D-107)
+- Phone: a one-finger **drag** turns (sideways, 360°) and tilts (up/down) past a tap's 12 px, right half (left too
+  until Build 43); two-finger **twist** spins, two-finger **drag up/down** tilts, pinch zooms (they lock after ~12 px
+  or 6°). PC: right-drag spins and tilts, Shift + right-drag only tilts, Q/E spin, R/F tilt, wheel zooms.
+- Tilt 15°–85° (`controls-ui.md`), at every zoom. A **reset** button (44 px, +/− stack) and Home ease back in 0.4 s.
 - WASD follows the spun camera. Spin and tilt are view only: never sim state, never saved in the world.
 - The camera rises over hills so it never sits in the ground (Audit 20, B-014; `CAMERA.ground`).
-- **Tests:** the gesture classifier on recorded touch tracks; angle clamps; smoke: twist, tilt, reset with touch.
+- **Tests:** gesture classifier on recorded tracks; one-finger split; tilt range; smoke: drags, twist, tilt, reset.
 
 ## Step 4: dev tools T3, the Map tab (`devtools.md` tab 4; built in PR 19, picks in D-068)
 - A flat 2D map of the grid on a canvas (cheap; no second 3D renderer). Layers: height, biome, zone, water depth,

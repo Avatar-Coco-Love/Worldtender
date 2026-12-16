@@ -2,7 +2,7 @@
 // tracks, the tilt clamp, the reset ease and the spin direction, headless.
 import { describe, expect, it } from 'vitest';
 import {
-  CAMERA, clampTilt, createOrbit, easeOrbit, groundLift, poseFor, spinBy, startReset, tiltBy, wrapAngle, type Pose,
+  CAMERA, clampTilt, createOrbit, easeOrbit, elevationFor, groundLift, poseFor, spinBy, startReset, tiltBy, wrapAngle, type Pose,
 } from '../src/render/camera-rig';
 import { GestureTracker, classify, type Two } from '../src/input/camera-gesture';
 import { loadMap } from '../src/world/maps';
@@ -12,6 +12,12 @@ import movement from '../src/data/movement.json';
 
 const RAD = Math.PI / 180;
 const PHONE = 390 / 844;
+/** The camera's angle above the ground seen from the focus (all these poses focus on the origin). */
+const elev = (p: Pose): number => Math.atan2(p.position[1], Math.hypot(p.position[0], p.position[2])) / RAD;
+const lerpBase = (z: number): number => {
+  const k = z * z * (3 - 2 * z); // the rig's smoothstep swing
+  return CAMERA.far.elevation + (CAMERA.near.elevation - CAMERA.far.elevation) * k;
+};
 
 // § recorded tracks: two fingers, 30 frames each, with a little hand jitter like a real phone's touch stream.
 const jitter = (i: number, k: number): number => Math.sin(i * 1.7 + k) * 1.2;
@@ -78,18 +84,34 @@ describe('two-finger gesture classifier', () => {
 });
 
 describe('spin, tilt and reset', () => {
-  it('tilt stays within 30°–60° at the overview; the close view keeps its own low angle', () => {
-    expect(clampTilt(0) / RAD).toBeCloseTo(30, 6);
-    expect(clampTilt(2) / RAD).toBeCloseTo(60, 6);
+  it('tilt reaches from 15° (near the horizon) to 85° (nearly straight down) at the overview', () => {
+    expect(clampTilt(0) / RAD).toBeCloseTo(15, 6);
+    expect(clampTilt(2) / RAD).toBeCloseTo(85, 6);
     const o = createOrbit();
     tiltBy(o, 1);
-    expect(o.tilt / RAD).toBeCloseTo(60, 6);
+    expect(o.tilt / RAD).toBeCloseTo(85, 6);
     tiltBy(o, -3);
-    expect(o.tilt / RAD).toBeCloseTo(30, 6);
-    const elev = (p: Pose): number => Math.atan2(p.position[1] - p.lookAt[1], Math.hypot(p.position[0], p.position[2])) / RAD;
-    expect(elev(poseFor(0, PHONE, [0, 0, 0], { azimuth: 0, tilt: 99 }))).toBeCloseTo(60, 4);
+    expect(o.tilt / RAD).toBeCloseTo(15, 6);
+    expect(elev(poseFor(0, PHONE, [0, 0, 0], { azimuth: 0, tilt: 99 }))).toBeCloseTo(85, 4);
+    expect(elev(poseFor(0, PHONE, [0, 0, 0], { azimuth: 0, tilt: 15 * RAD }))).toBeCloseTo(15, 4);
+  });
+
+  // Build 42 (D-107): before it the close view ignored tilt (always ~13°); this failed on the old code.
+  it('tilt works in the close view too: up to nearly straight down, never below its own low angle', () => {
     const close = elev(poseFor(1, PHONE, [0, 0, 0]));
-    expect(elev(poseFor(1, PHONE, [0, 0, 0], { azimuth: 0, tilt: 60 * RAD }))).toBeCloseTo(close, 6);
+    expect(close).toBeCloseTo(CAMERA.near.elevation / RAD, 4); // the default tilt keeps the default close view
+    expect(elev(poseFor(1, PHONE, [0, 0, 0], { azimuth: 0, tilt: 85 * RAD }))).toBeCloseTo(85, 4);
+    expect(elev(poseFor(1, PHONE, [0, 0, 0], { azimuth: 0, tilt: 60 * RAD }))).toBeGreaterThan(close + 20);
+    expect(elev(poseFor(1, PHONE, [0, 0, 0], { azimuth: 0, tilt: 15 * RAD }))).toBeCloseTo(close, 4);
+    // Between the ends a steeper tilt always looks more steeply down, at every zoom.
+    for (const z of [0, 0.3, 0.6, 1]) {
+      let prev = -1;
+      for (let d = 15; d <= 85; d += 5) {
+        const e = elevationFor(d * RAD, lerpBase(z)) / RAD;
+        expect(e).toBeGreaterThanOrEqual(prev);
+        prev = e;
+      }
+    }
   });
 
   it('spin goes all the way round and stays a tidy angle', () => {

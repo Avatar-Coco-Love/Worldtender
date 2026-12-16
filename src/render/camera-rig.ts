@@ -15,9 +15,14 @@ export const CAMERA = {
   step: 0.125, wheel: 0.0012, pinch: 0.55,
   /** How fast the view catches up with the zoom you asked for (per second; higher is snappier). */
   follow: 8,
-  /** Spin and tilt (D-038, map.md step 3). Tilt is the overview's angle above the ground; the close view keeps its
-   * own low angle. Degrees, degrees per second (held keys) and degrees per pixel (drags). */
-  orbit: { tiltMin: 30, tiltMax: 60, resetSeconds: 0.4, keySpin: 90, keyTilt: 30, dragSpin: 0.45, dragTilt: 0.2 },
+  /** Spin and tilt (D-038, map.md step 3; wider in Build 42, D-107). Tilt is the overview's angle above the ground;
+   * other zooms scale it around their own default angle (`elevationFor`). Degrees, degrees per second (held keys),
+   * degrees per pixel (mouse drags; `touchSpin`/`touchTilt` for one finger) and the fling: its slow-down per second,
+   * the speed (°/s) below which it stops, and its top speed. */
+  orbit: {
+    tiltMin: 15, tiltMax: 85, resetSeconds: 0.4, keySpin: 90, keyTilt: 40, dragSpin: 0.45, dragTilt: 0.25,
+    touchSpin: 0.6, touchTilt: 0.25, flingDecay: 5, flingStop: 8, flingMax: 720,
+  },
   /** Ground clearance (Audit 20, B-014): the camera stays `clear` metres above the ground along the outer part of its
    * sight line (from `from` of the way out to the camera itself), sampled `samples` times; it rises at once and
    * settles back down at `settle` per second. */
@@ -49,6 +54,17 @@ export function spinBy(o: OrbitState, rad: number): void { o.reset = null; o.azi
 
 /** Tilt by `rad` (positive looks more steeply down), held inside the tilt range. */
 export function tiltBy(o: OrbitState, rad: number): void { o.reset = null; o.tilt = clampTilt(o.tilt + rad); }
+
+/** The camera's angle above the ground (radians) for the player's `tilt` at a zoom whose default angle is `base`.
+ * At the overview `base` is the default tilt, so the angle is the tilt itself. Closer in, the same tilt keeps its
+ * place in the range: halfway from the default to the top looks halfway from `base` to the top, and below the
+ * default it drops toward the floor, never lower than `base` (the close view is already low, D-055). */
+export function elevationFor(tilt: number, base: number): number {
+  const t = clampTilt(tilt), d = CAMERA.far.elevation, min = CAMERA.orbit.tiltMin * RAD, max = CAMERA.orbit.tiltMax * RAD;
+  if (t >= d) return base + ((t - d) / (max - d)) * (max - base);
+  const lo = Math.min(min, base);
+  return base - ((d - t) / (d - min)) * (base - lo);
+}
 
 /** Start easing back to the default spin (the short way round) and tilt. */
 export function startReset(o: OrbitState): void {
@@ -96,7 +112,7 @@ export function poseFor(
   const d = Math.exp(lerp(Math.log(dFar), Math.log(CAMERA.near.distance), z));
   const nearFov = aspect < 1 ? CAMERA.near.fovPortrait : CAMERA.near.fovLandscape;
   const fov = lerp(CAMERA.far.fov, nearFov, swing);
-  const elev = lerp(clampTilt(orbit.tilt), CAMERA.near.elevation, swing);
+  const elev = elevationFor(orbit.tilt, lerp(CAMERA.far.elevation, CAMERA.near.elevation, swing));
   const lookUp = lerp(CAMERA.far.lookUp, CAMERA.near.lookUp, swing);
   const [fx, fy, fz] = focus;
   const a = orbit.azimuth;

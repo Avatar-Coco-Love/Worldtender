@@ -1,6 +1,7 @@
 // § camera gesture: which two-finger gesture is this? Pure (no DOM), so tests replay recorded touch tracks.
 // The first ~12 px or 6° decide pinch (zoom), twist (spin) or drag up/down (tilt); then it locks until a finger
 // lifts, so the three never jitter into each other (systems/map.md step 3, D-038).
+import movement from '../data/movement.json';
 
 export const GESTURE = {
   /** Spread change or midpoint travel (px) that decides a pinch or a tilt drag. */
@@ -62,4 +63,66 @@ export class GestureTracker {
       dy: k === 'tilt' ? midY(now) - midY(from) : 0,
     };
   }
+}
+
+// § one finger (Build 42, D-102, D-107): a one-finger drag on the right half of the game surface turns (sideways,
+// a full 360°) and tilts (up and down) the camera. It only starts once the finger has moved further than a tap may
+// (`movement.look.tapMaxPx`), so a tap still walks and a drag never also walks. The left half turns too until the
+// joystick walk arrives (Build 43 sets `leftTurns` to false).
+export const ONE_FINGER = {
+  /** Travel (px) before a drag turns the camera: the same as the most a tap may move, so the two never overlap. */
+  lockPx: movement.look.tapMaxPx,
+  /** Does a drag that starts on the left half turn the camera too? (Build 43: the left half becomes a joystick.) */
+  leftTurns: true,
+  /** A fling keeps turning only when the finger moved within this long (ms) before lifting. */
+  flingFreshMs: 80,
+};
+
+export type Half = 'left' | 'right';
+/** Which half of a surface `width` px wide a point `x` px from its left edge is on. */
+export const halfOf = (x: number, width: number): Half => (x < width / 2 ? 'left' : 'right');
+
+/** Does a one-finger touch that starts at `x` turn the camera? Not when build mode takes it (it starts on a building
+ * or the ghost: that drag moves the piece) and not on the left half once that half walks. */
+export function oneFingerTurns(x: number, width: number, o: { grabbed: boolean; leftTurns?: boolean }): boolean {
+  if (o.grabbed) return false;
+  return halfOf(x, width) === 'right' || (o.leftTurns ?? ONE_FINGER.leftTurns);
+}
+
+/** The camera change one finger asks for: pixels moved sideways and down since the last call (0 until it locks). */
+export interface DragStep { dx: number; dy: number }
+
+/** One one-finger drag from touch-down to lift. Pure: feed it positions and event times (ms). */
+export class DragTracker {
+  locked = false;
+  /** Sideways speed (px per second), smoothed over the last few moves, for the fling on release. */
+  vx = 0;
+  private last: { x: number; y: number; t: number };
+  constructor(private readonly start: { x: number; y: number; t: number }) { this.last = start; }
+
+  move(x: number, y: number, t: number): DragStep {
+    if (!this.locked) {
+      if (Math.hypot(x - this.start.x, y - this.start.y) <= ONE_FINGER.lockPx) return { dx: 0, dy: 0 };
+      this.locked = true; // the turn starts here, from the finger's place now: no jump at the lock
+      this.last = { x, y, t };
+      return { dx: 0, dy: 0 };
+    }
+    const dx = x - this.last.x, dy = y - this.last.y, ms = t - this.last.t;
+    if (ms > 0) this.vx += ((dx * 1000) / ms - this.vx) * Math.min(1, ms / 50);
+    this.last = { x, y, t };
+    return { dx, dy };
+  }
+
+  /** The sideways speed to fling with when the finger lifts at time `t` (0 if it was held still before lifting). */
+  release(t: number): number {
+    return this.locked && t - this.last.t <= ONE_FINGER.flingFreshMs ? this.vx : 0;
+  }
+}
+
+/** One frame of a fling: the turn to apply and the speed left (both in the units given; speed per second). */
+export function flingStep(v: number, dt: number, decay: number, stop: number): { turn: number; v: number } {
+  const k = Math.exp(-decay * Math.max(0, dt));
+  const turn = (v * (1 - k)) / decay; // the exact distance an exponentially slowing turn covers in dt
+  const left = v * k;
+  return { turn, v: Math.abs(left) < stop ? 0 : left };
 }

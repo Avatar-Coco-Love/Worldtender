@@ -1,22 +1,6 @@
 # Log (one entry per PR; read the tail only)
 
-PRs 0 to 38 moved word for word to `archive/log-2026-12.md`.
-
-## PR 39 / 0.4.39 (2026-12-16): Build 39, M4 step 1b: the beacon (`systems/survival.md` § Build 39)
-- What changed: `beacon` in `data/blueprints.json` (1 × 1, metal 3 + fibre 2, `field: 10`, no draw, no openings);
-  `Blueprint.field`. `sim/survival.ts`: `fieldPieces`, `beaconAt`, `fieldRings`; `inField` adds beacon fields (no
-  power); `stepSurvival` keeps `Player.lastBeacon`. A beacon takes no power and no cable (`sim/power.ts`), is not a
-  base (`baseNear`), holds no upper piece (`supportOf`), takes no window or ladder, and goes on the ground floor
-  only (new site reason `groundOnly`, "Goes on the ground floor"). `field.beacon` left `data/survival.json` (one
-  source: the blueprint). Render: `beaconModel` (mast, cell, fins, caged teal light), drawn without a power lamp;
-  new `render/field-view.ts` (ground-draped rings, the shared light's pulse); `__wt.fields`. Smoke: `smoke-beacon.mjs`.
-- Observed: tests 173 (+7 in `beacon.test.ts`, all 7 failed on the old code; `build.test.ts` and
-  `survival.test.ts` updated). Smoke 238 green (+13 in `smoke-beacon.mjs`); the tray and Free checks count 8 cards. In the first shot the ring was
-  missing: the explorer walked back out through the field, which refilled the charge above 25, so the ring hid
-  (as designed); the smoke now sets the low charge after the walk. Hills hide parts of a ring (it follows the
-  ground, depth-tested); fine for a faint cue. A real build of a beacon (walk + 4 s) took over 30 s of game time in
-  the unit test from 6 m out on the test map's slopes: the walk, not the build.
-- Claude-led picks: D-100.
+PRs 0 to 39 moved word for word to `archive/log-2026-12.md`.
 
 ## PR 40 / 0.4.40 (2026-12-16): Audit 40 (sweeps over PRs 35–39; the build mode stop paid)
 - What changed: opening build mode stops only a held walk key (D-101): `walk-input.ts` lets go of held keys itself
@@ -70,3 +54,20 @@ PRs 0 to 38 moved word for word to `archive/log-2026-12.md`.
   6× over it. Locally even 10× CPU throttling did not reproduce these three (the walk check passes old and new).
 - Claude-led picks: D-106 (`stopShort` 4, `tapSlack` 0.75 m, look-ahead 24); slider 0.5–5× in 0.25 steps under
   the water slider, per player, not kept over a reload.
+
+## PR 42 / 0.4.42 (2026-12-16): Build 42, owner batch: full camera rotation (D-102, D-107)
+- What changed: `input/camera-gesture.ts` one finger: `halfOf`, `oneFingerTurns`, `DragTracker` (locks past
+  `tapMaxPx`, no jump; smoothed sideways speed), `flingStep`. `camera-input.ts`: a one-finger drag turns
+  (0.6°/px) and tilts (0.25°/px), a fling after a quick release (off with reduced motion; Reset, Home, a new touch
+  or the title stop it); a drag only starts with one finger down; right-drag spins and tilts, Shift only tilts.
+  `camera-rig.ts`: tilt 15°–85°, `elevationFor` scales the tilt around each zoom's own angle (the close view tilts
+  too, never below its default). `build-input.ts` `grabs(x, y)`: a drag on a building or the ghost stays build
+  mode's. Docs: `map.md` step 3, `controls-ui.md` camera. D-101, D-106 to the archive (DECISIONS cap); PR 39 log too.
+- Observed: tests 195 (+9 in `camera-drag.test.ts`, +1 in `camera.test.ts` for the range; on the old code 8 failed:
+  range, close-view tilt, the drag turns, the fling). Smoke 251 green (+9: a one-finger drag of 370 px turns ~215°
+  and tilts, sends no walk, drag up reaches 15°; plain right-drag tilts, Shift does not spin); also green at 6× CPU
+  throttling (camera smoke alone, plus a tap that walks after it). At 15° in the overview the far hills fade into the
+  haze at the top: no sky, the ground lift keeps clearance. No new bugs found.
+- Claude-led picks: D-107 (left half turns until Build 43, free both-axis drag, speeds 0.6 and 0.25°/px, drag down
+  = steeper as the two-finger drag, fling decay 5/s capped 720°/s, R/F 40°/s, mouse tilt 0.25°/px, close view never
+  below its own low angle). Screenshot of the low tilt: `smoke-low-tilt.png` (smoke shot folder).

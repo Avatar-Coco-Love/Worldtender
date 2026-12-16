@@ -64,15 +64,8 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   the rules live in `systems/survival.md`) and D-090 to D-092 (free build, owner's calls; the rules live in
   `systems/free-build.md`), moved in Build 39; D-100 (Build 39, the beacon as built; the rules live in
   `systems/survival.md`), moved in Audit 40; D-093 (the owner takes the recommendations for now), D-095, D-096
-  (Design 35, survival numbers and step 1 order; the rules live in `systems/survival.md`), moved in Build 41.
-
-## Audit 40 (Claude-led, Proposed; change any with one line)
-- **D-101** Opening build mode stops only a **held** walk key, never a tap route, a gathering errand or a walk to a
-  site: the walk input lets go of held keys itself when it turns inactive (one stop, then their key-up sends
-  nothing), and build mode no longer sends a stop. A held B or N acts once (key repeat ignored). The walk-tap smoke
-  taps only once the camera has settled, on clear ground (B-030). Not taken: a sim rule that a zero `walk` leaves a
-  route alone (the smokes and bots use it as "stop everything"); keep stopping everything (Design 35 picked this
-  debt: free build makes build mode a constant); a new `stopHeld` command (the input already knows what is held).
+  (Design 35, survival numbers and step 1 order; the rules live in `systems/survival.md`), moved in Build 41;
+  D-101 (Audit 40, build mode stops only a held walk key) and D-106 (Build 41, where taps go), moved in Build 42.
 
 ## Owner batch 41–46 (owner's answers, 2026-12-16; the plan is in `ROADMAP.md`)
 - **D-102** Phone controls: **split screen**. One-finger drag on the left half walks like a joystick, on the right
@@ -90,11 +83,11 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   speed slider** (Map tab, the `setWalkBoost` command, 0.5–5×, per player). Owner's call (the slider's range and
   place are Claude's). Not taken: 3× fixed; hold to sprint.
 
-## Build 41 (Claude-led, Proposed; change any with one line)
-- **D-106** Taps go where they look like they go (B-031): a straight line that walks is the route, whatever the
-  slope; a tap within 0.75 m (`tapSlack`) past a ledge's edge ends below it when that saves more than 4 m of walk
-  per metre short (`stopShort`); an unreachable tap ends where walk + 4 × distance is least (the near bank of a
-  pond, not the far one); a build site still gets the closest reachable spot however far round; smoothing jumps to
-  the farthest point in sight (24 points ahead). Not taken: stop short of any long detour (a tap inside a room
-  would stop at its wall instead of going round to the door); show the route line instead (the detour still looks
-  random); smaller tiles (a map-wide change).
+## Build 42 (Claude-led, Proposed; change any with one line)
+- **D-107** Camera control mapping (D-102's right half): a one-finger drag turns sideways (0.6°/px, no limit) and
+  tilts up/down (0.25°/px; down looks more steeply down, as the two-finger drag); it starts only past a tap's 12 px,
+  from where the finger is then (no jump), so a tap still walks. Until Build 43 the left half turns too. In build
+  mode a drag that starts on a building or the ghost is the piece's. Tilt 15°–85° (was 30°–60°); closer in, the
+  tilt keeps its place in the range around that zoom's own angle, never below it. A quick release flings the spin
+  (off under reduced motion). PC: right-drag spins and tilts, Shift + right-drag only tilts. Not taken: the left
+  half dead until the joystick; one axis per drag (lock to spin or tilt); tilt only at the overview; no fling.
