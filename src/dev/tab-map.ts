@@ -3,9 +3,11 @@
 // flag. Tap, click or arrow keys pick a tile; Enter looks there. Step 5 (D-062, D-063): the Seen layer, "Reveal all"
 // (the T4 cheat) and opening or closing the picked tile's zone, all sim commands. M3 step 1 (D-072): resource nodes
 // drawn as dots (dim when empty), and Fill pack, Empty pack, Regrow all. M4 (Build 38): Fill meters.
+// Build 41 (D-105): the walk-speed slider (the `setWalkBoost` sim command), a multiplier on the design speed.
 import { CHUNK, floodedCount, isClosed, tileOf } from '../sim/grid';
 import { seenCount } from '../sim/reveal';
-import { waterRange } from '../sim/dev';
+import { WALK_BOOST, waterRange } from '../sim/dev';
+import { walkSpeedOf } from '../sim/path';
 import { LAYERS, paintLayer, tileInfo, tileRange, type Layer } from './map-draw';
 import type { DevTab } from './panel';
 
@@ -51,6 +53,20 @@ export const mapTab: DevTab = {
     const reset = button('Reset water', () => setLevel(map.recipe.waterLevel));
     water.append(readout, slider, reset);
 
+    // § speed: walk-speed multiplier (D-105); the readout follows the player, so it shows the boost from config too
+    const speed = el('div', 'wt-dev-water');
+    const speedText = el('div', 'wt-dev-speed-text');
+    speedText.setAttribute('aria-live', 'polite');
+    const speedSlider = el('input');
+    speedSlider.type = 'range';
+    speedSlider.min = String(WALK_BOOST.min); speedSlider.max = String(WALK_BOOST.max); speedSlider.step = '0.25';
+    speedSlider.setAttribute('aria-label', 'Walk speed');
+    const setBoost = (boost: number): void => send({ type: 'setWalkBoost', player: ME, boost });
+    speedSlider.addEventListener('input', () => setBoost(Number(speedSlider.value)));
+    const speedReset = button('Reset speed', () => setBoost(move.speedBoost ?? 1));
+    speed.append(speedText, speedSlider, speedReset);
+    let shownBoost = NaN;
+
     // § layers
     const layers = el('div', 'wt-dev-actions');
     layers.setAttribute('role', 'radiogroup');
@@ -86,7 +102,7 @@ export const mapTab: DevTab = {
     borders.addEventListener('click', () => dev.flags.set('chunkBorders', !dev.flags.on('chunkBorders')));
     const unlisten = dev.flags.listen(paintBorders);
     paintBorders();
-    side.append(lookBtn, borders, water);
+    side.append(lookBtn, borders, water, speed);
     row.append(canvas, side);
     // § reveal and zones: the T4 cheat and a zone switch for the picked tile (what a stage will do).
     const me = () => state.players.find((p) => p.id === ME);
@@ -196,6 +212,12 @@ export const mapTab: DevTab = {
         zoneBtn.textContent = z && isClosed(g, sel.tx, sel.tz) ? 'Open zone' : 'Close zone';
       }
       syncFree();
+      const boost = me()?.boost ?? move.speedBoost ?? 1;
+      if (boost !== shownBoost) {
+        shownBoost = boost;
+        if (document.activeElement !== speedSlider) speedSlider.value = String(boost);
+        speedText.textContent = `Walk ×${boost} (${walkSpeedOf(move, boost).toFixed(1)} m/s)`;
+      }
       raf = requestAnimationFrame(draw);
     };
     draw();

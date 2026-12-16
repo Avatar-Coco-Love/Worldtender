@@ -339,7 +339,9 @@ function goBuild(p: Player, g: Grid, move: MoveConfig, cfg: BuildConfig, level: 
   p.gather = null;
   p.dir = { x: 0, z: 0 };
   if (distToFootprint(g, b.tx, b.tz, f.w, f.d, p.x, p.z) <= cfg.reach) { p.path = []; p.target = null; return; }
-  const r = findPath(g, move, level, p.x, p.z, g.x0 + (b.tx + f.w / 2) * g.tile, g.z0 + (b.tz + f.d / 2) * g.tile, floorOf(p));
+  // as close to the site as can be reached, however long the walk (D-106: no stopping short of a build site)
+  const r = findPath(g, { ...move, stopShort: 1e6 }, level, p.x, p.z, g.x0 + (b.tx + f.w / 2) * g.tile,
+    g.z0 + (b.tz + f.d / 2) * g.tile, floorOf(p));
   p.path = r.points;
   p.target = r.points.length ? r.points[r.points.length - 1] : null;
 }

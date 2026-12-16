@@ -84,6 +84,9 @@ export function makeNodeView(grid: Grid, seed: number, nodes: () => ResourceNode
         const y = groundAt(grid, n.x, n.z);
         const mid = screen(n.x, y + NODE_LOOK.pickHeight, n.z);
         if (mid.z > 1) continue; // behind the camera
+        // B-032: only a node whose middle is on screen can be tapped. One just in front of the camera but far off to
+        // the side projects with a drawn size of thousands of pixels and took every tap (the explorer walked off to it).
+        if (mid.x < r.left - px || mid.x > r.right + px || mid.y < r.top - px || mid.y > r.bottom + px) continue;
         const top = screen(n.x, y + NODE_LOOK.pickHeight + 0.8, n.z);
         const d = Math.hypot(mid.x - clientX, mid.y - clientY);
         if (d <= Math.max(px, Math.hypot(top.x - mid.x, top.y - mid.y)) && d < bd) { bd = d; best = n.id; }

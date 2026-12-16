@@ -65,7 +65,7 @@ Every model, texture and sound is made in code, so there is no art folder to bro
 | --- | --- | --- |
 | T1 | M1 | Panel shell, opening, DEV badge, flags, log and errors, performance overlay (built, PR 12) |
 | T2 | M1–M2 | Asset viewer v1 (grid, turntable, lights, budgets, palette) and the gallery page (v1 built, PR 14) |
-| T3 | M2 | Map layers, tile inspector, water-level slider (spec: `map.md` step 4; built, PR 19) |
+| T3 | M2 | Map layers, tile inspector, water-level slider (spec: `map.md` step 4; built, PR 19); walk speed (PR 41) |
 | T4 | M3 | Give, unlock, reveal, teleport; data browser with validation |
 | T5 | M4 | Meter sliders, time, speed, step; saves tab with snapshots and export |
 | T6 | M5 | Stage and water skip; save fixtures; replay recording |

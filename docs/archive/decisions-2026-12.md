@@ -380,3 +380,21 @@
   generous); shown in build mode and at charge ≤ 25. Not taken: the radius in `survival.json` (two sources);
   a thin line (1 px on phones, lost on sand); one ring per base piece (many overlapping rings); a point light per
   beacon (cost per light on phones).
+
+## Design 35 (Claude-led and Shared on the recommendation per D-093; all Proposed) (D-095, D-096 moved in Build 41)
+- **D-095** Q-008 survival numbers (Shared): meters 0–100, start full; suit −0.3/s outside a field, +4/s inside;
+  water −0.14/s, food −0.08/s, refills 5/s at the habitat; health only from hazards; ≤ 25 warns and slows ×0.85
+  (food, water), empty slows ×0.6, never kills except health. Not taken: a harsher set (suit ≈ 2 min, starving
+  hurts health: punishes short phone sessions, against the "light pressure" Confirmed line); a softer set
+  (suit ≈ 15 min: never felt on the test map).
+- **D-096** M4 step 1 order and shape (Shared): two slices, **suit charge + base field + the four-meter strip**
+  (38), then **the Beacon** (39); a base's field is 8 m round a powered link, a beacon's 10 m with its own cell;
+  the strip is four small bars top left with icons and letters, the three later meters dimmed until their slice.
+  Not taken: beacons first (nothing to show without the meter); food and water before beacons (the roadmap order
+  and suit charge is Confirmed first); only the live meter on the HUD (the owner could not judge the layout);
+  beacons needing power (no outposts far from base).
+
+## Answered 2026-12-16 (owner, relayed while asleep; Design 35) (D-093 moved in Build 41)
+- **D-093** The batch goes on to **start M4 Survival on Claude's recommended numbers**; the owner takes all
+  recommendations for now (as at Audit 30): Shared picks go ahead on the recommended option, are logged, and
+  can be changed with one line. Owner's call.

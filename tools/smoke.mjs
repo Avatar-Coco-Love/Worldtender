@@ -136,18 +136,26 @@ async function checkWalk(page, context) {
   // B-030 (a flake: the tap set a far target): tap only once the camera has settled, on a spot whose ray meets the
   // ground near the goal with no resource node under it (a node tap gathers instead of walking).
   let goal = null, at = null;
-  for (const [r, a] of [[5, 3], [4, 5], [-5, 3], [6, 1], [3, 6]]) {
+  const tried = [];
+  for (const [r, a] of [[5, 3], [4, 5], [-5, 3], [6, 1], [3, 6], [-4, 5], [-6, 1], [-3, 6], [2, 4], [-2, 4]]) {
     const g = { x: p1.x + fwd.z * -r + fwd.x * a, z: p1.z + fwd.x * r + fwd.z * a }; // right (or left) and ahead
     const s = await steadyScreen(page, g.x, g.z);
-    const clear = await page.evaluate(({ g, s }) => { const w = window.__wt, hit = w.view.groundPoint(s.x, s.y);
-      return !!hit && Math.hypot(hit.x - g.x, hit.z - g.z) < 1 && w.nodes.pick(w.view.camera, w.renderer.domElement, s.x, s.y, 30) === null; }, { g, s });
-    if (clear) { goal = g; at = s; break; }
+    const why = await page.evaluate(({ g, s }) => { const w = window.__wt, hit = w.view.groundPoint(s.x, s.y);
+      const d = hit ? Math.hypot(hit.x - g.x, hit.z - g.z) : Infinity, node = w.nodes.pick(w.view.camera, w.renderer.domElement, s.x, s.y, 30);
+      return { d: +d.toFixed(2), node, sx: Math.round(s.x), sy: Math.round(s.y) }; }, { g, s });
+    tried.push(`${r},${a}: hit ${why.d} m node ${why.node} at ${why.sx},${why.sy}`);
+    if (why.d < 1 && why.node === null) { goal = g; at = s; break; }
   }
-  check(goal, 'no clear ground to tap near the explorer');
+  const diag = await me();
+  check(goal, `no clear ground to tap near the explorer (p1 ${p1.x.toFixed(1)}, ${p1.z.toFixed(1)}; now ${diag.x.toFixed(1)}, ${diag.z.toFixed(1)}; drawn ${diag.ex.toFixed(1)}, ${diag.ez.toFixed(1)}; ${tried.join(' | ')})`);
   if (!goal) return;
+  // At 2× speed a slow CI frame (up to 0.25 s of game time) can finish a short walk between two polls: a recorder in
+  // the page keeps the first destination it sees, every frame (Build 41).
+  await page.evaluate(() => { window.__wtSeen = null; const rec = () => { const t = window.__wt.state.players[0].target;
+    if (t && !window.__wtSeen) window.__wtSeen = { ...t }; if (!window.__wtSeen) requestAnimationFrame(rec); }; requestAnimationFrame(rec); });
   await page.touchscreen.tap(at.x, at.y);
-  await page.waitForFunction(() => window.__wt.state.players[0].target !== null, null, { timeout: 15000 }).catch(() => undefined);
-  const p2 = await me();
+  await page.waitForFunction(() => window.__wtSeen !== null, null, { timeout: 15000 }).catch(() => undefined);
+  const p2 = { ...(await me()), target: await page.evaluate(() => window.__wtSeen) };
   const errand = await page.evaluate(() => window.__wt.state.players[0].gather);
   check(p2.target && Math.hypot(p2.target.x - goal.x, p2.target.z - goal.z) < 3,
     `tap did not set a destination near the tapped ground (${JSON.stringify(p2.target)}, goal ${goal.x.toFixed(1)}, ${goal.z.toFixed(1)}, gather ${JSON.stringify(errand)})`);
@@ -172,8 +180,12 @@ async function checkWalk(page, context) {
       if (now < end) requestAnimationFrame(tick); else done(out); };
     requestAnimationFrame(tick);
   }));
-  const jump = Math.max(...steps);
-  check(jump < 1, `explorer jumped ${jump.toFixed(2)} m in one frame after the page was frozen and resumed`);
+  // One frame may carry at most 0.25 s of game time (the loop's cap): a frozen 1.5 s replayed at once would be 6×
+  // that. The limit scales with the real walk speed (2× while in development, D-105).
+  const speed = await page.evaluate(() => { const m = window.__wt.move, p = window.__wt.state.players[0];
+    return m.walkSpeed * (p.boost ?? m.speedBoost ?? 1); });
+  const jump = Math.max(...steps), limit = speed * 0.25 * 1.35;
+  check(jump < limit, `explorer jumped ${jump.toFixed(2)} m in one frame after the page was frozen and resumed (limit ${limit.toFixed(2)})`);
   await page.evaluate(() => { window.__wt.command({ type: 'walk', player: 'p1', dx: 0, dz: 0 });
     window.__wt.view.setZoom(0, true); });
   await wait(200);

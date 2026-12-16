@@ -51,7 +51,7 @@ export const DEV_CSS = `
 .wt-dev-safe { position: fixed; z-index: 28; pointer-events: none; border: 2px dashed #e9b44c;
   top: var(--wt-safe-top); right: var(--wt-safe-right); bottom: var(--wt-safe-bottom); left: var(--wt-safe-left); }
 .wt-dev-water { display: flex; flex-direction: column; gap: 4px; }
-.wt-dev-water-text { white-space: pre-line; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; }
+.wt-dev-water-text, .wt-dev-speed-text { white-space: pre-line; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; }
 .wt-dev-water input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: #e9b44c; }
 .wt-dev button[role="radio"][aria-checked="true"] { background: #e9b44c; color: #1d2b3a; border-color: #e9b44c; }
 .wt-dev-map-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }

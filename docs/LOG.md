@@ -35,3 +35,38 @@ PRs 0 to 38 moved word for word to `archive/log-2026-12.md`.
 - Observed: tests 175 (+2 in `walk-input.test.ts`; the key-up one failed on the old code). Smoke 242 (+4); the three
   new behaviour checks failed on the old code (build, held N, held B). Full smoke 7.5 min locally.
 - Claude-led picks: D-101.
+
+## PR 41 / 0.4.41 (2026-12-16): Build 41, owner batch 41–46 starts: pathfinding + 2× speed (D-102 to D-106)
+- What changed: `sim/path.ts` `findPath` walks a straight line whenever `lineWalkable` says so (no slope detour);
+  `searchTiles` scores where to end as walk + `stopShort` × distance to the tapped point: a tile within `tapSlack`
+  of it ends the walk when that beats the tapped tile, an unreachable tap ends at the best-scoring tile; the end
+  point is the tile's spot nearest the tap. Smoothing jumps to the farthest of 24 points in sight; a first point
+  not in sight from the walker starts at its own tile centre. `goBuild` passes a huge `stopShort` (sites are
+  still walked to however far round). Speed: `speedBoost: 2` in `movement.json`, `walkSpeedOf`, dev command
+  `setWalkBoost` (`Player.boost`, 0.5–5×), a Walk speed slider in the Map tab. ROADMAP: the batch plan.
+- B-031 (owner: "tap in front and they turn round and go off in a random direction"): tiles are 2 m and a rise
+  over 1.4 m per tile blocks, so a tap a hand's width past the edge of a steep step snapped to the tile on top; A*
+  then walked back round to the way up (on the test map, walking west, a tap 0.1 m into a ledge tile went 1 m back
+  east first). Second cause: an unreachable tap ended on the tile nearest by straight line, the far bank of a
+  pond, however long the walk. Third: greedy smoothing kept tile-centre corners on lines that walked straight.
+- Observed: sampled 1,500 mid-walk taps ahead (2–14 m) on the test map: first leg backwards 44 → 21, routes over
+  1.5× the straight distance 98 → 46, metres walked −9 %. The 21 left are real cliffs (the way down is behind);
+  a Design note for 45. Tests 185 (+8 in `path-quality.test.ts`, +2 in `node-pick.test.ts`; 4 failed on the old code: the ledge, the cliff,
+  the pond, the straight line; the mid-walk and speed ones guard). `walk.test.ts` uses the boosted speed.
+  Smoke 242 green. Faster walking left the explorer on steep ground before the modules check ("no free strip"):
+  it now walks back to spawn and looks again; the walk-tap check tries 10 spots, not 5. The speed readout has
+  its own class (the map smoke's water locator matched two).
+- B-032 (CI: "no clear ground to tap", twice; reproduced locally with 6× CPU throttling): after the faster W walk
+  the camera stood 2–3 m from a fibre node off to its side, inside its near plane. `nodeView.pick` projected it
+  with a drawn size of thousands of pixels, so every tap on screen picked it: in play a tap ahead would send the
+  explorer off to gather a node behind the camera, likely part of the owner's report. Fix: only a node whose
+  middle is on screen can be tapped. `node-pick.test.ts` (+2; the first failed on the old code, 48 taps caught).
+  The smoke's failure line now lists, per spot tried, the ground-hit distance and any node picked.
+- Then CI failed the walk-tap smoke three ways, all the 2× speed against old timings: a slow frame (up to 0.25 s of
+  game time) let the short walk finish between two polls, so `target` read null and the arrival check had nothing
+  to compare; and the freeze check allowed 1 m a frame, which 6 m/s × 0.25 s (1.5 m) passes legitimately. Fixed in
+  the smoke, keeping 2× speed on: a per-frame recorder in the page keeps the first destination seen; the jump limit
+  is walk speed × 0.25 s × 1.35, read from `__wt.move` (new on the debug handle); a replayed 1.5 s freeze is still
+  6× over it. Locally even 10× CPU throttling did not reproduce these three (the walk check passes old and new).
+- Claude-led picks: D-106 (`stopShort` 4, `tapSlack` 0.75 m, look-ahead 24); slider 0.5–5× in 0.25 steps under
+  the water slider, per player, not kept over a reload.

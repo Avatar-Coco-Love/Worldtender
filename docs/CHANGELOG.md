@@ -1,5 +1,13 @@
 # Changelog (player-facing; newest first)
 
+## 0.4.41 (2026-12-16)
+- **Better walking.** Tap ahead of the explorer and it goes straight there: no more turning round and wandering
+  off first. A tap just past the top of a steep step stops at its foot instead of walking a long way round, and a
+  tap in deep water stops on the near bank, not the far one. Open ground is always walked in a straight line.
+- Fixed: with the camera right beside a plant or rock off screen, every tap went to gather it instead of walking.
+- **Twice as fast** while the game is in development. In the dev tools (Map tab) a **Walk speed** slider tries
+  other speeds (0.5× to 5×).
+
 ## 0.4.40 (2026-12-16)
 - Opening build mode no longer stops a walk you tapped: the explorer keeps walking to a site, a resource or a
   spot while you plan. Only a held walk key stops.

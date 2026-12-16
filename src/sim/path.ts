@@ -4,6 +4,10 @@
 // M3 step 5b (systems/floors.md): every query takes a floor (0 ground, 1 upper; left out = ground). The upper floor is
 // flat, stands only on finished upper pieces and has its own walls; the search moves between floors on a ladder tile
 // for `climbSeconds` of walking. A point on the upper floor carries `level: 1`.
+// Build 41 (D-106, B-031): a straight line is walked whenever it can be; a tap just over a ledge's edge (within
+// `tapSlack`) ends below it when that saves more than `stopShort` metres of walk per metre short; an unreachable tap
+// (a pond, a closed zone) ends at the best place by the same score, the near bank and not the far one; smoothing
+// jumps to the farthest point in sight, not the last before the first it loses.
 import { inMap, isClosed, LADDER, tileCentre, tileHeight, tileOf, type Grid } from './grid';
 
 /** Walking numbers, from `src/data/movement.json` (sim never imports data; the caller passes them in). */
@@ -24,7 +28,16 @@ export interface MoveConfig {
   revealRadius: number;
   /** Seconds a ladder climb takes (M3 step 5b); the search counts it as that long a walk. Left out: 1. */
   climbSeconds?: number;
+  /** Walking speed multiplier while the game is in development (owner, D-105). Left out: 1. */
+  speedBoost?: number;
+  /** Metres of detour worth walking per metre closer to a tapped spot (D-106). Left out: 4. */
+  stopShort?: number;
+  /** A tile this close to a tapped spot (metres) may end the walk in place of the tapped tile (D-106). Left out: 0.75. */
+  tapSlack?: number;
 }
+
+/** Metres per second a player walks: `walkSpeed` × the development boost (a dev override per player wins). */
+export const walkSpeedOf = (cfg: MoveConfig, boost?: number): number => cfg.walkSpeed * Math.max(0, boost ?? cfg.speedBoost ?? 1);
 
 /** A point on a route: world metres, and the floor when it is not the ground (a change of floor is a climb). */
 export interface PathPoint { x: number; z: number; level?: number }
@@ -142,12 +155,24 @@ function octile(g: Grid, ax: number, az: number, bx: number, bz: number): number
 }
 
 /** Metres of walking a ladder climb counts as in the search. */
-export const climbCost = (cfg: MoveConfig): number => (cfg.climbSeconds ?? 1) * cfg.walkSpeed;
+export const climbCost = (cfg: MoveConfig): number => (cfg.climbSeconds ?? 1) * walkSpeedOf(cfg);
+
+/** Distance in metres from world point (px, pz) to the nearest point of tile (tx, tz). */
+function toTile(g: Grid, tx: number, tz: number, px: number, pz: number): number {
+  const x0 = g.x0 + tx * g.tile, z0 = g.z0 + tz * g.tile;
+  return Math.hypot(Math.max(x0 - px, 0, px - x0 - g.tile), Math.max(z0 - pz, 0, pz - z0 - g.tile));
+}
 
 /** A* from tile (sx, sz) on floor `sf` to tile (gx, gz) on floor `gf`. Returns the route (start included) as indices
- * `floor * w * h + tile` (on the ground, plain tile indices) and whether it reached the goal. */
+ * `floor * w * h + tile` (on the ground, plain tile indices) and whether it ends on the goal tile. Where to end is
+ * scored as walk + `stopShort` × distance to `aim` (the tapped point; left out: the goal tile's centre), D-106: once
+ * the goal tile is reached, a tile within `tapSlack` of the aim wins if it scores lower (a tap just over a ledge's
+ * edge); when it is not reached (a pond, a closed zone, the cap), the best-scoring tile searched (the near bank,
+ * not the far one). A caller that must get as close as it can whatever the walk (a build site) passes a huge
+ * `stopShort`. */
 export function searchTiles(
   g: Grid, cfg: MoveConfig, level: number, sx: number, sz: number, gx: number, gz: number, sf = 0, gf = sf,
+  aim: { x: number; z: number } = tileCentre(g, gx, gz),
 ): { tiles: number[]; reached: boolean; expanded: number } {
   const w = g.w, n = w * g.h, floors = sf > 0 || gf > 0 ? 2 : 1, climb = climbCost(cfg);
   const cost = new Float64Array(n * floors).fill(Infinity);
@@ -158,7 +183,9 @@ export function searchTiles(
   cost[start] = 0;
   const open = new Heap();
   open.push(start, est(sx, sz, sf));
-  let best = start, bestH = est(sx, sz, sf), expanded = 0;
+  const short = cfg.stopShort ?? 4, slack = cfg.tapSlack ?? 0.75;
+  const d0 = toTile(g, sx, sz, aim.x, aim.z) + (sf !== gf ? climb : 0);
+  let best = start, bestS = short * d0, near = d0 <= slack ? start : -1, nearS = near < 0 ? Infinity : bestS, expanded = 0;
   const relax = (cur: number, ni: number, c: number, h: number): void => {
     if (c < cost[ni]) { cost[ni] = c; from[ni] = cur; open.push(ni, c + h); }
   };
@@ -167,10 +194,12 @@ export function searchTiles(
     if (closed[cur]) continue;
     closed[cur] = 1;
     expanded++;
-    if (cur === goal) { best = cur; bestH = 0; break; }
     const f = cur >= n ? 1 : 0, t = cur - f * n, cx = t % w, cz = (t - cx) / w;
-    const h = est(cx, cz, f);
-    if (h < bestH || (h === bestH && cost[cur] < cost[best])) { best = cur; bestH = h; }
+    // the goal tile counts as no distance (its tapped point is inside it); ties keep the earlier, cheaper tile
+    const d = cur === goal ? 0 : toTile(g, cx, cz, aim.x, aim.z) + (f !== gf ? climb : 0), sc = cost[cur] + short * d;
+    if (sc < bestS) { best = cur; bestS = sc; }
+    if (d <= slack && sc < nearS) { near = cur; nearS = sc; }
+    if (cur === goal) { best = near; break; }
     for (const [dx, dz] of DIRS) {
       const nx = cx + dx, nz = cz + dz, ni = f * n + nz * w + nx;
       if (!inMap(g, nx, nz) || closed[ni] || !canStep(g, cfg, level, cx, cz, nx, nz, f)) continue;
@@ -200,36 +229,66 @@ export function lineWalkable(g: Grid, cfg: MoveConfig, level: number, ax: number
   return true;
 }
 
-/** The route from world (x, z) on floor `from` to world (toX, toZ) on floor `to`: A*, then the corners dropped where a
- * straight line walks. A change of floor is a point on the ladder tile with the new `level` (a climb). */
+/** Most raw points smoothing looks ahead from each kept point (bounds the line checks on a long route). */
+const LOOK_AHEAD = 24;
+
+/** The route from world (x, z) on floor `from` to world (toX, toZ) on floor `to` (D-060, D-106): one straight line
+ * when it walks; else A*, ending on the goal tile or, past a long detour, short of it; then the corners dropped where
+ * a straight line walks. A change of floor is a point on the ladder tile with the new `level` (a climb). */
 export function findPath(g: Grid, cfg: MoveConfig, level: number, x: number, z: number, toX: number, toZ: number,
   from = 0, to = from): PathResult {
-  const s = tileOf(g, x, z), e = tileOf(g, toX, toZ), n = g.w * g.h;
-  const found = searchTiles(g, cfg, level, s.tx, s.tz, e.tx, e.tz, from, to);
+  const s = tileOf(g, x, z), n = g.w * g.h;
+  // The goal held inside the map: tileOf clamps an outside point to an edge tile, which must not walk off it (B-016).
+  const edge = g.tile * 0.01;
+  const goal = {
+    x: Math.min(g.x0 + g.w * g.tile - edge, Math.max(g.x0 + edge, toX)),
+    z: Math.min(g.z0 + g.h * g.tile - edge, Math.max(g.z0 + edge, toZ)),
+  };
+  const e = tileOf(g, goal.x, goal.z), at: PathPoint = to ? { ...goal, level: to } : goal;
+  // § straight: on one floor, a line that walks is the route (no slope detour, no tile-centre zigzag; B-031)
+  if (from === to && standable(g, cfg, level, e.tx, e.tz, to) && lineWalkable(g, cfg, level, x, z, goal.x, goal.z, to)) {
+    return { points: Math.hypot(goal.x - x, goal.z - z) > 1e-9 ? [at] : [], reached: true, expanded: 0 };
+  }
+  const found = searchTiles(g, cfg, level, s.tx, s.tz, e.tx, e.tz, from, to, goal);
   const fl = (p: PathPoint): number => p.level ?? 0;
   const raw: PathPoint[] = found.tiles.slice(1).map((i) => {
     const f = i >= n ? 1 : 0, t = i - f * n, c = tileCentre(g, t % g.w, Math.floor(t / g.w));
     return f ? { ...c, level: f } : c;
   });
+  const last = found.tiles[found.tiles.length - 1], lastFloor = last >= n ? 1 : 0;
   if (found.reached) {
-    // The goal held inside the map: tileOf clamps an outside point to an edge tile, which must not walk off it (B-016).
-    const edge = g.tile * 0.01;
-    const goal = {
-      x: Math.min(g.x0 + g.w * g.tile - edge, Math.max(g.x0 + edge, toX)),
-      z: Math.min(g.z0 + g.h * g.tile - edge, Math.max(g.z0 + edge, toZ)),
-    };
     // replace the last tile centre, unless it is a climb (then the goal comes after it)
-    const before = raw.length > 1 ? fl(raw[raw.length - 2]) : from, at = to ? { ...goal, level: to } : goal;
+    const before = raw.length > 1 ? fl(raw[raw.length - 2]) : from;
     if (raw.length && before === to) raw[raw.length - 1] = at; else raw.push(at);
+  } else if (lastFloor === to) {
+    // short of the goal: stop at the end tile's point nearest the goal (kept a little inside), if it walks
+    const t = last - lastFloor * n, tx = t % g.w, tz = (t - tx) / g.w, inset = g.tile * 0.2;
+    const x0 = g.x0 + tx * g.tile, z0 = g.z0 + tz * g.tile;
+    const near: PathPoint = {
+      x: Math.min(x0 + g.tile - inset, Math.max(x0 + inset, goal.x)), z: Math.min(z0 + g.tile - inset, Math.max(z0 + inset, goal.z)),
+    };
+    if (to) near.level = to;
+    const prev = raw.length > 1 ? raw[raw.length - 2] : { x, z, level: from };
+    if (fl(prev) === to && lineWalkable(g, cfg, level, prev.x, prev.z, near.x, near.z, to)) {
+      if (raw.length) raw[raw.length - 1] = near; else raw.push(near);
+    }
   }
-  // § smoothing: from each kept point, jump to the farthest later point in straight sight on the same floor; a climb
-  // (a point on another floor) is never skipped.
+  // § smoothing: from each kept point, jump to the farthest point within LOOK_AHEAD in straight sight on the same floor
+  // (not just the run before the first one out of sight); a climb (a point on another floor) is never skipped. The
+  // first point must walk from where the walker stands; if it does not, the route starts at its own tile's centre.
   const points: PathPoint[] = [];
   let ax = x, az = z, af = from, i = 0;
+  if (raw.length && fl(raw[0]) === from && !lineWalkable(g, cfg, level, x, z, raw[0].x, raw[0].z, from)) {
+    const c = tileCentre(g, s.tx, s.tz);
+    points.push(from ? { ...c, level: from } : c);
+    ax = c.x; az = c.z;
+  }
   while (i < raw.length) {
     let j = i;
     if (fl(raw[i]) === af) {
-      while (j + 1 < raw.length && fl(raw[j + 1]) === af && lineWalkable(g, cfg, level, ax, az, raw[j + 1].x, raw[j + 1].z, af)) j++;
+      let same = i;
+      while (same + 1 < raw.length && same + 1 <= i + LOOK_AHEAD && fl(raw[same + 1]) === af) same++;
+      for (let k = same; k > i; k--) if (lineWalkable(g, cfg, level, ax, az, raw[k].x, raw[k].z, af)) { j = k; break; }
     }
     points.push(raw[j]);
     ax = raw[j].x; az = raw[j].z; af = fl(raw[j]);

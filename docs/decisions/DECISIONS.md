@@ -63,25 +63,8 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   D-098 (Build 37, Random base as built), moved in Build 38; D-099 (Build 38, suit charge and the strip as built;
   the rules live in `systems/survival.md`) and D-090 to D-092 (free build, owner's calls; the rules live in
   `systems/free-build.md`), moved in Build 39; D-100 (Build 39, the beacon as built; the rules live in
-  `systems/survival.md`), moved in Audit 40.
-
-## Answered 2026-12-16 (owner, relayed while asleep; Design 35)
-- **D-093** The batch goes on to **start M4 Survival on Claude's recommended numbers**; the owner takes all
-  recommendations for now (as at Audit 30): Shared picks go ahead on the recommended option, are logged, and
-  can be changed with one line. Owner's call.
-
-## Design 35 (Claude-led and Shared on the recommendation per D-093; all Proposed)
-- **D-095** Q-008 survival numbers (Shared): meters 0–100, start full; suit −0.3/s outside a field, +4/s inside;
-  water −0.14/s, food −0.08/s, refills 5/s at the habitat; health only from hazards; ≤ 25 warns and slows ×0.85
-  (food, water), empty slows ×0.6, never kills except health. Not taken: a harsher set (suit ≈ 2 min, starving
-  hurts health: punishes short phone sessions, against the "light pressure" Confirmed line); a softer set
-  (suit ≈ 15 min: never felt on the test map).
-- **D-096** M4 step 1 order and shape (Shared): two slices, **suit charge + base field + the four-meter strip**
-  (38), then **the Beacon** (39); a base's field is 8 m round a powered link, a beacon's 10 m with its own cell;
-  the strip is four small bars top left with icons and letters, the three later meters dimmed until their slice.
-  Not taken: beacons first (nothing to show without the meter); food and water before beacons (the roadmap order
-  and suit charge is Confirmed first); only the live meter on the HUD (the owner could not judge the layout);
-  beacons needing power (no outposts far from base).
+  `systems/survival.md`), moved in Audit 40; D-093 (the owner takes the recommendations for now), D-095, D-096
+  (Design 35, survival numbers and step 1 order; the rules live in `systems/survival.md`), moved in Build 41.
 
 ## Audit 40 (Claude-led, Proposed; change any with one line)
 - **D-101** Opening build mode stops only a **held** walk key, never a tap route, a gathering errand or a walk to a
@@ -90,3 +73,28 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   taps only once the camera has settled, on clear ground (B-030). Not taken: a sim rule that a zero `walk` leaves a
   route alone (the smokes and bots use it as "stop everything"); keep stopping everything (Design 35 picked this
   debt: free build makes build mode a constant); a new `stopHeld` command (the input already knows what is held).
+
+## Owner batch 41–46 (owner's answers, 2026-12-16; the plan is in `ROADMAP.md`)
+- **D-102** Phone controls: **split screen**. One-finger drag on the left half walks like a joystick, on the right
+  half turns and tilts the camera; a quick tap still walks to that spot. Walk options (tap to walk and others) go
+  in the settings, Claude's pick of which. Owner's call. Not taken: a fixed visible joystick; tap-only walking with
+  drag-anywhere turning.
+- **D-103** Uneven ground: **both, automatically**. On a small slope the ground under a piece levels a little and a
+  foundation fills down so it looks built in; steeper, support legs appear under it on their own. The ghost shows
+  that it needs support, and that costs extra. Owner's call. Not taken: support pieces placed by hand; levelling
+  the ground only.
+- **D-104** Placing: **drag + magnet**. Drag the see-through ghost with a finger; it slides on the grid and jumps
+  into place near another piece's opening; the turn button or a two-finger twist turns it 90°. Owner's call. Not
+  taken: any angle; nudge buttons.
+- **D-105** Speed: **2× walk speed for now** (`speedBoost` in `movement.json`, back to 1 for release) **and a dev
+  speed slider** (Map tab, the `setWalkBoost` command, 0.5–5×, per player). Owner's call (the slider's range and
+  place are Claude's). Not taken: 3× fixed; hold to sprint.
+
+## Build 41 (Claude-led, Proposed; change any with one line)
+- **D-106** Taps go where they look like they go (B-031): a straight line that walks is the route, whatever the
+  slope; a tap within 0.75 m (`tapSlack`) past a ledge's edge ends below it when that saves more than 4 m of walk
+  per metre short (`stopShort`); an unreachable tap ends where walk + 4 × distance is least (the near bank of a
+  pond, not the far one); a build site still gets the closest reachable spot however far round; smoothing jumps to
+  the farthest point in sight (24 points ahead). Not taken: stop short of any long detour (a tap inside a room
+  would stop at its wall instead of going round to the door); show the route line instead (the detour still looks
+  random); smaller tiles (a map-wide change).
