@@ -34,31 +34,36 @@ export async function checkStick(page, context, check, shot) {
   check(stopped, 'lifting the stick finger did not stop the walk');
   check(await page.evaluate(() => !document.querySelector('.wt-stick')?.classList.contains('on')), 'the stick stayed drawn after lifting');
 
-  // § a quick tap on the left half still walks there: aim at open ground 3–8 m to the explorer's side, on the left half, once the
-  // camera has settled; a recorder in the page keeps the first destination it sees (a slow frame may finish the walk).
-  const me = await state(), side = { x: me.fwd.z, z: -me.fwd.x }; // across the view (either way; the left half wins)
-  let at = null;
-  for (const r of [4, -4, 6, -6, 3, -3, 8, -8]) {
-    const g = { x: me.x + side.x * r, z: me.z + side.z * r };
-    const s = await steadyScreen(page, g.x, g.z);
-    const ok = await page.evaluate(({ g, s }) => { const w = window.__wt, hit = w.view.groundPoint(s.x, s.y);
-      // clear ground: no node under it, and no building (earlier checks built near here; a roof tap goes upstairs)
-      return s.x < innerWidth / 2 && !!hit && Math.hypot(hit.x - g.x, hit.z - g.z) < 1
-        && w.nodes.pick(w.view.camera, w.renderer.domElement, s.x, s.y, 30) === null
-        && w.buildings.floorAt(hit.x, hit.z) === null && w.buildings.upperHit((y) => w.view.groundPoint(s.x, s.y, y)) === null; }, { g, s });
-    if (ok) { at = s; break; }
-  }
+  // § a quick tap on the left half still walks there. The spot is probed, not guessed: once the camera has settled,
+  // the first point of a grid over the left half whose ray meets open ground 3–12 m from the explorer, with no node
+  // and no building there (earlier checks built near here; a roof tap goes upstairs). The tap is 60 ms long in the
+  // events' own time stamps (B-033: under a slow CI frame CDP sends the lift a frame later, and a 430 ms "tap" is a
+  // long press); a recorder in the page keeps the first destination it sees (a slow frame may finish the walk).
+  const me = await state();
+  await steadyScreen(page, me.x, me.z);
+  const at = await page.evaluate((me) => { const w = window.__wt;
+    for (let y = 200; y <= 700; y += 25) for (let x = 30; x < innerWidth / 2 - 10; x += 25) {
+      const hit = w.view.groundPoint(x, y), d = hit ? Math.hypot(hit.x - me.x, hit.z - me.z) : 0;
+      if (hit && d > 3 && d < 12 && w.nodes.pick(w.view.camera, w.renderer.domElement, x, y, 40) === null
+        && w.buildings.floorAt(hit.x, hit.z) === null && w.buildings.upperHit((h) => w.view.groundPoint(x, y, h)) === null) return { x, y };
+    }
+    return null; }, me);
   check(at, 'no clear ground on the left half to tap');
   if (at) {
-    await page.evaluate(() => { window.__wtSeen = null; const rec = () => { const p = window.__wt.state.players[0];
-      if (p.target && !window.__wtSeen) window.__wtSeen = { ...p.target }; if (!window.__wtSeen) requestAnimationFrame(rec); };
-      requestAnimationFrame(rec); });
-    await touch('touchStart', [[at.x, at.y]]);
-    await touch('touchEnd', []);
+    await page.evaluate(() => { window.__wtSeen = null; window.__wtTap = []; const c = window.__wt.renderer.domElement;
+      const rec = () => { const p = window.__wt.state.players[0];
+        if (p.target && !window.__wtSeen) window.__wtSeen = { ...p.target }; if (!window.__wtSeen) requestAnimationFrame(rec); };
+      requestAnimationFrame(rec);
+      const log = (e) => window.__wtTap.push(`${e.type} ${Math.round(e.timeStamp)}`);
+      for (const t of ['pointerdown', 'pointerup', 'pointercancel']) c.addEventListener(t, log, { capture: true, once: true }); });
+    const t0 = Date.now() / 1000;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: at.x, y: at.y, id: 0 }], timestamp: t0 });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp: t0 + 0.06 });
     const tapped = await untilSim(page, () => window.__wtSeen !== null, null, 1);
     const why = tapped ? '' : await page.evaluate(() => { const p = window.__wt.state.players[0];
-      return JSON.stringify({ x: +p.x.toFixed(1), z: +p.z.toFixed(1), target: p.target, gather: p.gather, dir: p.dir, level: p.level }); });
-    check(tapped, `a quick tap on the left half (${Math.round(at.x)}, ${Math.round(at.y)}) did not walk there (${why})`);
+      return JSON.stringify({ x: +p.x.toFixed(1), z: +p.z.toFixed(1), target: p.target, gather: p.gather, note: p.note,
+        events: window.__wtTap }); });
+    check(tapped, `a quick tap on the left half (${at.x}, ${at.y}) did not walk there (${why})`);
   }
   await page.evaluate(() => window.__wt.command({ type: 'walk', player: 'p1', dx: 0, dz: 0 }));
 
