@@ -136,14 +136,18 @@ async function checkWalk(page, context) {
   // B-030 (a flake: the tap set a far target): tap only once the camera has settled, on a spot whose ray meets the
   // ground near the goal with no resource node under it (a node tap gathers instead of walking).
   let goal = null, at = null;
+  const tried = [];
   for (const [r, a] of [[5, 3], [4, 5], [-5, 3], [6, 1], [3, 6], [-4, 5], [-6, 1], [-3, 6], [2, 4], [-2, 4]]) {
     const g = { x: p1.x + fwd.z * -r + fwd.x * a, z: p1.z + fwd.x * r + fwd.z * a }; // right (or left) and ahead
     const s = await steadyScreen(page, g.x, g.z);
-    const clear = await page.evaluate(({ g, s }) => { const w = window.__wt, hit = w.view.groundPoint(s.x, s.y);
-      return !!hit && Math.hypot(hit.x - g.x, hit.z - g.z) < 1 && w.nodes.pick(w.view.camera, w.renderer.domElement, s.x, s.y, 30) === null; }, { g, s });
-    if (clear) { goal = g; at = s; break; }
+    const why = await page.evaluate(({ g, s }) => { const w = window.__wt, hit = w.view.groundPoint(s.x, s.y);
+      const d = hit ? Math.hypot(hit.x - g.x, hit.z - g.z) : Infinity, node = w.nodes.pick(w.view.camera, w.renderer.domElement, s.x, s.y, 30);
+      return { d: +d.toFixed(2), node, sx: Math.round(s.x), sy: Math.round(s.y) }; }, { g, s });
+    tried.push(`${r},${a}: hit ${why.d} m node ${why.node} at ${why.sx},${why.sy}`);
+    if (why.d < 1 && why.node === null) { goal = g; at = s; break; }
   }
-  check(goal, 'no clear ground to tap near the explorer');
+  const diag = await me();
+  check(goal, `no clear ground to tap near the explorer (p1 ${p1.x.toFixed(1)}, ${p1.z.toFixed(1)}; now ${diag.x.toFixed(1)}, ${diag.z.toFixed(1)}; drawn ${diag.ex.toFixed(1)}, ${diag.ez.toFixed(1)}; ${tried.join(' | ')})`);
   if (!goal) return;
   await page.touchscreen.tap(at.x, at.y);
   await page.waitForFunction(() => window.__wt.state.players[0].target !== null, null, { timeout: 15000 }).catch(() => undefined);

@@ -51,10 +51,16 @@ PRs 0 to 38 moved word for word to `archive/log-2026-12.md`.
   pond, however long the walk. Third: greedy smoothing kept tile-centre corners on lines that walked straight.
 - Observed: sampled 1,500 mid-walk taps ahead (2–14 m) on the test map: first leg backwards 44 → 21, routes over
   1.5× the straight distance 98 → 46, metres walked −9 %. The 21 left are real cliffs (the way down is behind);
-  a Design note for 45. Tests 183 (+8 in `path-quality.test.ts`; 4 failed on the old code: the ledge, the cliff,
+  a Design note for 45. Tests 185 (+8 in `path-quality.test.ts`, +2 in `node-pick.test.ts`; 4 failed on the old code: the ledge, the cliff,
   the pond, the straight line; the mid-walk and speed ones guard). `walk.test.ts` uses the boosted speed.
   Smoke 242 green. Faster walking left the explorer on steep ground before the modules check ("no free strip"):
   it now walks back to spawn and looks again; the walk-tap check tries 10 spots, not 5. The speed readout has
   its own class (the map smoke's water locator matched two).
+- B-032 (CI: "no clear ground to tap", twice; reproduced locally with 6× CPU throttling): after the faster W walk
+  the camera stood 2–3 m from a fibre node off to its side, inside its near plane. `nodeView.pick` projected it
+  with a drawn size of thousands of pixels, so every tap on screen picked it: in play a tap ahead would send the
+  explorer off to gather a node behind the camera, likely part of the owner's report. Fix: only a node whose
+  middle is on screen can be tapped. `node-pick.test.ts` (+2; the first failed on the old code, 48 taps caught).
+  The smoke's failure line now lists, per spot tried, the ground-hit distance and any node picked.
 - Claude-led picks: D-106 (`stopShort` 4, `tapSlack` 0.75 m, look-ahead 24); slider 0.5–5× in 0.25 steps under
   the water slider, per player, not kept over a reload.
