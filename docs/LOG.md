@@ -57,5 +57,7 @@ PRs 0 to 43 moved word for word to `archive/log-2026-12.md`.
   cost exactly one draw call. Full smoke 288 green (unit 218 green, build green).
 - B-037: in one full smoke run the slopes page closed mid-check (it runs last, after ~10 min of pages); the rerun
   and the file alone were green. Watch it; if it comes back, give the slopes check its own browser.
+- B-038: CI went red on PR 47: the novice bot test (many seeds, ~2 s locally on main and branch alike, not
+  slower with slopes) passed its 5 s limit on a slow runner. Now 20 s for that test.
 - Claude-led picks: D-115 (leg look, beacon legs, sign wording from the label's first word, colours, lifted
   piece shows only the added extra, refunds capped at what was paid, `checkFlat` for older smokes).
