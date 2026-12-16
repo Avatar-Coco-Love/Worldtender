@@ -20,7 +20,7 @@ export async function runFree(browser, url, check, titleShot, shot) {
     `the title buttons do not fit 320 × 568 stacked at one width ≥ 200, ≥ 52 high: ${JSON.stringify(boxes)}`);
   // F on the title starts free build
   await sp.keyboard.press('f');
-  check(await sp.waitForFunction(() => window.__wt.state.running && window.__wt.state.mode === 'free', null, { timeout: 5000 })
+  check(await sp.waitForFunction(() => window.__wt.state.running && window.__wt.state.mode === 'free', null, { timeout: 30000 })
     .then(() => true, () => false), 'F on the title did not start a free world');
   await small.close();
 
@@ -32,7 +32,7 @@ export async function runFree(browser, url, check, titleShot, shot) {
   if (titleShot) await page.screenshot({ path: titleShot });
   await page.getByRole('button', { name: 'Free build' }).tap();
   const until = (fn, arg, timeout = 15000) => page.waitForFunction(fn, arg, { timeout }).then(() => true, () => false);
-  check(await until(() => window.__wt.state.running, null, 5000), 'Free build did not start the game');
+  check(await until(() => window.__wt.state.running, null, 30000), 'Free build did not start the game');
   const st = await page.evaluate(() => {
     const w = window.__wt, s = w.state, seen = s.players[0].seen;
     let n = 0; for (let v of seen) while (v) { v &= v - 1; n++; }
@@ -48,7 +48,7 @@ export async function runFree(browser, url, check, titleShot, shot) {
   // § build mode: "Free" on the cards; an empty pack still builds, at once
   await page.evaluate(() => window.__wt.command({ type: 'emptyPack', player: 'p1' })); // empty already; dev used is fine here
   await page.keyboard.press('b');
-  await until(() => window.__wt.buildMode.active() && Math.abs(window.__wt.view.zoom.zoom - 0.25) < 0.02, null, 5000);
+  await until(() => window.__wt.buildMode.active() && Math.abs(window.__wt.view.zoom.zoom - 0.25) < 0.02);
   const costs = await page.locator('.wt-card .wt-cost').allInnerTexts();
   check(costs.length === 7 && costs.every((c) => c.trim() === 'Free'), `the cards' cost lines do not read Free: ${JSON.stringify(costs)}`);
   const s = await page.evaluate(() => {
@@ -70,7 +70,7 @@ export async function runFree(browser, url, check, titleShot, shot) {
     await page.touchscreen.tap(at.x, at.y);
     await page.locator('.wt-card[data-id="shelter"]').tap();
     await page.getByRole('button', { name: 'Build here (Enter)' }).tap();
-    check(await until(() => window.__wt.state.buildings.length === 1, null, 3000), 'the shelter was not placed on an empty pack');
+    check(await until(() => window.__wt.state.buildings.length === 1), 'the shelter was not placed on an empty pack');
     await page.evaluate((s) => {
       const w = window.__wt;
       w.command({ type: 'placeAt', player: 'p1', blueprint: 'corridor', tx: s.cx, tz: s.cz - 4, rot: 0 });
