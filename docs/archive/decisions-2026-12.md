@@ -340,3 +340,12 @@
   the player's own rules, ring 8–16 m, earlier bases stay, key N; saves keyed `wt.save.story` / `wt.save.free`.
   Not taken: a second "free" map (none exists yet); a back-to-title button now (comes with saves); a random base
   replacing the last one (the owner said "another"); free build reusing the story world's buildings.
+
+## Build 37 (Claude-led, Proposed; change any with one line)
+- **D-098** Random base as built (`sim/prefab.ts`, recipe `data/prefabs.json`): every piece goes through the
+  player's own `applyBuild` commands; a centre that does not end as one link apart from older bases is undone.
+  Centres: **every ring tile (8–16 m) in seeded order, up to 160** (D-094 said 24 random centres: at the test map's
+  sloped spawn that found no room for 6 of 50 seeds; all 50 fit now). A centre with the whole recipe wins; else the
+  biggest base of ≥ 4 pieces. Room upstairs: a storage room or shelter over a shelter or storage room, ladder in a
+  corner tile. Button 56 × 48 px with a die-and-roof glyph above Build; note in the pack strip for 3 s of game
+  time. Not taken: random centres only; snapping by `snapSite` (spots are exact, it adds nothing); a toast of its own.

@@ -6,6 +6,7 @@ import { revealAll } from './reveal';
 import type { GatherConfig, ResourceNode } from './gather';
 import type { Building } from './build';
 import type { Player } from './walk';
+import { fillMeters } from './survival';
 
 /** How far past the lowest and highest ground the water-level slider may go (metres). */
 export const WATER_MARGIN = 2;
@@ -22,10 +23,12 @@ export type DevCommand =
   | { type: 'regrowAll'; player: string }
   /** M3 step 2: free build on or off (no cost, finished at once); take every building away (no refund). */
   | { type: 'setFreeBuild'; player: string; on: boolean }
-  | { type: 'clearBuildings'; player: string };
+  | { type: 'clearBuildings'; player: string }
+  /** M4 (Build 38): every survival meter of the player full. */
+  | { type: 'fillMeters'; player: string };
 
 export const DEV_COMMANDS: readonly string[] = ['setWaterLevel', 'revealAll', 'setZoneOpen', 'fillPack', 'emptyPack', 'regrowAll',
-  'setFreeBuild', 'clearBuildings'];
+  'setFreeBuild', 'clearBuildings', 'fillMeters'];
 
 /** What dev commands change: the water, the players (seen maps, packs), the nodes, buildings and the grid (zones). */
 export interface DevTarget {
@@ -42,7 +45,7 @@ export function waterRange(g: Grid): { min: number; max: number } {
 
 /** Apply a dev command; false when it changed nothing it could (bad numbers, unknown player or zone). A level is
  * held within `waterRange`. */
-export function applyDev(t: DevTarget, g: Grid, cmd: DevCommand, gather?: GatherConfig): boolean {
+export function applyDev(t: DevTarget, g: Grid, cmd: DevCommand, gather?: GatherConfig, survival?: { max: number }): boolean {
   if (cmd.type === 'setWaterLevel') {
     if (!Number.isFinite(cmd.level)) return false;
     const r = waterRange(g);
@@ -77,6 +80,7 @@ export function applyDev(t: DevTarget, g: Grid, cmd: DevCommand, gather?: Gather
   }
   const p = t.players.find((q) => q.id === cmd.player);
   if (!p) return false;
+  if (cmd.type === 'fillMeters') { fillMeters(p, survival); return true; }
   if (cmd.type === 'emptyPack') { p.pack = {}; p.note = ''; return true; }
   if (cmd.type === 'fillPack') {
     const kinds = Object.keys(gather?.nodes ?? {});

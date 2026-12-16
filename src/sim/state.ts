@@ -3,6 +3,7 @@ import { DEV_COMMANDS, applyDev, type DevCommand } from './dev';
 import { MODE_COMMANDS, startFree, type GameMode, type ModeCommand } from './mode';
 import { BUILD_COMMANDS, applyBuild, stepBuild, syncBlocked, type Building, type BuildCommand, type BuildConfig } from './build';
 import { stepStorage } from './storage';
+import { stepSurvival, type SurvivalConfig } from './survival';
 import { randomBase, type PrefabRecipe, type RandomBaseCommand } from './prefab';
 import { applyGather, stepGather, type GatherCommand, type GatherConfig, type ResourceNode } from './gather';
 import { applyWalk, makePlayer, stepPlayers, type Player, type WalkCommand, type WalkWorld } from './walk';
@@ -41,6 +42,8 @@ export interface World extends WalkWorld {
   gather?: GatherConfig; build?: BuildConfig; spawn?: { x: number; z: number };
   /** The Random base recipe (data/prefabs.json) and the map seed it mixes in (Build 37). */
   prefab?: PrefabRecipe; seed?: number;
+  /** Survival numbers (data/survival.json, M4): the suit drains only in the story world (sim/survival.ts). */
+  survival?: SurvivalConfig;
 }
 
 /** A new world; with `spawn`, one player "p1" stands there. `nodes`: from sim/gather.ts `makeNodes`. */
@@ -61,7 +64,7 @@ const isBuild = (cmd: Command): cmd is BuildCommand => BUILD_COMMANDS.includes(c
 export function command(state: GameState, world: World, cmd: Command): void {
   if (isMode(cmd)) { startFree(state, world.grid); return; }
   if (isDev(cmd)) {
-    if (applyDev(state, world.grid, cmd, world.gather)) state.devUsed = true;
+    if (applyDev(state, world.grid, cmd, world.gather, world.survival)) state.devUsed = true;
     if (world.build) syncBlocked(world.grid, world.build, state.buildings); // clearBuildings
     return;
   }
@@ -83,6 +86,7 @@ export function step(state: GameState, world?: World): void {
   if (!state.running) return;
   state.tick += 1;
   state.time = state.tick * TICK_SECONDS;
+  if (world) stepSurvival(state, world, TICK_SECONDS); // before walking: an empty suit slows this tick's steps
   if (world) stepPlayers(state.players, world, state.water.level, TICK_SECONDS);
   if (world?.gather) stepGather(state.players, state.nodes, world.gather, TICK_SECONDS);
   if (world?.build) stepBuild(state, world.grid, world.build, TICK_SECONDS);

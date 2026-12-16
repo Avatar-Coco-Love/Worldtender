@@ -27,6 +27,10 @@ import { showTitle } from './ui/title';
 import { showModeBadge } from './ui/mode-badge';
 import { showRandomBase } from './ui/random-base';
 import prefabs from './data/prefabs.json';
+import survival from './data/survival.json';
+import type { SurvivalConfig } from './sim/survival';
+import { survivalOn } from './sim/mode';
+import { showMeters, type MeterStrip } from './ui/meters';
 import type { PrefabRecipe } from './sim/prefab';
 import { registerServiceWorker } from './pwa/register';
 import { loadMap } from './world/maps';
@@ -52,7 +56,7 @@ const gather: GatherConfig = { nodes: resources.nodes, pack: resources.pack, rea
 const state: GameState = createState(map.recipe.waterLevel, map.spawn, makeNodes(placeNodes(map), gather));
 const build = { ...blueprints, packCapacity: gather.pack.capacity } as unknown as BuildConfig;
 const world = { grid: map.grid, move: movement.walk as MoveConfig, gather, build, spawn: map.spawn,
-  prefab: prefabs as unknown as PrefabRecipe, seed: map.recipe.seed } satisfies World;
+  prefab: prefabs as unknown as PrefabRecipe, seed: map.recipe.seed, survival: survival as SurvivalConfig } satisfies World;
 const ME = 'p1'; // the local player (co-op adds more, D-048)
 let acc = 0; // time since the last tick: render blends players between ticks by acc / TICK_SECONDS
 const view = createScene(app, map, () => state.water.level, () => {
@@ -97,6 +101,8 @@ declare global {
       build: BuildConfig; buildings: ReturnType<typeof makeBuildingView>; buildMode: BuildInput;
       /** Send a sim command (bots and tests): e.g. { type: 'moveTo', player: 'p1', x, z }. */
       command(cmd: Command): void;
+      /** The survival numbers (data/survival.json) and the meter strip (M4, Build 38). */
+      survival: SurvivalConfig; meters: MeterStrip;
     };
   }
 }
@@ -118,8 +124,11 @@ const buildMode = attachBuildInput(view.renderer.domElement, {
   thumbs: () => renderThumbs(view.renderer, Object.fromEntries(Object.keys(build.blueprints).map((k) => [k, buildingModel(k)]))),
   zoom: blueprints.buildZoom, liftPx: blueprints.liftPx,
 }, () => shown);
+const hud = showPackHud(app, labels);
+hud.el.hidden = true;
+const meters = showMeters(app, hud.el); // the survival strip, top left (story world only); its note avoids the pack strip
 window.__wt = { version: VERSION, state, map, renderer: view.renderer, view, dev, nodes: nodeView, nodeMarks, gather, command: send,
-  build, buildings: buildView, buildMode };
+  build, buildings: buildView, buildMode, survival: world.survival, meters };
 
 const turnView = attachCameraInput(view.renderer.domElement, view, () => shown);
 /** Where a tap walks to (M3 step 5b): a shown upper floor first, else the ground (inside a room: its floor's plane).
@@ -148,8 +157,6 @@ const refreshWalk = attachWalkInput(view.renderer.domElement, {
 }, () => shown && !buildMode.active());
 const controls = showViewControls(app, view);
 controls.hidden = true;
-const hud = showPackHud(app, labels);
-hud.el.hidden = true;
 const badge = showModeBadge(app);
 // § Random base (Build 37): free world only, outside build mode (the sim refuses it in the story world too)
 const canRandom = (): boolean => shown && state.mode === 'free' && !buildMode.active();
@@ -160,6 +167,7 @@ showTitle(app, VERSION, (mode) => {
   view.renderer.domElement.style.visibility = 'visible';
   controls.hidden = false;
   hud.el.hidden = false;
+  meters.setHidden(!survivalOn(state)); // free build: no meters (systems/survival.md)
   buildUi.button.hidden = false;
   shown = true;
   state.running = true;
@@ -193,6 +201,7 @@ function frame(now: number): void {
       base: baseStatus(map.grid, build, state.buildings, me),
       working: at && me.gather ? { kind: at.type, progress: me.gather.progress / gather.nodes[at.type].gatherSeconds }
         : site ? { kind: site.type, progress: site.built, label: `Building ${(buildLabels[site.type] ?? site.type).toLowerCase()}` } : null });
+    meters.update({ suit: me.suit ?? survival.max, max: survival.max, lowAt: survival.lowAt, time: state.time });
     view.frame(dt); // nothing to draw behind the title: saves battery
   }
   dev.perf.record(gap, t1 - t0, performance.now() - t1, now / 1000);

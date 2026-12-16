@@ -1,0 +1,12 @@
+{
+  "about": "Survival numbers (systems/survival.md, D-095 Proposed; balance Shared). Meters run 0 to `max` and start full; rates are per sim second. Field radii in metres (D-096). Build 38 reads suit, the field radii and the slow-downs; the other rows wait for their slices.",
+  "max": 100,
+  "lowAt": 25,
+  "slowLow": 0.85,
+  "slowEmpty": 0.6,
+  "suit": { "drain": 0.3, "refill": 4, "stormDrain": 2, "filter": 0.5 },
+  "water": { "drain": 0.14, "refill": 5, "squall": 2 },
+  "food": { "drain": 0.08, "refill": 5, "ration": 30 },
+  "health": { "drain": 0, "refillHome": 1, "refillAway": 0.2 },
+  "field": { "base": 8, "beacon": 10 }
+}

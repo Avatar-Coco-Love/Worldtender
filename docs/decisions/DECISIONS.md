@@ -59,7 +59,8 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   answers, the owner taking the recommendations, Audit 30), D-085 (step 5 stacked floors; the rules live in
   `systems/floors.md`), D-086 (Hotfix 31) D-087 (Build 32, step 5a as built; moved in PR 33) D-088 (Build 33, step 5b as built; moved in PR 34) and D-089 (Build 34, step 5c
   as built) and D-054, D-055 (look and camera; the rules live in `TECH.md` and `controls-ui.md`), moved in Design 35;
-  D-094 (free build details; the rules live in `systems/free-build.md`) and D-097 (Build 36), moved in Build 37.
+  D-094 (free build details; the rules live in `systems/free-build.md`) and D-097 (Build 36), moved in Build 37;
+  D-098 (Build 37, Random base as built), moved in Build 38.
 
 ## Answered 2026-12-16 (owner, relayed while asleep; Design 35)
 - **D-090** Free build is a **title screen choice** ("Free build" next to the normal game) with **its own world**,
@@ -87,11 +88,11 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   and suit charge is Confirmed first); only the live meter on the HUD (the owner could not judge the layout);
   beacons needing power (no outposts far from base).
 
-## Build 37 (Claude-led, Proposed; change any with one line)
-- **D-098** Random base as built (`sim/prefab.ts`, recipe `data/prefabs.json`): every piece goes through the
-  player's own `applyBuild` commands; a centre that does not end as one link apart from older bases is undone.
-  Centres: **every ring tile (8–16 m) in seeded order, up to 160** (D-094 said 24 random centres: at the test map's
-  sloped spawn that found no room for 6 of 50 seeds; all 50 fit now). A centre with the whole recipe wins; else the
-  biggest base of ≥ 4 pieces. Room upstairs: a storage room or shelter over a shelter or storage room, ladder in a
-  corner tile. Button 56 × 48 px with a die-and-roof glyph above Build; note in the pack strip for 3 s of game
-  time. Not taken: random centres only; snapping by `snapSite` (spots are exact, it adds nothing); a toast of its own.
+## Build 38 (Claude-led, Proposed; change any with one line)
+- **D-099** Suit charge and the strip as built (`sim/survival.ts`, `data/survival.json`, `ui/meters.ts`): a dark
+  piece of a powered link still gives the field; the walk factor sits on the player (`Player.slow`, read by
+  `speedFactor`), set before walking each tick. Strip 64 × 54 px, one button, **bars 34 × 6 px** (72 would not fit
+  the 75 px left of the pack strip on a 320 px phone), icon and letter per bar. A note line under it (drops below
+  the pack strip where they meet) shows the low and empty lines, or after a tap the numbers for 3 s of game time.
+  Low: orange ring pulse (steady with reduced motion). VERSION 0.4.38 (M4 starts). Not taken: 72 px bars;
+  numbers beside each bar (too wide); the low line in the pack strip (two places); a drone line (no drone yet).

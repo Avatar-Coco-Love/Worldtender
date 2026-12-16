@@ -2,7 +2,7 @@
 // the water-level slider (the `setWaterLevel` sim command; the 3D water and the map follow) and the chunk-border
 // flag. Tap, click or arrow keys pick a tile; Enter looks there. Step 5 (D-062, D-063): the Seen layer, "Reveal all"
 // (the T4 cheat) and opening or closing the picked tile's zone, all sim commands. M3 step 1 (D-072): resource nodes
-// drawn as dots (dim when empty), and Fill pack, Empty pack, Regrow all.
+// drawn as dots (dim when empty), and Fill pack, Empty pack, Regrow all. M4 (Build 38): Fill meters.
 import { CHUNK, floodedCount, isClosed, tileOf } from '../sim/grid';
 import { seenCount } from '../sim/reveal';
 import { waterRange } from '../sim/dev';
@@ -118,7 +118,8 @@ export const mapTab: DevTab = {
     };
     syncFree();
     const clearBtn = button('Clear buildings', () => { send({ type: 'clearBuildings', player: ME }); dev.note('info', 'Clear buildings'); });
-    cheats.append(revealBtn, zoneBtn, fillBtn, emptyBtn, regrowBtn, freeBtn, clearBtn);
+    const metersBtn = button('Fill meters', () => { send({ type: 'fillMeters', player: ME }); dev.note('info', 'Fill meters'); });
+    cheats.append(revealBtn, zoneBtn, fillBtn, emptyBtn, regrowBtn, freeBtn, clearBtn, metersBtn);
     root.append(layers, row, info, cheats);
     body.appendChild(root);
 

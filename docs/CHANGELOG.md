@@ -1,5 +1,12 @@
 # Changelog (player-facing; newest first)
 
+## 0.4.38 (2026-12-16)
+- **Survival begins: suit charge.** A small strip of four meters sits at the top left: suit charge (bolt, S),
+  water (drop, W), food (bowl, F) and health (cross, H). Only the suit charge is live: it runs down while you are
+  away from base and fills up again within 8 m of a powered base. Low, its bar pulses and a note says to head back;
+  empty, you walk slower (it never ends your game). Tap the strip to see the numbers. Water, food and health come
+  in later updates. Free build has no meters.
+
 ## 0.3.37 (2026-12-16)
 - **Random base** in free build: a new button above Build (or press N) builds a whole base near you at once: a
   shelter, a power unit, corridors, storage, a room upstairs with a ladder, windows and doors. Each tap builds a

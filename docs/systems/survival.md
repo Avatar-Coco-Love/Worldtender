@@ -51,7 +51,7 @@ Slow-downs do not stack below ×0.6. Storms double suit drain (M6); a filter hal
 - `src/data/survival.json`: the table above (all four rows, so later slices only read more of it), field radii,
   `lowAt: 25`, `slowEmpty: 0.6`, `slowLow: 0.85`.
 - **Meter strip** (`src/ui/meters.ts`, Claude-led layout): top left under the safe area, four short bars stacked
-  (each 72 × 6 px with a code-drawn icon and a letter: bolt **S**, drop **W**, bowl **F**, cross **H**;
+  (each 34 × 6 px as built, D-099, to fit beside the pack strip on a 320 px phone; a code-drawn icon and a letter: bolt **S**, drop **W**, bowl **F**, cross **H**;
   never colour alone, D-025). Charge is live; water, food and health are drawn dimmed at full with a tap note
   "Comes in a later update" until their slices. Tap the strip (≥ 44 px area) to show numbers for 3 s.
   Low: the bar pulses and the note line reads "Suit charge low: head back to base". Empty: "Suit empty: moving slowly".
