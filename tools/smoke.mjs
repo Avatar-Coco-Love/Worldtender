@@ -15,6 +15,7 @@ import { checkStorage } from './smoke-storage.mjs';
 import { checkFloors } from './smoke-floors.mjs';
 import { checkLadder } from './smoke-ladder.mjs';
 import { checkWindows } from './smoke-windows.mjs';
+import { runFree } from './smoke-free.mjs';
 
 const PORT = 4178;
 const URL_ = `http://localhost:${PORT}/`;
@@ -37,6 +38,8 @@ const STORAGE_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-storage.png')
 const FLOORS_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-floors.png');
 const LADDER_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-ladder.png');
 const WINDOWS_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-windows.png');
+const TITLE_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-title.png');
+const FREE_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-free.png');
 /** Draw calls allowed at the HQ overview, shadow pass included (systems/map.md step 1; it was 1,156 before PR 16). */
 const MAX_DRAW_CALLS = 150;
 
@@ -371,6 +374,7 @@ try {
   await runDev(browser);
   await runGallery(browser);
   await runFramed(browser);
+  await runFree(browser, URL_, check, TITLE_SHOT, FREE_SHOT);
 } catch (e) {
   failures.push(`smoke crashed: ${String(e?.message ?? e).split('\n')[0]}`);
 } finally {

@@ -288,6 +288,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
       d.ui.cards(Object.entries(cfg.blueprints).map(([id, bp]): CardView => ({
         id, label: d.labels[id] ?? id, thumb: thumbs?.[id] ?? '',
         cost: Object.entries(bp.cost).map(([k, n]) => ({ label: d.resources[k] ?? k, have: state.freeBuild ? n : pack[k] ?? 0, need: n })),
+        ...(state.mode === 'free' ? { free: true } : {}),
       })), pick);
       if (g) {
         const ok = !g.why && (lift !== null || canPay(g.type));

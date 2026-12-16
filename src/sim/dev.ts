@@ -30,6 +30,8 @@ export const DEV_COMMANDS: readonly string[] = ['setWaterLevel', 'revealAll', 's
 /** What dev commands change: the water, the players (seen maps, packs), the nodes, buildings and the grid (zones). */
 export interface DevTarget {
   water: { level: number }; players: Player[]; nodes?: ResourceNode[]; buildings?: Building[]; freeBuild?: boolean;
+  /** A free build world (D-094): its free build cannot be turned off. */
+  mode?: 'story' | 'free';
 }
 
 /** The range a dev water level is held in: just below the lowest corner to just above the highest. */
@@ -58,7 +60,11 @@ export function applyDev(t: DevTarget, g: Grid, cmd: DevCommand, gather?: Gather
     g.closed[cmd.zone] = cmd.open ? 0 : 1;
     return true;
   }
-  if (cmd.type === 'setFreeBuild') { t.freeBuild = cmd.on; return true; }
+  if (cmd.type === 'setFreeBuild') {
+    if (!cmd.on && t.mode === 'free') return false; // free build is what a free world is
+    t.freeBuild = cmd.on;
+    return true;
+  }
   if (cmd.type === 'clearBuildings') {
     if (!t.buildings?.length) return false;
     t.buildings.length = 0;

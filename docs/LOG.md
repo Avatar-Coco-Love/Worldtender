@@ -32,3 +32,15 @@ PRs 0 to 33 moved word for word to `archive/log-2026-12.md`.
   costs read "Free"; Random base on a ring 8–16 m, earlier bases stay, key N, F on the title; meter strip top
   left with icons and letters, three later meters dimmed; beacon look a 2.2 m mast with a teal light; working
   names Beacon, ration, tap (names wait on the owner, Q-009).
+
+## PR 36 / 0.3.36 (2026-12-16): Build 36, free build mode (`systems/free-build.md` § Build 36)
+- What changed: new `sim/mode.ts` (`startFree`, `survivalOn`); `GameState.mode` ('story' by default); `startFree`
+  is accepted only at tick 0 before the world runs, sets `freeBuild`, reveals the map for every player and does not
+  set `devUsed`. `setFreeBuild` off is refused in a free world. Title: Start and Free build stacked, both 200 px
+  wide, `onStart(mode)`, key F. New `ui/mode-badge.ts`; the tray's cost line reads "Free"; the dev Map tab's Free
+  build button follows the world (on and disabled in a free one). Smoke: `tools/smoke-free.mjs` (own page).
+- Observed: tests 154 (+4 in `free-build.test.ts`; all 4 failed on the old `state.ts`/`dev.ts`). Free smoke 15
+  checks green: title fits 320 × 568, F starts free, badge clear of the pack strip, an empty pack builds a shelter
+  (through the UI), a corridor and an upper room all finished, hidden-then-shown page keeps the free world.
+  Shots at 390 × 844: the title and free build mode. No new bugs.
+- Claude-led picks: D-097 (module, title look, key F, badge look and place, "Free" only in a free world).

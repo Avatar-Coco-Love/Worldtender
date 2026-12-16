@@ -1,7 +1,7 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 35
-Version: 0.3.35
+PR counter: 36
+Version: 0.3.36
 Milestone: M3 Gather and build (0.3.x) done (PRs 24–34); owner extras: free build (36), Random base (37), spec
 `systems/free-build.md`. Then M4 Survival (0.4.x) from Build 38, spec `systems/survival.md`. M1, M2 done
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
@@ -20,14 +20,14 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once every check is 
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 36 (0.3.36): free build mode, `systems/free-build.md` § Build 36 only (D-090, D-091, D-094): Free build on the
-title, `GameState.mode` and `startFree` before the first tick, map revealed, the badge, "Free" costs; tests and
-`tools/smoke-free.mjs`. Files: `ui/title.ts` (`onStart(mode)`), `sim/state.ts`, `sim/dev.ts` (no "off" in free),
-`main.ts`, the build tray. Tests must fail on the old code. Then Build 37 (Random base), 38–39 (`systems/survival.md`), Audit 40.
+Build 37 (0.3.37): the Random base button, `systems/free-build.md` § Build 37 only (D-092, D-094): the button
+(free world, outside build mode, key N), `randomBase` in new `sim/prefab.ts` with the player's own rules, the recipe
+in `data/prefabs.json`, `t.prefabs`; tests (50 seeds legal, one link) and a smoke. Then 38–39
+(`systems/survival.md`), Audit 40.
 
 ## Waiting on the owner
-- **Free build, once 36–37 land:** on the title tap **Free build**, build anything (free, at once), then tap
-  **Random base** a few times. Do the bases look like places someone would build? Anything to add or change?
+- **Free build (36 is in; Random base comes in 37):** on the title tap **Free build**, build anything (free, at
+  once), then tap **Random base** a few times. Do the bases look like places someone would build? Anything to add or change?
 - **Windows on your phone (PR 34):** with a shelter (a room on top is a plus), tap Build, swipe the cards left and
   pick **Window**. Tap the ground just beside a side wall, ✓. Does the framed pane read as a window from the
   overview and up close? Try Upper and add one upstairs. Is "⟳ picks the side" clear at a corner?
