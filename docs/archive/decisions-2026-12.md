@@ -435,3 +435,20 @@
   options, stored in `wt.walk`: stick left + tap (default), stick right + tap, tap only (drag anywhere turns, as
   before), stick only (a tap gathers but never walks). Not taken: a stick whose centre follows the thumb; speed by
   how far the knob is pushed (a sim change; later if wanted); a settings page (M5 step 4).
+
+## Build 44 (Claude-led, Proposed; change any with one line)
+- **D-109** Placing (D-104 as built): a one-finger drag that starts on the ghost slides it once past 10 px; it keeps
+  where the finger grabbed it (no jump to the finger) and the one-tile magnet snaps it to an opening it nears (a
+  short buzz where phones can). Lifting leaves it unbuilt: ✓, Enter or a tap on its centre builds (no surprise cost).
+  A part's ghost (door, ladder, window) is grabbed within a tile of its tapped tile. A second finger while the first
+  holds the ghost or a building: a twist turns it a quarter turn per 40° (`twistDeg`), the way the fingers turn on
+  screen; a pinch or tilt stays the camera's. ⟳ and T turn clockwise on screen (was always rot + 1), Shift+T back.
+  Not taken: dropping a dragged ghost builds it; a wider magnet (2 tiles); twist turning by any angle (D-104).
+
+## Owner batch 41–46 (owner's answers, 2026-12-16), moved in Design 45
+- **D-104** Placing: **drag + magnet**. Drag the see-through ghost with a finger; it slides on the grid and jumps
+  into place near another piece's opening; the turn button or a two-finger twist turns it 90°. Owner's call. Not
+  taken: any angle; nudge buttons.
+- **D-105** Speed: **2× walk speed for now** (`speedBoost` in `movement.json`, back to 1 for release) **and a dev
+  speed slider** (Map tab, the `setWalkBoost` command, 0.5–5×, per player). Owner's call (the slider's range and
+  place are Claude's). Not taken: 3× fixed; hold to sprint.

@@ -60,3 +60,21 @@ PRs 0 to 41 moved word for word to `archive/log-2026-12.md`.
 - Claude-led picks: D-109 (slide keeps the grab point, release never builds, one-tile magnet kept, 40° per quarter
   turn, twist only with a finger on the piece, ⟳/T clockwise on screen, Shift+T back, a 12 ms buzz, part ghosts
   grabbed within a tile, hint "Drag it, twist or ⟳ to turn, ✓ to build"). Screenshot: `smoke-place.png`.
+
+## PR 45 / 0.4.45 (2026-12-16): Design 45, owner batch: building on slopes spec + playtest of 41–44 (D-103)
+- What changed: no game code. New `systems/slopes.md`: three bands by the corner spread (≤ 1.2 m fill, ≤ 4.8 m a
+  slab and legs, more "Too steep"), leg cost 0.25 metal per metre (min 1, refunded on take-down, free in free
+  build), the teal "Needs support · +N metal" sign, no save change now; slices 46 (bands, legs, cost, sign), 2
+  (level a little) and 3 (finish). D-110 to D-113; Q-025 (how steep), Q-026 (what support costs). D-104, D-105,
+  D-109 to the archive (DECISIONS cap). ROADMAP 46 = the slice list.
+- Observed: measured on the test map, dry open spots within 40 m of the landing: a room fits at 13 % today, 52 %
+  with 4.8 m (36 % at 3.6 m, 68 % at 6 m); median spread under a room 4.7 m. Playtest at 390 × 844 (walk, place,
+  camera, stick shots; reusing the smoke steps in another order): walking ahead and the stick behave; the snapped
+  corridor and its glow read well.
+- B-034: with the camera tilted straight down, hill shadows read as black pits (ground hard to read).
+- B-035: on a slope the explorer's ring is drawn as a tall oval (looks like a capsule) while the stick walks.
+- B-036: run after a walk, `smoke-place`'s spot search found a corridor spot free (`buildMode.check`), but the
+  ghost tapped there said "Something is in the way" (a plant node under it); the later steps then failed in
+  cascade. The CI order stays green. Also: the reason does not say what is in the way. All three: ROADMAP Debt.
+- Claude-led picks: D-112 (legs and slab drawn live in the ghost, teal sign with the extra in amber, tray keeps
+  the base cost, merged leg mesh, round 0.16 m posts); D-113 slicing; mock-up kept out of the repo.

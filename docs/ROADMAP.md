@@ -21,7 +21,8 @@ placing, building on uneven ground. M4 step 2 (water and food) is Next up again 
 44. Build: placing: drag the ghost, magnet snap to another piece's opening, two-finger twist turns it 90°.
 45. Design: spec for building on slopes (level + foundation fill, automatic support legs, the "needs support,
     +cost" sign) and playtest screenshots of 41–44.
-46. Build: building on slopes, slice 1.
+46. Build: slopes slice 1 (`systems/slopes.md`, D-110 to D-113): bands, support legs, the support sign and cost.
+    Slices 2 (level a little) and 3 (braces, steps between floors, a novice bot) come after M4 step 2.
 
 ## M4 Survival (0.4.x): spec `systems/survival.md` (Design 35, D-093 to D-096)
 1. Suit charge and beacons; HUD v1 (four meters), in two slices:
@@ -104,3 +105,5 @@ Scenario select and Scenario 2 (from `scenarios/future.md`), store builds and mo
   a field and once a frame for the rings: 0.05 ms at 64 pieces (measured), fine.
 - Audit 40: rings show in build mode in a free world too, where no meter runs: a hint of what a beacon does, or
   noise? Ask with the free build feedback.
+- Design 45 playtest, for Audit 50: B-034 (shadows as black pits from overhead), B-035 (ring an oval on slopes),
+  B-036 (`buildMode.check` free, the tapped ghost "in the way").

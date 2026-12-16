@@ -1,5 +1,9 @@
 # Changelog (player-facing; newest first)
 
+## 0.4.45 (2026-12-16)
+- No game change: the plan for building on slopes. Soon a piece on a hillside gets a foundation or support legs on
+  its own, and the see-through piece tells you when it needs support and what that costs.
+
 ## 0.4.44 (2026-12-16)
 - **Drag to place.** In build mode, put a finger on the see-through piece and slide it where you want it. It moves
   with your finger from wherever you grabbed it, and jumps into place when it comes near another piece's opening
