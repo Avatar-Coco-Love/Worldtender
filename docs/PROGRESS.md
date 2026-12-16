@@ -1,9 +1,9 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 37
-Version: 0.3.37
+PR counter: 38
+Version: 0.4.38
 Milestone: M3 Gather and build (0.3.x) done (PRs 24–34) with the owner extras free build (36) and Random base
-(37), spec `systems/free-build.md`. Now M4 Survival (0.4.x) from Build 38, spec `systems/survival.md`. M1, M2 done
+(37), spec `systems/free-build.md`. M4 Survival (0.4.x) began in Build 38, spec `systems/survival.md`. M1, M2 done
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/
@@ -20,11 +20,14 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once every check is 
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 38 (0.4.38), M4 step 1a: suit charge, the base field and the meter strip, `systems/survival.md` § Build 38
-only (D-095, D-096): `sim/survival.ts` (only when `survivalOn`), `data/survival.json`, `ui/meters.ts`, dev "Fill
-meters"; tests and a smoke (CI-length waits). Then Build 39 (the beacon), Audit 40.
+Build 39 (0.4.39), M4 step 1b: the beacon, `systems/survival.md` § Build 39 only (D-096, D-099): Beacon in
+`blueprints.json` (1 × 1, field 10 m, no power), mast with a teal light, field rings, `Player.lastBeacon`; tests and
+a smoke (CI-length waits). Then Audit 40.
 
 ## Waiting on the owner
+- **Suit charge on your phone (PR 38):** tap Start, walk far from the start for a few minutes: the S bar (top
+  left) runs down; under 25 it pulses and says to head back. Build a shelter and a power unit and stand near them:
+  it fills. Tap the strip for numbers. Are the bars readable? Is about 5 minutes away the right length?
 - **Free build and Random base (PRs 36–37):** on the title tap **Free build**, build anything (free, at once),
   then tap **Random base** (above Build) a few times. Do the bases look like places someone would build? Anything to add or change?
 - **Windows on your phone (PR 34):** with a shelter (a room on top is a plus), tap Build, swipe the cards left and

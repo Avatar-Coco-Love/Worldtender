@@ -60,3 +60,15 @@ PRs 0 to 33 moved word for word to `archive/log-2026-12.md`.
   was gone before the smoke saw it. It now counts game time (sim seconds; at most 0.25 s a frame).
 - Claude-led picks: D-098 (centres, which base wins, upstairs room and ladder corner, button look, 3 s note).
 
+## PR 38 / 0.4.38 (2026-12-16): Build 38, M4 step 1a: suit charge and the meter strip (`systems/survival.md` § Build 38)
+- What changed: new `sim/survival.ts` (`inField`, `stepSurvival`, `suitOf`, `fillMeters`) and `data/survival.json`
+  (all four rows, field radii, `lowAt`, slow-downs); `Player.suit` (missing reads full) and `Player.slow`;
+  `speedFactor(p)` in `sim/walk.ts`; `step` drains before walking, story world only. Dev command `fillMeters`
+  (Map tab "Fill meters", marks dev used). New `ui/meters.ts` (strip top left, note line under it, hidden in a free
+  world). Smoke: `tools/smoke-survival.mjs` (own pages, game-time waits).
+- Observed: tests 166 (+8 in `survival.test.ts`; the suite fails on the old code, which has no `sim/survival.ts`).
+  Smoke 225 (+18 survival checks, game-time waits). At 320 × 568 the low note first overlapped a pack strip with
+  items; it now drops below the pack strip. B-030: the first local smoke run failed the walk-tap check (the tap
+  set a far target) and 5 checks that follow it; main and two reruns were green: a flake, watched, no fix.
+- Claude-led picks: D-099 (34 px bars to clear the pack strip at 320 px, strip as one button, note line under it,
+  orange ring pulse, the field counts a dark piece of a powered link, VERSION 0.4.38 as M4 starts).

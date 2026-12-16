@@ -45,6 +45,10 @@ export interface Player {
   stored: number;
   /** Pieces the last Random base built (the HUD says "Random base: n pieces" while `note` is 'prefab'). */
   placed?: number;
+  /** Suit charge 0–100 (M4, sim/survival.ts); an older state without it reads as full. */
+  suit?: number;
+  /** Walk-speed factor from the meters (sim/survival.ts); missing = 1. */
+  slow?: number;
 }
 
 export type WalkCommand =
@@ -57,7 +61,7 @@ export interface WalkWorld { grid: Grid; move: MoveConfig }
 
 export function makePlayer(id: string, x: number, z: number): Player {
   return { id, x, z, prevX: x, prevZ: z, heading: 0, path: [], target: null, level: 0, climb: null, dir: { x: 0, z: 0 }, moving: false,
-    seen: new Uint8Array(0), seenAt: -1, pack: {}, gather: null, note: '', inBase: -1, stored: 0 };
+    seen: new Uint8Array(0), seenAt: -1, pack: {}, gather: null, note: '', inBase: -1, stored: 0, suit: 100 };
 }
 
 /** Apply one walking command. Unknown player ids are ignored (a late co-op message must not crash the sim). */
@@ -77,6 +81,10 @@ export function applyWalk(players: Player[], world: WalkWorld, level: number, cm
   p.target = r.points.length ? r.points[r.points.length - 1] : null;
 }
 
+/** How fast this player walks, as a share of `walkSpeed`: the meters slow an explorer whose suit is empty
+ * (sim/survival.ts sets it each tick in the story world; never below 0, missing = full speed). */
+export const speedFactor = (p: { slow?: number }): number => Math.max(0, p.slow ?? 1);
+
 /** The floor a player is on, or is climbing to: where a new route starts. */
 export const floorOf = (p: { level: number; climb: { to: number } | null }): number => p.climb ? p.climb.to : p.level;
 
@@ -86,7 +94,7 @@ export function stepPlayers(players: Player[], world: WalkWorld, level: number, 
   for (const p of players) {
     p.prevX = p.x; p.prevZ = p.z;
     const sx = p.x, sz = p.z;
-    let budget = world.move.walkSpeed * dt;
+    let budget = world.move.walkSpeed * speedFactor(p) * dt;
     const here = tileOf(g, p.x, p.z);
     if (p.level > 0 && !p.climb && !(g.upper.floor[here.tz * g.w + here.tx] & 1)) { p.level = 0; p.path = []; p.target = null; }
     if (p.climb) { // § climb: standing on the ladder tile; the rest of the route waits
