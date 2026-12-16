@@ -2,7 +2,7 @@
 // card's ghost, tapped a tile off, snaps to the power unit's opening and glows; ✓ joins it; a shelter below joins
 // the corridor and all three lamps light (one link, Q-023 a). The door part goes in a free opening. Walking into the
 // shelter fades roofs and the camera-side walls (cutaway); walking out brings them back. One screenshot inside.
-import { untilSim } from './browser.mjs';
+import { steadyScreen, untilSim } from './browser.mjs';
 
 /** The game is running, out of build mode, pack empty. `check(ok, line)` records a result. */
 export async function checkModules(page, check, shot) {
@@ -12,7 +12,7 @@ export async function checkModules(page, check, shot) {
   await page.keyboard.press('b');
   await until(() => window.__wt.buildMode.active() && Math.abs(window.__wt.view.zoom.zoom - 0.25) < 0.02, null, 5000);
   // § a strip: power unit centred on (cx, cz), the corridor next to it, the shelter beyond, down (v) or across (h).
-  const s = await page.evaluate(() => {
+  const find = () => page.evaluate(() => {
     const w = window.__wt, g = w.map.grid, p = w.state.players[0], m = w.buildMode;
     const pt = Math.floor((p.x - g.x0) / g.tile), pz = Math.floor((p.z - g.z0) / g.tile), out = [];
     const scr = (cx, cz) => w.view.toScreen(g.x0 + (cx + 0.5) * g.tile, g.z0 + (cz + 0.5) * g.tile);
@@ -27,6 +27,17 @@ export async function checkModules(page, check, shot) {
     }
     return out.sort((x, y) => x.d - y.d)[0] ?? null;
   });
+  let s = await find();
+  if (!s) { // where the earlier checks left the explorer can be too steep (Build 41: faster walking moved it): from spawn
+    const sp = await page.evaluate(() => { const w = window.__wt; if (w.buildMode.active()) w.buildMode.toggle(); return w.map.spawn; });
+    await page.evaluate((sp) => window.__wt.command({ type: 'moveTo', player: 'p1', x: sp.x, z: sp.z }), sp);
+    await walk(() => !window.__wt.state.players[0].target, null, 30);
+    await page.keyboard.press('b');
+    await until(() => window.__wt.buildMode.active() && Math.abs(window.__wt.view.zoom.zoom - 0.25) < 0.02, null, 5000);
+    const p = await page.evaluate(() => { const q = window.__wt.state.players[0]; return { x: q.x, z: q.z }; });
+    await steadyScreen(page, p.x, p.z);
+    s = await find();
+  }
   check(s, 'no free strip on screen for two rooms and a corridor');
   const done = async () => page.evaluate(() => { const w = window.__wt; if (w.buildMode.active()) w.buildMode.toggle();
     w.command({ type: 'clearBuildings', player: 'p1' }); w.command({ type: 'setFreeBuild', player: 'p1', on: false }); w.view.setZoom(0, true); });

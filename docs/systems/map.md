@@ -43,15 +43,17 @@ D-060); map size is Confirmed (D-064); reveal and zone edges are Confirmed (D-06
 - **Players are a list** (`state.players`, one entry now; co-op rule). Every move is a sim command with a player id:
   `moveTo {player, x, z}` and `walk {player, dx, dz}` (held direction; zero stops).
 - **Pathing:** A* on the tile grid, 8 neighbours, no corner cutting. Cost = distance × (1 + slope penalty); a rise
-  over `maxStep` between tiles blocks. Path smoothed by line of sight. A tap on a blocked or unreachable spot walks
-  to the nearest reachable tile. Path search capped (e.g. 4,000 nodes) so a far tap never stalls a frame.
+  over `maxStep` between tiles blocks. A straight line that walks is the route; else A*, smoothed to the farthest
+  point in sight. A tap within `tapSlack` past a ledge's edge ends below it rather than a long way round; an
+  unreachable tap ends where walk + `stopShort` × distance is least (the near bank, D-106). Build sites always get
+  the closest reachable spot. Search capped (4,000 nodes) so a far tap never stalls a frame.
 - **Movement** runs in the fixed tick; render interpolates between ticks and turns the explorer smoothly to face
   where it walks; a small walk bob. Feet on `groundAt`.
 - **Input:** a tap or click on the ground (raycast on chunk meshes; a short tap, not a drag or pinch) gives
   `moveTo`; a destination ring shows where. WASD/arrows walk relative to the camera's facing.
 - **Camera follow:** the focus eases to the explorer at every zoom. At overview a soft ring under the explorer keeps
   it findable (in the screenshot it is a few pixels tall).
-- **Numbers** in `src/data/movement.json` (D-064): walk 3 m/s, slope penalty starting at a 0.6 m rise per tile,
+- **Numbers** in `src/data/movement.json` (D-064): walk 3 m/s (×2 `speedBoost` while in development, D-105), slope penalty starting at a 0.6 m rise per tile,
   `maxStep` 1.4 m per tile; water over 0.8 m deep blocks (D-066).
 - **Tests:** A* finds the known shortest route, avoids a wall, never cuts a blocked corner, gives up within its cap;
   the same commands give the same positions (determinism); smoke: tap the ground and the explorer arrives, WASD

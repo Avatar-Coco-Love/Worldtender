@@ -46,3 +46,7 @@
 Moved in Audit 40 (word for word):
 - **Look v1 on your phone:** does the look feel right, and is HQ smooth on your phone? (LQ if not.)
 - **Asset gallery (look is your call):** Dev tools → Assets. Tell me any model that feels off.
+
+## Moved in PR 41
+- **Free build (PR 36):** on the title tap **Free build**, build anything: free and at once. Missing anything?
+- **Random base (PR 37):** in free build tap **Random base** (above Build) 3–4 times. Do they look like real bases?

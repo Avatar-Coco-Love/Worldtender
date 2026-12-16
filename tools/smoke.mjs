@@ -136,7 +136,7 @@ async function checkWalk(page, context) {
   // B-030 (a flake: the tap set a far target): tap only once the camera has settled, on a spot whose ray meets the
   // ground near the goal with no resource node under it (a node tap gathers instead of walking).
   let goal = null, at = null;
-  for (const [r, a] of [[5, 3], [4, 5], [-5, 3], [6, 1], [3, 6]]) {
+  for (const [r, a] of [[5, 3], [4, 5], [-5, 3], [6, 1], [3, 6], [-4, 5], [-6, 1], [-3, 6], [2, 4], [-2, 4]]) {
     const g = { x: p1.x + fwd.z * -r + fwd.x * a, z: p1.z + fwd.x * r + fwd.z * a }; // right (or left) and ahead
     const s = await steadyScreen(page, g.x, g.z);
     const clear = await page.evaluate(({ g, s }) => { const w = window.__wt, hit = w.view.groundPoint(s.x, s.y);

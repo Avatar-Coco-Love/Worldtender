@@ -25,10 +25,15 @@ export type DevCommand =
   | { type: 'setFreeBuild'; player: string; on: boolean }
   | { type: 'clearBuildings'; player: string }
   /** M4 (Build 38): every survival meter of the player full. */
-  | { type: 'fillMeters'; player: string };
+  | { type: 'fillMeters'; player: string }
+  /** Build 41 (D-105): the player's walking multiplier (held within WALK_BOOST). */
+  | { type: 'setWalkBoost'; player: string; boost: number };
 
 export const DEV_COMMANDS: readonly string[] = ['setWaterLevel', 'revealAll', 'setZoneOpen', 'fillPack', 'emptyPack', 'regrowAll',
-  'setFreeBuild', 'clearBuildings', 'fillMeters'];
+  'setFreeBuild', 'clearBuildings', 'fillMeters', 'setWalkBoost'];
+
+/** The range the dev walk-speed slider holds a multiplier in. */
+export const WALK_BOOST = { min: 0.5, max: 5 };
 
 /** What dev commands change: the water, the players (seen maps, packs), the nodes, buildings and the grid (zones). */
 export interface DevTarget {
@@ -81,6 +86,11 @@ export function applyDev(t: DevTarget, g: Grid, cmd: DevCommand, gather?: Gather
   const p = t.players.find((q) => q.id === cmd.player);
   if (!p) return false;
   if (cmd.type === 'fillMeters') { fillMeters(p, survival); return true; }
+  if (cmd.type === 'setWalkBoost') {
+    if (!Number.isFinite(cmd.boost)) return false;
+    p.boost = Math.min(WALK_BOOST.max, Math.max(WALK_BOOST.min, cmd.boost));
+    return true;
+  }
   if (cmd.type === 'emptyPack') { p.pack = {}; p.note = ''; return true; }
   if (cmd.type === 'fillPack') {
     const kinds = Object.keys(gather?.nodes ?? {});

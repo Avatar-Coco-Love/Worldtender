@@ -3,7 +3,7 @@
 // render interpolates between `prev` and the current position. M3 step 5b (systems/floors.md): a player is on a floor
 // (`level`); a route that changes floor climbs the ladder (`climbSeconds`, standing still); walking onto a ladder
 // tile by keys climbs it too. Someone left upstairs with no floor under them (it was taken down) is back downstairs.
-import { canStep, findPath, ladderAt, type MoveConfig, type PathPoint } from './path';
+import { canStep, findPath, ladderAt, walkSpeedOf, type MoveConfig, type PathPoint } from './path';
 import { tileCentre, tileOf, type Grid } from './grid';
 import { revealAround } from './reveal';
 import type { GatherNote, GatherTask } from './gather';
@@ -51,6 +51,8 @@ export interface Player {
   slow?: number;
   /** The id of the last beacon whose field this player stood in (M4 step 1b; M4 step 3 wakes the explorer there). */
   lastBeacon?: number;
+  /** Dev speed slider (Build 41, D-105): this player's walking multiplier in place of `speedBoost`; missing = config. */
+  boost?: number;
 }
 
 export type WalkCommand =
@@ -96,7 +98,7 @@ export function stepPlayers(players: Player[], world: WalkWorld, level: number, 
   for (const p of players) {
     p.prevX = p.x; p.prevZ = p.z;
     const sx = p.x, sz = p.z;
-    let budget = world.move.walkSpeed * speedFactor(p) * dt;
+    let budget = walkSpeedOf(world.move, p.boost) * speedFactor(p) * dt;
     const here = tileOf(g, p.x, p.z);
     if (p.level > 0 && !p.climb && !(g.upper.floor[here.tz * g.w + here.tx] & 1)) { p.level = 0; p.path = []; p.target = null; }
     if (p.climb) { // § climb: standing on the ladder tile; the rest of the route waits

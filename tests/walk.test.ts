@@ -1,13 +1,14 @@
 // § walk: A* pathing, held-direction walking and determinism (systems/map.md step 2, D-060).
 import { describe, expect, it } from 'vitest';
 import { createGrid, tileOf, type Grid } from '../src/sim/grid';
-import { canStep, findPath, lineWalkable, searchTiles, stepCost, type MoveConfig } from '../src/sim/path';
+import { canStep, findPath, lineWalkable, searchTiles, stepCost, walkSpeedOf, type MoveConfig } from '../src/sim/path';
 import { command, createState, step, TICK_SECONDS, type Command } from '../src/sim/state';
 import { loadMap } from '../src/world/maps';
 import { keyDirection } from '../src/input/walk-input';
 import movement from '../src/data/movement.json';
 
 const MOVE = movement.walk as MoveConfig;
+const SPEED = walkSpeedOf(MOVE); // m/s with the development boost (D-105)
 const LEVEL = -100; // dry: no water anywhere on the test grids
 
 /** A flat 2 m-tile grid; `raise` lifts corners (cx, cz) by 50 m, which blocks every tile touching them. */
@@ -119,10 +120,10 @@ describe('walking in the sim', () => {
     while (p.target && ticks < 200) {
       step(s, world);
       ticks++;
-      expect(Math.hypot(p.x - p.prevX, p.z - p.prevZ)).toBeLessThanOrEqual(MOVE.walkSpeed * TICK_SECONDS + 1e-9);
+      expect(Math.hypot(p.x - p.prevX, p.z - p.prevZ)).toBeLessThanOrEqual(SPEED * TICK_SECONDS + 1e-9);
     }
     expect(Math.hypot(p.x - to.x, p.z - to.z)).toBeLessThan(1e-6);
-    expect(ticks * TICK_SECONDS).toBeGreaterThanOrEqual(Math.hypot(6, 4) / MOVE.walkSpeed - TICK_SECONDS);
+    expect(ticks * TICK_SECONDS).toBeGreaterThanOrEqual(Math.hypot(6, 4) / SPEED - TICK_SECONDS);
   });
 
   it('walk moves in the held direction, faces it, and zero stops', () => {
@@ -131,11 +132,11 @@ describe('walking in the sim', () => {
     const w = { grid: g, move: MOVE };
     command(s, w, { type: 'walk', player: 'p1', dx: 1, dz: 0 });
     for (let i = 0; i < 10; i++) step(s, w);
-    expect(s.players[0].x).toBeCloseTo(3, 6);
+    expect(s.players[0].x).toBeCloseTo(SPEED, 6); // one second
     expect(s.players[0].heading).toBeCloseTo(Math.PI / 2, 6);
     command(s, w, { type: 'walk', player: 'p1', dx: 0, dz: 0 });
     step(s, w);
-    expect(s.players[0].x).toBeCloseTo(3, 6);
+    expect(s.players[0].x).toBeCloseTo(SPEED, 6);
     expect(s.players[0].moving).toBe(false);
   });
 

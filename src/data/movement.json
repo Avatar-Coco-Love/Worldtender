@@ -1,5 +1,5 @@
 {
-  "about": "Walking numbers (systems/map.md steps 2 and 5, D-060, D-062, D-064; climbSeconds: a ladder climb, M3 step 5b, Proposed). sim reads `walk`; render reads `look`.",
+  "about": "Walking numbers (systems/map.md steps 2 and 5, D-060, D-062, D-064; climbSeconds: a ladder climb, M3 step 5b, Proposed; speedBoost: 2× while in development, owner D-105, set to 1 for release; stopShort: metres of detour worth walking per metre closer to a tapped spot, tapSlack: how near a tapped spot a tile may end the walk instead, D-106, Proposed). sim reads `walk`; render reads `look`.",
   "walk": {
     "walkSpeed": 3,
     "slopeFrom": 0.6,
@@ -8,7 +8,10 @@
     "maxWade": 0.8,
     "searchCap": 4000,
     "revealRadius": 24,
-    "climbSeconds": 1
+    "climbSeconds": 1,
+    "speedBoost": 2,
+    "stopShort": 4,
+    "tapSlack": 0.75
   },
   "look": {
     "turnRate": 12,
