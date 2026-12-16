@@ -415,3 +415,12 @@
   the farthest point in sight (24 points ahead). Not taken: stop short of any long detour (a tap inside a room
   would stop at its wall instead of going round to the door); show the route line instead (the detour still looks
   random); smaller tiles (a map-wide change).
+
+## Build 42 (Claude-led, Proposed; change any with one line) (moved in Build 43)
+- **D-107** Camera control mapping (D-102's right half): a one-finger drag turns sideways (0.6°/px, no limit) and
+  tilts up/down (0.25°/px; down looks more steeply down, as the two-finger drag); it starts only past a tap's 12 px,
+  from where the finger is then (no jump), so a tap still walks. Until Build 43 the left half turns too. In build
+  mode a drag that starts on a building or the ghost is the piece's. Tilt 15°–85° (was 30°–60°); closer in, the
+  tilt keeps its place in the range around that zoom's own angle, never below it. A quick release flings the spin
+  (off under reduced motion). PC: right-drag spins and tilts, Shift + right-drag only tilts. Not taken: the left
+  half dead until the joystick; one axis per drag (lock to spin or tilt); tilt only at the overview; no fling.

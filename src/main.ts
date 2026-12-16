@@ -22,6 +22,10 @@ import { makeNodeMarks, type NodeMarks } from './render/node-marks';
 import { showPackHud } from './ui/pack-hud';
 import { createScene, type SceneHandle } from './render/scene';
 import { attachCameraInput } from './input/camera-input';
+import { attachStickInput } from './input/stick-input';
+import { loadWalkOption, saveWalkOption, walkOption, type WalkOptionId } from './input/stick';
+import { showStick } from './ui/stick-view';
+import { showWalkOptions, type WalkOptionsUi } from './ui/walk-options';
 import { showViewControls } from './ui/view-controls';
 import { showTitle } from './ui/title';
 import { showModeBadge } from './ui/mode-badge';
@@ -111,6 +115,10 @@ declare global {
       fields: FieldView;
       /** The walking numbers (smokes scale walk timings by the real speed, Build 41). */
       move: MoveConfig;
+      /** The walk options (Build 43): the current pick, `set(id)` as the sheet does, and the sheet itself. */
+      walk?: { pick(): WalkOptionId; set(id: WalkOptionId): void; ui: WalkOptionsUi };
+      /** What the last tap or click sent (B-033: smokes check the tap's decision, not only the route it got). */
+      lastTap?: { type: 'moveTo' | 'gatherAt'; x?: number; z?: number; level?: number; node?: number; tick: number };
     };
   }
 }
@@ -138,7 +146,12 @@ const meters = showMeters(app, hud.el); // the survival strip, top left (story w
 window.__wt = { version: VERSION, state, map, renderer: view.renderer, view, dev, nodes: nodeView, nodeMarks, gather, command: send,
   build, buildings: buildView, buildMode, survival: world.survival, meters, fields: fieldView, move: world.move };
 
-const turnView = attachCameraInput(view.renderer.domElement, view, () => shown, { grabs: buildMode.grabs });
+// § walk stick (Build 43, D-108): the walk options pick the stick's half (or none) and whether a tap walks.
+let walkPick = loadWalkOption();
+const walking = (): boolean => shown && !buildMode.active();
+const stick = attachStickInput(view.renderer.domElement, view.forward,
+  { walk: (dx, dz) => send({ type: 'walk', player: ME, dx, dz }) }, showStick(app), () => walkOption(walkPick).stick, walking);
+const turnView = attachCameraInput(view.renderer.domElement, view, () => shown, { grabs: buildMode.grabs, stick });
 /** Where a tap walks to (M3 step 5b): a shown upper floor first, else the ground (inside a room: its floor's plane).
  * A tap on the ladder on the explorer's own floor climbs it. */
 const tapPoint = (cx: number, cy: number): { x: number; z: number; level: number } | null => {
@@ -158,13 +171,18 @@ const refreshWalk = attachWalkInput(view.renderer.domElement, {
   // a shown upper floor in front wins over a node hidden behind the building (M3 step 5b)
   pickNode: (x, y) => buildView.upperHit((h) => view.groundPoint(x, y, h)) ? null
     : nodeView.pick(view.camera, view.renderer.domElement, x, y, resources.pickPx),
+  tapWalks: () => walkOption(walkPick).tap,
 }, {
-  moveTo: (x, z, level) => send({ type: 'moveTo', player: ME, x, z, ...(level ? { level } : {}) }),
+  moveTo: (x, z, level) => { window.__wt.lastTap = { type: 'moveTo', x, z, level: level ?? 0, tick: state.tick };
+    send({ type: 'moveTo', player: ME, x, z, ...(level ? { level } : {}) }); },
   walk: (dx, dz) => send({ type: 'walk', player: ME, dx, dz }),
-  gather: (node) => send({ type: 'gatherAt', player: ME, node, view: view.forward() }), // stand beside it (B-017)
-}, () => shown && !buildMode.active());
+  gather: (node) => { window.__wt.lastTap = { type: 'gatherAt', node, tick: state.tick };
+    send({ type: 'gatherAt', player: ME, node, view: view.forward() }); }, // stand beside it (B-017)
+}, walking);
 const controls = showViewControls(app, view);
 controls.hidden = true;
+const pickWalk = (id: WalkOptionId): void => { walkPick = id; saveWalkOption(id); };
+window.__wt.walk = { pick: () => walkPick, set: pickWalk, ui: showWalkOptions(app, controls, () => walkPick, pickWalk) };
 const badge = showModeBadge(app);
 // § Random base (Build 37): free world only, outside build mode (the sim refuses it in the story world too)
 const canRandom = (): boolean => shown && state.mode === 'free' && !buildMode.active();
@@ -195,6 +213,7 @@ function frame(now: number): void {
   if (shown) {
     turnView(dt); // Q/E/R/F held
     refreshWalk(); // a held WASD direction follows the spun camera
+    stick.refresh(); // so does a held stick
     const me = state.players[0], at = gatheringAt(me, state.nodes), site = buildingWorkedBy(me, map.grid, build, state.buildings);
     nodeView.update(dt, at?.id ?? null);
     nodeMarks.update(view.zoom.zoom);

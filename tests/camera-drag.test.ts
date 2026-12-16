@@ -17,11 +17,14 @@ describe('one-finger split', () => {
     expect(halfOf(380, W)).toBe('right');
   });
 
-  it('the right half turns; build mode keeps a drag on a building; the left half turns until the joystick', () => {
+  it('the right half turns; build mode keeps a drag on a building; the left half is the walk stick (Build 43)', () => {
+    expect(ONE_FINGER.leftTurns).toBe(false);
     expect(oneFingerTurns(300, W, { grabbed: false })).toBe(true);
     expect(oneFingerTurns(300, W, { grabbed: true })).toBe(false);
-    expect(oneFingerTurns(100, W, { grabbed: false, leftTurns: false })).toBe(false);
-    expect(oneFingerTurns(100, W, { grabbed: false })).toBe(ONE_FINGER.leftTurns);
+    expect(oneFingerTurns(100, W, { grabbed: false })).toBe(false);
+    expect(oneFingerTurns(100, W, { grabbed: false, stick: null })).toBe(true); // "Tap only", or build mode
+    expect(oneFingerTurns(300, W, { grabbed: false, stick: 'right' })).toBe(false); // left-handed: the right half walks
+    expect(oneFingerTurns(100, W, { grabbed: false, stick: 'right' })).toBe(true);
   });
 
   it('a finger that moves no further than a tap may never turns; past it, the turn starts without a jump', () => {

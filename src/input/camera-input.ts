@@ -1,8 +1,9 @@
 // § camera input: zoom, spin, tilt and reset by touch, mouse and keyboard (D-038, D-055, D-107, systems/map.md step 3).
-// Phone: a one-finger drag turns (sideways) and tilts (up/down), with a small fling; pinch zooms, two-finger twist
-// spins, two-finger drag up/down tilts (one gesture per touch, see camera-gesture.ts). PC: wheel zooms, right-drag
-// spins and tilts, Shift + right-drag only tilts, +/− zoom, Q/E spin, R/F tilt, Home resets. A one-finger tap and
-// the left button stay free for tap-to-move; in build mode a drag that starts on a building is the building's.
+// Phone: a one-finger drag (off the walk stick's half, Build 43) turns (sideways) and tilts (up/down), with a small
+// fling; pinch zooms, two-finger twist spins, two-finger drag up/down tilts (one gesture per touch, see
+// camera-gesture.ts). PC: wheel zooms, right-drag spins and tilts, Shift + right-drag only tilts, +/− zoom, Q/E spin,
+// R/F tilt, Home resets. A one-finger tap and the left button stay free for tap-to-move; in build mode a drag that
+// starts on a building is the building's.
 import { CAMERA } from '../render/camera-rig';
 import { DragTracker, GestureTracker, flingStep, oneFingerTurns, type Two } from './camera-gesture';
 
@@ -17,8 +18,13 @@ export interface CameraTarget {
   readonly orbit?: { reset: unknown };
 }
 
-/** Optional hooks: `grabs(x, y)` is true when build mode takes a drag that starts there (a building or the ghost). */
-export interface CameraInputOptions { grabs?(clientX: number, clientY: number): boolean }
+/** Optional hooks: `grabs(x, y)` is true when build mode takes a drag that starts there (a building or the ghost);
+ * `stick` is the walk stick (Build 43, stick-input.ts, attached first): a finger it owns never turns the view alone,
+ * and one it walks with is let go of, so the other thumb turns the view while walking. */
+export interface CameraInputOptions {
+  grabs?(clientX: number, clientY: number): boolean;
+  stick?: { owns(pointerId: number): boolean; walking(pointerId: number): boolean };
+}
 
 const RAD = Math.PI / 180;
 /** Held keys: [spin, tilt] direction each. */
@@ -54,11 +60,13 @@ export function attachCameraInput(
       if (e.button === 2) { drag = { x: e.clientX, y: e.clientY }; surface.setPointerCapture?.(e.pointerId); }
       return;
     }
+    for (const id of points.keys()) if (opts.stick?.walking(id)) points.delete(id); // the walking thumb is not ours
     points.set(e.pointerId, { x: e.clientX, y: e.clientY });
     gesture = points.size === 2 ? new GestureTracker(two()) : null;
     fling = 0;
     const box = surface.getBoundingClientRect?.() ?? { left: 0, width: window.innerWidth };
-    one = points.size === 1 && oneFingerTurns(e.clientX - box.left, box.width, { grabbed: !!opts.grabs?.(e.clientX, e.clientY) })
+    one = points.size === 1 && !opts.stick?.owns(e.pointerId)
+      && oneFingerTurns(e.clientX - box.left, box.width, { grabbed: !!opts.grabs?.(e.clientX, e.clientY), stick: null })
       ? { id: e.pointerId, drag: new DragTracker({ x: e.clientX, y: e.clientY, t: e.timeStamp }) } : null;
   });
   surface.addEventListener('pointermove', (e) => {
@@ -73,6 +81,7 @@ export function attachCameraInput(
     }
     const p = points.get(e.pointerId);
     if (!p) return;
+    if (opts.stick?.walking(e.pointerId)) { points.delete(e.pointerId); gesture = null; return; } // it started walking
     p.x = e.clientX; p.y = e.clientY;
     if (one && one.id === e.pointerId && points.size === 1) {
       const s = one.drag.move(e.clientX, e.clientY, e.timeStamp);
@@ -89,7 +98,7 @@ export function attachCameraInput(
   });
   const lift = (e: PointerEvent): void => {
     if (e.pointerType === 'mouse') { if (e.button === 2 || e.type === 'pointercancel') drag = null; return; }
-    points.delete(e.pointerId);
+    if (!points.delete(e.pointerId)) return; // not ours (the walking thumb): the other finger keeps turning
     if (one && one.id === e.pointerId && e.type === 'pointerup' && active() && !reduce?.matches) {
       const v = -one.drag.release(e.timeStamp) * o.touchSpin; // px/s → degrees per second, the same way as the drag
       fling = Math.max(-o.flingMax, Math.min(o.flingMax, v));

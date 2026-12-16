@@ -67,13 +67,13 @@ export class GestureTracker {
 
 // § one finger (Build 42, D-102, D-107): a one-finger drag on the right half of the game surface turns (sideways,
 // a full 360°) and tilts (up and down) the camera. It only starts once the finger has moved further than a tap may
-// (`movement.look.tapMaxPx`), so a tap still walks and a drag never also walks. The left half turns too until the
-// joystick walk arrives (Build 43 sets `leftTurns` to false).
+// (`movement.look.tapMaxPx`), so a tap still walks and a drag never also walks. Since Build 43 the left half is the
+// walk stick (stick.ts; the walk options can move it to the right half or turn it off, D-108).
 export const ONE_FINGER = {
   /** Travel (px) before a drag turns the camera: the same as the most a tap may move, so the two never overlap. */
   lockPx: movement.look.tapMaxPx,
-  /** Does a drag that starts on the left half turn the camera too? (Build 43: the left half becomes a joystick.) */
-  leftTurns: true,
+  /** Does a drag that starts on the left half turn the camera too? Not since Build 43: the left half walks. */
+  leftTurns: false,
   /** A fling keeps turning only when the finger moved within this long (ms) before lifting. */
   flingFreshMs: 80,
 };
@@ -83,10 +83,12 @@ export type Half = 'left' | 'right';
 export const halfOf = (x: number, width: number): Half => (x < width / 2 ? 'left' : 'right');
 
 /** Does a one-finger touch that starts at `x` turn the camera? Not when build mode takes it (it starts on a building
- * or the ghost: that drag moves the piece) and not on the left half once that half walks. */
-export function oneFingerTurns(x: number, width: number, o: { grabbed: boolean; leftTurns?: boolean }): boolean {
+ * or the ghost: that drag moves the piece) and not on the walk stick's half. `stick` left out = the default (the left
+ * half, unless `leftTurns`); null = no stick (a drag anywhere turns, as in build mode or with "Tap only"). */
+export function oneFingerTurns(x: number, width: number, o: { grabbed: boolean; stick?: Half | null }): boolean {
   if (o.grabbed) return false;
-  return halfOf(x, width) === 'right' || (o.leftTurns ?? ONE_FINGER.leftTurns);
+  const stick = o.stick === undefined ? (ONE_FINGER.leftTurns ? null : 'left') : o.stick;
+  return halfOf(x, width) !== stick;
 }
 
 /** The camera change one finger asks for: pixels moved sideways and down since the last call (0 until it locks). */

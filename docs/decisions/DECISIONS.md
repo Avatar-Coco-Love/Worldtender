@@ -65,7 +65,8 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   `systems/free-build.md`), moved in Build 39; D-100 (Build 39, the beacon as built; the rules live in
   `systems/survival.md`), moved in Audit 40; D-093 (the owner takes the recommendations for now), D-095, D-096
   (Design 35, survival numbers and step 1 order; the rules live in `systems/survival.md`), moved in Build 41;
-  D-101 (Audit 40, build mode stops only a held walk key) and D-106 (Build 41, where taps go), moved in Build 42.
+  D-101 (Audit 40, build mode stops only a held walk key) and D-106 (Build 41, where taps go), moved in Build 42;
+  D-107 (Build 42, the camera drag mapping; the rules live in `controls-ui.md`), moved in Build 43.
 
 ## Owner batch 41–46 (owner's answers, 2026-12-16; the plan is in `ROADMAP.md`)
 - **D-102** Phone controls: **split screen**. One-finger drag on the left half walks like a joystick, on the right
@@ -83,11 +84,14 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   speed slider** (Map tab, the `setWalkBoost` command, 0.5–5×, per player). Owner's call (the slider's range and
   place are Claude's). Not taken: 3× fixed; hold to sprint.
 
-## Build 42 (Claude-led, Proposed; change any with one line)
-- **D-107** Camera control mapping (D-102's right half): a one-finger drag turns sideways (0.6°/px, no limit) and
-  tilts up/down (0.25°/px; down looks more steeply down, as the two-finger drag); it starts only past a tap's 12 px,
-  from where the finger is then (no jump), so a tap still walks. Until Build 43 the left half turns too. In build
-  mode a drag that starts on a building or the ghost is the piece's. Tilt 15°–85° (was 30°–60°); closer in, the
-  tilt keeps its place in the range around that zoom's own angle, never below it. A quick release flings the spin
-  (off under reduced motion). PC: right-drag spins and tilts, Shift + right-drag only tilts. Not taken: the left
-  half dead until the joystick; one axis per drag (lock to spin or tilt); tilt only at the overview; no fling.
+
+## Build 43 (Claude-led, Proposed; change any with one line)
+- **D-108** The walk stick and walk options (D-102's left half): the stick appears where the thumb lands and walks
+  once it moves past a tap's 12 px (a quick tap still walks there); full speed any way (the sim takes a direction
+  only), screen-up = the camera's facing, the held stick follows a turning view, a new direction is sent past 2°;
+  knob reach 56 px. Touch and pen only (PC keeps click and WASD). A second finger before it walks makes a camera
+  gesture (a pinch across the middle); while it walks, another finger turns the view. It starts only as the first
+  finger. Off in build mode (a drag anywhere turns there). The **Walk** button (top of the view controls) opens four
+  options, stored in `wt.walk`: stick left + tap (default), stick right + tap, tap only (drag anywhere turns, as
+  before), stick only (a tap gathers but never walks). Not taken: a stick whose centre follows the thumb; speed by
+  how far the knob is pushed (a sim change; later if wanted); a settings page (M5 step 4).
