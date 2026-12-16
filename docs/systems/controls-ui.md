@@ -23,6 +23,9 @@
   walks, the other thumb turns the view. Build mode: no stick, a drag anywhere turns the view.
 - Tap a resource to walk over and gather it automatically.
 - **Build** button opens a grid overlay: tap a tile, pick a blueprint, tap again to confirm. Drag to move a building.
+- **Placing** (D-104, owner; built in Build 44, D-109): drag the ghost with one finger (it keeps its grab point and
+  snaps to an opening it nears); with that finger down, a second finger's twist turns it 90° per 40°; ⟳ or T turns
+  clockwise on screen, Shift+T back; a pinch stays the camera's zoom. Mouse: left-drag the ghost; keys: arrows move it.
 - One-tap shortcuts for the pack, the map, and the current stage goals.
 
 ## PC (Confirmed, D-026: full parity)

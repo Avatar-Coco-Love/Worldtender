@@ -424,3 +424,14 @@
   tilt keeps its place in the range around that zoom's own angle, never below it. A quick release flings the spin
   (off under reduced motion). PC: right-drag spins and tilts, Shift + right-drag only tilts. Not taken: the left
   half dead until the joystick; one axis per drag (lock to spin or tilt); tilt only at the overview; no fling.
+
+## Build 43 (Claude-led, Proposed; change any with one line)
+- **D-108** The walk stick and walk options (D-102's left half): the stick appears where the thumb lands and walks
+  once it moves past a tap's 12 px (a quick tap still walks there); full speed any way (the sim takes a direction
+  only), screen-up = the camera's facing, the held stick follows a turning view, a new direction is sent past 2°;
+  knob reach 56 px. Touch and pen only (PC keeps click and WASD). A second finger before it walks makes a camera
+  gesture (a pinch across the middle); while it walks, another finger turns the view. It starts only as the first
+  finger. Off in build mode (a drag anywhere turns there). The **Walk** button (top of the view controls) opens four
+  options, stored in `wt.walk`: stick left + tap (default), stick right + tap, tap only (drag anywhere turns, as
+  before), stick only (a tap gathers but never walks). Not taken: a stick whose centre follows the thumb; speed by
+  how far the knob is pushed (a sim change; later if wanted); a settings page (M5 step 4).

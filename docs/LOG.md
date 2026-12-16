@@ -43,3 +43,20 @@ PRs 0 to 41 moved word for word to `archive/log-2026-12.md`.
 - Claude-led picks: D-108 (floating stick, full speed, 12 px dead zone = the tap limit, 56 px reach, 2° resend,
   touch only, first finger only, the four options and their wording, the Walk button above + with a stick icon,
   no stick in build mode). Screenshot: `smoke-stick.png` (smoke shot folder).
+
+## PR 44 / 0.4.44 (2026-12-16): Build 44, owner batch: drag, magnet snap and twist placing (D-104, D-109)
+- What changed: `input/place-gesture.ts` (pure): `TwistSteps` (a quarter turn per `twistDeg` of twist, no jitter
+  at the threshold), `rotLooks` / `rotStep` (which `rot` change looks clockwise on screen from any camera),
+  `onGhost`. `build-input.ts`: a one-finger drag that starts on the ghost slides it past `liftPx` (grab offset
+  kept, the existing one-tile snap pulls it in, a short buzz on a new snap); a lifted building keeps its grab
+  offset too; a second finger while one holds the ghost or a building tracks the two-finger gesture and turns the
+  piece on a twist (`twisting()`); ⟳ and T turn clockwise on screen, Shift+T back. `camera-input.ts` skips a
+  twist build mode holds; a pinch or tilt stays the camera's. `blueprints.json` `twistDeg: 40`. Docs:
+  `controls-ui.md` Placing; D-108 to the archive (DECISIONS cap); the Audit 40 ask to `archive/progress-asks.md`.
+- Observed: tests 212 (+6 in `place-gesture.test.ts`), smoke 273 green. New smoke `smoke-place.mjs` (11 checks: the ghost dragged 8 tiles to an opening snaps
+  with one joint and the camera still; lifting does not build; a 50° twist turns it one quarter turn clockwise
+  on screen without spinning the camera; a pinch with a finger on the ghost zooms; Shift+T turns back). On the old
+  code 6 of the 11 failed. The checks read `__wt.buildMode.debug()`, never event timing (B-033). No new bugs found.
+- Claude-led picks: D-109 (slide keeps the grab point, release never builds, one-tile magnet kept, 40° per quarter
+  turn, twist only with a finger on the piece, ⟳/T clockwise on screen, Shift+T back, a 12 ms buzz, part ghosts
+  grabbed within a tile, hint "Drag it, twist or ⟳ to turn, ✓ to build"). Screenshot: `smoke-place.png`.

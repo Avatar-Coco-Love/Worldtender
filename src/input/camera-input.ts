@@ -23,6 +23,8 @@ export interface CameraTarget {
  * and one it walks with is let go of, so the other thumb turns the view while walking. */
 export interface CameraInputOptions {
   grabs?(clientX: number, clientY: number): boolean;
+  /** True while build mode turns a held piece with a two-finger twist (Build 44): the twist is not the camera's. */
+  twisting?(): boolean;
   stick?: { owns(pointerId: number): boolean; walking(pointerId: number): boolean };
 }
 
@@ -92,6 +94,7 @@ export function attachCameraInput(
     }
     if (!gesture || points.size !== 2 || !active()) return;
     const s = gesture.move(two());
+    if (opts.twisting?.()) return; // build mode's twist turns the piece, not the view
     if (s.zoom) target.zoomBy(s.zoom * CAMERA.pinch);
     if (s.turn) target.spinBy(s.turn);
     if (s.dy) target.tiltBy(s.dy * o.dragTilt * RAD);
