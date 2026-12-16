@@ -349,3 +349,22 @@
   biggest base of ≥ 4 pieces. Room upstairs: a storage room or shelter over a shelter or storage room, ladder in a
   corner tile. Button 56 × 48 px with a die-and-roof glyph above Build; note in the pack strip for 3 s of game
   time. Not taken: random centres only; snapping by `snapSite` (spots are exact, it adds nothing); a toast of its own.
+
+## Build 38 (Claude-led, Proposed; change any with one line) (moved in Build 39)
+- **D-099** Suit charge and the strip as built (`sim/survival.ts`, `data/survival.json`, `ui/meters.ts`): a dark
+  piece of a powered link still gives the field; the walk factor sits on the player (`Player.slow`, read by
+  `speedFactor`), set before walking each tick. Strip 64 × 54 px, one button, **bars 34 × 6 px** (72 would not fit
+  the 75 px left of the pack strip on a 320 px phone), icon and letter per bar. A note line under it (drops below
+  the pack strip where they meet) shows the low and empty lines, or after a tap the numbers for 3 s of game time.
+  Low: orange ring pulse (steady with reduced motion). VERSION 0.4.38 (M4 starts). Not taken: 72 px bars;
+  numbers beside each bar (too wide); the low line in the pack strip (two places); a drone line (no drone yet).
+
+## Answered 2026-12-16 (owner, relayed while asleep; Design 35) (D-090 to D-092 moved in Build 39)
+- **D-090** Free build is a **title screen choice** ("Free build" next to the normal game) with **its own world**,
+  kept apart from the real game; saves (M5.4) keep one per mode. Owner's call. Not taken: a settings toggle in the
+  same world; both.
+- **D-091** In free build **everything costs nothing and is built at once; survival meters are off**. Owner's call.
+  Reuses the sim's `freeBuild`. Not taken: no cost but normal build time; costs kept with a full refilling pack.
+- **D-092** A **"Random base" button** in free build builds a new seeded base near the explorer (shelter, power,
+  corridors, storage, a room upstairs, doors, ladder, windows as they fit); tap again for another. Owner's call.
+  Not taken: free build always opens with one; random bases in the main game too (story, Owner area, later).

@@ -34,6 +34,9 @@ export interface Blueprint {
   draw?: number;
   /** Units a finished room of this kind stores (storage room). */
   holds?: number;
+  /** A beacon (M4 step 1b, sim/survival.ts): metres of its own suit-charge field. It needs no power and takes none,
+   * stands on the ground floor only, holds no upper piece and takes no window or ladder. */
+  field?: number;
 }
 
 export interface BuildConfig {
@@ -82,7 +85,7 @@ export interface Building {
 export const levelOf = (b: { level?: number }): number => b.level ?? 0;
 
 /** Why a site is refused ('' = fine). The UI words each one. */
-export type SiteProblem = '' | 'unknown' | 'outside' | 'closed' | 'water' | 'steep' | 'inTheWay' | 'spawn' | 'noSupport';
+export type SiteProblem = '' | 'unknown' | 'outside' | 'closed' | 'water' | 'steep' | 'inTheWay' | 'spawn' | 'noSupport' | 'groundOnly';
 
 export type BuildCommand =
   /** `level`: the floor (M3 step 5); left out = the ground. */
@@ -148,7 +151,7 @@ export function buildingAtTile(cfg: BuildConfig, buildings: Building[], tx: numb
 /** Where a ladder part goes for tile (tx, tz): the finished ground room holding it (id -1: none) and why not. */
 export function ladderTarget(cfg: BuildConfig, buildings: Building[], tx: number, tz: number): { id: number; why: LadderWhy } {
   const b = buildingAtTile(cfg, buildings, tx, tz, 0), above = buildingAtTile(cfg, buildings, tx, tz, 1);
-  if (!b || b.built < 1) return { id: -1, why: 'noRoom' };
+  if (!b || b.built < 1 || cfg.blueprints[b.type]?.field) return { id: -1, why: 'noRoom' };
   return { id: b.id, why: b.ladder ? 'hasLadder' : !above || above.built < 1 ? 'noRoomAbove' : '' };
 }
 
@@ -172,7 +175,7 @@ export function supportOf(cfg: BuildConfig, buildings: Building[], tx: number, t
   const under = new Set<Building>();
   for (let z = tz; z < tz + d; z++) for (let x = tx; x < tx + w; x++) {
     const b = buildingAtTile(cfg, buildings, x, z, 0);
-    if (!b || b.built < 1) return null;
+    if (!b || b.built < 1 || cfg.blueprints[b.type]?.field) return null; // a beacon holds nothing up
     under.add(b);
   }
   return [...under];
@@ -199,6 +202,7 @@ export function siteProblem(t: BuildTarget, g: Grid, cfg: BuildConfig, spawn: { 
   const bp = cfg.blueprints[type];
   if (!bp || bp.part || level < 0 || level >= (cfg.levels ?? 1)) return 'unknown';
   const f = footprint(bp, rot);
+  if (level > 0 && bp.field) return 'groundOnly';
   if (level > 0) {
     const under = supportOf(cfg, t.buildings, tx, tz, f.w, f.d), links = under && linksOf(cfg, t.buildings);
     if (!under || new Set(under.map((b) => links!.get(b.id))).size !== 1) return 'noSupport';

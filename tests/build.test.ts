@@ -42,7 +42,7 @@ const place = (state: GameState, world: World, at: { tx: number; tz: number }, b
 
 describe('blueprints', () => {
   it('three starter rooms, 3×3 tiles, costs from the pack kinds; together one full pack; then a corridor and the door', () => {
-    expect(Object.keys(BUILD.blueprints)).toEqual(['shelter', 'storage', 'power', 'corridor', 'door', 'ladder', 'window']);
+    expect(Object.keys(BUILD.blueprints)).toEqual(['shelter', 'storage', 'power', 'corridor', 'door', 'ladder', 'window', 'beacon']);
     expect(BUILD.blueprints.corridor.size).toEqual([1, 3]);
     expect(BUILD.blueprints.door.part).toBe(true);
     let total = 0;

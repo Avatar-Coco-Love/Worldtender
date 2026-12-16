@@ -45,7 +45,8 @@ export function powerOf(cfg: BuildConfig, buildings: Building[], tile: number): 
 }
 
 function findPower(cfg: BuildConfig, buildings: Building[], tile: number): PowerInfo {
-  const done = buildings.filter((b) => b.built >= 1 && cfg.blueprints[b.type]);
+  // a beacon has its own cell (M4 step 1b): it is never reached, so no cable runs to it
+  const done = buildings.filter((b) => b.built >= 1 && cfg.blueprints[b.type] && !cfg.blueprints[b.type].field);
   const link = linksOf(cfg, done), groups = new Map<number, Building[]>();
   for (const b of done) {
     const n = link.get(b.id)!;

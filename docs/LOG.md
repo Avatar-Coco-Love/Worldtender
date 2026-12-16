@@ -1,37 +1,6 @@
 # Log (one entry per PR; read the tail only)
 
-PRs 0 to 33 moved word for word to `archive/log-2026-12.md`.
-
-## PR 34 / 0.3.34 (2026-12-15): Build 34, M3 step 5c: the window (closes M3's listed steps)
-- What changed: new `sim/windows.ts` (`wallSidesOf`, `windowSides`, `windowWhy`): a window goes in a plain wall side
-  of a finished piece on either floor. `Building.windows` (blueprint terms, so it moves and turns with the piece);
-  `placeWindow` in `sim/build.ts` pays 2 stone into `paid`. `window` part in `data/blueprints.json`. Render: a
-  `window` wall fill (sill, head, posts, orange frame, a 30 % pane that casts no shadow), the window part model for
-  the gallery and card, the door ghost cut to pane size; the cutaway and ghost fades keep the pane's own opacity.
-  Build mode: Window card, the wall sides of the tapped tile (valid first, then facing the camera; ⟳ / T steps
-  through), new words. Tray: cards scroll sideways, each ≥ 60 px. Smoke: `smoke-windows.mjs`.
-- Bug found while building it: with a 7th card the tray squeezed cards to ~46 px and broke words mid-word
-  ("Shelte r", "Windo w"; "Ladde r" already broke at 6). Fixed by the scrolling row.
-- Observed: tests 150 (+2 in `windows.test.ts`; both failed on the old sim). The sim-purity check flagged the
-  string `'window'` (the part's id) as the browser global; it now ignores words inside strings. Smoke 177 (+9).
-  Shot at 390 × 844: windows on both floors of a shelter with a room on top; crates show through the pane.
-- Claude-led picks: D-089. Wording: card "Window", "Tap by a wall, then ✓ (⟳ picks the side)", "Tap next to a
-  wall", "An opening: doors go there", "Already has a window", "Faces another room".
-
-## PR 35 / 0.3.35 (2026-12-16): Design 35, M3 wrap-up, free build and M4 specs (no gameplay code)
-- What changed: new `systems/free-build.md` (Build 36 free build mode, Build 37 Random base, saves per mode);
-  `systems/survival.md` gets the M4 numbers (Q-008 settled, Proposed), the field, the meter strip and slices
-  38–39; ROADMAP: M1–M3 steps archived word for word (`archive/roadmap-done.md`), M3 extras 6–7, M4 step 1 split
-  in 1a/1b, the Audit 30 debt to pay first (build mode stopping a tap route, Audit 40). Owner answers logged
-  D-090 to D-093; picks D-094 to D-096. Archived word for word: D-054, D-055, D-089, LOG PRs 32–33, CHANGELOG
-  0.3.24 and older, PROGRESS asks PRs 27–29, Q-008.
-- Observed: the M3 playtest asks (PRs 27–34) have no answers yet; they stay open. No new bugs. The sim's dev
-  `freeBuild` already makes every placement free and finished, so Build 36 is mostly title, mode and HUD. Tests
-  150 green (no new test: docs only); docs under their caps.
-- Claude-led picks: free build reveals the whole map and keeps the test map and barriers; a "Free build" badge;
-  costs read "Free"; Random base on a ring 8–16 m, earlier bases stay, key N, F on the title; meter strip top
-  left with icons and letters, three later meters dimmed; beacon look a 2.2 m mast with a teal light; working
-  names Beacon, ration, tap (names wait on the owner, Q-009).
+PRs 0 to 35 moved word for word to `archive/log-2026-12.md`.
 
 ## PR 36 / 0.3.36 (2026-12-16): Build 36, free build mode (`systems/free-build.md` § Build 36)
 - What changed: new `sim/mode.ts` (`startFree`, `survivalOn`); `GameState.mode` ('story' by default); `startFree`
@@ -72,3 +41,19 @@ PRs 0 to 33 moved word for word to `archive/log-2026-12.md`.
   set a far target) and 5 checks that follow it; main and two reruns were green: a flake, watched, no fix.
 - Claude-led picks: D-099 (34 px bars to clear the pack strip at 320 px, strip as one button, note line under it,
   orange ring pulse, the field counts a dark piece of a powered link, VERSION 0.4.38 as M4 starts).
+
+## PR 39 / 0.4.39 (2026-12-16): Build 39, M4 step 1b: the beacon (`systems/survival.md` § Build 39)
+- What changed: `beacon` in `data/blueprints.json` (1 × 1, metal 3 + fibre 2, `field: 10`, no draw, no openings);
+  `Blueprint.field`. `sim/survival.ts`: `fieldPieces`, `beaconAt`, `fieldRings`; `inField` adds beacon fields (no
+  power); `stepSurvival` keeps `Player.lastBeacon`. A beacon takes no power and no cable (`sim/power.ts`), is not a
+  base (`baseNear`), holds no upper piece (`supportOf`), takes no window or ladder, and goes on the ground floor
+  only (new site reason `groundOnly`, "Goes on the ground floor"). `field.beacon` left `data/survival.json` (one
+  source: the blueprint). Render: `beaconModel` (mast, cell, fins, caged teal light), drawn without a power lamp;
+  new `render/field-view.ts` (ground-draped rings, the shared light's pulse); `__wt.fields`. Smoke: `smoke-beacon.mjs`.
+- Observed: tests 173 (+7 in `beacon.test.ts`, all 7 failed on the old code; `build.test.ts` and
+  `survival.test.ts` updated). Smoke 238 green (+13 in `smoke-beacon.mjs`); the tray and Free checks count 8 cards. In the first shot the ring was
+  missing: the explorer walked back out through the field, which refilled the charge above 25, so the ring hid
+  (as designed); the smoke now sets the low charge after the walk. Hills hide parts of a ring (it follows the
+  ground, depth-tested); fine for a faint cue. A real build of a beacon (walk + 4 s) took over 30 s of game time in
+  the unit test from 6 m out on the test map's slopes: the walk, not the build.
+- Claude-led picks: D-100.

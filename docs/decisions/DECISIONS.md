@@ -60,17 +60,11 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   `systems/floors.md`), D-086 (Hotfix 31) D-087 (Build 32, step 5a as built; moved in PR 33) D-088 (Build 33, step 5b as built; moved in PR 34) and D-089 (Build 34, step 5c
   as built) and D-054, D-055 (look and camera; the rules live in `TECH.md` and `controls-ui.md`), moved in Design 35;
   D-094 (free build details; the rules live in `systems/free-build.md`) and D-097 (Build 36), moved in Build 37;
-  D-098 (Build 37, Random base as built), moved in Build 38.
+  D-098 (Build 37, Random base as built), moved in Build 38; D-099 (Build 38, suit charge and the strip as built;
+  the rules live in `systems/survival.md`) and D-090 to D-092 (free build, owner's calls; the rules live in
+  `systems/free-build.md`), moved in Build 39.
 
 ## Answered 2026-12-16 (owner, relayed while asleep; Design 35)
-- **D-090** Free build is a **title screen choice** ("Free build" next to the normal game) with **its own world**,
-  kept apart from the real game; saves (M5.4) keep one per mode. Owner's call. Not taken: a settings toggle in the
-  same world; both.
-- **D-091** In free build **everything costs nothing and is built at once; survival meters are off**. Owner's call.
-  Reuses the sim's `freeBuild`. Not taken: no cost but normal build time; costs kept with a full refilling pack.
-- **D-092** A **"Random base" button** in free build builds a new seeded base near the explorer (shelter, power,
-  corridors, storage, a room upstairs, doors, ladder, windows as they fit); tap again for another. Owner's call.
-  Not taken: free build always opens with one; random bases in the main game too (story, Owner area, later).
 - **D-093** The batch goes on to **start M4 Survival on Claude's recommended numbers**; the owner takes all
   recommendations for now (as at Audit 30): Shared picks go ahead on the recommended option, are logged, and
   can be changed with one line. Owner's call.
@@ -88,11 +82,14 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   and suit charge is Confirmed first); only the live meter on the HUD (the owner could not judge the layout);
   beacons needing power (no outposts far from base).
 
-## Build 38 (Claude-led, Proposed; change any with one line)
-- **D-099** Suit charge and the strip as built (`sim/survival.ts`, `data/survival.json`, `ui/meters.ts`): a dark
-  piece of a powered link still gives the field; the walk factor sits on the player (`Player.slow`, read by
-  `speedFactor`), set before walking each tick. Strip 64 × 54 px, one button, **bars 34 × 6 px** (72 would not fit
-  the 75 px left of the pack strip on a 320 px phone), icon and letter per bar. A note line under it (drops below
-  the pack strip where they meet) shows the low and empty lines, or after a tap the numbers for 3 s of game time.
-  Low: orange ring pulse (steady with reduced motion). VERSION 0.4.38 (M4 starts). Not taken: 72 px bars;
-  numbers beside each bar (too wide); the low line in the pack strip (two places); a drone line (no drone yet).
+## Build 39 (Claude-led, Proposed; change any with one line)
+- **D-100** The beacon as built: its field radius lives on the blueprint (`field: 10`; `survival.json` keeps only
+  the base's); it never takes power, is never reached by a cable, is not a base for the pack strip or paying, holds
+  no upper piece, takes no window or ladder, ground floor only ("Goes on the ground floor"). `lastBeacon` is the
+  nearest beacon whose field holds you, kept after you leave. Look: 2.2 m metal mast on a 1.1 m plinth, a dark cell
+  with an orange band, three fins, a caged teal light (`0x4fe3cf`) pulsing every 2.6 s (steady with reduced motion);
+  no power lamp. Rings: a 0.28 m teal ribbon draped 0.12 m over the ground, beacon 42 %, base 30 % opacity; one per
+  beacon, one per powered link as the link's bounding box grown by 8 m (an L-shaped base's ring is a little
+  generous); shown in build mode and at charge ≤ 25. Not taken: the radius in `survival.json` (two sources);
+  a thin line (1 px on phones, lost on sand); one ring per base piece (many overlapping rings); a point light per
+  beacon (cost per light on phones).

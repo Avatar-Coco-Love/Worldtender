@@ -29,3 +29,16 @@
 - **Join rooms on your phone (PR 27):** build a power unit, then a corridor next to an opening (it jumps into place),
   then a shelter. Do the lamps light? Walk in through the shelter's door: do the fading roof and walls let you see
   well? Try the Door card on a free opening.
+
+## Moved in PR 39
+- **Windows on your phone (PR 34):** with a shelter (a room on top is a plus), tap Build, swipe the cards left and
+  pick **Window**. Tap the ground just beside a side wall, ✓. Does the framed pane read as a window from the
+  overview and up close? Try Upper and add one upstairs. Is "⟳ picks the side" clear at a corner?
+- **Climb upstairs on your phone (PR 33):** build a shelter with a room on top (PR 32 below), then in build mode
+  pick **Ladder** and tap inside the shelter, ✓. Leave build mode and tap the room upstairs: does the explorer
+  walk in, climb (about 1 s) and stand up there with the roof faded? Tap outside to come down. Is the dark hatch
+  easy to spot? Is 1 s of climbing right?
+- **Build upstairs on your phone (PR 32):** build a shelter, tap Build, then **Upper** (left, above Build). Tap
+  the shelter, pick the storage room, tap ✓. Does it sit right on top? Do the dimmed rooms below and the
+  Upper / Ground buttons read well? Try taking the shelter down: does "Something stands on it" make sense?
+  (Plan D-085 goes on: a ladder next, then a window. Change any part with one line.)

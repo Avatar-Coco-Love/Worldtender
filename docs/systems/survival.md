@@ -60,7 +60,7 @@ Slow-downs do not stack below ×0.6. Storms double suit drain (M6); a filter hal
   never drains; older state without `suit` reads full. Smoke: walk 20 m out, `untilSim` 30 s, charge < 100; walk
   back, refills; one shot at 390 × 844 and 320 × 568 (strip clear of the pack strip and the badge).
 
-## § Build 39 (0.4.39), M4 step 1b: the beacon
+## § Build 39 (0.4.39), M4 step 1b: the beacon (built in PR 39, D-100)
 - **Beacon** in `blueprints.json`: a building (not a part), `size [1, 1]`, cost metal 3 + fibre 2, built in 4 s
   like the rest, `field: 10`, no `draw`, no openings, may stand alone anywhere a 1 × 1 site is valid. Ground floor.
 - Look (Claude-led): a 2.2 m mast with a soft teal light on top that pulses slowly; in build mode and while charge
@@ -68,6 +68,8 @@ Slow-downs do not stack below ×0.6. Storms double suit drain (M6); a filter hal
 - The last beacon you stood in is kept (`Player.lastBeacon`) for M4 step 3's waking.
 - Tests: field from a lone beacon; an unfinished beacon gives none; take-down refunds. Smoke: build a beacon 20 m
   out, stand in it, charge refills.
+- As built (D-100): the radius lives on the blueprint only; a beacon takes no power or cable, is not a base, holds
+  nothing up, takes no window or ladder; a link's ring is its bounding box grown by 8 m (`render/field-view.ts`).
 
 ## Next slices (outline; a Design or Build PR refines)
 - Step 2: water and food meters go live; the habitat (the shelter for now) is the safe zone; a tap and a ration.
