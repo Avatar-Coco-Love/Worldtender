@@ -1,38 +1,6 @@
 # Log (one entry per PR; read the tail only)
 
-PRs 0 to 31 moved word for word to `archive/log-2026-12.md`.
-
-## PR 32 / 0.3.32 (2026-12-15): Build 32, M3 step 5a: stack and switch
-- What changed: `Building.level` (left out = ground, so older states read as ground) and `levels: 2` in
-  `data/blueprints.json`. `sim/build.ts`: `supportOf`, `standingOn`, `siteProblem(..., level)` (upper: whole
-  footprint on finished ground pieces of one link, else `noSupport`), locks (`onTop`) on move and take-down, no
-  doors upstairs. `sim/modules.ts`: joints per floor, links through what a piece stands on (now memoised like
-  joints), ground-only walls and doors, snapping per floor. `sim/storage.ts`: the explorer's piece is a ground one.
-  Render: upper pieces on the wall tops, covered roofs hidden, lamps moved, ghost and tint at the upper height,
-  dimming and the cutaway by floor; `groundPoint` / `toScreen` take a height. Build mode: floor switch (buttons,
-  PageUp / PageDown), upper taps on a plane, locked pieces cannot lift, new words. Smoke: `smoke-floors.mjs`.
-- Observed: tests 144 (+5 in `floors.test.ts`; all 5 failed on the old sim). Smoke 158 (+8). Tapping the tile the
-  card already chose confirms at once (as on the ground), so the smoke taps first, then picks. Shot at 390 × 844:
-  the storage room stands on the shelter, the rest of the base dims, the switch reads.
-- Claude-led picks: D-087. Wording: "Upper" / "Ground", "Build mode · upper floor", "Upper floor: tap a finished
-  room", "Needs a finished room under it", "Something stands on it", "Take the floor above down first", "Doors go
-  on the ground floor". Slices renumbered: 5a Build 32, 5b Build 33, 5c Build 34 (PR 31 was a hotfix).
-
-## PR 33 / 0.3.33 (2026-12-15): Build 33, M3 step 5b: the ladder
-- What changed: `grid.upper` (floor and walls per tile, `LADDER` bit); `sim/path.ts` takes a floor in every
-  query and A* searches both floors (`climbCost`); points upstairs carry `level: 1`. `Player.level` and
-  `Player.climb`; `moveTo` takes `level`; key-walking onto a ladder climbs; no floor under you drops you down.
-  `sim/build.ts`: ladder part (`placeLadder`, `ladderTarget`, 2 metal), `sim/modules.ts` writes the upper masks.
-  Gathering and storage use the explorer's floor. Render: ladder model and hatch, `floorAt(x, z, level)`,
-  `upperHit`, cutaway by floor, flat rings on floors, the camera rises upstairs. Build mode: Ladder card and ghost,
-  opens on the explorer's floor. Smoke: `smoke-ladder.mjs`; tray check now 6 cards, each ≥ 44 px.
-- Bug found while building it: a tap on the upper room picked a resource node hidden behind the building (node
-  picking is by screen distance) and walked off to gather; the upper floor now wins.
-- Observed: tests 148 (+4 in `ladder.test.ts`; all 4 failed on the old sim). Smoke 168 (+10). The climb takes
-  10 ticks. Shot at 390 × 844: the explorer stands upstairs, roof and front walls faded, the ladder's top shows.
-  The hatch is dark and small beside the crates: a playtest ask.
-- Claude-led picks: D-088. Wording: card "Ladder", "Tap inside a room with a room above, then ✓", "Tap inside a
-  finished room", "Needs a finished room above", "Already has a ladder".
+PRs 0 to 33 moved word for word to `archive/log-2026-12.md`.
 
 ## PR 34 / 0.3.34 (2026-12-15): Build 34, M3 step 5c: the window (closes M3's listed steps)
 - What changed: new `sim/windows.ts` (`wallSidesOf`, `windowSides`, `windowWhy`): a window goes in a plain wall side
@@ -49,3 +17,18 @@ PRs 0 to 31 moved word for word to `archive/log-2026-12.md`.
   Shot at 390 × 844: windows on both floors of a shelter with a room on top; crates show through the pane.
 - Claude-led picks: D-089. Wording: card "Window", "Tap by a wall, then ✓ (⟳ picks the side)", "Tap next to a
   wall", "An opening: doors go there", "Already has a window", "Faces another room".
+
+## PR 35 / 0.3.35 (2026-12-16): Design 35, M3 wrap-up, free build and M4 specs (no gameplay code)
+- What changed: new `systems/free-build.md` (Build 36 free build mode, Build 37 Random base, saves per mode);
+  `systems/survival.md` gets the M4 numbers (Q-008 settled, Proposed), the field, the meter strip and slices
+  38–39; ROADMAP: M1–M3 steps archived word for word (`archive/roadmap-done.md`), M3 extras 6–7, M4 step 1 split
+  in 1a/1b, the Audit 30 debt to pay first (build mode stopping a tap route, Audit 40). Owner answers logged
+  D-090 to D-093; picks D-094 to D-096. Archived word for word: D-054, D-055, D-089, LOG PRs 32–33, CHANGELOG
+  0.3.24 and older, PROGRESS asks PRs 27–29, Q-008.
+- Observed: the M3 playtest asks (PRs 27–34) have no answers yet; they stay open. No new bugs. The sim's dev
+  `freeBuild` already makes every placement free and finished, so Build 36 is mostly title, mode and HUD. Tests
+  150 green (no new test: docs only); docs under their caps.
+- Claude-led picks: free build reveals the whole map and keeps the test map and barriers; a "Free build" badge;
+  costs read "Free"; Random base on a ring 8–16 m, earlier bases stay, key N, F on the title; meter strip top
+  left with icons and letters, three later meters dimmed; beacon look a 2.2 m mast with a teal light; working
+  names Beacon, ration, tap (names wait on the owner, Q-009).

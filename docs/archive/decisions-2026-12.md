@@ -302,3 +302,27 @@
   Not taken: the ladder as a building of its own (it would need its own locks and lifts); one ladder per link (two
   rooms side by side would share one hatch far away); a Climb button (one more button on a phone; the ladder tap
   does it); auto-climbing whenever a route crosses the tile (walking through a room would bounce upstairs).
+
+## Build 34 (Claude, M3 step 5c: the window, `systems/floors.md`)
+- **D-089** (Claude-led looks and code; mechanics Shared, the recommended option per the owner's "I will take all
+  of your recommendations for now", Proposed) (1) A window is stored on its piece in blueprint terms
+  (`Building.windows`: a side and the tile along it, like an opening), so it moves and turns with the piece; paid
+  into `paid`, refunded with a take-down. (2) It goes in any finished piece on either floor, corridors too, in a
+  **plain wall side**: not an opening (free, joined or with a door), no window yet, not facing another piece on the
+  same floor. A move that turns one toward a piece leaves it (it looks at a wall; nothing breaks). (3) Aim: tap a
+  tile; the wall sides of that tile, from inside or from the tile outside, are the choices: valid first, then
+  those facing the camera; ⟳ / T steps through them. (4) Still a wall for walking; looks only until M4 daylight.
+  (5) Look: a 1.3 × 1.0 m pane (sill 0.95 m, head 1.95 m) in an orange frame with a sill that sticks out, pale
+  blue-grey at 30 %, no shadow; its ghost is the door ghost cut to pane size. (6) The tray's cards scroll sideways,
+  each ≥ 60 px wide. Not taken: windows stored as map edges (would need moving with the piece); a window filling a
+  whole wall (3 tiles for 2 stone, and loses the opening rule); ground-floor only (upstairs is where the views
+  are); two rows of cards (a taller tray hides the base); smaller card text (under 11 px is hard to read).
+
+## Answered 2026-12-12 (owner, look mock-ups)
+- **D-054** Look: **realistic and smooth** (mock-up A on the looks page). Smooth-shaded terrain with fine detail
+  (sand ripples, rock grain) from code-made textures, soft shadows, reflective water, haze, drifting dust, a sky
+  gradient. Still all made in code. A quality setting keeps phones at frame rate. Supersedes D-004's "low-poly,
+  flat colours". Not taken: B smooth without detail; C soft painted; D faceted low-poly (the M1 scaffold).
+- **D-055** Camera: zooming moves smoothly between the isometric overview (zoomed out) and a low close view behind
+  the character (zoomed in), with perspective and visible horizon there. Refines D-038/D-039 (spin, tilt, reset,
+  no first person all stay). Not taken: isometric only; close view only.

@@ -1,0 +1,36 @@
+# Roadmap: finished milestones, word for word (grep only)
+
+Moved from `ROADMAP.md` in Design 35.
+
+## M1 Scaffold (0.1.x)
+1. Vite + TypeScript + Three.js project, Vitest, `VERSION`, an empty isometric scene, Pages workflow, docs-size and
+   version/changelog tests, `window.__wt`, a bare title screen showing `VERSION`.
+2. PWA basics (manifest, service worker, code-drawn icon), the playtest Artifact pipeline, a Playwright smoke test.
+3. Look v1 (D-054, D-055): the scaffold scene in the realistic look (smooth terrain, sky, haze, shadows, detail
+   normal maps, reflective water), the zoom from overview to close view, a low/high quality setting; frame time
+   measured on a throttled CPU at both settings.
+4. Dev tools T1: the panel shell, opening, flags, log, performance overlay (`systems/devtools.md`).
+5. Dev tools T2: asset viewer v1 and the gallery page (the owner's art review tool).
+
+## M2 Map (0.2.x): spec in `systems/map.md` (Design 15, D-059)
+1. Map format (a readable recipe baked at load, D-058), grid in `sim`, terrain chunks with instanced props. Done (PR 16).
+2. Walk: tap/click-to-move with pathing, WASD, camera follow, a findable explorer at overview (D-060). Done (PR 17).
+3. Camera: 360° spin, small tilt, reset (D-038); gestures that never fight each other. Done (PR 18).
+4. Dev tools T3: the Map tab (layers, tile inspector, water-level slider, chunk borders). Done (PR 19).
+5. Map reveal and zone boundaries (D-062, D-063). Done (PR 21): rockfall barrier; dust wall and dry waterfall
+   barriers wait for a map that needs them; the seen grid and open zones are saved with M5 step 4.
+6. Explorer look: 3 code-made mock-ups in the asset gallery (D-061); the owner picks, then it goes in game. Done
+   (mock-ups PR 22; the owner picked A, D-071; in game PR 23).
+
+## M3 Gather and build (0.3.x)
+1. Resource nodes, auto-gather on tap, the pack, node regrowth. Done (PR 24, D-072): working names; node amounts
+   and packs join the save with M5 step 4; deposit to storage comes with step 4; names and looks wait on the owner.
+2. Build mode overlay and placement on the grid; three starter blueprints; move by drag. Done (PR 26, D-075 to
+   D-079); spec `systems/build-mode.md`. Saves of buildings wait for M5 step 4.
+3. Modules snap together: corridor, door part, linked power; the cutaway when inside (D-040, D-041). Done (PR 27,
+   D-080); B-020 fixed with it.
+4. Power: auto-links to nearby nodes; storage and auto-deposit. Done (PR 28, D-081); B-021 and B-022 fixed with it.
+5. Stacked floors: stairs/ladders and the floor switch; the window part (moved from step 3 in Design 25). Spec
+   `systems/floors.md` (Audit 30, D-085): 5a stack and switch (PR 32, D-087), 5b ladder (PR 33, D-088), 5c window
+   (PR 34, D-089). Done.
+- Readability fixes from the Design 25 playtest (B-017 to B-019): done in Build 29 (D-083).

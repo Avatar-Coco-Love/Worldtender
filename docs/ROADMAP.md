@@ -3,41 +3,19 @@
 Seven milestones (Confirmed, from the original spec), each ending with a playable build on GitHub Pages. Steps are
 PR-sized and **Proposed**: a Design PR refines the next 3–5 before they're built. Each step leaves something playable.
 
-## M1 Scaffold (0.1.x)
-1. Vite + TypeScript + Three.js project, Vitest, `VERSION`, an empty isometric scene, Pages workflow, docs-size and
-   version/changelog tests, `window.__wt`, a bare title screen showing `VERSION`.
-2. PWA basics (manifest, service worker, code-drawn icon), the playtest Artifact pipeline, a Playwright smoke test.
-3. Look v1 (D-054, D-055): the scaffold scene in the realistic look (smooth terrain, sky, haze, shadows, detail
-   normal maps, reflective water), the zoom from overview to close view, a low/high quality setting; frame time
-   measured on a throttled CPU at both settings.
-4. Dev tools T1: the panel shell, opening, flags, log, performance overlay (`systems/devtools.md`).
-5. Dev tools T2: asset viewer v1 and the gallery page (the owner's art review tool).
+## M1 Scaffold (0.1.x) and M2 Map (0.2.x): done
+Their steps moved word for word to `archive/roadmap-done.md` (Design 35). M2 spec: `systems/map.md`.
 
-## M2 Map (0.2.x): spec in `systems/map.md` (Design 15, D-059)
-1. Map format (a readable recipe baked at load, D-058), grid in `sim`, terrain chunks with instanced props. Done (PR 16).
-2. Walk: tap/click-to-move with pathing, WASD, camera follow, a findable explorer at overview (D-060). Done (PR 17).
-3. Camera: 360° spin, small tilt, reset (D-038); gestures that never fight each other. Done (PR 18).
-4. Dev tools T3: the Map tab (layers, tile inspector, water-level slider, chunk borders). Done (PR 19).
-5. Map reveal and zone boundaries (D-062, D-063). Done (PR 21): rockfall barrier; dust wall and dry waterfall
-   barriers wait for a map that needs them; the seen grid and open zones are saved with M5 step 4.
-6. Explorer look: 3 code-made mock-ups in the asset gallery (D-061); the owner picks, then it goes in game. Done
-   (mock-ups PR 22; the owner picked A, D-071; in game PR 23).
+## M3 Gather and build (0.3.x): done
+Steps 1–5 (PRs 24, 26–29, 32–34) moved word for word to `archive/roadmap-done.md` (Design 35). Specs:
+`systems/build-mode.md`, `systems/floors.md`. Two owner extras close 0.3.x, spec `systems/free-build.md` (D-090 to D-092):
+6. Free build mode: a title screen choice, its own world, no costs, instant building, no meters (Build 36).
+7. The Random base button in free build: a new seeded base near the explorer per tap (Build 37).
 
-## M3 Gather and build (0.3.x)
-1. Resource nodes, auto-gather on tap, the pack, node regrowth. Done (PR 24, D-072): working names; node amounts
-   and packs join the save with M5 step 4; deposit to storage comes with step 4; names and looks wait on the owner.
-2. Build mode overlay and placement on the grid; three starter blueprints; move by drag. Done (PR 26, D-075 to
-   D-079); spec `systems/build-mode.md`. Saves of buildings wait for M5 step 4.
-3. Modules snap together: corridor, door part, linked power; the cutaway when inside (D-040, D-041). Done (PR 27,
-   D-080); B-020 fixed with it.
-4. Power: auto-links to nearby nodes; storage and auto-deposit. Done (PR 28, D-081); B-021 and B-022 fixed with it.
-5. Stacked floors: stairs/ladders and the floor switch; the window part (moved from step 3 in Design 25). Spec
-   `systems/floors.md` (Audit 30, D-085): 5a stack and switch (PR 32, D-087), 5b ladder (PR 33, D-088), 5c window
-   (PR 34, D-089). Done.
-- Readability fixes from the Design 25 playtest (B-017 to B-019): done in Build 29 (D-083).
-
-## M4 Survival (0.4.x)
-1. Suit charge and beacons; HUD v1 (four meters).
+## M4 Survival (0.4.x): spec `systems/survival.md` (Design 35, D-093 to D-096)
+1. Suit charge and beacons; HUD v1 (four meters), in two slices:
+   1a. Suit charge, the base field and the HUD meter strip (Build 38).
+   1b. The Beacon building and its field; low-charge warnings (Build 39). Audit 40 follows.
 2. Food and water production; habitat safe zone.
 3. Health, waking at the last beacon, the dropped pack.
 4. Day/night cycle with lights.
@@ -48,7 +26,7 @@ PR-sized and **Proposed**: a Design PR refines the next 3–5 before they're bui
 1. Water level system and the three meters; stage checks with three-meter gates.
 2. Flood warnings with the waterline marker; relocation with refund and downtime.
 3. Stages 1–3 content; the drone found and repaired; radio voice lines.
-4. Save and load with `SAVE_FORMAT`; settings.
+4. Save and load with `SAVE_FORMAT`; settings. One save per mode: story and free build never mix (`systems/free-build.md`).
 5. **Learn step:** share Stages 1–3 with real players (D-006). Their feedback shapes M6–M7.
 
 ## M6 Weather, events and life (0.6.x)
@@ -103,7 +81,7 @@ Scenario select and Scenario 2 (from `scenarios/future.md`), store builds and mo
   frame-time check.
 - Audit 30: costs and the base line use the nearest finished piece within reach (`baseNear`); standing between a
   link without storage and one with it, the nearer one wins and storage is not counted. Prefer a link with storage.
-- Audit 30: opening build mode stops the explorer (a held-key stop), so a walk to an unfinished site ends there and
+- Audit 30 (**pay first**, Audit 40, Design 35: free build makes build mode a constant): opening build mode stops the explorer (a held-key stop), so a walk to an unfinished site ends there and
   the work pauses until it walks back. Stop only a held direction, not a tap route.
 - Audit 30: a door that moves out on its own (`keepDoorOut`, D-081) is free; take-down refunds only what was paid,
   so nothing is gained, but moving pieces about can add doors. Fine until doors cost more than 2 metal.
