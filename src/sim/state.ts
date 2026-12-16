@@ -3,6 +3,7 @@ import { DEV_COMMANDS, applyDev, type DevCommand } from './dev';
 import { MODE_COMMANDS, startFree, type GameMode, type ModeCommand } from './mode';
 import { BUILD_COMMANDS, applyBuild, stepBuild, syncBlocked, type Building, type BuildCommand, type BuildConfig } from './build';
 import { stepStorage } from './storage';
+import { randomBase, type PrefabRecipe, type RandomBaseCommand } from './prefab';
 import { applyGather, stepGather, type GatherCommand, type GatherConfig, type ResourceNode } from './gather';
 import { applyWalk, makePlayer, stepPlayers, type Player, type WalkCommand, type WalkWorld } from './walk';
 
@@ -30,20 +31,26 @@ export interface GameState {
   freeBuild: boolean;
   /** True once any dev command changed this world (telemetry and balance stats leave it out). */
   devUsed: boolean;
+  /** Random base taps so far (Build 37, sim/prefab.ts): each tap's seed mixes it in. */
+  prefabs: number;
 }
 
 /** What the sim needs besides the state: the grid, the walking numbers, (once nodes exist) the gathering ones and
  * (once building is on) the blueprints and the spawn point (kept clear). */
-export interface World extends WalkWorld { gather?: GatherConfig; build?: BuildConfig; spawn?: { x: number; z: number } }
+export interface World extends WalkWorld {
+  gather?: GatherConfig; build?: BuildConfig; spawn?: { x: number; z: number };
+  /** The Random base recipe (data/prefabs.json) and the map seed it mixes in (Build 37). */
+  prefab?: PrefabRecipe; seed?: number;
+}
 
 /** A new world; with `spawn`, one player "p1" stands there. `nodes`: from sim/gather.ts `makeNodes`. */
 export function createState(waterLevel = 0, spawn?: { x: number; z: number }, nodes: ResourceNode[] = []): GameState {
   return { tick: 0, time: 0, running: false, water: { level: waterLevel }, players: spawn ? [makePlayer('p1', spawn.x, spawn.z)] : [],
-    nodes, buildings: [], nextBuildingId: 1, mode: 'story', freeBuild: false, devUsed: false };
+    nodes, buildings: [], nextBuildingId: 1, mode: 'story', freeBuild: false, devUsed: false, prefabs: 0 };
 }
 
 /** Every sim command: walking, gathering, building and dev. Each carries the player id that issued it. */
-export type Command = WalkCommand | GatherCommand | BuildCommand | DevCommand | ModeCommand;
+export type Command = WalkCommand | GatherCommand | BuildCommand | DevCommand | ModeCommand | RandomBaseCommand;
 
 const isDev = (cmd: Command): cmd is DevCommand => DEV_COMMANDS.includes(cmd.type);
 const isMode = (cmd: Command): cmd is ModeCommand => MODE_COMMANDS.includes(cmd.type);
@@ -59,6 +66,7 @@ export function command(state: GameState, world: World, cmd: Command): void {
     return;
   }
   if (!state.running) return;
+  if (cmd.type === 'randomBase') { randomBase(state, world, cmd.player); return; } // free world only (sim/prefab.ts)
   if (isBuild(cmd)) {
     if (world.build) applyBuild(state, world.grid, world.move, world.build, world.spawn ?? null, cmd);
     return;

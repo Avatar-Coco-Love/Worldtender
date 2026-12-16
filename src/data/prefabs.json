@@ -1,0 +1,16 @@
+{
+  "about": "The Random base recipe (Build 37, systems/free-build.md, D-092, D-094; Proposed, Claude-led). Counts are [least, most], drawn per base. ring: metres from the explorer where a base's shelter may be centred; tries: the most ring tiles tried as centres, in seeded order; minPieces: the least a base may have. upperOn: the ground rooms a room upstairs may stand on; upperTypes: what that room may be. sim/prefab.ts reads it; every piece follows the player's own building rules.",
+  "shelter": "shelter",
+  "power": "power",
+  "corridor": "corridor",
+  "storage": "storage",
+  "corridors": [1, 3],
+  "storageRooms": [1, 2],
+  "upperOn": ["shelter", "storage"],
+  "upperTypes": ["storage", "shelter"],
+  "windows": [1, 3],
+  "extraDoors": [0, 1],
+  "ring": [8, 16],
+  "tries": 160,
+  "minPieces": 4
+}

@@ -25,6 +25,9 @@ import { attachCameraInput } from './input/camera-input';
 import { showViewControls } from './ui/view-controls';
 import { showTitle } from './ui/title';
 import { showModeBadge } from './ui/mode-badge';
+import { showRandomBase } from './ui/random-base';
+import prefabs from './data/prefabs.json';
+import type { PrefabRecipe } from './sim/prefab';
 import { registerServiceWorker } from './pwa/register';
 import { loadMap } from './world/maps';
 import type { GameMap } from './world/map-load';
@@ -48,7 +51,8 @@ const map = loadMap('test');
 const gather: GatherConfig = { nodes: resources.nodes, pack: resources.pack, reach: resources.reach, standOff: resources.standOff };
 const state: GameState = createState(map.recipe.waterLevel, map.spawn, makeNodes(placeNodes(map), gather));
 const build = { ...blueprints, packCapacity: gather.pack.capacity } as unknown as BuildConfig;
-const world = { grid: map.grid, move: movement.walk as MoveConfig, gather, build, spawn: map.spawn } satisfies World;
+const world = { grid: map.grid, move: movement.walk as MoveConfig, gather, build, spawn: map.spawn,
+  prefab: prefabs as unknown as PrefabRecipe, seed: map.recipe.seed } satisfies World;
 const ME = 'p1'; // the local player (co-op adds more, D-048)
 let acc = 0; // time since the last tick: render blends players between ticks by acc / TICK_SECONDS
 const view = createScene(app, map, () => state.water.level, () => {
@@ -147,6 +151,9 @@ controls.hidden = true;
 const hud = showPackHud(app, labels);
 hud.el.hidden = true;
 const badge = showModeBadge(app);
+// § Random base (Build 37): free world only, outside build mode (the sim refuses it in the story world too)
+const canRandom = (): boolean => shown && state.mode === 'free' && !buildMode.active();
+const randomBtn = showRandomBase(app, () => send({ type: 'randomBase', player: ME }), canRandom);
 showTitle(app, VERSION, (mode) => {
   if (mode === 'free') send({ type: 'startFree', player: ME }); // before the first tick: refused after it
   if (state.mode === 'free') badge.show();
@@ -181,7 +188,8 @@ function frame(now: number): void {
     const fp = buildView.footprints(), key = fp.join(';');
     if (key !== coverKey) { coverKey = key; view.coverProps(fp); }
     const mode = buildMode.frame();
-    hud.update({ pack: me.pack, capacity: gather.pack.capacity, note: me.note, mode, stored: me.stored,
+    randomBtn.hidden = !canRandom();
+    hud.update({ pack: me.pack, capacity: gather.pack.capacity, note: me.note, mode, stored: me.stored, placed: me.placed, seq: state.prefabs,
       base: baseStatus(map.grid, build, state.buildings, me),
       working: at && me.gather ? { kind: at.type, progress: me.gather.progress / gather.nodes[at.type].gatherSeconds }
         : site ? { kind: site.type, progress: site.built, label: `Building ${(buildLabels[site.type] ?? site.type).toLowerCase()}` } : null });

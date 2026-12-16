@@ -43,7 +43,7 @@ the story world still needs the stone; `setFreeBuild off` refused in free. **Smo
 tap Free build, open build mode, place a shelter, a corridor and an upper room on an empty pack, all finished at
 once; the badge shows; one shot at 390 × 844. Check: hidden page then shown, 320 × 568 title layout.
 
-## § Build 37 (0.3.37): the Random base button
+## § Build 37 (0.3.37): the Random base button (built, D-098)
 - **Button** "Random base" (≥ 44 px), left column above Build, shown only in a free world and outside build mode.
   Key: N. Each tap sends `{ type: 'randomBase', player }`; refused unless `mode === 'free'`.
 - **Sim** (`src/sim/prefab.ts`, pure): `randomBase(t, world, player)` builds pieces with the same rules a player
@@ -55,8 +55,9 @@ once; the badge shows; one shot at 390 × 844. Check: hidden page then shown, 32
   shelter or storage room, with a ladder in the room under it · 1–3 windows · a door on 0–1 more outer opening.
   Order: shelter at the centre; then grow by corridors from random free openings, a room at each corridor's far
   end (power unit first); then upstairs, ladder, windows, doors. A piece that does not fit is skipped.
-- **Where:** centres on a ring 8–16 m from the explorer, tried in seeded order (up to 24); the first centre
-  where the shelter fits and the base reaches ≥ 4 pieces wins. All pieces must end in one link (`linksOf`).
+- **Where:** centres on a ring 8–16 m from the explorer: every ring tile, tried in seeded order (up to 160; was
+  24 random ones, too few at the sloped spawn, D-098); the first centre with the whole recipe wins, else the
+  biggest base of ≥ 4 pieces (the shelter must fit). All pieces must end in one link (`linksOf`).
   Earlier bases stay: a tap adds another (take pieces down to clear; dev "Clear buildings" clears all).
 - **None fits:** nothing is built; the note reads "No room here: try open ground".
 - **Shown:** the note "Random base: 7 pieces" for 3 s. The camera does not move.

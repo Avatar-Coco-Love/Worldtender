@@ -1,5 +1,11 @@
 # Changelog (player-facing; newest first)
 
+## 0.3.37 (2026-12-16)
+- **Random base** in free build: a new button above Build (or press N) builds a whole base near you at once: a
+  shelter, a power unit, corridors, storage, a room upstairs with a ladder, windows and doors. Each tap builds a
+  different one beside the last; the note says how many pieces. On cramped ground it says "No room here: try
+  open ground". Take pieces down in build mode to clear them.
+
 ## 0.3.36 (2026-12-16)
 - **Free build** on the title screen (below Start, or press F): its own world where the whole map is already
   shown and everything is free and built at once. The build cards read "Free" and a small "Free build" badge sits

@@ -44,3 +44,18 @@ PRs 0 to 33 moved word for word to `archive/log-2026-12.md`.
   (through the UI), a corridor and an upper room all finished, hidden-then-shown page keeps the free world.
   Shots at 390 × 844: the title and free build mode. No new bugs.
 - Claude-led picks: D-097 (module, title look, key F, badge look and place, "Free" only in a free world).
+
+## PR 37 / 0.3.37 (2026-12-16): Build 37, the Random base button (`systems/free-build.md` § Build 37)
+- What changed: new `sim/prefab.ts` (`randomBase`, `prefabSeed`) and `data/prefabs.json` (the recipe);
+  `GameState.prefabs` counts taps; command `randomBase` (refused unless the world is free); `Player.placed`; notes
+  'prefab' and 'noRoom'. Every piece goes through `applyBuild` (the player's rules); a try is undone unless it ends as
+  one link apart from older bases. New `ui/random-base.ts` (button above Build, key N, hidden in build mode and in
+  the story); the pack strip shows "Random base: n pieces" / "No room here: try open ground" for 3 s. Smoke:
+  `tools/smoke-random.mjs` (own page).
+- Observed: at the spawn on the test map flat ground is scarce (slopes over 1.2 m); 24 random centres found no room
+  for 6 of 50 seeds, so every ring tile is tried now (≤ 12 ms a tap). Tests 158 (+4 in `prefab.test.ts`; all 4
+  failed on the old sim): 50 seeds all legal, one link, every kind, a way in. Smoke 207 (+15). A second tap at the
+  spawn is legal but often partial (the open ground is taken). A screenshot in software WebGL takes ~4 s, longer
+  than the note shows: the smoke reads the note's text instead. No new bugs.
+- Claude-led picks: D-098 (centres, which base wins, upstairs room and ladder corner, button look, 3 s note).
+
