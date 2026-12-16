@@ -51,7 +51,7 @@ PRs 0 to 35 moved word for word to `archive/log-2026-12.md`.
   source: the blueprint). Render: `beaconModel` (mast, cell, fins, caged teal light), drawn without a power lamp;
   new `render/field-view.ts` (ground-draped rings, the shared light's pulse); `__wt.fields`. Smoke: `smoke-beacon.mjs`.
 - Observed: tests 173 (+7 in `beacon.test.ts`, all 7 failed on the old code; `build.test.ts` and
-  `survival.test.ts` updated). Smoke: the tray and Free checks now count 8 cards. In the first shot the ring was
+  `survival.test.ts` updated). Smoke 238 green (+13 in `smoke-beacon.mjs`); the tray and Free checks count 8 cards. In the first shot the ring was
   missing: the explorer walked back out through the field, which refilled the charge above 25, so the ring hid
   (as designed); the smoke now sets the low charge after the walk. Hills hide parts of a ring (it follows the
   ground, depth-tested); fine for a faint cue. A real build of a beacon (walk + 4 s) took over 30 s of game time in
