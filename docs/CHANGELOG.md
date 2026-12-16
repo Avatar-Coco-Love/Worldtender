@@ -1,5 +1,13 @@
 # Changelog (player-facing; newest first)
 
+## 0.4.43 (2026-12-16)
+- **Walk with your thumb.** On a phone, drag one finger on the left side of the screen: a stick appears under your
+  thumb and the explorer walks that way (up the screen = the way the camera looks) until you let go. The right side
+  still turns the view, so you can walk with one thumb and look round with the other. A quick tap still walks there.
+- **Walk options:** the new stick button above + in the corner picks how you walk: stick on the left with tap
+  (the default), stick on the right (left-handed), tap only (drag anywhere turns the view, as before), or stick only
+  (a tap never walks, so a stray tap can't send you off). Your pick is remembered.
+
 ## 0.4.42 (2026-12-16)
 - **Turn the camera all the way round.** On a phone, drag one finger on the right side of the screen: sideways
   turns the view (as far as you like, a full circle and more), up and down tilts it. A quick tap still walks there.
@@ -52,56 +60,3 @@
   everything is free and built at once, with a **Random base** button. After that, survival begins: a suit charge
   that runs down away from your base, beacons to refill it, and four meters at the top of the screen.
 
-## 0.3.34 (2026-12-15)
-- Look out: in build mode, pick the new **Window** card and tap beside a plain wall of a finished room or corridor,
-  inside or out, then confirm. A window with a clear pane and an orange frame goes in (2 stone) and comes back with
-  the room if you take it down. It works upstairs too. Next to a corner, the turn button picks the other wall.
-- A door's side says "An opening: doors go there"; a wall right against another room says "Faces another room".
-- The build tray now scrolls sideways when the cards don't fit, so every name stays whole on a phone.
-
-## 0.3.33 (2026-12-15)
-- Climb up: in build mode, pick the new **Ladder** card and tap inside a room that has a room on top, then confirm.
-  The ladder goes in (2 metal) and comes back with the room if you take it down.
-- Tap the room upstairs and the explorer walks in through the door, climbs the ladder (about a second) and walks
-  to the spot. Tap anywhere outside to climb back down. Tap the ladder itself to go up or down; with the keys, just
-  walk onto it.
-- Upstairs, that room's roof and the walls in front fade so you can see yourself; the rooms below stay whole.
-  Build mode now opens on the floor you are standing on.
-
-## 0.3.32 (2026-12-15)
-- Build up: in build mode, tap **Upper** (left, above Build) to work on the floor above. Tap a finished room, pick
-  a room card and confirm: it goes on top, shares the power and storage of the base below, and the room under it
-  wears it as its ceiling. Tap **Ground** to go back. The floor you are not working on fades so you can see both.
-- A room with another on top can't be moved or taken down until the top one goes ("Something stands on it").
-- Walk into a room with a floor above and that floor fades away with the roof, so you still see yourself.
-  Climbing up comes next, with a ladder.
-
-## 0.3.31 (2026-12-15)
-- Behind the scenes: the automatic play-through that checks each update no longer fails on a slow test machine,
-  and an update can no longer go live while one of its checks is failing. Nothing changes in play.
-
-## 0.3.30 (2026-12-15)
-- Dragging a building and getting interrupted (a call, a system swipe) now puts it back where it was, instead of
-  dropping it wherever your finger happened to be.
-- Taking down a building when your pack can't hold the refund now keeps it selected and says "Pack full" right
-  there, instead of quietly letting go.
-- Bigger bases stay smooth: who has power and which rooms join up is worked out once, not every frame.
-
-## 0.3.29 (2026-12-15)
-- Easier to see what you gather: at the overview a soft cream glow sits under every stone pile, scrap heap and
-  fibre clump that still holds something. It fades away as you zoom in, where they read on their own.
-- A spot you have used shows a thin ring on the ground that fills round, green, as it grows back, so an emptied
-  spot no longer looks like just a pebble.
-- The explorer now steps beside a spot to gather, side-on to your view, instead of standing in front of it and
-  hiding it.
-
-## 0.3.28 (2026-12-15)
-- Power reaches out: a power unit now lights any building within 12 m of its base, and a thin cable hangs across
-  to it. Each unit gives 10 power; a shelter takes 3, a storage room 2, a corridor 1. Near a base, the pack
-  readout shows "Power 6 / 10".
-- Storage works: a storage room holds 120. Walk into any room joined to it and your pack empties into it
-  ("Stored 23"); crates pile up inside as it fills. The readout shows "Storage 23 / 120".
-- Building inside or next to your base takes what's missing from storage, and a take-down that won't fit in the
-  pack goes to storage.
-- Fixed: joining a corridor at the shelter's only door no longer shuts you out (the door moves to the corridor's
-  far end). Doors that sit high off the ground get a ramp, and the explorer steps up smoothly instead of jumping.

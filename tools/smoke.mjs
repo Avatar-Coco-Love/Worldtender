@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { launch, startServer, steadyScreen, wait } from './browser.mjs';
 import { checkCamera } from './smoke-camera.mjs';
+import { checkStick } from './smoke-stick.mjs';
 import { checkMapTab } from './smoke-map.mjs';
 import { checkReveal } from './smoke-reveal.mjs';
 import { checkGather } from './smoke-gather.mjs';
@@ -32,6 +33,7 @@ const DEV_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'devtools-panel.png');
 const GALLERY_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'asset-gallery.png');
 const WALK_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-walk.png');
 const SPIN_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-spun-tilted.png');
+const STICK_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-stick.png');
 const LOW_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-low-tilt.png');
 const MAP_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'devtools-map.png');
 const EDGE_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-zone-edge.png');
@@ -91,6 +93,7 @@ async function run(browser) {
   await checkLadder(page, check, LADDER_SHOT);
   await checkWindows(page, check, WINDOWS_SHOT);
   await checkCamera(page, context, check, SPIN_SHOT, LOW_SHOT);
+  await checkStick(page, context, check, STICK_SHOT);
   await page.evaluate(() => window.__wt.view.setQuality('high'));
   await checkView(page);
 

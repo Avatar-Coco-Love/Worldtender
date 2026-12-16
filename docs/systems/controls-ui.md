@@ -16,6 +16,11 @@
 
 ## Touch (Confirmed)
 - Tap the ground to walk there. An optional on-screen joystick covers fine movement.
+- **Split screen** (D-102, owner; built in Build 43, D-108): a one-finger drag on the left half walks like a stick
+  that appears under the thumb (past a tap's 12 px; screen-up = the camera's facing, full speed); the right half
+  turns the view; a quick tap still walks. The **Walk** button (view controls) picks: stick left + tap (default),
+  stick right + tap, tap only, stick only. A second finger before the stick walks makes a pinch or twist; while it
+  walks, the other thumb turns the view. Build mode: no stick, a drag anywhere turns the view.
 - Tap a resource to walk over and gather it automatically.
 - **Build** button opens a grid overlay: tap a tile, pick a blueprint, tap again to confirm. Drag to move a building.
 - One-tap shortcuts for the pack, the map, and the current stage goals.

@@ -9,6 +9,8 @@ export interface WalkTarget {
   forward(): { x: number; z: number };
   /** The resource node under a screen point, or null (none yet: every tap walks). */
   pickNode?(clientX: number, clientY: number): number | null;
+  /** Does a tap on the ground walk there? (The walk option "Stick only" says no, D-108; left out = yes.) */
+  tapWalks?(): boolean;
 }
 
 export interface WalkSink {
@@ -55,6 +57,7 @@ export function attachWalkInput(
     if (e.timeStamp - d.t > LOOK.tapMaxMs || Math.hypot(e.clientX - d.x, e.clientY - d.y) > LOOK.tapMaxPx) return;
     const node = view.pickNode?.(e.clientX, e.clientY) ?? null;
     if (node !== null && sink.gather) { sink.gather(node); return; }
+    if (view.tapWalks && !view.tapWalks()) return;
     const p = view.groundPoint(e.clientX, e.clientY);
     if (p) sink.moveTo(p.x, p.z, p.level);
   });
