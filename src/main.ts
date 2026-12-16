@@ -138,7 +138,7 @@ const meters = showMeters(app, hud.el); // the survival strip, top left (story w
 window.__wt = { version: VERSION, state, map, renderer: view.renderer, view, dev, nodes: nodeView, nodeMarks, gather, command: send,
   build, buildings: buildView, buildMode, survival: world.survival, meters, fields: fieldView, move: world.move };
 
-const turnView = attachCameraInput(view.renderer.domElement, view, () => shown);
+const turnView = attachCameraInput(view.renderer.domElement, view, () => shown, { grabs: buildMode.grabs });
 /** Where a tap walks to (M3 step 5b): a shown upper floor first, else the ground (inside a room: its floor's plane).
  * A tap on the ladder on the explorer's own floor climbs it. */
 const tapPoint = (cx: number, cy: number): { x: number; z: number; level: number } | null => {

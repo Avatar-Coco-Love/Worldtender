@@ -32,6 +32,7 @@ const DEV_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'devtools-panel.png');
 const GALLERY_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'asset-gallery.png');
 const WALK_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-walk.png');
 const SPIN_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-spun-tilted.png');
+const LOW_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-low-tilt.png');
 const MAP_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'devtools-map.png');
 const EDGE_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-zone-edge.png');
 const GATHER_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-gather.png');
@@ -89,7 +90,7 @@ async function run(browser) {
   await checkFloors(page, check, FLOORS_SHOT);
   await checkLadder(page, check, LADDER_SHOT);
   await checkWindows(page, check, WINDOWS_SHOT);
-  await checkCamera(page, context, check, SPIN_SHOT);
+  await checkCamera(page, context, check, SPIN_SHOT, LOW_SHOT);
   await page.evaluate(() => window.__wt.view.setQuality('high'));
   await checkView(page);
 

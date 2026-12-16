@@ -398,3 +398,20 @@
 - **D-093** The batch goes on to **start M4 Survival on Claude's recommended numbers**; the owner takes all
   recommendations for now (as at Audit 30): Shared picks go ahead on the recommended option, are logged, and
   can be changed with one line. Owner's call.
+
+## Audit 40 (Claude-led, Proposed; change any with one line) (moved in Build 42)
+- **D-101** Opening build mode stops only a **held** walk key, never a tap route, a gathering errand or a walk to a
+  site: the walk input lets go of held keys itself when it turns inactive (one stop, then their key-up sends
+  nothing), and build mode no longer sends a stop. A held B or N acts once (key repeat ignored). The walk-tap smoke
+  taps only once the camera has settled, on clear ground (B-030). Not taken: a sim rule that a zero `walk` leaves a
+  route alone (the smokes and bots use it as "stop everything"); keep stopping everything (Design 35 picked this
+  debt: free build makes build mode a constant); a new `stopHeld` command (the input already knows what is held).
+
+## Build 41 (Claude-led, Proposed; change any with one line) (moved in Build 42)
+- **D-106** Taps go where they look like they go (B-031): a straight line that walks is the route, whatever the
+  slope; a tap within 0.75 m (`tapSlack`) past a ledge's edge ends below it when that saves more than 4 m of walk
+  per metre short (`stopShort`); an unreachable tap ends where walk + 4 × distance is least (the near bank of a
+  pond, not the far one); a build site still gets the closest reachable spot however far round; smoothing jumps to
+  the farthest point in sight (24 points ahead). Not taken: stop short of any long detour (a tap inside a room
+  would stop at its wall instead of going round to the door); show the route line instead (the detour still looks
+  random); smaller tiles (a map-wide change).

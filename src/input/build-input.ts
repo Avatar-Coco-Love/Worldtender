@@ -69,6 +69,9 @@ export interface BuildInput {
   check(type: string, cx: number, cz: number, rot?: number, level?: number): SiteProblem;
   /** The floor switch: show and edit floor `level` (0 ground, 1 upper). */
   setFloor(level: number): void;
+  /** Would a drag starting at this screen point be build mode's (it is on and the point is on a building or the
+   * ghost)? Then a one-finger drag does not turn the camera (D-107). */
+  grabs(clientX: number, clientY: number): boolean;
   /** Tests: the controller's picks, and the ghost now (corner, turn, joints it would make, the door's opening). */
   debug(): { site: { cx: number; cz: number } | null; pick: string | null; rot: number; selected: number | null; lifted: boolean;
     ghost: { tx: number; tz: number; rot: number; why: GhostWhy; joints: number; door: number | null; level: number;
@@ -267,6 +270,16 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
     active: () => on,
     toggle: () => setOn(!on),
     setFloor,
+    grabs: (x, y) => {
+      if (!on) return false;
+      const t = tileAt(x, y);
+      if (!t) return false;
+      if (buildingAtTile(cfg, state.buildings, t.tx, t.tz, floor)) return true;
+      const g = ghost(), bp = g && cfg.blueprints[g.type];
+      if (!g || !bp || bp.part) return false;
+      const f = footprint(bp, g.rot);
+      return t.tx >= g.tx && t.tx < g.tx + f.w && t.tz >= g.tz && t.tz < g.tz + f.d;
+    },
     debug: () => {
       const g = ghost();
       return { site, pick, rot, selected, lifted: !!lift, floor, ghost: g && { tx: g.tx, tz: g.tz, rot: g.rot, why: g.why,

@@ -1,5 +1,14 @@
 # Changelog (player-facing; newest first)
 
+## 0.4.42 (2026-12-16)
+- **Turn the camera all the way round.** On a phone, drag one finger on the right side of the screen: sideways
+  turns the view (as far as you like, a full circle and more), up and down tilts it. A quick tap still walks there.
+  Until the walking joystick arrives, the left side turns the view too. Let go mid-swipe and it glides a little.
+- **Much wider tilt:** from low, almost along the ground, to nearly straight down, and now in the close view
+  behind the explorer too, not just when zoomed out. The compass button (or Home) still brings the view back.
+- On a computer, drag with the right mouse button to turn and tilt at once (Shift still tilts only); Q/E and R/F
+  reach the new range. In build mode a drag that starts on a building still moves the building.
+
 ## 0.4.41 (2026-12-16)
 - **Better walking.** Tap ahead of the explorer and it goes straight there: no more turning round and wandering
   off first. A tap just past the top of a steep step stops at its foot instead of walking a long way round, and a
