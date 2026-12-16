@@ -16,6 +16,7 @@ import { checkStorage } from './smoke-storage.mjs';
 import { checkFloors } from './smoke-floors.mjs';
 import { checkLadder } from './smoke-ladder.mjs';
 import { checkWindows } from './smoke-windows.mjs';
+import { checkPlace } from './smoke-place.mjs';
 import { runFree } from './smoke-free.mjs';
 import { runRandom } from './smoke-random.mjs';
 import { runSurvival } from './smoke-survival.mjs';
@@ -44,6 +45,7 @@ const STORAGE_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-storage.png')
 const FLOORS_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-floors.png');
 const LADDER_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-ladder.png');
 const WINDOWS_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-windows.png');
+const PLACE_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-place.png');
 const RANDOM_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-random-base.png');
 const TITLE_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-title.png');
 const FREE_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-free.png');
@@ -92,6 +94,7 @@ async function run(browser) {
   await checkFloors(page, check, FLOORS_SHOT);
   await checkLadder(page, check, LADDER_SHOT);
   await checkWindows(page, check, WINDOWS_SHOT);
+  await checkPlace(page, context, check, PLACE_SHOT);
   await checkCamera(page, context, check, SPIN_SHOT, LOW_SHOT);
   await checkStick(page, context, check, STICK_SHOT);
   await page.evaluate(() => window.__wt.view.setQuality('high'));

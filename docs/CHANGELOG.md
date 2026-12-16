@@ -1,5 +1,13 @@
 # Changelog (player-facing; newest first)
 
+## 0.4.44 (2026-12-16)
+- **Drag to place.** In build mode, put a finger on the see-through piece and slide it where you want it. It moves
+  with your finger from wherever you grabbed it, and jumps into place when it comes near another piece's opening
+  (the joint glows; phones that can give a tiny buzz). Letting go never builds it: tap ✓ when it looks right.
+- **Twist to turn.** Keep one finger on the piece and turn a second finger round it: every bit of twist turns the
+  piece a quarter turn, the same way your fingers go. A pinch still zooms. The ⟳ button and T now turn it
+  clockwise as you see it; Shift+T turns it back. On a computer, drag it with the left mouse button.
+
 ## 0.4.43 (2026-12-16)
 - **Walk with your thumb.** On a phone, drag one finger on the left side of the screen: a stick appears under your
   thumb and the explorer walks that way (up the screen = the way the camera looks) until you let go. The right side

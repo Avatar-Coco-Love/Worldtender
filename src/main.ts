@@ -138,7 +138,7 @@ buildUi.button.hidden = true;
 const buildMode = attachBuildInput(view.renderer.domElement, {
   state, world, me: 'p1', send, view, buildings: buildView, ui: buildUi, labels: buildLabels, resources: labels,
   thumbs: () => renderThumbs(view.renderer, Object.fromEntries(Object.keys(build.blueprints).map((k) => [k, buildingModel(k)]))),
-  zoom: blueprints.buildZoom, liftPx: blueprints.liftPx,
+  zoom: blueprints.buildZoom, liftPx: blueprints.liftPx, twistDeg: blueprints.twistDeg,
 }, () => shown);
 const hud = showPackHud(app, labels);
 hud.el.hidden = true;
@@ -151,7 +151,7 @@ let walkPick = loadWalkOption();
 const walking = (): boolean => shown && !buildMode.active();
 const stick = attachStickInput(view.renderer.domElement, view.forward,
   { walk: (dx, dz) => send({ type: 'walk', player: ME, dx, dz }) }, showStick(app), () => walkOption(walkPick).stick, walking);
-const turnView = attachCameraInput(view.renderer.domElement, view, () => shown, { grabs: buildMode.grabs, stick });
+const turnView = attachCameraInput(view.renderer.domElement, view, () => shown, { grabs: buildMode.grabs, twisting: buildMode.twisting, stick });
 /** Where a tap walks to (M3 step 5b): a shown upper floor first, else the ground (inside a room: its floor's plane).
  * A tap on the ladder on the explorer's own floor climbs it. */
 const tapPoint = (cx: number, cy: number): { x: number; z: number; level: number } | null => {

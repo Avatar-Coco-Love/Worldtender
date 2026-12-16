@@ -10,6 +10,8 @@
 // tapped tile of a finished ground room with a finished room over it; build mode opens on the explorer's floor.
 // Step 5c: the window part goes in a wall side of the tapped tile on the floor shown (sim/windows.ts); valid sides and
 // those facing the camera come first, and turn (⟳, T) steps through the others.
+// Build 44 (D-104, D-109): drag the ghost to slide it (it keeps where the finger grabbed it and snaps to an opening it
+// nears); a second finger's twist turns the held piece; ⟳ and T turn it clockwise on screen, Shift+T back.
 import { available } from '../sim/storage';
 import { buildingAtTile, cornerFor, footprint, LADDER_PART, ladderTarget, levelOf, missing, siteProblem, standingOn, type BuildConfig,
   type LadderWhy, type SiteProblem } from '../sim/build';
@@ -21,6 +23,8 @@ import type { Command, GameState, World } from '../sim/state';
 import type { BuildingView } from '../render/building-view';
 import { footprintPose } from '../render/building-view';
 import type { BuildUi, CardView } from '../ui/build-ui';
+import { GestureTracker, type Two } from './camera-gesture';
+import { onGhost, rotStep, TwistSteps } from './place-gesture';
 
 /** The one-line reasons shown over a ghost that does not fit (Claude-led wording). */
 export type GhostWhy = SiteProblem | Exclude<LadderWhy, ''> | Exclude<WindowWhy, ''> | 'noOpening' | 'joined' | 'hasDoor' | 'upperDoor';
@@ -54,8 +58,9 @@ export interface BuildDeps {
   labels: Record<string, string>; resources: Record<string, string>;
   /** Thumbnails for the cards, made the first time build mode opens. */
   thumbs(): Record<string, string>;
-  /** Camera zoom while building, and how far a finger moves before a building lifts (px). */
-  zoom: number; liftPx: number;
+  /** Camera zoom while building, how far a finger moves before a building lifts or the ghost slides (px), and the
+   * two-finger twist (degrees) that turns the piece a quarter turn (Build 44). */
+  zoom: number; liftPx: number; twistDeg: number;
 }
 
 export interface BuildInput {
@@ -72,6 +77,8 @@ export interface BuildInput {
   /** Would a drag starting at this screen point be build mode's (it is on and the point is on a building or the
    * ghost)? Then a one-finger drag does not turn the camera (D-107). */
   grabs(clientX: number, clientY: number): boolean;
+  /** Does build mode hold a two-finger twist now (it turns the held piece, so the camera must not spin)? */
+  twisting(): boolean;
   /** Tests: the controller's picks, and the ghost now (corner, turn, joints it would make, the door's opening). */
   debug(): { site: { cx: number; cz: number } | null; pick: string | null; rot: number; selected: number | null; lifted: boolean;
     ghost: { tx: number; tz: number; rot: number; why: GhostWhy; joints: number; door: number | null; level: number;
@@ -141,7 +148,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
   const setOn = (v: boolean): void => {
     if (v === on) return;
     on = v;
-    site = null; pick = null; selected = null; lift = null; refused = null; floor = floorOf(me()); // opens on the explorer's floor
+    site = null; pick = null; selected = null; lift = null; held = null; refused = null; floor = floorOf(me()); // opens on the explorer's floor
     if (on) {
       thumbs ??= d.thumbs();
       zoomBefore = view.zoom.target;
@@ -153,7 +160,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
   };
   const setFloor = (level: number): void => {
     const l = Math.max(0, Math.min((cfg.levels ?? 1) - 1, Math.round(level)));
-    if (l !== floor) { floor = l; site = null; selected = null; lift = null; refused = null; }
+    if (l !== floor) { floor = l; site = null; selected = null; lift = null; held = null; refused = null; }
     d.ui.floor(floor);
     if (on) d.buildings.level(floor);
   };
@@ -184,6 +191,19 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
     selected = null;
     site = { cx: t.tx, cz: t.tz };
   };
+  /** Turn the ghost (or the lifted building) a quarter turn, clockwise on screen (`dir` 1) or back (-1), whichever
+   * way the camera faces (Build 44). The window part steps on through its wall sides either way. */
+  const turnBy = (dir: 1 | -1): void => {
+    const g = ghost();
+    if (!lift && pick === WINDOW_PART) { rot = (rot + 1) % 4; return; }
+    let r: 1 | -1 = 1;
+    if (g) {
+      const x = grid.x0 + (g.tx + 0.5) * grid.tile, z = grid.z0 + (g.tz + 0.5) * grid.tile, c = view.toScreen(x, z);
+      const pz = view.toScreen(x, z + grid.tile), px = view.toScreen(x + grid.tile, z);
+      r = rotStep(dir, { x: pz.x - c.x, y: pz.y - c.y }, { x: px.x - c.x, y: px.y - c.y });
+    }
+    if (lift) lift.rot = (lift.rot + r + 4) % 4; else rot = (rot + r + 4) % 4;
+  };
   const ui = { toggle: () => setOn(!on), pick: (id: string) => {
     pick = pick === id ? null : id;
     selected = null;
@@ -194,7 +214,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
         .sort((a, b) => Math.hypot(a.cx - t.tx, a.cz - t.tz) - Math.hypot(b.cx - t.tx, b.cz - t.tz))[0] : null;
       if (free) site = free;
     }
-  }, floor: setFloor, confirm, cancel, turn: () => { if (lift) lift.rot = (lift.rot + 1) % 4; else rot = (rot + 1) % 4; },
+  }, floor: setFloor, confirm, cancel, turn: () => turnBy(1),
   takeDown: () => { // a refused take-down (the refund will not fit) keeps the piece selected and says why
     if (selected === null) return;
     const id = selected;
@@ -204,40 +224,87 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
   } };
   sinkTarget = ui;
 
-  // § pointer: taps pick tiles; a one-finger drag that starts on a building lifts it.
-  const down = new Map<number, { x: number; y: number; t: number; on: number | null }>();
-  let multi = false, dragging = false;
+  // § pointer: taps pick tiles; a one-finger drag that starts on the ghost slides it (Build 44, D-104), one that starts
+  // on a building lifts it; either way the piece keeps where the finger grabbed it and snaps to an opening it nears.
+  // A second finger while the first holds the ghost or a building: a twist turns it a quarter turn per `twistDeg`
+  // (pinch and tilt stay the camera's). Mouse: the left button drags; keys and the ⟳ button turn.
+  const down = new Map<number, { x: number; y: number; sx: number; sy: number; tile: { tx: number; tz: number } | null;
+    on: number | null; ghost: boolean }>();
+  let multi = false, held: 'ghost' | 'lift' | null = null, off = { dx: 0, dz: 0 }, twist: { g: GestureTracker; steps: TwistSteps } | null = null;
+  let snapped = 0; // joints the held ghost made last move: a new snap buzzes once (phones that can)
+  const two = (): Two => { const [a, b] = [...down.values()]; return { ax: a.x, ay: a.y, bx: b.x, by: b.y }; };
+  const grabbed = (t: { tx: number; tz: number }): boolean => { // is tile t on the ghost of a picked piece?
+    if (lift || !pick || !site || !cfg.blueprints[pick]) return false;
+    const g = ghost(), bp = cfg.blueprints[pick];
+    if (!g) return false;
+    const f = footprint(bp, g.rot);
+    return onGhost(t.tx, t.tz, bp.part ? { gx: site.cx, gz: site.cz, w: 1, d: 1, part: true } : { gx: g.tx, gz: g.tz, w: f.w, d: f.d, part: false });
+  };
+  const liftUp = (id: number, from: { tx: number; tz: number } | null): boolean => { // false: something stands on it
+    const b = state.buildings.find((q) => q.id === id);
+    if (!b) return false;
+    selected = b.id; pick = null; site = null;
+    if (locked(b.id)) return false;
+    const c = centreOf(b.id)!;
+    lift = { id: b.id, ...c, rot: b.rot }; held = 'lift';
+    off = from ? { dx: c.cx - from.tx, dz: c.cz - from.tz } : { dx: 0, dz: 0 };
+    return true;
+  };
   surface.addEventListener('pointerdown', (e) => {
     if (!on || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    const t = tileAt(e.clientX, e.clientY), b = t ? buildingAtTile(cfg, state.buildings, t.tx, t.tz, floor) : null;
-    down.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp, on: b?.id ?? null });
+    const t = tileAt(e.clientX, e.clientY), onG = !!t && grabbed(t);
+    const b = t && !onG ? buildingAtTile(cfg, state.buildings, t.tx, t.tz, floor) : null;
+    down.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, tile: t, on: b?.id ?? null, ghost: onG });
     multi = down.size > 1;
-    if (multi && dragging) { lift = null; dragging = false; } // a second finger is the camera's
+    const first = [...down.values()][0];
+    twist = down.size === 2 && (held || first.ghost || first.on !== null) ? { g: new GestureTracker(two()), steps: new TwistSteps(d.twistDeg) } : null;
   });
   surface.addEventListener('pointermove', (e) => {
     const s = down.get(e.pointerId);
-    if (!on || !s || multi) return;
-    if (!dragging && s.on !== null && Math.hypot(e.clientX - s.x, e.clientY - s.y) > d.liftPx) {
-      const b = state.buildings.find((q) => q.id === s.on);
-      if (b && locked(b.id)) { selected = b.id; pick = null; site = null; s.on = null; } // something stands on it: no lift
-      else if (b) { dragging = true; selected = b.id; pick = null; site = null; lift = { id: b.id, ...centreOf(b.id)!, rot: b.rot }; }
+    if (!on || !s) return;
+    s.x = e.clientX; s.y = e.clientY;
+    if (twist && down.size === 2) {
+      const step = twist.g.move(two());
+      if (step.kind !== 'twist') return; // a pinch or a tilt: the camera's
+      const n = twist.steps.turn(step.turn);
+      if (n && !held) { // a twist on a building not yet lifted lifts it first
+        const first = [...down.values()][0];
+        if (first.on !== null && !liftUp(first.on, null)) { twist = null; return; }
+        if (first.ghost) held = 'ghost';
+      }
+      for (let i = 0; i < Math.abs(n); i++) turnBy(n > 0 ? 1 : -1);
+      return;
     }
-    if (dragging && lift) {
+    if (multi) return;
+    if (!held && Math.hypot(e.clientX - s.sx, e.clientY - s.sy) > d.liftPx) {
+      if (s.ghost && site && s.tile) { held = 'ghost'; off = { dx: site.cx - s.tile.tx, dz: site.cz - s.tile.tz }; snapped = ghost()?.joints.length ?? 0; }
+      else if (s.on !== null) { if (!liftUp(s.on, s.tile)) s.on = null; }
+    }
+    const at = held === 'lift' ? lift : held === 'ghost' ? site : null;
+    if (at) {
       const t = tileAt(e.clientX, e.clientY);
-      if (t) { lift.cx = t.tx; lift.cz = t.tz; }
+      if (t) { at.cx = t.tx + off.dx; at.cz = t.tz + off.dz; }
+      const j = ghost()?.joints.length ?? 0;
+      if (j > snapped) try { navigator.vibrate?.(12); } catch { /* no buzz here */ }
+      snapped = j;
     }
   });
   const up = (e: PointerEvent): void => {
     const s = down.get(e.pointerId);
     down.delete(e.pointerId);
     if (!on || !s) return;
-    if (dragging) { // a drop on a fitting spot moves it; a cancelled touch (system gesture, call) puts it back
-      dragging = false;
-      if (lift) { const g = ghost(); if (e.type === 'pointerup' && g && !g.why) confirm(); else lift = null; }
+    twist = null; // a lift ends the twist; the next second finger starts a new one
+    if (held) {
+      if (down.size) return; // the other finger still holds it
+      const was = held;
+      held = null; multi = false;
+      // a lifted building dropped on a fitting spot moves; a cancelled touch (system gesture, call) puts it back. A
+      // slid ghost stays where it is: ✓ or a tap on it builds.
+      if (was === 'lift' && lift) { const g = ghost(); if (e.type === 'pointerup' && g && !g.why) confirm(); else lift = null; }
       return;
     }
     if (multi) { if (!down.size) multi = false; return; }
-    if (e.type !== 'pointerup' || Math.hypot(e.clientX - s.x, e.clientY - s.y) > d.liftPx) return;
+    if (e.type !== 'pointerup' || Math.hypot(e.clientX - s.sx, e.clientY - s.sy) > d.liftPx) return;
     const t = tileAt(e.clientX, e.clientY);
     if (t) tapTile(t);
   };
@@ -252,7 +319,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
     if (k === 'b') { if (!e.repeat) setOn(!on); return; } // held B: one toggle
     if (!on) return;
     if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); setFloor(e.key === 'PageUp' ? floor + 1 : floor - 1); return; }
-    if (k === 't') ui.turn();
+    if (k === 't') turnBy(e.shiftKey ? -1 : 1); // Shift+T turns back
     else if (k === 'enter') { e.preventDefault(); confirm(); }
     else if (k === 'escape') cancel();
     else if (k.startsWith('arrow')) {
@@ -273,13 +340,9 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
     grabs: (x, y) => {
       if (!on) return false;
       const t = tileAt(x, y);
-      if (!t) return false;
-      if (buildingAtTile(cfg, state.buildings, t.tx, t.tz, floor)) return true;
-      const g = ghost(), bp = g && cfg.blueprints[g.type];
-      if (!g || !bp || bp.part) return false;
-      const f = footprint(bp, g.rot);
-      return t.tx >= g.tx && t.tx < g.tx + f.w && t.tz >= g.tz && t.tz < g.tz + f.d;
+      return !!t && (grabbed(t) || !!buildingAtTile(cfg, state.buildings, t.tx, t.tz, floor));
     },
+    twisting: () => twist?.g.kind === 'twist',
     debug: () => {
       const g = ghost();
       return { site, pick, rot, selected, lifted: !!lift, floor, ghost: g && { tx: g.tx, tz: g.tz, rot: g.rot, why: g.why,
@@ -343,7 +406,7 @@ export function attachBuildInput(surface: HTMLElement, d: BuildDeps, shown: () =
       d.ui.hint(lift ? 'Drop it on a free spot' : pick === LADDER_PART ? 'Tap inside a room with a room above, then ✓'
         : pick === WINDOW_PART ? 'Tap by a wall, then ✓ (⟳ picks the side)'
         : pick && cfg.blueprints[pick]?.part ? 'Tap next to an opening, then ✓'
-        : pick ? 'Tap again or ✓ to build' : selected !== null ? (locked(selected) ? 'Take the floor above down first'
+        : pick ? 'Drag it, twist or ⟳ to turn, ✓ to build' : selected !== null ? (locked(selected) ? 'Take the floor above down first'
         : 'Drag to move, or take it down') : site ? 'Pick what to build'
         : floor ? 'Upper floor: tap a finished room' : 'Tap a spot, or drag a building');
       return floor ? 'Build mode · upper floor' : 'Build mode';

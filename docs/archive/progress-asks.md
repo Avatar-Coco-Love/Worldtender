@@ -50,3 +50,6 @@ Moved in Audit 40 (word for word):
 ## Moved in PR 41
 - **Free build (PR 36):** on the title tap **Free build**, build anything: free and at once. Missing anything?
 - **Random base (PR 37):** in free build tap **Random base** (above Build) 3–4 times. Do they look like real bases?
+
+## Moved in PR 44
+- **Build mode (Audit 40):** tap a far spot, then Build while the explorer walks: it should keep walking.
