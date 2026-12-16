@@ -22,3 +22,10 @@
   the pace feel right (about a second a piece, 30 to fill)?
 - **Build on your phone (PR 26):** tap Build (bottom left), tap a spot, pick the shelter, tap ✓. Drag it, take
   it down. Do the grid, the tray and the teal / amber preview read well? Is 4 s of building right?
+- **Gathering reads better (PR 29):** at the overview, do the soft glows under stone, scrap and fibre make them easy
+  to spot? Empty a spot: does the green ring that fills say "it grows back"? Does the explorer now stand beside it?
+- **Power and storage on your phone (PR 28):** build a power unit a few steps from your base: does the cable read?
+  Fill the pack, walk into a room joined to a storage room: does "Stored" and the base line read well?
+- **Join rooms on your phone (PR 27):** build a power unit, then a corridor next to an opening (it jumps into place),
+  then a shelter. Do the lamps light? Walk in through the shelter's door: do the fading roof and walls let you see
+  well? Try the Door card on a free opening.

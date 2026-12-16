@@ -46,15 +46,6 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - D-066 (Build 17: walking details) moved there word for word in PR 21.
 - D-067 (Build 18: camera spin, tilt and reset) moved there word for word in PR 22.
 
-## Answered 2026-12-12 (owner, look mock-ups)
-- **D-054** Look: **realistic and smooth** (mock-up A on the looks page). Smooth-shaded terrain with fine detail
-  (sand ripples, rock grain) from code-made textures, soft shadows, reflective water, haze, drifting dust, a sky
-  gradient. Still all made in code. A quality setting keeps phones at frame rate. Supersedes D-004's "low-poly,
-  flat colours". Not taken: B smooth without detail; C soft painted; D faceted low-poly (the M1 scaffold).
-- **D-055** Camera: zooming moves smoothly between the isometric overview (zoomed out) and a low close view behind
-  the character (zoomed in), with perspective and visible horizon there. Refines D-038/D-039 (spin, tilt, reset,
-  no first person all stay). Not taken: isometric only; close view only.
-
 ## Owner rule 2026-12-12 (asked in conversation)
 - **D-057** On "continue", the main conversation briefs a fresh background subagent for **every** PR, even a batch
   of one, and checks each result itself (keeps the main context small, and makes several PRs per conversation
@@ -66,19 +57,37 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - Moved word for word to `archive/decisions-2026-12.md`, under their PR headings: D-058 to D-064 (Design 15 and
   its answers), D-068 to D-070 (Builds 19, 21, 22), D-071 to D-084 (Q-018, Builds 24 to 29, Design 25 and its
   answers, the owner taking the recommendations, Audit 30), D-085 (step 5 stacked floors; the rules live in
-  `systems/floors.md`), D-086 (Hotfix 31) D-087 (Build 32, step 5a as built; moved in PR 33) and D-088 (Build 33, step 5b as built; moved in PR 34).
+  `systems/floors.md`), D-086 (Hotfix 31) D-087 (Build 32, step 5a as built; moved in PR 33) D-088 (Build 33, step 5b as built; moved in PR 34) and D-089 (Build 34, step 5c
+  as built) and D-054, D-055 (look and camera; the rules live in `TECH.md` and `controls-ui.md`), moved in Design 35.
 
-## Build 34 (Claude, M3 step 5c: the window, `systems/floors.md`)
-- **D-089** (Claude-led looks and code; mechanics Shared, the recommended option per the owner's "I will take all
-  of your recommendations for now", Proposed) (1) A window is stored on its piece in blueprint terms
-  (`Building.windows`: a side and the tile along it, like an opening), so it moves and turns with the piece; paid
-  into `paid`, refunded with a take-down. (2) It goes in any finished piece on either floor, corridors too, in a
-  **plain wall side**: not an opening (free, joined or with a door), no window yet, not facing another piece on the
-  same floor. A move that turns one toward a piece leaves it (it looks at a wall; nothing breaks). (3) Aim: tap a
-  tile; the wall sides of that tile, from inside or from the tile outside, are the choices: valid first, then
-  those facing the camera; ⟳ / T steps through them. (4) Still a wall for walking; looks only until M4 daylight.
-  (5) Look: a 1.3 × 1.0 m pane (sill 0.95 m, head 1.95 m) in an orange frame with a sill that sticks out, pale
-  blue-grey at 30 %, no shadow; its ghost is the door ghost cut to pane size. (6) The tray's cards scroll sideways,
-  each ≥ 60 px wide. Not taken: windows stored as map edges (would need moving with the piece); a window filling a
-  whole wall (3 tiles for 2 stone, and loses the opening rule); ground-floor only (upstairs is where the views
-  are); two rows of cards (a taller tray hides the base); smaller card text (under 11 px is hard to read).
+## Answered 2026-12-16 (owner, relayed while asleep; Design 35)
+- **D-090** Free build is a **title screen choice** ("Free build" next to the normal game) with **its own world**,
+  kept apart from the real game; saves (M5.4) keep one per mode. Owner's call. Not taken: a settings toggle in the
+  same world; both.
+- **D-091** In free build **everything costs nothing and is built at once; survival meters are off**. Owner's call.
+  Reuses the sim's `freeBuild`. Not taken: no cost but normal build time; costs kept with a full refilling pack.
+- **D-092** A **"Random base" button** in free build builds a new seeded base near the explorer (shelter, power,
+  corridors, storage, a room upstairs, doors, ladder, windows as they fit); tap again for another. Owner's call.
+  Not taken: free build always opens with one; random bases in the main game too (story, Owner area, later).
+- **D-093** The batch goes on to **start M4 Survival on Claude's recommended numbers**; the owner takes all
+  recommendations for now (as at Audit 30): Shared picks go ahead on the recommended option, are logged, and
+  can be changed with one line. Owner's call.
+
+## Design 35 (Claude-led and Shared on the recommendation per D-093; all Proposed)
+- **D-094** Free build details (`systems/free-build.md`): `GameState.mode` set by a `startFree` command before
+  the first tick (one page, one world); same test map, whole map revealed, barriers kept; the dev cheat stays and
+  cannot be turned off in a free world; a "Free build" badge; Random base: a seeded recipe from data built with
+  the player's own rules, ring 8–16 m, earlier bases stay, key N; saves keyed `wt.save.story` / `wt.save.free`.
+  Not taken: a second "free" map (none exists yet); a back-to-title button now (comes with saves); a random base
+  replacing the last one (the owner said "another"); free build reusing the story world's buildings.
+- **D-095** Q-008 survival numbers (Shared): meters 0–100, start full; suit −0.3/s outside a field, +4/s inside;
+  water −0.14/s, food −0.08/s, refills 5/s at the habitat; health only from hazards; ≤ 25 warns and slows ×0.85
+  (food, water), empty slows ×0.6, never kills except health. Not taken: a harsher set (suit ≈ 2 min, starving
+  hurts health: punishes short phone sessions, against the "light pressure" Confirmed line); a softer set
+  (suit ≈ 15 min: never felt on the test map).
+- **D-096** M4 step 1 order and shape (Shared): two slices, **suit charge + base field + the four-meter strip**
+  (38), then **the Beacon** (39); a base's field is 8 m round a powered link, a beacon's 10 m with its own cell;
+  the strip is four small bars top left with icons and letters, the three later meters dimmed until their slice.
+  Not taken: beacons first (nothing to show without the meter); food and water before beacons (the roadmap order
+  and suit charge is Confirmed first); only the live meter on the HUD (the owner could not judge the layout);
+  beacons needing power (no outposts far from base).

@@ -1,5 +1,32 @@
 # Changelog archive (word for word from `CHANGELOG.md`; grep only)
 
+## 0.3.25 (2026-12-14)
+- Planning, no game changes: the plan for building is written: a Build button, a grid to place a first shelter,
+  storage room and power unit, dragging them around, rooms that snap together with doors, a see-inside view, and
+  power and storage that link up on their own. Six questions for you on how it should play.
+- Noted from playing: at the zoomed-out view the explorer can hide the spot it gathers, and the spots blend into
+  the ground. Fixes are queued.
+
+## 0.3.24 (2026-12-14)
+- Things to gather lie around the seabed now: pale stone piles, rusty metal scrap and clumps of dry fibre (working
+  names until you name them). Tap one: the explorer walks over and gathers it, a piece at a time.
+- Your pack shows at the top of the screen: how much you carry out of 30, what it is, and a bar while gathering.
+  It says so when the pack is full or a spot is used up.
+- Used-up spots shrink, then slowly grow back.
+- Dev tools: the Map tab shows the spots as dots and has **Fill pack**, **Empty pack** and **Regrow all**.
+
+## 0.2.23 (2026-12-14)
+- The explorer wears the sturdy work suit now (look A, your pick): a padded orange suit with grey joints, a
+  rounded helmet with a wide visor, and a pack with two tanks. It turns and bobs as it walks, as before.
+- The other two looks (B and C) stay in the asset gallery as history.
+
+## 0.2.22 (2026-12-14)
+- Three candidate looks for the explorer, to choose from: A, a sturdy work suit; B, a slim light suit; C, a
+  diving-style suit with a bronze helmet. See them in the asset gallery (Dev tools → Assets → Explorer mock-ups),
+  one at a time or side by side. The game keeps today's explorer until one is picked.
+- The asset gallery has a **Front** button that stops the turntable and faces the model, and a short note under
+  models that have one.
+
 ## 0.2.21 (2026-12-14)
 - The map now fills in as you walk: everything around the explorer counts as seen. The land itself stays in view
   everywhere; only the map waits for you.

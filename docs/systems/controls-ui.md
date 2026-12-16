@@ -25,6 +25,7 @@
 
 ## HUD (Proposed)
 - Always visible: suit charge, food, water, health (four separate meters, D-016), and a small day/night clock.
+  Meter strip layout: `survival.md` Build 38 (D-096). Hidden in a free build world.
 - Goals panel (one tap): the three restoration meters with the next stage's thresholds.
 - Warnings: flood steps, events and storms appear as a short banner plus a map marker.
 - HTML/CSS overlay on top of the 3D view. Touch targets ≥ 44 px.

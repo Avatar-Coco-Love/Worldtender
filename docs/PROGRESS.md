@@ -1,9 +1,9 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 34
-Version: 0.3.34
-Milestone: M3 Gather and build (0.3.x): steps 1–4 done (PRs 24, 26–28), readability fixes (PR 29), Audit 30,
-smoke hotfix 31; step 5 stacked floors (PRs 32–34: stack, ladder, window). Every listed M3 step is done. M2 done
+PR counter: 35
+Version: 0.3.35
+Milestone: M3 Gather and build (0.3.x) done (PRs 24–34); owner extras: free build (36), Random base (37), spec
+`systems/free-build.md`. Then M4 Survival (0.4.x) from Build 38, spec `systems/survival.md`. M1, M2 done
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/
@@ -20,11 +20,14 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once every check is 
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Design 35 (0.3.35): wrap up M3 and spec M4 Survival (ROADMAP M4, `systems/survival.md`): what the M3 playtest asks
-below say, which Audit 30 debt to pay first, and the next 3–5 M4 steps (suit charge and beacons, HUD v1 with four
-meters, food and water) with options and a recommendation for the owner on the Shared mechanics.
+Build 36 (0.3.36): free build mode, `systems/free-build.md` § Build 36 only (D-090, D-091, D-094): Free build on the
+title, `GameState.mode` and `startFree` before the first tick, map revealed, the badge, "Free" costs; tests and
+`tools/smoke-free.mjs`. Files: `ui/title.ts` (`onStart(mode)`), `sim/state.ts`, `sim/dev.ts` (no "off" in free),
+`main.ts`, the build tray. Tests must fail on the old code. Then Build 37 (Random base), 38–39 (`systems/survival.md`), Audit 40.
 
 ## Waiting on the owner
+- **Free build, once 36–37 land:** on the title tap **Free build**, build anything (free, at once), then tap
+  **Random base** a few times. Do the bases look like places someone would build? Anything to add or change?
 - **Windows on your phone (PR 34):** with a shelter (a room on top is a plus), tap Build, swipe the cards left and
   pick **Window**. Tap the ground just beside a side wall, ✓. Does the framed pane read as a window from the
   overview and up close? Try Upper and add one upstairs. Is "⟳ picks the side" clear at a corner?
@@ -37,14 +40,7 @@ meters, food and water) with options and a recommendation for the owner on the S
   Upper / Ground buttons read well? Try taking the shelter down: does "Something stands on it" make sense?
   (Plan D-085 goes on: a ladder next, then a window. Change any part with one line.)
 - **Delete two old branches** (processed, nothing lost): `claude/eager-cray-q9ybt4`, `claude/zen-carson-210ux4`.
-- **Gathering reads better (PR 29):** at the overview, do the soft glows under stone, scrap and fibre make them easy
-  to spot? Empty a spot: does the green ring that fills say "it grows back"? Does the explorer now stand beside it?
-- **Power and storage on your phone (PR 28):** build a power unit a few steps from your base: does the cable read?
-  Fill the pack, walk into a room joined to a storage room: does "Stored" and the base line read well?
-- **Join rooms on your phone (PR 27):** build a power unit, then a corridor next to an opening (it jumps into place),
-  then a shelter. Do the lamps light? Walk in through the shelter's door: do the fading roof and walls let you see
-  well? Try the Door card on a free opening.
-- Older asks (PRs 16–26) moved word for word to `archive/progress-asks.md`; answer any time.
+- Older asks (PRs 16–29) moved word for word to `archive/progress-asks.md`; answer any time.
 - **Look v1 on your phone:** does the look feel right, and is HQ smooth on your phone? (LQ if not.)
 - **Asset gallery (look is your call):** Dev tools → Assets. Tell me any model that feels off.
 - **Feedback destination (Q-012):** you chose to decide at M7.

@@ -5,7 +5,6 @@ decision (D-xxx) and move to `archive/questions-answered.md`.
 
 - **Q-006 Money and stores.** Free for now (D-027). Later: Google Play / Steam, price, supporter extra?
 - **Q-007 Stage thresholds** for Water, Current and Life per stage (Shared; Claude proposes in a Design PR).
-- **Q-008 Survival numbers** (meter sizes, drain and refill rates) (Shared; Design PR before M4).
 - **Q-009 Scenario 1 content lists:** materials, machines, gear, species, salvage logs, final machine, ending
   (mechanics Shared, names Owner).
 - **Q-012 Feedback and telemetry destination.** GitHub Pages is static, so the feedback button and play stats need

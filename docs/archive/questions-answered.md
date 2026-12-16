@@ -65,3 +65,7 @@
 - **Q-024 Auto-deposit** (Shared, step 4). Options: (a) walking into a storage room empties the whole pack
   (recommended); (b) tap the storage room to deposit; (c) walking near any base piece deposits.
 - Answers (both recommended): Q-023 → D-082, Q-024 → D-082.
+
+## Answered 2026-12-16 (Design 35; the owner takes the recommendations, D-093)
+- **Q-008 Survival numbers** (meter sizes, drain and refill rates) (Shared; Design PR before M4).
+  Settled as Proposed by D-095 (numbers in `systems/survival.md`).
