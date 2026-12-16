@@ -93,5 +93,5 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   Centres: **every ring tile (8–16 m) in seeded order, up to 160** (D-094 said 24 random centres: at the test map's
   sloped spawn that found no room for 6 of 50 seeds; all 50 fit now). A centre with the whole recipe wins; else the
   biggest base of ≥ 4 pieces. Room upstairs: a storage room or shelter over a shelter or storage room, ladder in a
-  corner tile. Button 56 × 48 px with a die-and-roof glyph above Build; note in the pack strip for 3 s. Not taken:
-  random centres only; snapping by `snapSite` (spots are exact, so it adds nothing); a toast of its own.
+  corner tile. Button 56 × 48 px with a die-and-roof glyph above Build; note in the pack strip for 3 s of game
+  time. Not taken: random centres only; snapping by `snapSite` (spots are exact, it adds nothing); a toast of its own.

@@ -189,7 +189,7 @@ function frame(now: number): void {
     if (key !== coverKey) { coverKey = key; view.coverProps(fp); }
     const mode = buildMode.frame();
     randomBtn.hidden = !canRandom();
-    hud.update({ pack: me.pack, capacity: gather.pack.capacity, note: me.note, mode, stored: me.stored, placed: me.placed, seq: state.prefabs,
+    hud.update({ pack: me.pack, capacity: gather.pack.capacity, note: me.note, mode, stored: me.stored, placed: me.placed, seq: state.prefabs, time: state.time,
       base: baseStatus(map.grid, build, state.buildings, me),
       working: at && me.gather ? { kind: at.type, progress: me.gather.progress / gather.nodes[at.type].gatherSeconds }
         : site ? { kind: site.type, progress: site.built, label: `Building ${(buildLabels[site.type] ?? site.type).toLowerCase()}` } : null });

@@ -1,7 +1,9 @@
 // § smoke Random base (Build 37, systems/free-build.md § Build 37): its own page. In a free world the Random base
 // button sits above Build (≥ 44 px), hidden in build mode; two taps build two separate whole bases, the note reads
-// "Random base: n pieces" and clears after about 3 s, and the camera does not move. In the story it never shows.
+// "Random base: n pieces" and clears after 3 s of game time (sim seconds, so slow CI frames do not cut it short),
+// and the camera does not move. In the story it never shows.
 // Waits poll with CI-length timeouts: CI draws in slow software WebGL (Build 36 lesson). One shot at 390 × 844.
+import { untilSim } from './browser.mjs';
 
 /** `url`: the served game. `check(ok, line)` records a result; `shot`: a screenshot path or null. */
 export async function runRandom(browser, url, check, shot) {
@@ -41,8 +43,8 @@ export async function runRandom(browser, url, check, shot) {
   const n1 = await page.evaluate(() => window.__wt.state.buildings.length);
   await page.keyboard.press('n');
   check(await until((n) => window.__wt.state.buildings.length >= n + 4, n1), 'N did not build a second base');
-  const t2 = await page.evaluate(() => document.querySelector('.wt-pack').innerText);
-  check(/Random base: \d+ pieces/.test(t2), `no note after the second tap: ${JSON.stringify(t2)}`);
+  check(await until(() => /Random base: \d+ pieces/.test(document.querySelector('.wt-pack').innerText)),
+    'no note after the second tap');
   if (shot) await page.screenshot({ path: shot }); // while the note shows
   const r = await page.evaluate(() => {
     const s = window.__wt.state;
@@ -52,8 +54,8 @@ export async function runRandom(browser, url, check, shot) {
   check(r.taps === 2 && r.done && r.upper >= 1, `two taps did not give two finished bases: ${JSON.stringify(r)}`);
   const cam1 = await page.evaluate(() => ({ z: window.__wt.view.zoom.zoom, a: window.__wt.view.orbit.azimuth }));
   check(Math.abs(cam1.z - cam0.z) < 1e-3 && Math.abs(cam1.a - cam0.a) < 1e-3, `the camera moved: ${JSON.stringify({ cam0, cam1 })}`);
-  check(await until(() => !/Random base/.test(document.querySelector('.wt-pack').innerText), null, 30000),
-    'the Random base note did not clear');
+  check(await untilSim(page, () => !/Random base/.test(document.querySelector('.wt-pack').innerText), null, 6),
+    'the Random base note did not clear after 3 s of game time');
   check(!errors.length, `page errors with Random base: ${errors.join(' | ')}`);
   await context.close();
 }

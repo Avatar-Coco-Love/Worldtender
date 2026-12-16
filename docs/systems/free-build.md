@@ -60,7 +60,7 @@ once; the badge shows; one shot at 390 × 844. Check: hidden page then shown, 32
   biggest base of ≥ 4 pieces (the shelter must fit). All pieces must end in one link (`linksOf`).
   Earlier bases stay: a tap adds another (take pieces down to clear; dev "Clear buildings" clears all).
 - **None fits:** nothing is built; the note reads "No room here: try open ground".
-- **Shown:** the note "Random base: 7 pieces" for 3 s. The camera does not move.
+- **Shown:** the note "Random base: 7 pieces" for 3 s (game time, B-029). The camera does not move.
 - **Tests:** same seed → same base; 50 seeds on the test map: every base legal by the rules above, one link,
   has shelter, power, corridor, storage, an upper room with a ladder; refused in story; a crowded spot gives the
   note. Smoke: free world, tap Random base twice, two separate bases, one shot at 390 × 844.

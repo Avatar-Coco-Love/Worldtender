@@ -35,6 +35,8 @@ export interface PackView {
   /** Pieces the last Random base built, for the 'prefab' note; `seq` (the tap count) restarts its timer. */
   placed?: number;
   seq?: number;
+  /** Sim seconds now: timed notes count game time, so a slow frame (or a paused game) does not cut them short. */
+  time?: number;
   /** Near a base: its power (used, output) and storage (held, capacity), each null when it has none. */
   base?: { power: [number, number] | null; storage: [number, number] | null } | null;
 }
@@ -42,9 +44,9 @@ export interface PackView {
 const NOTES: Record<string, string> = { full: 'Pack full', empty: 'Nothing left here', done: 'Nothing left here', unreachable: "Can't reach that",
   built: 'Built', badSite: "Can't build there", short: 'Not enough materials', storeFull: 'Storage full',
   onTop: 'Something stands on it', noRoom: 'No room here: try open ground' };
-/** Notes that show for a few seconds only (Build 37), then clear. */
+/** Notes that show for a few seconds of game time only (Build 37), then clear. */
 const TIMED = new Set(['prefab', 'noRoom']);
-export const TIMED_MS = 3000;
+export const TIMED_SECONDS = 3;
 
 /** `labels`: resource id → working name (data/resources.json). Returns the element and `update`. */
 export function showPackHud(parent: HTMLElement, labels: Record<string, string>): { el: HTMLElement; update(v: PackView): void } {
@@ -74,8 +76,8 @@ export function showPackHud(parent: HTMLElement, labels: Record<string, string>)
     el,
     update(v) {
       if (TIMED.has(v.note)) { // a Random base note: 3 s from each tap, then nothing
-        const k = `${v.note}|${v.seq ?? 0}`, now = performance.now();
-        if (k !== timedKey) { timedKey = k; timedUntil = now + TIMED_MS; }
+        const k = `${v.note}|${v.seq ?? 0}`, now = v.time ?? performance.now() / 1000;
+        if (k !== timedKey) { timedKey = k; timedUntil = now + TIMED_SECONDS; }
         if (now > timedUntil) v = { ...v, note: '' };
       }
       const total = Object.values(v.pack).reduce((a, b) => a + b, 0);

@@ -55,7 +55,8 @@ PRs 0 to 33 moved word for word to `archive/log-2026-12.md`.
 - Observed: at the spawn on the test map flat ground is scarce (slopes over 1.2 m); 24 random centres found no room
   for 6 of 50 seeds, so every ring tile is tried now (≤ 12 ms a tap). Tests 158 (+4 in `prefab.test.ts`; all 4
   failed on the old sim): 50 seeds all legal, one link, every kind, a way in. Smoke 207 (+15). A second tap at the
-  spawn is legal but often partial (the open ground is taken). A screenshot in software WebGL takes ~4 s, longer
-  than the note shows: the smoke reads the note's text instead. No new bugs.
+  spawn is legal but often partial (the open ground is taken). A screenshot in software WebGL takes ~4 s.
+- B-029 (found by CI on the first push, fixed here): the 3 s note ran on the wall clock, so in CI's slow frames it
+  was gone before the smoke saw it. It now counts game time (sim seconds; at most 0.25 s a frame).
 - Claude-led picks: D-098 (centres, which base wins, upstairs room and ladder corner, button look, 3 s note).
 
