@@ -368,3 +368,15 @@
 - **D-092** A **"Random base" button** in free build builds a new seeded base near the explorer (shelter, power,
   corridors, storage, a room upstairs, doors, ladder, windows as they fit); tap again for another. Owner's call.
   Not taken: free build always opens with one; random bases in the main game too (story, Owner area, later).
+
+## Build 39 (Claude-led, Proposed; change any with one line)
+- **D-100** The beacon as built: its field radius lives on the blueprint (`field: 10`; `survival.json` keeps only
+  the base's); it never takes power, is never reached by a cable, is not a base for the pack strip or paying, holds
+  no upper piece, takes no window or ladder, ground floor only ("Goes on the ground floor"). `lastBeacon` is the
+  nearest beacon whose field holds you, kept after you leave. Look: 2.2 m metal mast on a 1.1 m plinth, a dark cell
+  with an orange band, three fins, a caged teal light (`0x4fe3cf`) pulsing every 2.6 s (steady with reduced motion);
+  no power lamp. Rings: a 0.28 m teal ribbon draped 0.12 m over the ground, beacon 42 %, base 30 % opacity; one per
+  beacon, one per powered link as the link's bounding box grown by 8 m (an L-shaped base's ring is a little
+  generous); shown in build mode and at charge ≤ 25. Not taken: the radius in `survival.json` (two sources);
+  a thin line (1 px on phones, lost on sand); one ring per base piece (many overlapping rings); a point light per
+  beacon (cost per light on phones).

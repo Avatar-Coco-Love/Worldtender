@@ -62,7 +62,8 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   D-094 (free build details; the rules live in `systems/free-build.md`) and D-097 (Build 36), moved in Build 37;
   D-098 (Build 37, Random base as built), moved in Build 38; D-099 (Build 38, suit charge and the strip as built;
   the rules live in `systems/survival.md`) and D-090 to D-092 (free build, owner's calls; the rules live in
-  `systems/free-build.md`), moved in Build 39.
+  `systems/free-build.md`), moved in Build 39; D-100 (Build 39, the beacon as built; the rules live in
+  `systems/survival.md`), moved in Audit 40.
 
 ## Answered 2026-12-16 (owner, relayed while asleep; Design 35)
 - **D-093** The batch goes on to **start M4 Survival on Claude's recommended numbers**; the owner takes all
@@ -82,14 +83,10 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   and suit charge is Confirmed first); only the live meter on the HUD (the owner could not judge the layout);
   beacons needing power (no outposts far from base).
 
-## Build 39 (Claude-led, Proposed; change any with one line)
-- **D-100** The beacon as built: its field radius lives on the blueprint (`field: 10`; `survival.json` keeps only
-  the base's); it never takes power, is never reached by a cable, is not a base for the pack strip or paying, holds
-  no upper piece, takes no window or ladder, ground floor only ("Goes on the ground floor"). `lastBeacon` is the
-  nearest beacon whose field holds you, kept after you leave. Look: 2.2 m metal mast on a 1.1 m plinth, a dark cell
-  with an orange band, three fins, a caged teal light (`0x4fe3cf`) pulsing every 2.6 s (steady with reduced motion);
-  no power lamp. Rings: a 0.28 m teal ribbon draped 0.12 m over the ground, beacon 42 %, base 30 % opacity; one per
-  beacon, one per powered link as the link's bounding box grown by 8 m (an L-shaped base's ring is a little
-  generous); shown in build mode and at charge ≤ 25. Not taken: the radius in `survival.json` (two sources);
-  a thin line (1 px on phones, lost on sand); one ring per base piece (many overlapping rings); a point light per
-  beacon (cost per light on phones).
+## Audit 40 (Claude-led, Proposed; change any with one line)
+- **D-101** Opening build mode stops only a **held** walk key, never a tap route, a gathering errand or a walk to a
+  site: the walk input lets go of held keys itself when it turns inactive (one stop, then their key-up sends
+  nothing), and build mode no longer sends a stop. A held B or N acts once (key repeat ignored). The walk-tap smoke
+  taps only once the camera has settled, on clear ground (B-030). Not taken: a sim rule that a zero `walk` leaves a
+  route alone (the smokes and bots use it as "stop everything"); keep stopping everything (Design 35 picked this
+  debt: free build makes build mode a constant); a new `stopHeld` command (the input already knows what is held).

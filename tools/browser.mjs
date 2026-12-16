@@ -35,3 +35,20 @@ export async function untilSim(page, fn, arg, simSeconds, ceilingMs = 240000) {
     { src, arg, end }, { timeout: ceilingMs }).catch(() => undefined);
   return page.evaluate(({ src, arg }) => !!new Function(`return (${src})`)()(arg), { src, arg });
 }
+
+/** Where world (x, z) is on screen once the camera has settled: the follow eases over several frames, and a slow CI
+ * browser draws only a few frames a second, so a point read too early is stale by the time the tap lands (B-030).
+ * Polls each frame until two frames in a row agree within 0.5 px (or `timeoutMs` passes). */
+export async function steadyScreen(page, x, z, timeoutMs = 20000) {
+  return page.evaluate(({ x, z, timeoutMs }) => new Promise((done) => {
+    const end = performance.now() + timeoutMs;
+    let prev = null, calm = 0;
+    const tick = () => {
+      const s = window.__wt.view.toScreen(x, z);
+      calm = prev && Math.hypot(s.x - prev.x, s.y - prev.y) < 0.5 ? calm + 1 : 0;
+      prev = s;
+      if (calm >= 2 || performance.now() > end) done(s); else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }), { x, z, timeoutMs });
+}

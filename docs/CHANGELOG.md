@@ -1,5 +1,10 @@
 # Changelog (player-facing; newest first)
 
+## 0.4.40 (2026-12-16)
+- Opening build mode no longer stops a walk you tapped: the explorer keeps walking to a site, a resource or a
+  spot while you plan. Only a held walk key stops.
+- Holding B or N on a keyboard acts once (it used to flicker build mode, or build a Random base per key repeat).
+
 ## 0.4.39 (2026-12-16)
 - **Beacons.** A new card in Build: the **Beacon** (working name), a small mast with a soft teal light that slowly
   pulses. It costs 3 metal and 2 fibre, fits on one tile and needs no power: it has its own cell. Within 10 m of a

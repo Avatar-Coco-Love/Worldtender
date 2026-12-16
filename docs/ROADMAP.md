@@ -15,7 +15,7 @@ Steps 1–5 (PRs 24, 26–29, 32–34) moved word for word to `archive/roadmap-d
 ## M4 Survival (0.4.x): spec `systems/survival.md` (Design 35, D-093 to D-096)
 1. Suit charge and beacons; HUD v1 (four meters), in two slices:
    1a. Suit charge, the base field and the HUD meter strip (Build 38, done in PR 38).
-   1b. The Beacon building and its field; low-charge warnings (Build 39, done in PR 39). Audit 40 follows.
+   1b. The Beacon building and its field; low-charge warnings (Build 39, done in PR 39). Audit 40 done.
 2. Food and water production; habitat safe zone.
 3. Health, waking at the last beacon, the dropped pack.
 4. Day/night cycle with lights.
@@ -74,14 +74,22 @@ Scenario select and Scenario 2 (from `scenarios/future.md`), store builds and mo
 - At the overview a hill can hide the explorer and its ring (the ring is depth-tested); fade the hill or draw the ring
   on top when the camera is lifted or tilted low (Audit 20).
 - The Map tab's sticky layer row takes half the body at 320×568; a layer dropdown could replace it there (Audit 20).
-- Paid items (PR 16's draw calls; B-017 to B-019, fixed in Build 29) moved word for word to
-  `archive/roadmap-debt.md` (Audit 30).
+- Paid items (PR 16's draw calls; B-017 to B-019, fixed in Build 29; Audit 40's build mode stop) moved word for
+  word to `archive/roadmap-debt.md`.
 - Audit 30: build mode works out the ghost (snap tries up to 18 sites) twice a frame (`frame` and `canPay`), and
   the HUD's base line asks for the nearby base every frame; cheap now, cache per frame if build mode shows in a
   frame-time check.
 - Audit 30: costs and the base line use the nearest finished piece within reach (`baseNear`); standing between a
   link without storage and one with it, the nearer one wins and storage is not counted. Prefer a link with storage.
-- Audit 30 (**pay first**, Audit 40, Design 35: free build makes build mode a constant): opening build mode stops the explorer (a held-key stop), so a walk to an unfinished site ends there and
-  the work pauses until it walks back. Stop only a held direction, not a tap route.
 - Audit 30: a door that moves out on its own (`keepDoorOut`, D-081) is free; take-down refunds only what was paid,
   so nothing is gained, but moving pieces about can add doors. Fine until doors cost more than 2 metal.
+- Audit 40: a powered link's ring is its bounding box grown by 8 m (D-100), but the field is 8 m round each piece:
+  in the empty corner of an L-shaped base the ring says "inside" while the suit drains. Draw the union's outline,
+  or shrink the box, before players lean on rings (M4 step 2 or the real-phone check).
+- Audit 40: `Player.lastBeacon` keeps the id of a beacon that was taken down. M4 step 3 (waking there) must check
+  it still stands, or take-down clears it.
+- Audit 40: while the low note shows, `meters.ts` reads two bounding boxes a frame to dodge the pack strip; cheap
+  now, cache them on resize and pack changes if a frame-time check shows it. The field is worked out twice a tick in
+  a field and once a frame for the rings: 0.05 ms at 64 pieces (measured), fine.
+- Audit 40: rings show in build mode in a free world too, where no meter runs: a hint of what a beacon does, or
+  noise? Ask with the free build feedback.

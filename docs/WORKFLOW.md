@@ -76,3 +76,7 @@ and republishes the playtest, then briefs the next PR's subagent (one at a time:
   A smoke budget in real seconds failed on a slow CI runner and passed on a rerun: walks, builds and gathers wait in
   game seconds (`untilSim`), the second broken "never a fixed time" rule, so now a helper.
   The smoke plays at low quality except the view checks: high in software WebGL starved CI (30 min, 12 fails).
+- Audit 40: the owner asked for 6 PRs and answered 4 questions up front before bed; with the answers in hand the
+  batch never stalled. CI's software WebGL needed smoke polls of 15–30 s and every UI timer in game time (B-029:
+  a 3 s note on the wall clock vanished before the smoke saw it). A smoke that reads a screen point must wait for
+  the camera to settle first (`steadyScreen`, B-030). No subagent tool in this run: the sweeps were by hand.

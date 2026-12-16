@@ -11,3 +11,5 @@ Moved from `ROADMAP.md` "Debt" in Audit 30.
   gatherable nodes at the overview (fading when close) and shape cues; the models' look stays the owner's call.
 - B-019 (Design 25): an emptied node (35 % size) looks like any pebble up close; nothing says it regrows.
   B-017 to B-019 fixed in Build 29 (D-083); the owner's phone check is still to come.
+- Paid in Audit 40 (D-101). Audit 30 (**pay first**, Audit 40, Design 35: free build makes build mode a constant): opening build mode stops the explorer (a held-key stop), so a walk to an unfinished site ends there and
+  the work pauses until it walks back. Stop only a held direction, not a tap route.

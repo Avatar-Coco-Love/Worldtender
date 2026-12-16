@@ -29,8 +29,10 @@ export function keyDirection(held: Iterable<string>, fwd: { x: number; z: number
   return { dx: fwd.x * f - fwd.z * r, dz: fwd.z * f + fwd.x * r };
 }
 
-/** Wires taps on `surface` and walking keys on the window. `active()` is false on the title screen. Returns
- * `refresh()`, which the frame loop calls so a held key keeps walking camera-relative while the view spins. */
+/** Wires taps on `surface` and walking keys on the window. `active()` is false on the title screen and in build
+ * mode. Returns `refresh()`, which the frame loop calls so a held key keeps walking camera-relative while the view
+ * spins. When `active()` turns false with keys held (build mode opens), `refresh()` lets them go and sends one stop:
+ * only a held direction stops; a tap route, a gathering errand or a walk to a building site goes on (Audit 40). */
 export function attachWalkInput(
   surface: HTMLElement, view: WalkTarget, sink: WalkSink, active: () => boolean,
 ): () => void {
@@ -84,5 +86,5 @@ export function attachWalkInput(
   const release = (): void => { if (held.size) { held.clear(); send(); } };
   window.addEventListener('blur', release);
   document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
-  return () => { if (held.size) send(); };
+  return () => { if (!held.size) return; if (active()) send(); else release(); };
 }
