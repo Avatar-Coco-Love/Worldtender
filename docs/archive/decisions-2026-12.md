@@ -513,3 +513,8 @@
   (M4 step 5); rations found in the world; a ration costing stone or metal; eating as soon as food is 30 below full
   (eats the reserve at once); an Eat button (the spec says automatic); rations stored like materials (a trip would
   start without them).
+
+## Moved in Audit 50 (from "Owner's answers 2026-12-16 (inbox) and Build 46")
+- **D-114** Slopes: the owner takes both recommendations. Q-025: build up to a **4.8 m** spread (legs up to 3.6 m).
+  Q-026: support costs **0.25 metal per metre of leg**, rounded up, at least 1. D-110 and D-111 become
+  **Confirmed**. Owner's call. Not taken: 3.6 m; 6 m; +50 % of the piece; a flat +2 metal.

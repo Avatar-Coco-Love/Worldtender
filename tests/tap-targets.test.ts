@@ -50,6 +50,16 @@ describe('forgiving taps: picking (pure)', () => {
     expect(touch.snap.touchPx).toBeGreaterThanOrEqual(40);
     expect(touch.snap.mousePx).toBeLessThan(touch.snap.touchPx);
   });
+  it('B-042: zoomed out, the radius covers at most maxMetres of ground, so a tap 2 m from the ladder walks', () => {
+    // the overview at 390 px: about 9 CSS px per metre. A ladder seen from inside a shelter, a tap 2 m beside it.
+    const ppm = 9, ladder = [{ points: [0.3, 1.3, 2.3].map((h) => ({ x: 200, y: 400 - h * ppm * 0.8 })), what: 'climb' }];
+    const r = snapRadius(touch.snap, 'touch', ppm);
+    expect(r).toBeLessThanOrEqual(ppm * 1.5);
+    expect(nearestTarget(200 + 2 * ppm, 400, ladder, r)).toBeNull(); // the old 44 px climbed (failed on the old code)
+    expect(nearestTarget(200 + 0.8 * ppm, 400, ladder, r)?.what).toBe('climb'); // on its tile it still snaps
+    expect(snapRadius(touch.snap, 'touch', 60)).toBe(touch.snap.touchPx); // close up a fingertip is the cap
+    expect(snapRadius(touch.snap, 'mouse', 60)).toBe(touch.snap.mousePx);
+  });
   it('the nearest target point within the radius wins; none within it gives null', () => {
     const ts = [{ points: [{ x: 100, y: 100 }, { x: 100, y: 60 }], what: 'ladder' }, { points: [{ x: 130, y: 100 }], what: 'door' }];
     expect(nearestTarget(110, 100, ts, 44)).toEqual({ what: 'ladder', d: 10 });

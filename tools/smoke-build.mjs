@@ -1,7 +1,7 @@
 // § smoke build (M3 step 2, systems/build-mode.md): the Build button opens build mode (grid, tray, "Build mode");
 // tap a spot, pick the shelter, ✓ places it, the pack pays and the explorer builds it; a spot in the way refuses;
 // a drag moves it; Take down refunds it; B leaves. One screenshot in build mode. Waits for states, never a fixed time.
-import { untilSim } from './browser.mjs';
+import { untilSim, tapMap } from './browser.mjs';
 
 /** The game is running. `check(ok, line)` records a result. */
 export async function checkBuild(page, check, shot) {
@@ -31,7 +31,7 @@ export async function checkBuild(page, check, shot) {
   const at = await spot();
   check(at, 'no fitting spot on screen near the explorer');
   if (!at) return;
-  await page.touchscreen.tap(at.x, at.y);
+  await tapMap(page, at.x, at.y, check);
   await page.locator('.wt-card[data-id="shelter"]').tap();
   check(await until(() => window.__wt.buildings.info().ghost, null, 3000), 'picking the shelter shows no ghost');
   if (shot) await page.screenshot({ path: shot });
@@ -45,7 +45,7 @@ export async function checkBuild(page, check, shot) {
   await page.locator('.wt-card[data-id="storage"]').tap();
   const b0 = await page.evaluate(() => { const b = window.__wt.state.buildings[0], g = window.__wt.map.grid;
     return { id: b.id, tx: b.tx, tz: b.tz, ...window.__wt.view.toScreen(g.x0 + (b.tx + 1.5) * g.tile, g.z0 + (b.tz + 1.5) * g.tile) }; });
-  await page.touchscreen.tap(b0.x, b0.y);
+  await tapMap(page, b0.x, b0.y, check);
   const why = await page.locator('.wt-ghost-why').textContent().catch(() => '');
   check(why === 'Something is in the way', `a spot on the shelter says "${why}"`);
   check(await page.getByRole('button', { name: 'Build here (Enter)' }).isDisabled(), '✓ is not disabled on a bad spot');

@@ -1,46 +1,6 @@
 # Log (one entry per PR; read the tail only)
 
-PRs 0 to 45 moved word for word to `archive/log-2026-12.md`.
-
-## PR 46 / 0.4.46 (2026-12-16): Build 46, owner batch: building on slopes, slice 1 (D-110, D-111, D-114, D-115)
-- Inbox: the owner's note `2026-12-16-slope-answers.md` (on branch `claude/hopeful-albattani-10fgf1`, not merged)
-  is processed here: Q-025 → 4.8 m, Q-026 → metal per metre of leg (D-114; D-110 and D-111 Confirmed); both
-  questions to `archive/questions-answered.md`. That branch can be deleted (added to the PROGRESS ask).
-- What changed: new `sim/slopes.ts` (`supportFor`: spread, fill, edge-corner legs, leg metres, extra, steep);
-  `blueprints.json` `slopes` replaces `maxSpread`; `build.ts` `pieceSupport`, `placeAt` pays base + extra,
-  `missing()` takes an extra, a move pays or refunds the difference (at most what was paid). Render: new
-  `render/support-legs.ts` (one merged leg mesh), the slab depth `min(spread, fill) + 0.3`, slab and legs in the
-  ghost; `faded`, `scaffoldGeometry`, `hatchTexture` moved word for word to `render/ghost-parts.ts` (500-line cap).
-  `build-input.ts`: the teal "Needs support · +N metal" sign, `debug().ghost.legs/extra`, `legs()`, `checkFlat()`.
-  Docs: D-102, D-103, D-112, D-113 to the archive (DECISIONS cap); the owner-batch ROADMAP section to
-  `archive/roadmap-done.md`; LOG PRs 42–43 to the archive; ROADMAP M4 step 2 split into 2a (Build 47) and 2b (48).
-- Observed: tests 218 (+6 in `slopes.test.ts`; all 6 fail on the old code). Measured on the test map within 40 m
-  of the landing: rooms fit 14 % → 51 %, corridors 26 % → 76 %; mean extra for a room 2 metal. The nearest
-  fitting spots now often need legs, so `build.test`, `beacon.test` and ten older smokes look for level spots
-  (`checkFlat`); before that fix the full smoke had 4 failures (exact refunds, the ladder's spot, the stick's
-  open way, one tap timeout). New smoke `smoke-slopes.mjs` (15 checks; shot `smoke-slopes.png`). The built legs
-  cost exactly one draw call. Full smoke 288 green (unit 218 green, build green).
-- B-037: in one full smoke run the slopes page closed mid-check (it runs last, after ~10 min of pages); the rerun
-  and the file alone were green. Watch it; if it comes back, give the slopes check its own browser.
-- B-038: CI went red on PR 47: the novice bot test (many seeds, ~2 s locally on main and branch alike, not
-  slower with slopes) passed its 5 s limit on a slow runner. Now 20 s for that test.
-- Claude-led picks: D-115 (leg look, beacon legs, sign wording from the label's first word, colours, lifted
-  piece shows only the added extra, refunds capped at what was paid, `checkFlat` for older smokes).
-
-## PR 47 / 0.4.47 (2026-12-17): Build 47, M4 step 2a: water and food meters go live (D-116)
-- What changed: spec § Build 47 in `systems/survival.md`. `sim/survival.ts`: `Player.water`, `Player.food` (older
-  states read full), `habitatAt` (inside a finished piece with blueprint `habitat`, on its floor), drain 0.14 / 0.08
-  a second everywhere, refill 5/s at the habitat; `slowFor` takes the slowest meter (low water/food ×0.85, any empty
-  ×0.6). `blueprints.json`: shelter `habitat: true`. `ui/meters.ts`: W and F live, one note (worst first), the tap
-  shows all three. Dev: Fill meters fills all three; new `lowMeters` command and "Low meters" button (all at 20).
-  D-110, D-111, D-115 moved word for word to `archive/decisions-2026-12.md` (DECISIONS cap).
-- Observed: tests 225 (+7 in `water-food.test.ts`; all 7 fail on the old code). Smoke `smoke-survival.mjs` +5
-  checks (low water note and W pulse, ×0.85 walk, the shelter refills water and food, the pulse clears); single
-  file 22/22, full smoke 292 green. Free build: the free world already never drains (`survivalOn`); the dev free-build cheat in a
-  story leaves meters running, as the suit. No save exists yet (M5), so no `SAVE_FORMAT` change. No new bugs.
-- Claude-led picks: D-116 (habitat = inside a finished shelter, no power; slowest meter wins; one note, worst first;
-  wording "Water low: back to the shelter" / "Out of water: moving slowly", same for food; Low meters at 20).
-  Screenshot: `smoke-water-low.png` (390 × 844, water low).
+PRs 0 to 47 moved word for word to `archive/log-2026-12.md`.
 
 ## PR 48 / 0.4.48 (2026-12-17): Build 48, M4 step 2b: the tap and the ration (D-117)
 - What changed: spec § Build 48 in `systems/survival.md` (§ Build 38 moved word for word to `archive/specs-done.md`).
@@ -76,3 +36,27 @@ PRs 0 to 45 moved word for word to `archive/log-2026-12.md`.
 - Claude-led picks: 44 / 22 px radius; ladder only snaps from inside; 2.6 m reach; wording Climb, Climb down,
   Enter, Exit; bottom centre, arrow and door glyphs, key Enter (not when a button or field has focus); a snapped
   ladder or door walks even with "Stick only"; taps inside a base land where they look (cutaway).
+
+## PR 50 / 0.4.50 (2026-12-17): Audit 50, touch targets and camera (D-120)
+- Sweeps by hand (no subagent tool in this run), verified with Playwright probes at 390×844, 320×568 and 844×390:
+  bugs, performance, mobile/touch UX, camera, code health, docs vs code over PRs 41–49.
+- **B-042** (the owner's "too easy to tap somewhere unintended"): Build 49's 44 px snap is ~5 m of ground zoomed
+  out (~9 px a metre). Inside a shelter with a ladder, 27 of 41 taps on its floor (all 1.4 m or more from the
+  ladder) climbed it at the overview, 24 of 40 at zoom 0.5; a metal node 4 m outside the wall took 4 more (the
+  plain node pick, 30 px). Fix: the snap and the node pick cover at most 1.2 m of ground where the tap lands
+  (`touch.json` `maxMetres`, D-120). After: 9 climbs (taps on the drawn ladder), 31 walk in the room.
+- **B-043**: inside, a tap on the floor by the far wall fell through to the ground beyond it and walked out (3 of
+  41). Fix: inside, the tap meets the room's floor plane first (`main.ts` `tapPoint`).
+- **B-044**: at 320×568 with a base near, the pack strip (196 px: its max width left out its padding) ran 9 px over
+  the meter strip, and its base line never wrapped (the space sat inside a no-wrap span). Fixed in `pack-hud.ts`.
+- **Check (B-041, a rule broken in PR 49 and hand-guarded in several smokes):** `tapMap` in `tools/browser.mjs`
+  taps the map only where the map is the top element, else fails the check naming the button; every smoke map tap
+  uses it, and `repo-rules.test.ts` fails on a direct `touchscreen.tap` (10 files failed it on the old tools).
+- Camera: no jitter or reset bug found. Logged for Build 51 in `systems/controls-ui.md` § Camera: a base between
+  the camera and the explorer hides it outside (shot `audit50-camera-hidden-390.png`), the stick under a following
+  camera would walk in circles, Reset leaves the zoom. Touch debt: 5 items in `ROADMAP.md` Debt.
+- Measured: `nearbyAction` (every frame) 0.04 ms with a 22-piece random base. Code files ≤ 500 lines (largest 479).
+- Observed: tests 242 (+1 B-042 unit test, failed on the old code; +1 repo rule). `smoke-ladder` +2 checks (both
+  failed on the old game: they climbed); its 30 px door tap is now 1 m (30 px is 1.7 m at zoom 0.4).
+  `smoke-survival` +2 (failed on the old pack strip). Full smoke 322 green. Docs: D-114, LOG PRs 46–47 archived.
+- Claude-led picks: D-120 (1.2 m, nodes too, floor plane first, `tapMap` and its rule); the 156 px pack margin.

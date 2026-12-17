@@ -2,7 +2,7 @@
 // A shelter spot near the explorer that needs support legs: the ghost fits, shows legs and the teal "Needs support ·
 // +N metal" sign (also inside a 320 × 568 screen); ✓ pays base + extra, the explorer builds it and its legs are drawn;
 // draw calls stay under the cap; the page hidden then shown keeps it. One shot at 390 × 844.
-import { untilSim } from './browser.mjs';
+import { untilSim, tapMap } from './browser.mjs';
 
 /** `url`: the served game. `check(ok, line)` records a result; `shot`: a screenshot path or null. */
 export async function runSlopes(browser, url, check, shot) {
@@ -32,7 +32,7 @@ export async function runSlopes(browser, url, check, shot) {
   });
   check(at, 'no spot on screen near the explorer that needs support legs');
   if (!at) { await context.close(); return; }
-  await page.touchscreen.tap(at.x, at.y);
+  await tapMap(page, at.x, at.y, check);
   await page.locator('.wt-card[data-id="shelter"]').tap();
   check(await until(() => window.__wt.buildings.info().ghostLegs > 0, null, 5000), 'the ghost on a slope shows no legs');
   await until(() => /^Needs support/.test(document.querySelector('.wt-ghost-why')?.textContent ?? ''), null, 5000);

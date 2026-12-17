@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch, startServer, steadyScreen, wait } from './browser.mjs';
+import { launch, startServer, steadyScreen, wait, tapMap } from './browser.mjs';
 import { checkCamera } from './smoke-camera.mjs';
 import { checkStick } from './smoke-stick.mjs';
 import { checkMapTab } from './smoke-map.mjs';
@@ -166,7 +166,7 @@ async function checkWalk(page, context) {
   // the page keeps the first destination it sees, every frame (Build 41).
   await page.evaluate(() => { window.__wtSeen = null; const rec = () => { const t = window.__wt.state.players[0].target;
     if (t && !window.__wtSeen) window.__wtSeen = { ...t }; if (!window.__wtSeen) requestAnimationFrame(rec); }; requestAnimationFrame(rec); });
-  await page.touchscreen.tap(at.x, at.y);
+  await tapMap(page, at.x, at.y, check);
   await page.waitForFunction(() => window.__wtSeen !== null, null, { timeout: 15000 }).catch(() => undefined);
   const p2 = { ...(await me()), target: await page.evaluate(() => window.__wtSeen) };
   const errand = await page.evaluate(() => window.__wt.state.players[0].gather);

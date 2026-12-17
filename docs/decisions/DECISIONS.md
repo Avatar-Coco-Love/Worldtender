@@ -71,27 +71,10 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   D-104, D-105 (owner batch: placing, walk speed; built in 41 and 44), moved in Design 45; D-102 (owner batch:
   phone controls; built in 41–43), moved in Build 46.
 
-## Owner batch 41–46
-- D-102 to D-105 moved word for word to `archive/decisions-2026-12.md` (D-103, uneven ground, in Build 46; its
-  words are quoted in `systems/slopes.md`).
-
-## Design 45: building on slopes
-- D-110 and D-111 (slope bands, support cost; Confirmed by D-114) moved word for word to
-  `archive/decisions-2026-12.md` in Build 47; the rules live in `systems/slopes.md`.
-
-## Owner's answers 2026-12-16 (inbox) and Build 46
-- **D-114** Slopes: the owner takes both recommendations. Q-025: build up to a **4.8 m** spread (legs up to 3.6 m).
-  Q-026: support costs **0.25 metal per metre of leg**, rounded up, at least 1. D-110 and D-111 become
-  **Confirmed**. Owner's call. Not taken: 3.6 m; 6 m; +50 % of the piece; a flat +2 metal.
-- D-115 (Build 46 as built) moved word for word to `archive/decisions-2026-12.md` in Build 47.
-
-## Build 47: water and food
-- D-116 (Build 47, the habitat as built; the rules live in `systems/survival.md`) moved word for word to
-  `archive/decisions-2026-12.md` in Build 48.
-
-## Build 48: the tap and the ration
-- D-117 (the tap and the ration as built; rules in `systems/survival.md`) moved word for word to
-  `archive/decisions-2026-12.md` in Build 49.
+## Archived since Build 41 (word for word in `archive/decisions-2026-12.md`)
+- D-102 to D-105 (owner batch 41–46; D-103's words are quoted in `systems/slopes.md`); D-110, D-111 and D-114
+  (slopes, Confirmed; rules in `systems/slopes.md`); D-115 to D-117 (Builds 46–48 as built; rules in
+  `systems/slopes.md` and `systems/survival.md`).
 
 ## Build 49: hard-to-tap things and the camera (owner's answers, 2026-12-17)
 - **D-118** Ladder and doors: the owner picked **bigger tap + action button**. A tap within 44 CSS px (mouse 22) of
@@ -102,3 +85,9 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   **camera settings panel** and **auto-zoom indoors**: "if they work well together, implement them in a manner that
   seems appropriate, high quality". Built in two slices (51: follow and presets; later: panel and indoor zoom).
   Not taken: picking only one of them.
+
+## Audit 50: touch and camera
+- **D-120** The forgiving tap's reach is capped on the ground: at most `maxMetres` (1.2 m) where the tap lands, for
+  the ladder, doorways and nodes (B-042: zoomed out, 44 px was ~5 m and climbed the ladder from anywhere in the
+  room). Smoke taps on the map go through `tapMap`, which refuses a point under the HUD (B-041; a repo test).
+  Claude-led. Not taken: a smaller pixel radius (too small close up); snapping only in the close view.

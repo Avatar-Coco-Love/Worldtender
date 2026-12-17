@@ -52,3 +52,19 @@ export async function steadyScreen(page, x, z, timeoutMs = 20000) {
     requestAnimationFrame(tick);
   }), { x, z, timeoutMs });
 }
+
+/** A smoke tap on the game's map (Audit 50, B-041): taps (x, y) only when the map itself is the top element there, so
+ * a smoke can never tap through to a button (the Build button, the view controls, the action button, the tray) and
+ * then fail on what the button did. A covered point fails the check with what covers it and taps nothing. Every smoke
+ * tap on the map goes through here (a unit test holds the smokes to it). Resolves with whether it tapped. */
+export async function tapMap(page, x, y, check) {
+  const what = await page.evaluate(({ x, y }) => {
+    const el = document.elementFromPoint(x, y);
+    if (el === window.__wt.renderer.domElement) return '';
+    const b = el?.closest('button, [class]');
+    return b ? (b.getAttribute('aria-label') || b.className || b.tagName) : 'nothing (off screen)';
+  }, { x, y });
+  if (what) { check(false, `a smoke tap at (${Math.round(x)}, ${Math.round(y)}) lands on "${what}", not the map (B-041)`); return false; }
+  await page.touchscreen.tap(x, y);
+  return true;
+}

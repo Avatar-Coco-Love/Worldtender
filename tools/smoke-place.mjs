@@ -3,7 +3,7 @@
 // put; lifting leaves the ghost there unbuilt. A second finger's twist turns it a quarter turn clockwise on screen
 // (not the camera); a pinch with a finger on the ghost still zooms; Shift+T turns it back. Touches go through CDP; the
 // checks read the decision from __wt, never timing (B-033). One screenshot of the snapped ghost.
-import { steadyScreen } from './browser.mjs';
+import { steadyScreen, tapMap } from './browser.mjs';
 
 /** The game is running, out of build mode. `check(ok, line)` records a result. */
 export async function checkPlace(page, context, check, shot) {
@@ -39,7 +39,7 @@ export async function checkPlace(page, context, check, shot) {
   if (!s) { await done(); return; }
   await page.evaluate((s) => window.__wt.command({ type: 'placeAt', player: 'p1', blueprint: 'power', tx: s.cx - 1, tz: s.cz - 1, rot: 0 }), s);
   await page.locator('.wt-card[data-id="corridor"]').tap();
-  await page.touchscreen.tap(s.from.x, s.from.y);
+  await tapMap(page, s.from.x, s.from.y, check);
   const g0 = (await dbg()).ghost;
   check(g0 && g0.joints === 0 && (await dbg()).site?.cx === s.far.tx, `the corridor ghost 8 tiles off is not a lone ghost there: ${JSON.stringify(g0)}`);
 

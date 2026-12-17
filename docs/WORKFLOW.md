@@ -80,3 +80,9 @@ and republishes the playtest, then briefs the next PR's subagent (one at a time:
   batch never stalled. CI's software WebGL needed smoke polls of 15–30 s and every UI timer in game time (B-029:
   a 3 s note on the wall clock vanished before the smoke saw it). A smoke that reads a screen point must wait for
   the camera to settle first (`steadyScreen`, B-030). No subagent tool in this run: the sweeps were by hand.
+- Audit 50: the owner reported a feel problem from the phone ("hard to tap the ladder", "too easy to tap somewhere
+  unintended", "better camera") and picked from options at once (all four camera ideas, "if they work well
+  together"), so the batch never waited. A feel report is best checked by measuring it: a probe tapping a grid of
+  points found 27 of 41 taps in a shelter climbed the ladder zoomed out, which no screenshot shows. PR 49's CI smoke
+  failure was a test tapping under the view buttons (B-041); smoke map taps now go through `tapMap`, which refuses a
+  point under the HUD, and a repo test holds every smoke to it. No subagent tool here either: sweeps by hand.
