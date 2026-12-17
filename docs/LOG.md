@@ -70,8 +70,9 @@ PRs 0 to 45 moved word for word to `archive/log-2026-12.md`.
 - Observed: tests 240 (+7 in `tap-targets.test.ts`); the B-039 test fails on the old `path.ts` (proved once).
   `smoke-ladder.mjs` +6 checks (Enter button, Exit by the Enter key, a tap 30 px off the doorway, a wall tap goes
   in); the wall tap failed before the fix (old ray). Button at 320 px: 151 px wide between Build (68) and the view
-  controls (260). Full smoke 317/318: B-041 `smoke-windows` read a tap point before the camera settled
-  (B-030 again; it now waits with `steadyScreen`), green twice after. No save change.
+  controls (260). Full smoke 317/318: B-041 `smoke-windows` picked its spot without checking the door's
+  front tile was on screen clear of the buttons; with the explorer now left elsewhere by the ladder smoke that tile
+  fell under the view controls (x 340) and the tap missed. It now checks it (and waits with `steadyScreen`).
 - Claude-led picks: 44 / 22 px radius; ladder only snaps from inside; 2.6 m reach; wording Climb, Climb down,
   Enter, Exit; bottom centre, arrow and door glyphs, key Enter (not when a button or field has focus); a snapped
   ladder or door walks even with "Stick only"; taps inside a base land where they look (cutaway).

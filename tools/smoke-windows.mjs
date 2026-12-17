@@ -16,7 +16,9 @@ export async function checkWindows(page, check, shot) {
     const on = (q) => q.y > 260 && q.y < 560 && q.x > 90 && q.x < 330;
     for (let dz = -14; dz <= 14; dz++) for (let dx = -14; dx <= 14; dx++) {
       const cx = pt + dx, cz = pz + dz;
-      if (m.checkFlat('shelter', cx, cz) || !on(scr(cx, cz)) || !on(scr(cx - 2, cz - 1))) continue;
+      // every tile the checks tap must be clear of the buttons (B-041: the door's front tile, cz + 2, was at x 340, under
+      // the view controls, so the tap missed the map)
+      if (m.checkFlat('shelter', cx, cz) || !on(scr(cx, cz)) || !on(scr(cx - 2, cz - 1)) || !on(scr(cx, cz + 2))) continue;
       out.push({ cx, cz, d: Math.hypot(dx, dz - 3) });
     }
     return out.sort((x, y) => x.d - y.d)[0] ?? null;
