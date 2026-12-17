@@ -12,9 +12,8 @@ and 3 (finish) come after M4 step 2 (`systems/slopes.md` § Slices).
 
 ## Owner batches 49–56: touch, camera, walking in a base, base freedom (D-118, D-119, D-122)
 49–51 done (moved to `archive/roadmap-done.md` in Build 52). 52. Solid walls and furniture: the explorer has a
-body (Build 52, done, D-123). 53. **The base catalogue page** (D-122c): a tool script (reusing `tools/gallery.mjs`
-and the asset catalog) draws each piece and writes a page (picture, use, size, cost, what's inside, the Random base
-recipe from `prefabs.json`), a private Artifact kept up to date. 54. Camera slice 2: the settings panel + auto-zoom indoors (spec `systems/controls-ui.md` § Camera).
+body (Build 52, done, D-123). 53. The base catalogue page (Build 53, done, D-124;
+`npm run catalogue`). 54. Camera slice 2: the settings panel + auto-zoom indoors (spec `systems/controls-ui.md` § Camera).
 55. Design: the spec for base freedom step 1. Then M4 step 3 slice 1 (health from hazards).
 **Base freedom (D-122b), in steps, each playable:** 1. place furniture and machines anywhere inside rooms (beds,
 lockers, lights, plants, workbench…); 2. more room shapes (big hall, round room, tall room, stairs, glass panels);
@@ -80,6 +79,8 @@ Scenario select and Scenario 2 (from `scenarios/future.md`), store builds and mo
 - At the overview a hill can hide the explorer and its ring (the ring is depth-tested); fade the hill or draw the ring
   on top when the camera is lifted or tilted low (Audit 20).
 - The Map tab's sticky layer row takes half the body at 320×568; a layer dropdown could replace it there (Audit 20).
+- B-048 (Build 53): the white coral props stay where a base is built and poke up through its floors; clear or hide
+  the ones under a finished footprint.
 - Paid items (PR 16's draw calls; B-017 to B-019, fixed in Build 29; Audit 40's build mode stop) moved word for
   word to `archive/roadmap-debt.md`.
 - Audit 30: build mode works out the ghost (snap tries up to 18 sites) twice a frame (`frame` and `canPay`), and

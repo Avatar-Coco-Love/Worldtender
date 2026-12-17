@@ -85,12 +85,11 @@ draws it in the **Assets** tab and on `tools/gallery.html` (`window.__wtGallery`
 `npm run gallery` writes `gallery-out/` to publish as its own Artifact. PR 22: explorer mock-ups group (with a
 side-by-side), a plain note line per asset, a Front button. Still to come in T2 (as models arrive):
 compare two, colourblind and greyscale previews, animation scrubber, footprint, scale figure, place in world.
+Build 53 (D-124): `npm run catalogue` writes `catalogue-out/`, the base catalogue (every building piece drawn alone,
+roof off, with its data in plain words, and three real Random bases) to publish as its own private Artifact.
 
 ## Built (T3, PR 19)
-`src/dev/tab-map.ts` (UI) and `map-draw.ts` (pure painting and the inspector's lines); the first dev sim command,
-`setWaterLevel` (`src/sim/dev.ts`); the `chunkBorders` flag (`src/render/chunk-borders.ts`). Tabs read the game
-through `ctx.game` and change it only with `send`. `view.lookAt`, `view.focus()`, `view.chunkInfo()`. To come:
-revealed area (M2 step 5), nodes (M3), power and beacon range (M3–M4), buildings to relocate (M3).
+Moved word for word to `archive/specs-done.md` in Build 53.
 
 ## Tests
 Each dev command has a sim test. The Playwright smoke test opens every tab once and fails on any console error.

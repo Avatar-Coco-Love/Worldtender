@@ -48,3 +48,20 @@ PRs 0 to 50 moved word for word to `archive/log-2026-12.md`.
 - Claude-led picks: D-123 (0.4 m body; walls as drawn; push-out sliding; tile free points; ladder tile clear; the
   storage room's new corner layout: three boxes west, four crates north-east, two south-east). Not done: a route
   is not re-planned if crates appear on it mid-walk (rare: crates appear as you walk in).
+
+## PR 53 / 0.4.53 (2026-12-17): Build 53, the base catalogue page (D-122 c, D-124)
+- What changed: the owner said they don't know what can show up in a base or which assets the generations use.
+  `npm run catalogue` (`tools/catalogue.mjs`) builds, draws each of the 9 pieces alone on `gallery.html?shot=<kind>`
+  (`src/dev/catalogue-shot.ts`: the game's models, roof off, near walls faded, storage full of crates) and three
+  real Random bases (fresh free world, taps 1–3, each alone, outside and from inside its shelter), and writes
+  `catalogue-out/` (index.html, 9 PNGs, 6 JPEGs, about 0.6 MB). The text comes from `blueprints.json` and
+  `prefabs.json` through `tools/catalogue-page.mjs` (pure); where a piece goes is one `PLACES` line per kind.
+- Observed: tests 272 (+4 in `catalogue.test.ts`); with the tap's `PLACES` line removed, two fail (proved once).
+  The page is 390 px wide at 390 (no side scroll), light and dark checked. Bases: tap 1 has 6 pieces, tap 2 7,
+  tap 3 6, each with a room upstairs and a ladder.
+- Bugs: **B-048** the white coral props stay where a base is built and poke up through its floors (Random bases 1
+  and 3 show one inside a room and a corridor). Not fixed here: a Debt line in `ROADMAP.md`.
+- Claude-led picks (D-124): pictures at the game camera's angle (elevation 0.62 rad), 28° lens,
+  360 × 270 at 2×, near walls 15 %, a clear background with a soft shadow; bases 390 × 290 (outside) and
+  390 × 300 (inside) at 2×, JPEG 82, zoom 0.42, HUD hidden; card order as in `blueprints.json`; wording ("Goes",
+  "Inside", "Keeps up to …"); chip row to jump; 16 px text; two columns from 700 px; the warm light / navy dark scheme.

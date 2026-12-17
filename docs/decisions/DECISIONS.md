@@ -85,15 +85,17 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   it, its cost and what Random base uses, kept up to date.
 
 ## Build 52: solid walls and furniture
-- **D-123** The explorer is a circle of `bodyRadius` 0.4 m (the drawn model's shoulders and arms; torso 0.28 m,
-  hands 0.54 m). Walls are solid where they are drawn (`walls` in `blueprints.json`, which the view reads too), a
-  doorway keeps its two posts; furniture is data (`solids` per blueprint, rectangles or circles; storage `crates`
-  are solid while shown) and the view draws each item from the same numbers (a test holds every drawn vertex inside
-  its solid). The stick pushes the body out of solids in 0.1 m pieces, so it slides along walls and round corners;
-  a step across a tile edge still needs the old tile rules. Routes use each tile's clear point, check a clear line
-  between tiles near solids and when smoothing, and a tap inside a solid ends at the nearest clear spot in its tile.
-  A ladder tile is kept clear (furniture or crates over it are left out, and not drawn). The storage room's boxes
-  and crates moved into its corners so all four openings stay walkable. A step between two finished ground floors
-  ignores the terrain under them (B-047). Claude-led. Not taken: a thicker tile-edge wall for a point walker (no
-  furniture, no sliding round posts); a nav-mesh (a large rework); furniture as whole blocked tiles (too coarse
-  for 2 m tiles); a 0.3 m body (arms poke through walls) or 0.5 m (doorways too tight).
+- D-123 (the explorer's body, solid walls and furniture as data, as built; rules in `blueprints.json` `about` and
+  `sim/solids.ts`) moved word for word to `archive/decisions-2026-12.md` in Build 53.
+
+## Build 53: the base catalogue page
+- **D-124** A picture catalogue of every base piece for the owner (D-122 c): `npm run catalogue` builds, draws each
+  piece alone on `tools/gallery.html?shot=<kind>` (`src/dev/catalogue-shot.ts`: the game's own models, the game
+  camera's 3/4 angle, roof off and the near walls at 15 % as the cutaway does, a storage room with every crate out,
+  a clear background so the card shows through) and three real Random bases in a fresh free world (taps 1–3, each
+  base alone, outside and from inside its shelter, HUD hidden), then writes `catalogue-out/` (pieces PNG, bases
+  JPEG, one plain HTML page). Every line comes from `blueprints.json` and `prefabs.json`; where a piece can go is
+  one `PLACES` line per kind in `tools/catalogue-page.mjs`, and a test fails on a blueprint with no card or line.
+  Page: one card per piece, light and dark, 16 px text, a chip row to jump, two columns from 700 px. Claude-led.
+  Not taken: a live 3D viewer page (slower on a phone, needs the game's script); pictures from inside the running
+  game for every piece (terrain behind, parts need a host room); hand-written text per piece (goes stale).

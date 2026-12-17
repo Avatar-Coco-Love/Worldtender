@@ -1,14 +1,15 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 52
-Version: 0.4.52
+PR counter: 53
+Version: 0.4.53
 Milestone: M3 Gather and build (0.3.x) done (PRs 24–34) with the owner extras free build (36) and Random base
 (37), spec `systems/free-build.md`. M4 Survival (0.4.x): step 1 done in Builds 38 (suit charge) and 39 (beacon); Audit 40 done. Spec `systems/survival.md`. M1, M2 done.
 Owner batch 41–46 done (slopes slice 1 in Build 46, `systems/slopes.md`). M4 step 2 done in Builds 47 (water, food) and 48 (tap, ration).
-Owner batch 49–51 done (taps, Audit 50, camera slice 1). Build 52: solid walls and furniture (D-122, D-123).
-Next: the base catalogue (53), camera slice 2 (54), Design 55 (base freedom step 1, D-122), then M4 step 3.
+Owner batch 49–51 done (taps, Audit 50, camera slice 1). Builds 52 (solid walls, D-123), 53 (base catalogue, D-124).
+Next: camera slice 2 (54), Design 55 (base freedom step 1, D-122), then M4 step 3.
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
+Catalogue: (link added on publish; republish with npm run catalogue)
 Live site: https://avatar-coco-love.github.io/Worldtender/
 Merge rule: **Confirmed** (D-036): Claude merges its own PR once every check is green: `npm run merge-pr -- <n>`.
 
@@ -23,13 +24,13 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once every check is 
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 53: **the base catalogue page** (D-122c): a tool script (reusing `tools/gallery.mjs` / the asset catalog)
-draws each building piece and writes a page: picture, what it does, size, cost, what's inside (`solids`, `crates`
-in `blueprints.json`), the Random base recipe from `prefabs.json`; a private Artifact, link kept here. Then camera
-slice 2 (54), Design 55 (base freedom step 1 spec), health from hazards. Plan: `ROADMAP.md` § Owner batches.
+Build 54: **camera slice 2, the camera settings panel + auto-zoom indoors** (D-119, D-121; spec
+`systems/controls-ui.md` § Camera). Then Design 55 (base freedom step 1 spec: furniture placement, D-122), then
+health from hazards. Plan: `ROADMAP.md` § Owner batches.
 
 ## Waiting on the owner
 Each on your phone, from the playtest link; one line back is plenty ("fine" counts).
+- **Catalogue (PR 53):** open the catalogue: is anything unclear or missing?
 - **Solid walls (PR 52):** walk into walls and crates in a base (stick and taps): does the explorer stop cleanly and
   slide along?
 - **Camera (PR 51):** walk around: does the view swing behind you nicely, too fast or too slow? Do the presets

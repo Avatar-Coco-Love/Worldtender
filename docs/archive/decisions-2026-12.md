@@ -558,3 +558,17 @@
   on a 2 × 2 card the needle (View) button opens, with the Follow switch. Claude-led. Not taken: freezing the frame
   only (sideways stick swings the view); following tap walks only (the stick never follows); a View button that
   cycles (one more column button, no room at 320 × 568 in landscape); presets as their own column buttons.
+
+## Build 52: solid walls and furniture
+- **D-123** The explorer is a circle of `bodyRadius` 0.4 m (the drawn model's shoulders and arms; torso 0.28 m,
+  hands 0.54 m). Walls are solid where they are drawn (`walls` in `blueprints.json`, which the view reads too), a
+  doorway keeps its two posts; furniture is data (`solids` per blueprint, rectangles or circles; storage `crates`
+  are solid while shown) and the view draws each item from the same numbers (a test holds every drawn vertex inside
+  its solid). The stick pushes the body out of solids in 0.1 m pieces, so it slides along walls and round corners;
+  a step across a tile edge still needs the old tile rules. Routes use each tile's clear point, check a clear line
+  between tiles near solids and when smoothing, and a tap inside a solid ends at the nearest clear spot in its tile.
+  A ladder tile is kept clear (furniture or crates over it are left out, and not drawn). The storage room's boxes
+  and crates moved into its corners so all four openings stay walkable. A step between two finished ground floors
+  ignores the terrain under them (B-047). Claude-led. Not taken: a thicker tile-edge wall for a point walker (no
+  furniture, no sliding round posts); a nav-mesh (a large rework); furniture as whole blocked tiles (too coarse
+  for 2 m tiles); a 0.3 m body (arms poke through walls) or 0.5 m (doorways too tight).
