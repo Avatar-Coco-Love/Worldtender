@@ -528,3 +528,33 @@
   the ladder, doorways and nodes (B-042: zoomed out, 44 px was ~5 m and climbed the ladder from anywhere in the
   room). Smoke taps on the map go through `tapMap`, which refuses a point under the HUD (B-041; a repo test).
   Claude-led. Not taken: a smaller pixel radius (too small close up); snapping only in the close view.
+
+## Moved in Build 52 (from "Archived since Design 15", the pointer list)
+- Moved word for word to `archive/decisions-2026-12.md`, under their PR headings: D-058 to D-064 (Design 15 and
+  its answers), D-068 to D-070 (Builds 19, 21, 22), D-071 to D-084 (Q-018, Builds 24 to 29, Design 25 and its
+  answers, the owner taking the recommendations, Audit 30), D-085 (step 5 stacked floors; the rules live in
+  `systems/floors.md`), D-086 (Hotfix 31) D-087 (Build 32, step 5a as built; moved in PR 33) D-088 (Build 33, step 5b as built; moved in PR 34) and D-089 (Build 34, step 5c
+  as built) and D-054, D-055 (look and camera; the rules live in `TECH.md` and `controls-ui.md`), moved in Design 35;
+  D-094 (free build details; the rules live in `systems/free-build.md`) and D-097 (Build 36), moved in Build 37;
+  D-098 (Build 37, Random base as built), moved in Build 38; D-099 (Build 38, suit charge and the strip as built;
+  the rules live in `systems/survival.md`) and D-090 to D-092 (free build, owner's calls; the rules live in
+  `systems/free-build.md`), moved in Build 39; D-100 (Build 39, the beacon as built; the rules live in
+  `systems/survival.md`), moved in Audit 40; D-093 (the owner takes the recommendations for now), D-095, D-096
+  (Design 35, survival numbers and step 1 order; the rules live in `systems/survival.md`), moved in Build 41;
+  D-101 (Audit 40, build mode stops only a held walk key) and D-106 (Build 41, where taps go), moved in Build 42;
+  D-107 (Build 42, the camera drag mapping; the rules live in `controls-ui.md`), moved in Build 43; D-108 (Build 43,
+  the walk stick and walk options), moved in Build 44; D-109 (Build 44, placing as built) and
+  D-104, D-105 (owner batch: placing, walk speed; built in 41 and 44), moved in Design 45; D-102 (owner batch:
+  phone controls; built in 41–43), moved in Build 46.
+
+## Moved in Build 52 (from "Build 51: camera slice 1")
+- **D-121** Follow behind me and the view presets (D-119 slice 1). Follow: after 0.6 s of walking, the spin eases
+  (1.2/s, at most 75°/s; reduced motion 0.4/s) to sit behind the travel direction averaged over 0.5 s (a zig-zag
+  averages short and is ignored), past a 12° dead zone; a turn by hand pauses it for 2.5 s of walking; off in build
+  mode; on by default, switch and key V, stored in `wt.camera`. **Stick rule:** while the stick or keys walk, the
+  follow's own turns are taken out of their frame (the held direction keeps its line on the ground; a turn by hand
+  still steers), and it follows only within 60° of the stick's ahead (strafing or backing up keeps the view).
+  Presets: Overview (= Reset, zoom too), Close (behind the explorer), Top-down (85°, zoom 0.2, spin kept), keys 1–3,
+  on a 2 × 2 card the needle (View) button opens, with the Follow switch. Claude-led. Not taken: freezing the frame
+  only (sideways stick swings the view); following tap walks only (the stick never follows); a View button that
+  cycles (one more column button, no room at 320 × 568 in landscape); presets as their own column buttons.

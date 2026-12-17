@@ -10,22 +10,20 @@ Their steps moved word for word to `archive/roadmap-done.md` (Design 35). M2 spe
 Moved word for word to `archive/roadmap-done.md` (Design 35, PR 46, Audit 50). Slopes slices 2 (level a little)
 and 3 (finish) come after M4 step 2 (`systems/slopes.md` § Slices).
 
-## Owner batch 49–52: touch and camera (owner's answers 2026-12-17, D-118, D-119)
-49. Forgiving taps and the action button (Build 49, done). 50. Audit: touch targets and camera (done; findings
-for 51 in `systems/controls-ui.md` § Camera).
-51. Camera slice 1: follow behind me + view presets (done, D-121). 52. Camera slice 2: the camera settings panel
-(follow on/off, speeds, invert; edits `wt.camera`) + auto-zoom indoors (spec: `systems/controls-ui.md` § Camera).
-Then M4 step 3 slice 1 (health from hazards).
+## Owner batches 49–56: touch, camera, walking in a base, base freedom (D-118, D-119, D-122)
+49–51 done (moved to `archive/roadmap-done.md` in Build 52). 52. Solid walls and furniture: the explorer has a
+body (Build 52, done, D-123). 53. **The base catalogue page** (D-122c): a tool script (reusing `tools/gallery.mjs`
+and the asset catalog) draws each piece and writes a page (picture, use, size, cost, what's inside, the Random base
+recipe from `prefabs.json`), a private Artifact kept up to date. 54. Camera slice 2: the settings panel + auto-zoom indoors (spec `systems/controls-ui.md` § Camera).
+55. Design: the spec for base freedom step 1. Then M4 step 3 slice 1 (health from hazards).
+**Base freedom (D-122b), in steps, each playable:** 1. place furniture and machines anywhere inside rooms (beds,
+lockers, lights, plants, workbench…); 2. more room shapes (big hall, round room, tall room, stairs, glass panels);
+3. optional small pieces (single walls, floors, roofs), later.
 
 ## M4 Survival (0.4.x): spec `systems/survival.md` (Design 35, D-093 to D-096)
-1. Suit charge and beacons; HUD v1 (four meters), in two slices:
-   1a. Suit charge, the base field and the HUD meter strip (Build 38, done in PR 38).
-   1b. The Beacon building and its field; low-charge warnings (Build 39, done in PR 39). Audit 40 done.
-2. Food and water production; habitat safe zone, in two slices:
-   2a. Water and food meters go live (drain, low/empty slow-downs); the habitat (shelter) refills them as the safe
-       zone (Build 47, done in PR 47; spec § Build 47 in `systems/survival.md`).
-   2b. The tap and the ration (Build 48, done in PR 48; spec § Build 48, D-117).
-3. Health, waking at the last beacon, the dropped pack (slice 1 after the camera slices, PR 53).
+1–2. Suit charge and beacons; food, water, the tap and the ration (done in PRs 38, 39, 47, 48; moved to
+   `archive/roadmap-done.md` in Build 52).
+3. Health, waking at the last beacon, the dropped pack (slice 1 after Design 55).
 4. Day/night cycle with lights.
 5. Workshop crafting v1 (suit battery, filter).
 6. Sound v1: the synth engine and the first effects (gather, build, warning); sound board page.

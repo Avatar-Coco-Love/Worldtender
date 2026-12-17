@@ -8,7 +8,11 @@
 // `tapSlack`) ends below it when that saves more than `stopShort` metres of walk per metre short; an unreachable tap
 // (a pond, a closed zone) ends at the best place by the same score, the near bank and not the far one; smoothing
 // jumps to the farthest point in sight, not the last before the first it loses.
-import { inMap, isClosed, LADDER, tileCentre, tileHeight, tileOf, type Grid } from './grid';
+// Build 52 (D-123, B-045, B-046): the walker has a body (`bodyRadius`); a route's points are each tile's free point
+// (sim/solids.ts), a step between tiles near solids needs a clear line between them, smoothing never cuts a line the
+// body would rub, and a tap inside a solid ends at the nearest clear spot.
+import { INDOOR, inMap, isClosed, LADDER, tileCentre, tileHeight, tileOf, type Grid } from './grid';
+import { freePoint, nearestClear, segmentClear, touched } from './solids';
 
 /** Walking numbers, from `src/data/movement.json` (sim never imports data; the caller passes them in). */
 export interface MoveConfig {
@@ -34,6 +38,8 @@ export interface MoveConfig {
   stopShort?: number;
   /** A tile this close to a tapped spot (metres) may end the walk in place of the tapped tile (D-106). Left out: 0.75. */
   tapSlack?: number;
+  /** The explorer's body: a circle of this radius in metres (Build 52, D-123) kept clear of solids. Left out: 0. */
+  bodyRadius?: number;
 }
 
 /** Metres per second a player walks: `walkSpeed` × the development boost (a dev override per player wins). */
@@ -65,9 +71,10 @@ export function standable(g: Grid, cfg: MoveConfig, level: number, tx: number, t
 export const ladderAt = (g: Grid, tx: number, tz: number): boolean => inMap(g, tx, tz) && (g.upper.floor[tz * g.w + tx] & LADDER) !== 0;
 
 /** Rise in metres per tile between two neighbouring tiles (for a diagonal, per tile of distance). The upper floor
- * is flat. */
+ * is flat, and so is a step between two finished ground floors (B-047: the ground under a room on a slope blocked
+ * walking across its flat floor). */
 function risePerTile(g: Grid, ax: number, az: number, bx: number, bz: number, floor = 0): number {
-  if (floor > 0) return 0;
+  if (floor > 0 || (g.blocked[az * g.w + ax] === INDOOR && g.blocked[bz * g.w + bx] === INDOOR)) return 0;
   const d = ax !== bx && az !== bz ? SQRT2 : 1;
   return Math.abs(tileHeight(g, bx, bz) - tileHeight(g, ax, az)) / d;
 }
@@ -102,6 +109,22 @@ export function canStep(g: Grid, cfg: MoveConfig, level: number, ax: number, az:
   return standable(g, cfg, level, bx, bz, floor) && risePerTile(g, ax, az, bx, bz, floor) <= cfg.maxStep &&
     straightOk(g, cfg, level, ax, az, bx, az, floor) && straightOk(g, cfg, level, bx, az, bx, bz, floor) &&
     straightOk(g, cfg, level, ax, az, ax, bz, floor) && straightOk(g, cfg, level, ax, bz, bx, bz, floor);
+}
+
+/** Body radius (metres) for routes. */
+export const bodyOf = (cfg: MoveConfig): number => cfg.bodyRadius ?? 0;
+
+/** Where a route passes through tile (tx, tz) on floor `floor`: its free point (the centre unless solids crowd it). */
+export function tilePoint(g: Grid, cfg: MoveConfig, floor: number, tx: number, tz: number): { x: number; z: number } {
+  return freePoint(g, floor, tx, tz, bodyOf(cfg)) ?? tileCentre(g, tx, tz);
+}
+
+/** Can the body step between neighbouring tiles a and b (Build 52)? Away from solids, yes; near them, both tiles need
+ * a free point and a clear line between the two. */
+export function bodyStep(g: Grid, cfg: MoveConfig, floor: number, ax: number, az: number, bx: number, bz: number): boolean {
+  if (!g.solids || (!touched(g, floor, ax, az) && !touched(g, floor, bx, bz))) return true;
+  const r = bodyOf(cfg), a = freePoint(g, floor, ax, az, r), b = freePoint(g, floor, bx, bz, r);
+  return !!a && !!b && segmentClear(g, floor, a.x, a.z, b.x, b.z, r);
 }
 
 /** Cost of a step in metres, slope penalty included (assumes canStep). */
@@ -217,7 +240,7 @@ export function searchTiles(
     if (cur === goal) { best = near; break; }
     for (const [dx, dz] of DIRS) {
       const nx = cx + dx, nz = cz + dz, ni = f * n + nz * w + nx;
-      if (!inMap(g, nx, nz) || closed[ni] || !canStep(g, cfg, level, cx, cz, nx, nz, f)) continue;
+      if (!inMap(g, nx, nz) || closed[ni] || !canStep(g, cfg, level, cx, cz, nx, nz, f) || !bodyStep(g, cfg, f, cx, cz, nx, nz)) continue;
       relax(cur, ni, cost[cur] + stepCost(g, cfg, cx, cz, nx, nz, f), est(nx, nz, f));
     }
     // § climb: a ladder tile joins the same tile on the other floor
@@ -229,7 +252,8 @@ export function searchTiles(
   return { tiles, reached: best === goal, expanded };
 }
 
-/** Is the straight line a → b on floor `floor` walkable (every tile it crosses is a legal step from the one before)? */
+/** Is the straight line a → b on floor `floor` walkable (every tile it crosses is a legal step from the one before, and
+ * the body clears every solid)? */
 export function lineWalkable(g: Grid, cfg: MoveConfig, level: number, ax: number, az: number, bx: number, bz: number, floor = 0): boolean {
   const len = Math.hypot(bx - ax, bz - az);
   const steps = Math.max(1, Math.ceil(len / (g.tile * 0.2)));
@@ -241,7 +265,7 @@ export function lineWalkable(g: Grid, cfg: MoveConfig, level: number, ax: number
     if (Math.abs(n.tx - tx) > 1 || Math.abs(n.tz - tz) > 1 || !canStep(g, cfg, level, tx, tz, n.tx, n.tz, floor)) return false;
     tx = n.tx; tz = n.tz;
   }
-  return true;
+  return segmentClear(g, floor, ax, az, bx, bz, bodyOf(cfg)); // Build 52: the body clear of every solid on the way
 }
 
 /** Most raw points smoothing looks ahead from each kept point (bounds the line checks on a long route). */
@@ -259,7 +283,10 @@ export function findPath(g: Grid, cfg: MoveConfig, level: number, x: number, z: 
     x: Math.min(g.x0 + g.w * g.tile - edge, Math.max(g.x0 + edge, toX)),
     z: Math.min(g.z0 + g.h * g.tile - edge, Math.max(g.z0 + edge, toZ)),
   };
-  const e = tileOf(g, goal.x, goal.z), at: PathPoint = to ? { ...goal, level: to } : goal;
+  const e = tileOf(g, goal.x, goal.z);
+  const clear = nearestClear(g, to, goal.x, goal.z, bodyOf(cfg)); // a tap inside a solid ends beside it
+  if (clear) { goal.x = clear.x; goal.z = clear.z; }
+  const at: PathPoint = to ? { ...goal, level: to } : goal;
   // § straight: on one floor, a line that walks is the route (no slope detour, no tile-centre zigzag; B-031)
   if (from === to && standable(g, cfg, level, e.tx, e.tz, to) && lineWalkable(g, cfg, level, x, z, goal.x, goal.z, to)) {
     return { points: Math.hypot(goal.x - x, goal.z - z) > 1e-9 ? [at] : [], reached: true, expanded: 0 };
@@ -267,14 +294,16 @@ export function findPath(g: Grid, cfg: MoveConfig, level: number, x: number, z: 
   const found = searchTiles(g, cfg, level, s.tx, s.tz, e.tx, e.tz, from, to, goal);
   const fl = (p: PathPoint): number => p.level ?? 0;
   const raw: PathPoint[] = found.tiles.slice(1).map((i) => {
-    const f = i >= n ? 1 : 0, t = i - f * n, c = tileCentre(g, t % g.w, Math.floor(t / g.w));
+    const f = i >= n ? 1 : 0, t = i - f * n, c = tilePoint(g, cfg, f, t % g.w, Math.floor(t / g.w));
     return f ? { ...c, level: f } : c;
   });
   const last = found.tiles[found.tiles.length - 1], lastFloor = last >= n ? 1 : 0;
   if (found.reached) {
-    // replace the last tile centre, unless it is a climb (then the goal comes after it)
-    const before = raw.length > 1 ? fl(raw[raw.length - 2]) : from;
-    if (raw.length && before === to) raw[raw.length - 1] = at; else raw.push(at);
+    // replace the last tile's point, unless it is a climb (then the goal comes after it) or the body cannot walk
+    // straight from the point before to the goal (Build 52: then the tile's free point stays on the way)
+    const before = raw.length > 1 ? raw[raw.length - 2] : { x, z, level: from };
+    if (raw.length && fl(before) === to && lineWalkable(g, cfg, level, before.x, before.z, at.x, at.z, to)) raw[raw.length - 1] = at;
+    else if (!raw.length || Math.hypot(raw[raw.length - 1].x - at.x, raw[raw.length - 1].z - at.z) > 1e-9 || fl(raw[raw.length - 1]) !== to) raw.push(at);
   } else if (lastFloor === to) {
     // short of the goal: stop at the end tile's point nearest the goal (kept a little inside), if it walks
     const t = last - lastFloor * n, tx = t % g.w, tz = (t - tx) / g.w, inset = g.tile * 0.2;
@@ -282,6 +311,8 @@ export function findPath(g: Grid, cfg: MoveConfig, level: number, x: number, z: 
     const near: PathPoint = {
       x: Math.min(x0 + g.tile - inset, Math.max(x0 + inset, goal.x)), z: Math.min(z0 + g.tile - inset, Math.max(z0 + inset, goal.z)),
     };
+    const nc = nearestClear(g, to, near.x, near.z, bodyOf(cfg));
+    if (nc) { near.x = nc.x; near.z = nc.z; }
     if (to) near.level = to;
     const prev = raw.length > 1 ? raw[raw.length - 2] : { x, z, level: from };
     if (fl(prev) === to && lineWalkable(g, cfg, level, prev.x, prev.z, near.x, near.z, to)) {
@@ -294,7 +325,7 @@ export function findPath(g: Grid, cfg: MoveConfig, level: number, x: number, z: 
   const points: PathPoint[] = [];
   let ax = x, az = z, af = from, i = 0;
   if (raw.length && fl(raw[0]) === from && !lineWalkable(g, cfg, level, x, z, raw[0].x, raw[0].z, from)) {
-    const c = tileCentre(g, s.tx, s.tz);
+    const c = tilePoint(g, cfg, from, s.tx, s.tz);
     points.push(from ? { ...c, level: from } : c);
     ax = c.x; az = c.z;
   }

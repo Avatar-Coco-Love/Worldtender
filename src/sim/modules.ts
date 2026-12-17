@@ -6,7 +6,7 @@
 // M3 step 5 (systems/floors.md): pieces join only pieces on their own floor; an upper piece joins the link of the
 // ground pieces it stands on. Step 5b: the upper floor has its own floor and wall masks (`grid.upper`), and a ladder
 // in a ground room joins the floors on its tile while a finished upper piece is over it.
-import { inMap, LADDER, type Grid } from './grid';
+import { INDOOR, inMap, LADDER, type Grid } from './grid';
 import type { Blueprint, Building, BuildConfig } from './build';
 
 /** Sides in order: 0 = +z (the front at rot 0), 1 = +x, 2 = −z, 3 = −x. A quarter turn moves side s to s + 1. */
@@ -22,6 +22,9 @@ export interface Opening { tx: number; tz: number; side: number; index: number }
 
 /** A building's floor (sim/build.ts `levelOf`, repeated here: build.ts imports this file). */
 const lv = (b: Building): number => b.level ?? 0;
+
+/** A beacon or a tap (sim/build.ts `standsAlone`, repeated: build.ts imports this file): no floor to walk on. */
+const standsAloneBp = (bp: Blueprint): boolean => !!(bp.field || bp.tap);
 
 /** Bit for side `s` in `grid.walls`. */
 export const wallBit = (s: number): number => 1 << s;
@@ -175,6 +178,7 @@ export function syncWalls(g: Grid, cfg: BuildConfig, buildings: Building[]): voi
       continue;
     }
     mask = up ? g.upper.walls : g.walls;
+    if (!up && !standsAloneBp(bp)) for (let z = b.tz; z < b.tz + d; z++) for (let x = b.tx; x < b.tx + w; x++) if (inMap(g, x, z)) g.blocked[z * g.w + x] = INDOOR;
     if (up) for (let z = b.tz; z < b.tz + d; z++) for (let x = b.tx; x < b.tx + w; x++) if (inMap(g, x, z)) g.upper.floor[z * g.w + x] |= 1;
     const open = new Set(openingsOf(cfg, b).filter((o) => passable(b, o.index, joints)).map((o) => `${o.tx},${o.tz},${o.side}`));
     const edge = (x: number, z: number, s: number): void => { if (!open.has(`${x},${z},${s}`)) wall(x, z, s); };

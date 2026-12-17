@@ -1,50 +1,6 @@
 # Log (one entry per PR; read the tail only)
 
-PRs 0 to 48 moved word for word to `archive/log-2026-12.md`.
-
-## PR 49 / 0.4.49 (2026-12-17): Build 49, owner ask: forgiving taps and the action button (D-118, D-119)
-- What changed: the owner said the ladder and the base are hard to tap. `input/tap-targets.ts` (pure): snap radius
-  (44 CSS px finger, 22 mouse; `data/touch.json`), nearest target, ray-box entry, `tapInside`. `input/tap-resolve.ts`
-  builds the targets (ladder from inside, doorways on the ground floor, nodes via `pickHit`) and the base's boxes.
-  `sim/actions.ts` `nearbyAction` (Climb, Climb down, Enter, Exit within 2.6 m) and `doorways`; `ui/action-button.ts`
-  (bottom centre, 52 px high, key Enter). `sim/path.ts` `wallBetween` (B-039 fix). Health from hazards → PR 52.
-- Bugs: **B-039** D-106's tap slack reached through walls: a tap within 0.75 m inside a room's wall, from outside
-  that wall, ended the walk outside it (the outside tile is "near" and the walk round to the door costs more).
-  **B-040** (the main cause of "hard to get in"): a tap ray met only the terrain, so a tap on a base's wall or roof
-  went to the ground behind the base (13 m behind in the close view): the explorer walked round the back.
-- Observed: tests 240 (+7 in `tap-targets.test.ts`); the B-039 test fails on the old `path.ts` (proved once).
-  `smoke-ladder.mjs` +6 checks (Enter button, Exit by the Enter key, a tap 30 px off the doorway, a wall tap goes
-  in); the wall tap failed before the fix (old ray). Button at 320 px: 151 px wide between Build (68) and the view
-  controls (260). Full smoke 317/318: B-041 `smoke-windows` picked its spot without checking the door's
-  front tile was on screen clear of the buttons; with the explorer now left elsewhere by the ladder smoke that tile
-  fell under the view controls (x 340) and the tap missed. It now checks it (and waits with `steadyScreen`).
-- Claude-led picks: 44 / 22 px radius; ladder only snaps from inside; 2.6 m reach; wording Climb, Climb down,
-  Enter, Exit; bottom centre, arrow and door glyphs, key Enter (not when a button or field has focus); a snapped
-  ladder or door walks even with "Stick only"; taps inside a base land where they look (cutaway).
-
-## PR 50 / 0.4.50 (2026-12-17): Audit 50, touch targets and camera (D-120)
-- Sweeps by hand (no subagent tool in this run), verified with Playwright probes at 390×844, 320×568 and 844×390:
-  bugs, performance, mobile/touch UX, camera, code health, docs vs code over PRs 41–49.
-- **B-042** (the owner's "too easy to tap somewhere unintended"): Build 49's 44 px snap is ~5 m of ground zoomed
-  out (~9 px a metre). Inside a shelter with a ladder, 27 of 41 taps on its floor (all 1.4 m or more from the
-  ladder) climbed it at the overview, 24 of 40 at zoom 0.5; a metal node 4 m outside the wall took 4 more (the
-  plain node pick, 30 px). Fix: the snap and the node pick cover at most 1.2 m of ground where the tap lands
-  (`touch.json` `maxMetres`, D-120). After: 9 climbs (taps on the drawn ladder), 31 walk in the room.
-- **B-043**: inside, a tap on the floor by the far wall fell through to the ground beyond it and walked out (3 of
-  41). Fix: inside, the tap meets the room's floor plane first (`main.ts` `tapPoint`).
-- **B-044**: at 320×568 with a base near, the pack strip (196 px: its max width left out its padding) ran 9 px over
-  the meter strip, and its base line never wrapped (the space sat inside a no-wrap span). Fixed in `pack-hud.ts`.
-- **Check (B-041, a rule broken in PR 49 and hand-guarded in several smokes):** `tapMap` in `tools/browser.mjs`
-  taps the map only where the map is the top element, else fails the check naming the button; every smoke map tap
-  uses it, and `repo-rules.test.ts` fails on a direct `touchscreen.tap` (10 files failed it on the old tools).
-- Camera: no jitter or reset bug found. Logged for Build 51 in `systems/controls-ui.md` § Camera: a base between
-  the camera and the explorer hides it outside (shot `audit50-camera-hidden-390.png`), the stick under a following
-  camera would walk in circles, Reset leaves the zoom. Touch debt: 5 items in `ROADMAP.md` Debt.
-- Measured: `nearbyAction` (every frame) 0.04 ms with a 22-piece random base. Code files ≤ 500 lines (largest 479).
-- Observed: tests 242 (+1 B-042 unit test, failed on the old code; +1 repo rule). `smoke-ladder` +2 checks (both
-  failed on the old game: they climbed); its 30 px door tap is now 1 m (30 px is 1.7 m at zoom 0.4).
-  `smoke-survival` +2 (failed on the old pack strip). Full smoke 322 green. Docs: D-114, LOG PRs 46–47 archived.
-- Claude-led picks: D-120 (1.2 m, nodes too, floor plane first, `tapMap` and its rule); the 156 px pack margin.
+PRs 0 to 50 moved word for word to `archive/log-2026-12.md`.
 
 ## PR 51 / 0.4.51 (2026-12-17): Build 51, camera slice 1: follow behind me + view presets (D-119, D-121)
 - What changed: `render/camera-follow.ts` (follow behind me, pure: averaged travel, delay, dead zone, pause after a
@@ -69,3 +25,26 @@ PRs 0 to 48 moved word for word to `archive/log-2026-12.md`.
   (85°, zoom 0.2, spin kept), 0.6 s ease, instant with reduced motion, a preset pauses follow like a hand turn; the
   card (2 × 2, 96 × 48 px buttons, beside the View button, closes on a pick, a tap elsewhere or Escape), labels
   Overview, Close, Top-down, Follow me; key hints hidden on touch screens; keys 1, 2, 3, V.
+
+## PR 52 / 0.4.52 (2026-12-17): Build 52, owner report: walls and furniture are solid (D-122, D-123)
+- What changed: the owner said the explorer clips through walls and walks through objects in a base. New
+  `sim/solids.ts`: walls as drawn (`walls` in `blueprints.json`, read by the view too), door posts, furniture
+  `solids` and storage `crates` per blueprint, per floor, indexed by tile; `syncSolids` runs with `syncBlocked` and
+  each tick (crates come and go). `walk.ts` `stepFree`: the body (`bodyRadius` 0.4 m) is pushed out of solids in
+  0.1 m pieces (slides along walls, round posts). `path.ts`: tile free points, `bodyStep` between tiles near solids,
+  `lineWalkable` checks the body, a tap in a solid ends beside it. The view draws furniture and crates from the same
+  data. The storage room's boxes and crates moved to its corners (B-046's fix kept its west opening walkable).
+- Bugs: **B-045** the explorer was a point and walls had no thickness: the body (and, against a drawn wall's inset,
+  the centre too) went into walls. **B-046** furniture, crates, the power drum and console were drawn only, never
+  solid. **B-047** (found by the new 50-seed test) a step between two tiles of joined rooms on a slope counted the
+  terrain rise under the flat floors: over 1.4 m it blocked the way (seed 11: a storage room cut off). Fixed: a
+  step between two finished ground floors (`grid.blocked` = `INDOOR`) is flat. Beacon, tap and ladder were never
+  walk-through (their tile is walled; entering the ladder tile climbs); the beacon and tap got solids anyway.
+- Observed: tests 268 (+9 `solids.test.ts`, +4 `solids-render.test.ts`); with `walk.ts`, `path.ts`, `modules.ts`
+  from main, 7 of the 9 sim tests fail (proved once). 50 Random base seeds: every room and ladder reached, the body
+  never in a solid. New `smoke-solids.mjs` (5 checks, real stick touches): stops 0.4 m from the back wall's face,
+  slides 0.5 m+ along it, stops at the crates; green at 390×844 and 320×568; paused, it stays put; after resume and
+  after hidden/shown, still clear. Shot `pr52.png`. Full smoke 344/344.
+- Claude-led picks: D-123 (0.4 m body; walls as drawn; push-out sliding; tile free points; ladder tile clear; the
+  storage room's new corner layout: three boxes west, four crates north-east, two south-east). Not done: a route
+  is not re-planned if crates appear on it mid-walk (rare: crates appear as you walk in).

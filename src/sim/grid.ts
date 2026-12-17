@@ -1,6 +1,7 @@
 // § grid: the baked map as plain data (D-058). Heights on tile corners ((w+1)×(h+1)), so the ground is continuous;
 // biome and zone per tile. Pure queries only: pathing and flooding run in sim, which imports only sim.
 // World metres: tile (0, 0) starts at (x0, z0); the map is centred on the world origin.
+import type { SolidIndex } from './solids';
 
 /** Chunk side in tiles: the unit the terrain is drawn and rebuilt in. */
 export const CHUNK = 32;
@@ -23,7 +24,8 @@ export interface Grid {
   /** Per zone number (index 0 = no zone): 1 while the zone is closed behind its barrier (D-063). The one part of the
    * grid that changes in play: a stage (or the dev `setZoneOpen` command) opens it; saves keep it (M5). */
   closed: Uint8Array;
-  /** Per tile: 1 under a building's footprint (sim/build.ts keeps it in step with `state.buildings`; walking goes round). */
+  /** Per tile: 1 under an unfinished building's footprint (sim/build.ts keeps it in step with `state.buildings`;
+   * walking goes round); `INDOOR` (2) on a finished ground piece's floor (Build 52, B-047: flat to walk on). */
   blocked: Uint8Array;
   /** Per tile: walls on its edges, one bit per side (1 = +z, 2 = +x, 4 = −z, 8 = −x; sim/modules.ts keeps it in step
    * with finished pieces). A step across a walled edge is refused; doors and joints leave the edge open. */
@@ -31,7 +33,12 @@ export interface Grid {
   /** The upper floor (M3 step 5b, systems/floors.md): `floor` per tile is 1 where a finished upper piece's floor
    * can be stood on, plus `LADDER` (2) where a ladder joins it to the room below; `walls` as for the ground. */
   upper: { floor: Uint8Array; walls: Uint8Array };
+  /** What the explorer's body bumps into (Build 52, sim/solids.ts keeps it in step with finished pieces); none: open. */
+  solids?: SolidIndex;
 }
+
+/** `grid.blocked` value on a finished ground piece's floor (B-047). */
+export const INDOOR = 2;
 
 /** Bit in `grid.upper.floor`: a ladder joins the two floors on this tile. */
 export const LADDER = 2;

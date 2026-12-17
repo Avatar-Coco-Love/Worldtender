@@ -13,6 +13,7 @@ import { checkGather } from './smoke-gather.mjs';
 import { checkBuild } from './smoke-build.mjs';
 import { checkModules } from './smoke-modules.mjs';
 import { checkStorage } from './smoke-storage.mjs';
+import { checkSolids } from './smoke-solids.mjs';
 import { checkFloors } from './smoke-floors.mjs';
 import { checkLadder } from './smoke-ladder.mjs';
 import { checkWindows } from './smoke-windows.mjs';
@@ -60,6 +61,7 @@ const BEACON_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-beacon.png');
 const SLOPES_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-slopes.png');
 const TAP_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-tap.png');
 const FOLLOW_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-follow.png');
+const SOLIDS_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'pr52.png');
 /** Draw calls allowed at the HQ overview, shadow pass included (systems/map.md step 1; it was 1,156 before PR 16). */
 const MAX_DRAW_CALLS = 150;
 
@@ -99,6 +101,7 @@ async function run(browser) {
   await checkBuild(page, check, BUILD_SHOT);
   await checkModules(page, check, MODULES_SHOT);
   await checkStorage(page, check, STORAGE_SHOT);
+  await checkSolids(page, context, check, SOLIDS_SHOT);
   await checkFloors(page, check, FLOORS_SHOT);
   await checkLadder(page, check, LADDER_SHOT, ACTION_SHOT);
   await checkWindows(page, check, WINDOWS_SHOT);
