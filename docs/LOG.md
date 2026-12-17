@@ -71,7 +71,7 @@ PRs 0 to 43 moved word for word to `archive/log-2026-12.md`.
   D-110, D-111, D-115 moved word for word to `archive/decisions-2026-12.md` (DECISIONS cap).
 - Observed: tests 225 (+7 in `water-food.test.ts`; all 7 fail on the old code). Smoke `smoke-survival.mjs` +5
   checks (low water note and W pulse, ×0.85 walk, the shelter refills water and food, the pulse clears); single
-  file 22/22 green. Free build: the free world already never drains (`survivalOn`); the dev free-build cheat in a
+  file 22/22, full smoke 292 green. Free build: the free world already never drains (`survivalOn`); the dev free-build cheat in a
   story leaves meters running, as the suit. No save exists yet (M5), so no `SAVE_FORMAT` change. No new bugs.
 - Claude-led picks: D-116 (habitat = inside a finished shelter, no power; slowest meter wins; one note, worst first;
   wording "Water low: back to the shelter" / "Out of water: moving slowly", same for food; Low meters at 20).
