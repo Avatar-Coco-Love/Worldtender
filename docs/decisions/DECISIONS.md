@@ -77,17 +77,21 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   `systems/slopes.md` and `systems/survival.md`).
 
 ## Build 49: hard-to-tap things and the camera (owner's answers, 2026-12-17)
-- **D-118** Ladder and doors: the owner picked **bigger tap + action button**. A tap within 44 CSS px (mouse 22) of
-  the ladder, a doorway or a node snaps to it, nearest first; a tap on a base's wall or roof walks inside; an
-  action button offers Climb / Climb down / Enter / Exit within 2.6 m (key Enter). Owner's call; numbers, wording
-  and layout Claude-led. Not taken: bigger tap area only; action button only.
 - **D-119** Camera (Confirmed, owner): the owner picked all four, **follow behind me**, **view preset buttons**, a
   **camera settings panel** and **auto-zoom indoors**: "if they work well together, implement them in a manner that
   seems appropriate, high quality". Built in two slices (51: follow and presets; later: panel and indoor zoom).
   Not taken: picking only one of them.
+- D-118 (Build 49, the forgiving tap and the action button; rules in `controls-ui.md`) and D-120 (Audit 50, the
+  tap's reach on the ground) moved word for word to `archive/decisions-2026-12.md` in Build 51.
 
-## Audit 50: touch and camera
-- **D-120** The forgiving tap's reach is capped on the ground: at most `maxMetres` (1.2 m) where the tap lands, for
-  the ladder, doorways and nodes (B-042: zoomed out, 44 px was ~5 m and climbed the ladder from anywhere in the
-  room). Smoke taps on the map go through `tapMap`, which refuses a point under the HUD (B-041; a repo test).
-  Claude-led. Not taken: a smaller pixel radius (too small close up); snapping only in the close view.
+## Build 51: camera slice 1
+- **D-121** Follow behind me and the view presets (D-119 slice 1). Follow: after 0.6 s of walking, the spin eases
+  (1.2/s, at most 75°/s; reduced motion 0.4/s) to sit behind the travel direction averaged over 0.5 s (a zig-zag
+  averages short and is ignored), past a 12° dead zone; a turn by hand pauses it for 2.5 s of walking; off in build
+  mode; on by default, switch and key V, stored in `wt.camera`. **Stick rule:** while the stick or keys walk, the
+  follow's own turns are taken out of their frame (the held direction keeps its line on the ground; a turn by hand
+  still steers), and it follows only within 60° of the stick's ahead (strafing or backing up keeps the view).
+  Presets: Overview (= Reset, zoom too), Close (behind the explorer), Top-down (85°, zoom 0.2, spin kept), keys 1–3,
+  on a 2 × 2 card the needle (View) button opens, with the Follow switch. Claude-led. Not taken: freezing the frame
+  only (sideways stick swings the view); following tap walks only (the stick never follows); a View button that
+  cycles (one more column button, no room at 320 × 568 in landscape); presets as their own column buttons.

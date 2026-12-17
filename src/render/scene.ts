@@ -4,9 +4,10 @@
 import * as THREE from 'three';
 import { groundAt } from '../sim/grid';
 import type { GameMap } from '../world/map-load';
-import {
-  CAMERA, clampZoom, createOrbit, easeOrbit, easeZoom, groundLift, poseFor, spinBy, startReset, tiltBy, type OrbitState, type ZoomState,
-} from './camera-rig';
+import { CAMERA, groundLift, poseFor, type OrbitState, type ZoomState } from './camera-rig';
+import { createCameraControl } from './camera-control';
+import type { FollowState } from './camera-follow';
+import type { CameraSettings, PresetId } from './camera-presets';
 import { makeBarrierView, type BarrierView } from './barrier-view';
 import { makeChunkBorders } from './chunk-borders';
 import { makeChunkProps, type ChunkProps } from './chunk-props';
@@ -31,8 +32,16 @@ export interface SceneHandle {
   spinBy(rad: number): void;
   /** Positive looks more steeply down; held within 30°–60° at the overview. */
   tiltBy(rad: number): void;
-  /** Ease back to the default spin and tilt in 0.4 s (zoom stays). */
+  /** Ease back to the default view: the Overview preset (spin, tilt and zoom; Audit 50 finding 3). */
   resetView(): void;
+  /** Ease to a view preset (D-121): Overview, Close (behind the explorer) or Top-down. */
+  preset(id: PresetId): void;
+  /** Follow behind me (D-119, D-121): its state (tests read it), the stored settings and the switch (saved). */
+  follow: FollowState;
+  cameraSettings: CameraSettings;
+  setFollow(on: boolean): void;
+  /** The facing the walk stick and WASD walk by: the camera's, less follow's own turns while they are held. */
+  walkForward(): { x: number; z: number };
   setQuality(q: Quality): void;
   resize(): void;
   /** Advance animations by `dt` seconds and draw. */
@@ -69,7 +78,8 @@ const SUN = { position: [-60, 38, 30] as const, intensity: 3.2, shadowHalf: 55 }
 /** `map`: the baked map to draw. `waterLevel`: the sim's water height (state.water.level), read every frame.
  * `pose`: the local player, blended between ticks, read every frame (the camera follows it). */
 export function createScene(
-  container: HTMLElement, map: GameMap, waterLevel: () => number, pose: () => WalkerPose,
+  container: HTMLElement, map: GameMap, waterLevel: () => number,
+  pose: () => WalkerPose & { steering?: boolean; hold?: boolean },
 ): SceneHandle {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -104,8 +114,9 @@ export function createScene(
   const { x: ex, z: ez } = map.spawn;
   const focus: [number, number, number] = [ex, groundAt(map.grid, ex, ez) + 1, ez];
   const mapSize = map.grid.w * map.grid.tile;
-  const zoom: ZoomState = { zoom: 0, target: 0 };
-  const orbit = createOrbit();
+  const reduce = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const cam = createCameraControl(() => !!reduce?.matches);
+  const { zoom, orbit } = cam;
   const walker = makeWalkerView(map.grid, CAMERA.azimuth + Math.PI); // back to the camera: the close view is from behind (D-055)
   scene.add(walker.group);
   let explorer = new THREE.Object3D();
@@ -201,11 +212,9 @@ export function createScene(
   let time = 0;
   const handle: SceneHandle = {
     renderer, scene, camera, zoom, orbit, quality: loadQuality(),
-    zoomBy(delta) { zoom.target = clampZoom(zoom.target + delta); },
-    setZoom(z, instant = false) { zoom.target = clampZoom(z); if (instant) zoom.zoom = zoom.target; },
-    spinBy: (rad) => spinBy(orbit, rad),
-    tiltBy: (rad) => tiltBy(orbit, rad),
-    resetView: () => startReset(orbit),
+    zoomBy: cam.zoomBy, setZoom: cam.setZoom, spinBy: cam.spinBy, tiltBy: cam.tiltBy, resetView: cam.resetView,
+    preset: (id) => cam.preset(id, pose().heading),
+    follow: cam.follow, cameraSettings: cam.settings, setFollow: cam.setFollow, walkForward: cam.walkForward,
     setQuality(q) {
       if (q === handle.quality) return;
       handle.quality = q;
@@ -217,9 +226,8 @@ export function createScene(
     resize,
     frame(dt) {
       time += dt;
-      easeZoom(zoom, dt);
-      easeOrbit(orbit, dt);
       const p = pose();
+      cam.step(dt, { moving: p.moving, heading: p.heading, steering: !!p.steering, hold: !!p.hold || look !== null });
       const under = floorAt(p.x, p.z);
       walker.update(explorer, p, dt, zoom.zoom, under);
       // § follow: the focus eases to the explorer at every zoom (systems/map.md step 2), or to a dev "Look here";
@@ -266,10 +274,7 @@ export function createScene(
       const r = renderer.domElement.getBoundingClientRect();
       return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
     },
-    forward() {
-      const a = orbit.azimuth;
-      return { x: -Math.sin(a), z: -Math.cos(a) };
-    },
+    forward: cam.forward,
     explorer: () => ({ x: explorer.position.x, y: explorer.position.y, z: explorer.position.z, heading: walker.heading() }),
     lookAt(x, z) { look = { x, z }; },
     focus: () => ({ x: focus[0], z: focus[2] }),

@@ -13,8 +13,9 @@ and 3 (finish) come after M4 step 2 (`systems/slopes.md` § Slices).
 ## Owner batch 49–52: touch and camera (owner's answers 2026-12-17, D-118, D-119)
 49. Forgiving taps and the action button (Build 49, done). 50. Audit: touch targets and camera (done; findings
 for 51 in `systems/controls-ui.md` § Camera).
-51. Camera slice 1: follow behind me + view preset buttons. Later: slice 2, the camera settings panel + auto-zoom
-indoors (spec: `systems/controls-ui.md` § Camera). 52: M4 step 3 slice 1 (health from hazards).
+51. Camera slice 1: follow behind me + view presets (done, D-121). 52. Camera slice 2: the camera settings panel
+(follow on/off, speeds, invert; edits `wt.camera`) + auto-zoom indoors (spec: `systems/controls-ui.md` § Camera).
+Then M4 step 3 slice 1 (health from hazards).
 
 ## M4 Survival (0.4.x): spec `systems/survival.md` (Design 35, D-093 to D-096)
 1. Suit charge and beacons; HUD v1 (four meters), in two slices:
@@ -24,7 +25,7 @@ indoors (spec: `systems/controls-ui.md` § Camera). 52: M4 step 3 slice 1 (healt
    2a. Water and food meters go live (drain, low/empty slow-downs); the habitat (shelter) refills them as the safe
        zone (Build 47, done in PR 47; spec § Build 47 in `systems/survival.md`).
    2b. The tap and the ration (Build 48, done in PR 48; spec § Build 48, D-117).
-3. Health, waking at the last beacon, the dropped pack (slice 1 after the camera slices, PR 52).
+3. Health, waking at the last beacon, the dropped pack (slice 1 after the camera slices, PR 53).
 4. Day/night cycle with lights.
 5. Workshop crafting v1 (suit battery, filter).
 6. Sound v1: the synth engine and the first effects (gather, build, warning); sound board page.
@@ -106,3 +107,5 @@ Scenario select and Scenario 2 (from `scenarios/future.md`), store builds and mo
   out the ladder's top covers ~3 m of floor on screen, so taps there climb (as drawn); the pack and meter strips
   take no taps, so a tap on them walks beneath; the snap does not ask `upperHit` first (a node could beat an upper
   floor in front). Each waits for an owner report. `tapMap` sends CDP taps (B-033 timing): stamp them if one flakes.
+- Audit 50 camera finding 1 (Build 51 left it): outside, a base between the camera and the explorer hides it; follow
+  behind makes it common. Fade the pieces on the sight line or pull the camera in (slice 2 or after).

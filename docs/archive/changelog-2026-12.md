@@ -1,5 +1,19 @@
 # Changelog archive (word for word from `CHANGELOG.md`; grep only)
 
+## 0.4.39 (2026-12-16)
+- **Beacons.** A new card in Build: the **Beacon** (working name), a small mast with a soft teal light that slowly
+  pulses. It costs 3 metal and 2 fibre, fits on one tile and needs no power: it has its own cell. Within 10 m of a
+  finished beacon your suit charges, so you can build one far from base and range further.
+- Fields show as faint teal rings on the ground (round each beacon and each powered base) while you are in build
+  mode or your suit charge is low, so you can see where to head.
+
+## 0.4.38 (2026-12-16)
+- **Survival begins: suit charge.** A small strip of four meters sits at the top left: suit charge (bolt, S),
+  water (drop, W), food (bowl, F) and health (cross, H). Only the suit charge is live: it runs down while you are
+  away from base and fills up again within 8 m of a powered base. Low, its bar pulses and a note says to head back;
+  empty, you walk slower (it never ends your game). Tap the strip to see the numbers. Water, food and health come
+  in later updates. Free build has no meters.
+
 ## 0.3.37 (2026-12-16)
 - **Random base** in free build: a new button above Build (or press N) builds a whole base near you at once: a
   shelter, a power unit, corridors, storage, a room upstairs with a ladder, windows and doors. Each tap builds a

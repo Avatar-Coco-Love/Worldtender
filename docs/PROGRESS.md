@@ -1,11 +1,12 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 50
-Version: 0.4.50
+PR counter: 51
+Version: 0.4.51
 Milestone: M3 Gather and build (0.3.x) done (PRs 24–34) with the owner extras free build (36) and Random base
 (37), spec `systems/free-build.md`. M4 Survival (0.4.x): step 1 done in Builds 38 (suit charge) and 39 (beacon); Audit 40 done. Spec `systems/survival.md`. M1, M2 done.
 Owner batch 41–46 done (slopes slice 1 in Build 46, `systems/slopes.md`). M4 step 2 done in Builds 47 (water, food) and 48 (tap, ration).
-Owner batch 49–52: easier taps and the action button (Build 49, D-118), Audit 50 (D-120), camera (D-119), then M4 step 3.
+Owner batch 49–52: easier taps and the action button (Build 49, D-118), Audit 50 (D-120), camera slice 1 (Build 51,
+D-121), then camera slice 2 and M4 step 3.
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/
@@ -22,11 +23,13 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once every check is 
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 51: camera slice 1, **follow behind me + view preset buttons** (D-119; spec `systems/controls-ui.md` § Camera,
-incl. the Audit 50 findings for 51). Then slice 2 (panel, auto-zoom indoors), then health from hazards (PR 52).
+Build 52: camera slice 2, **the camera settings panel + auto-zoom indoors** (D-119, D-121; spec
+`systems/controls-ui.md` § Camera; the panel edits `wt.camera`). Then health from hazards (PR 53).
 
 ## Waiting on the owner
 Each on your phone, from the playtest link; one line back is plenty ("fine" counts).
+- **Camera (PR 51):** walk around: does the view swing behind you nicely, too fast or too slow? Do the presets
+  (compass button: Overview, Close, Top-down) help? Is Follow me on by default right?
 - **Easier taps (PRs 49, 50):** walk up to a base door: does **Enter** show at the bottom, and take you in? Inside by
   the ladder, **Climb**? Tap near (not on) the ladder or a door, and a base's wall from outside: do you go in?
   Zoomed out, inside a room, does a tap on the floor walk there (not climb or go out)?

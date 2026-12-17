@@ -27,6 +27,24 @@ export const CAMERA = {
    * sight line (from `from` of the way out to the camera itself), sampled `samples` times; it rises at once and
    * settles back down at `settle` per second. */
   ground: { clear: 0.6, from: 0.35, samples: 8, settle: 3 },
+  /** Follow behind me (D-119, D-121; camera-follow.ts): while the explorer walks, the spin eases round to sit behind
+   * the direction of travel. `delay`: seconds of walking before it starts; `smooth`: seconds the travel direction is
+   * averaged over (a zig-zag averages short and is ignored below `steady`, 0–1); it starts once the view is more than
+   * `deadzone`° off and stops within `settle`°; `rate` per second (exponential, framerate-independent) up to
+   * `maxSpeed`°/s; reduced motion uses `reducedRate`/`reducedMaxSpeed`. A turn by hand pauses it for `pause` seconds
+   * of walking. With the stick or keys held it follows only while walking within `steerMaxDeg`° of straight ahead. */
+  behind: {
+    delay: 0.6, smooth: 0.5, steady: 0.6, deadzone: 12, settle: 1.5, rate: 1.2, maxSpeed: 75,
+    reducedRate: 0.4, reducedMaxSpeed: 25, pause: 2.5, steerMaxDeg: 60,
+  },
+  /** One-tap views (D-121, camera-presets.ts): zoom (0 overview … 1 close), tilt in degrees (null = the default) and
+   * spin: 'default' (the starting spin), 'behind' (behind the explorer's facing) or 'keep'. `seconds`: the ease. */
+  presets: {
+    overview: { zoom: 0, tilt: null, spin: 'default' },
+    close: { zoom: 1, tilt: null, spin: 'behind' },
+    top: { zoom: 0.2, tilt: 85, spin: 'keep' },
+  } as Record<'overview' | 'close' | 'top', { zoom: number; tilt: number | null; spin: 'default' | 'behind' | 'keep' }>,
+  presetSeconds: 0.6,
 };
 
 const RAD = Math.PI / 180;
@@ -35,7 +53,7 @@ const RAD = Math.PI / 180;
 export interface OrbitState {
   azimuth: number;
   tilt: number;
-  reset: { from: [number, number]; to: [number, number]; t: number } | null;
+  reset: { from: [number, number]; to: [number, number]; t: number; seconds?: number } | null;
 }
 
 export const createOrbit = (): OrbitState => ({ azimuth: CAMERA.azimuth, tilt: CAMERA.far.elevation, reset: null });
@@ -66,16 +84,19 @@ export function elevationFor(tilt: number, base: number): number {
   return base - ((d - t) / (d - min)) * (base - lo);
 }
 
-/** Start easing back to the default spin (the short way round) and tilt. */
-export function startReset(o: OrbitState): void {
-  const to = o.azimuth + wrapAngle(CAMERA.azimuth - o.azimuth);
-  o.reset = { from: [o.azimuth, o.tilt], to: [to, CAMERA.far.elevation], t: 0 };
+/** Start easing to spin `azimuth` (the short way round) and `tilt` over `seconds` (a preset, D-121). */
+export function startMove(o: OrbitState, azimuth: number, tilt: number, seconds = CAMERA.orbit.resetSeconds): void {
+  const to = o.azimuth + wrapAngle(azimuth - o.azimuth);
+  o.reset = { from: [o.azimuth, o.tilt], to: [to, clampTilt(tilt)], t: 0, seconds };
 }
+
+/** Start easing back to the default spin (the short way round) and tilt. */
+export function startReset(o: OrbitState): void { startMove(o, CAMERA.azimuth, CAMERA.far.elevation); }
 
 export function easeOrbit(o: OrbitState, dt: number): void {
   const r = o.reset;
   if (!r) return;
-  r.t = Math.min(1, r.t + Math.max(0, dt) / CAMERA.orbit.resetSeconds);
+  r.t = Math.min(1, r.t + Math.max(0, dt) / (r.seconds ?? CAMERA.orbit.resetSeconds));
   const k = smoothstep(0, 1, r.t);
   o.azimuth = lerp(r.from[0], r.to[0], k);
   o.tilt = lerp(r.from[1], r.to[1], k);
