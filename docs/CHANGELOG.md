@@ -1,5 +1,12 @@
 # Changelog (player-facing; newest first)
 
+## 0.4.48 (2026-12-17)
+- **The tap.** A new building in the Build tray: a small standpipe over a basin (metal 3 + stone 2). Stand next to
+  a finished tap and your water fills back up, no power needed. Build one on a long trip and you won't have to walk
+  home to drink.
+- **Rations.** Inside a shelter a **Ration** button appears: tap it (or press M) to pack a ration for 3 fibre. When
+  your food runs low you eat one on your own (+30 food), so a ration in the pack means food never slows you.
+  Rations stay in your pack; storage leaves them alone. "Tap" and "ration" are working names.
 ## 0.4.47 (2026-12-17)
 - **Water and food are live.** The W and F bars now go down as you explore: water lasts about 12 minutes, food
   about 20. Running low (a quarter left) slows your walk a little and the bar pulses with a note; running out

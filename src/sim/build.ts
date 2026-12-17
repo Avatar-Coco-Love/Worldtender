@@ -42,7 +42,14 @@ export interface Blueprint {
   field?: number;
   /** The habitat (M4 step 2a, sim/survival.ts): standing inside it refills water and food. The shelter for now. */
   habitat?: boolean;
+  /** A tap (M4 step 2b, Build 48, sim/survival.ts): water refills within this many metres of its footprint. Like a
+   * beacon it stands alone (`standsAlone`). */
+  tap?: number;
 }
+
+/** A piece that stands alone, as a beacon or a tap: no power taken, not a base, no walls, ground floor only, holds
+ * nothing up, takes no window or ladder. */
+export const standsAlone = (bp: Blueprint | undefined): boolean => !!(bp?.field || bp?.tap);
 
 export interface BuildConfig {
   blueprints: Record<string, Blueprint>;
@@ -156,7 +163,7 @@ export function buildingAtTile(cfg: BuildConfig, buildings: Building[], tx: numb
 /** Where a ladder part goes for tile (tx, tz): the finished ground room holding it (id -1: none) and why not. */
 export function ladderTarget(cfg: BuildConfig, buildings: Building[], tx: number, tz: number): { id: number; why: LadderWhy } {
   const b = buildingAtTile(cfg, buildings, tx, tz, 0), above = buildingAtTile(cfg, buildings, tx, tz, 1);
-  if (!b || b.built < 1 || cfg.blueprints[b.type]?.field) return { id: -1, why: 'noRoom' };
+  if (!b || b.built < 1 || standsAlone(cfg.blueprints[b.type])) return { id: -1, why: 'noRoom' };
   return { id: b.id, why: b.ladder ? 'hasLadder' : !above || above.built < 1 ? 'noRoomAbove' : '' };
 }
 
@@ -180,7 +187,7 @@ export function supportOf(cfg: BuildConfig, buildings: Building[], tx: number, t
   const under = new Set<Building>();
   for (let z = tz; z < tz + d; z++) for (let x = tx; x < tx + w; x++) {
     const b = buildingAtTile(cfg, buildings, x, z, 0);
-    if (!b || b.built < 1 || cfg.blueprints[b.type]?.field) return null; // a beacon holds nothing up
+    if (!b || b.built < 1 || standsAlone(cfg.blueprints[b.type])) return null; // a beacon or tap holds nothing up
     under.add(b);
   }
   return [...under];
@@ -207,7 +214,7 @@ export function siteProblem(t: BuildTarget, g: Grid, cfg: BuildConfig, spawn: { 
   const bp = cfg.blueprints[type];
   if (!bp || bp.part || level < 0 || level >= (cfg.levels ?? 1)) return 'unknown';
   const f = footprint(bp, rot);
-  if (level > 0 && bp.field) return 'groundOnly';
+  if (level > 0 && standsAlone(bp)) return 'groundOnly';
   if (level > 0) {
     const under = supportOf(cfg, t.buildings, tx, tz, f.w, f.d), links = under && linksOf(cfg, t.buildings);
     if (!under || new Set(under.map((b) => links!.get(b.id))).size !== 1) return 'noSupport';

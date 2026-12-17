@@ -23,7 +23,7 @@ after M4 step 2 (`systems/slopes.md` § Slices).
 2. Food and water production; habitat safe zone, in two slices:
    2a. Water and food meters go live (drain, low/empty slow-downs); the habitat (shelter) refills them as the safe
        zone (Build 47, done in PR 47; spec § Build 47 in `systems/survival.md`).
-   2b. The tap and the ration (Build 48).
+   2b. The tap and the ration (Build 48, done in PR 48; spec § Build 48, D-117).
 3. Health, waking at the last beacon, the dropped pack.
 4. Day/night cycle with lights.
 5. Workshop crafting v1 (suit battery, filter).

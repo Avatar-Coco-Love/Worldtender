@@ -3,7 +3,7 @@ import { DEV_COMMANDS, applyDev, type DevCommand } from './dev';
 import { MODE_COMMANDS, startFree, type GameMode, type ModeCommand } from './mode';
 import { BUILD_COMMANDS, applyBuild, stepBuild, syncBlocked, type Building, type BuildCommand, type BuildConfig } from './build';
 import { stepStorage } from './storage';
-import { stepSurvival, type SurvivalConfig } from './survival';
+import { makeRation, stepSurvival, type RationCommand, type SurvivalConfig } from './survival';
 import { randomBase, type PrefabRecipe, type RandomBaseCommand } from './prefab';
 import { applyGather, stepGather, type GatherCommand, type GatherConfig, type ResourceNode } from './gather';
 import { applyWalk, makePlayer, stepPlayers, type Player, type WalkCommand, type WalkWorld } from './walk';
@@ -53,7 +53,7 @@ export function createState(waterLevel = 0, spawn?: { x: number; z: number }, no
 }
 
 /** Every sim command: walking, gathering, building and dev. Each carries the player id that issued it. */
-export type Command = WalkCommand | GatherCommand | BuildCommand | DevCommand | ModeCommand | RandomBaseCommand;
+export type Command = WalkCommand | GatherCommand | BuildCommand | DevCommand | ModeCommand | RandomBaseCommand | RationCommand;
 
 const isDev = (cmd: Command): cmd is DevCommand => DEV_COMMANDS.includes(cmd.type);
 const isMode = (cmd: Command): cmd is ModeCommand => MODE_COMMANDS.includes(cmd.type);
@@ -70,6 +70,7 @@ export function command(state: GameState, world: World, cmd: Command): void {
   }
   if (!state.running) return;
   if (cmd.type === 'randomBase') { randomBase(state, world, cmd.player); return; } // free world only (sim/prefab.ts)
+  if (cmd.type === 'makeRation') { makeRation(state, world, cmd.player); return; } // story world, at the habitat (Build 48)
   if (isBuild(cmd)) {
     if (world.build) applyBuild(state, world.grid, world.move, world.build, world.spawn ?? null, cmd);
     return;

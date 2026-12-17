@@ -11,3 +11,6 @@ decision (D-xxx) and move to `archive/questions-answered.md`.
   somewhere to send to. Options: (a) a tiny free serverless endpoint the owner sets up (recommended once players
   arrive); (b) feedback opens a pre-filled GitHub issue or email, no stats; (c) stats stay on the device and the
   feedback button copies a report to paste. Needed by M7.
+- **Q-027 Where may a tap stand?** (Shared; Build 48 picked (a) for now, D-117.) (a) anywhere, like the beacon
+  (recommended until M5 brings water to the map); (b) only within a few metres of water; (c) only on a spring
+  node found on the map (a new node kind). (b) or (c) make water a reason to explore and settle near the shore.

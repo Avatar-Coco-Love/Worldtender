@@ -40,7 +40,7 @@ function pieceAt(cfg: BuildConfig, buildings: Building[], tx: number, tz: number
 /** Every wall side of piece `b` on the map, each with why a window cannot go in it. */
 export function wallSidesOf(cfg: BuildConfig, buildings: Building[], b: Building): WallSide[] {
   const bp = cfg.blueprints[b.type];
-  if (!bp || bp.part || bp.field) return []; // a beacon is a mast: no walls
+  if (!bp || bp.part || bp.field || bp.tap) return []; // a beacon or tap stands alone (build.ts standsAlone): no walls
   const defs = wallDefs(bp), at = openingsAt({ ...bp, openings: defs }, b.tx, b.tz, b.rot);
   const opens = new Set(openingsAt(bp, b.tx, b.tz, b.rot).map((o) => `${o.tx},${o.tz},${o.side}`));
   return at.map((e) => {

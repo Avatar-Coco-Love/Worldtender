@@ -53,13 +53,14 @@ const SALT = { rock: 11, pebble: 12, coral: 13, node: 14 };
 /** Resource node names in the gallery (neutral working names, Q-009). */
 const NODE_LABEL = { stone: 'Stone node', metal: 'Metal scrap node', fibre: 'Fibre node' };
 /** Starter buildings in the gallery (working names, Q-009). */
-const BUILDING_LABEL = { shelter: 'Shelter', storage: 'Storage room', power: 'Power unit', corridor: 'Corridor', door: 'Door', ladder: 'Ladder', window: 'Window', beacon: 'Beacon' };
+const BUILDING_LABEL = { shelter: 'Shelter', storage: 'Storage room', power: 'Power unit', corridor: 'Corridor', door: 'Door', ladder: 'Ladder', window: 'Window', beacon: 'Beacon', tap: 'Tap' };
 const BUILDING_NOTE = { room: 'A starter room (3×3 tiles, an opening on each side): place it in build mode (working name).',
   corridor: 'A corridor (1×3 tiles, openings at both ends): it snaps to a room\'s opening (working name).',
   door: 'The door part: it goes in a free opening (working name).',
   ladder: 'The ladder part: it joins a ground room to the room on top (working name).',
   window: 'The window part: it goes in a plain wall side of a room or corridor (working name).',
-  beacon: 'The beacon (1×1 tile): a mast with its own cell; the suit charges within 10 m of it (working name).' };
+  beacon: 'The beacon (1×1 tile): a mast with its own cell; the suit charges within 10 m of it (working name).',
+  tap: 'The tap (1×1 tile): a standpipe over a basin; water refills within 3 m of it (working name).' };
 /** Patch of the test map shown as the terrain tile (in tiles): where dunes, salt crust and a slope meet. */
 const PATCH = { tx: 70, tz: 60, tiles: 8, vertsPerTile: 3 };
 
@@ -130,7 +131,7 @@ export const ASSETS: AssetDef[] = [
   })),
   ...BUILDING_KINDS.map((kind): AssetDef => ({
     id: `building-${kind}`, label: BUILDING_LABEL[kind], category: 'buildings', variants: false,
-    note: kind === 'corridor' || kind === 'door' || kind === 'ladder' || kind === 'window' || kind === 'beacon' ? BUILDING_NOTE[kind] : BUILDING_NOTE.room,
+    note: kind === 'corridor' || kind === 'door' || kind === 'ladder' || kind === 'window' || kind === 'beacon' || kind === 'tap' ? BUILDING_NOTE[kind] : BUILDING_NOTE.room,
     build: () => centred(buildingModel(kind)),
   })),
   {

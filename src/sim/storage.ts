@@ -6,8 +6,8 @@
 import { tileOf, type Grid } from './grid';
 import { linksOf } from './modules';
 import { powerOf } from './power';
-import { distToFootprint, footprint, levelOf, type BuildConfig, type Building } from './build';
-import { packCount } from './gather';
+import { distToFootprint, footprint, levelOf, standsAlone, type BuildConfig, type Building } from './build';
+import { packCount, PACK_ONLY } from './gather';
 import type { Player } from './walk';
 
 /** Units a building holds now (0 for anything but a storage room). */
@@ -47,7 +47,7 @@ export function baseNear(g: Grid, cfg: BuildConfig, buildings: Building[], p: { 
   let best: Building | null = null, bd = Infinity;
   for (const b of buildings) {
     const bp = cfg.blueprints[b.type];
-    if (!bp || b.built < 1 || levelOf(b) || bp.field) continue; // a beacon is not a base
+    if (!bp || b.built < 1 || levelOf(b) || standsAlone(bp)) continue; // a beacon or tap is not a base
     const f = footprint(bp, b.rot), d = distToFootprint(g, b.tx, b.tz, f.w, f.d, p.x, p.z);
     if (d <= cfg.reach && d < bd) { bd = d; best = b; }
   }
@@ -128,7 +128,10 @@ export function stepStorage(t: { buildings: Building[]; players: Player[] }, g: 
     if (!at || !packCount(p)) continue;
     const rooms = roomsOf(cfg, t.buildings, at.id);
     if (!rooms.length) continue;
+    const kept = Object.entries(p.pack).filter(([k]) => PACK_ONLY.has(k)); // rations stay with the explorer (Build 48)
+    for (const [k] of kept) delete p.pack[k];
     const n = putAway(cfg, rooms, p.pack);
+    for (const [k, v] of kept) p.pack[k] = v;
     if (n > 0) { p.stored = (was === -1 || p.note !== 'stored' ? 0 : p.stored) + n; p.note = 'stored'; }
     else if (was === -1) p.note = 'storeFull';
   }
