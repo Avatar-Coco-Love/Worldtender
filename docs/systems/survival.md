@@ -71,8 +71,21 @@ Slow-downs do not stack below ×0.6. Storms double suit drain (M6); a filter hal
 - As built (D-100): the radius lives on the blueprint only; a beacon takes no power or cable, is not a base, holds
   nothing up, takes no window or ladder; a link's ring is its bounding box grown by 8 m (`render/field-view.ts`).
 
+## § Build 47 (0.4.47), M4 step 2a: water and food go live (D-116)
+- `Player.water`, `Player.food` (0–100; older states read as full). Both drain everywhere at the table's rates and
+  refill at 5/s at the **habitat**: standing inside a finished piece whose blueprint has `habitat: true` (the
+  shelter for now), on its floor. No power needed. No tap, squall or ration yet (Build 48).
+- Walk factor: the lowest of each meter's own (water/food ≤ 25: ×0.85; any meter at 0: ×0.6), so slow-downs never
+  stack. The suit's low band stays a warning only (table).
+- Strip: W and F bars live; H stays dimmed. One note at a time, the worst first (empty before low; suit, water,
+  food): "Water low: back to the shelter", "Out of water: moving slowly", the same for food. A tap shows all three
+  numbers. In a free world, and while the sim is paused or hidden, nothing moves (as the suit).
+- Dev: Fill meters fills all three; new "Low meters" sets all three to 20 (try the low notes on a phone).
+- Tests: drains, refills in a shelter (not next to it, not an unfinished one), ×0.85 low, ×0.6 empty, no stacking,
+  free world and paused never drain, older state full. Smoke: low water note and pulse, the shelter refills.
+
 ## Next slices (outline; a Design or Build PR refines)
-- Step 2: water and food meters go live; the habitat (the shelter for now) is the safe zone; a tap and a ration.
+- Step 2: water and food live, the shelter as the safe zone (Build 47, above); then a tap and a ration (Build 48).
 - Step 3: health from hazards, waking at `lastBeacon` with half the pack dropped and marked.
 
 ## Open

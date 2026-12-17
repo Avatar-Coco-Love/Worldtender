@@ -1,6 +1,7 @@
 // § smoke survival (M4 step 1a, systems/survival.md § Build 38): its own page. In the story the meter strip shows at
 // the top left (≥ 44 px, clear of the pack strip); walking out drains the charge, a powered base's field refills it;
-// low and empty notes; a tap shows the numbers for 3 s of game time; dev Fill meters. In a free world: no strip.
+// low and empty notes; a tap shows the numbers for 3 s of game time; dev Fill meters. Build 47: low water pulses W,
+// says so and walks at ×0.85; standing in a shelter refills water and food. In a free world: no strip.
 // Waits poll with CI-length timeouts or game time (CI draws in slow software WebGL, Builds 36–37). Shots at 390 × 844
 // and 320 × 568.
 import { untilSim } from './browser.mjs';
@@ -19,7 +20,7 @@ async function open(browser, url, size, free) {
 }
 
 /** `url`: the served game. `check(ok, line)` records a result; `shot`, `small`: screenshot paths or null. */
-export async function runSurvival(browser, url, check, shot, small) {
+export async function runSurvival(browser, url, check, shot, small, waterShot) {
   const { context, page, errors, ok } = await open(browser, url, { width: 390, height: 844 }, false);
   check(ok, 'Start did not start the story (survival)');
   const until = (fn, arg, timeout = 20000) => page.waitForFunction(fn, arg, { timeout }).then(() => true, () => false);
@@ -79,6 +80,24 @@ export async function runSurvival(browser, url, check, shot, small) {
   await page.evaluate(() => window.__wt.command({ type: 'fillMeters', player: 'p1' }));
   check(await until(() => window.__wt.state.players[0].suit > 99 && window.__wt.state.devUsed && document.querySelector('.wt-meter-note').hidden),
     'Fill meters did not fill the suit and clear the note');
+
+  // § Build 47: low water pulses W, says so, walks at ×0.85; standing in a shelter (the habitat) refills water and food
+  await page.evaluate(() => { const p = window.__wt.state.players[0]; p.water = 20; p.food = 60; });
+  check(await until(() => /Water low: back to the shelter/.test(document.querySelector('.wt-meter-note').innerText)
+    && !!document.querySelector('.wt-meter-low[data-meter="water"]')), 'no low water note or W pulse at 20');
+  check(await untilSim(page, () => window.__wt.state.players[0].slow === 0.85, null, 2), 'low water does not slow the walk to ×0.85');
+  if (waterShot) await page.screenshot({ path: waterShot });
+  if (s) {
+    await page.evaluate((s) => { const w = window.__wt, g = w.map.grid, p = w.state.players[0];
+      w.command({ type: 'setFreeBuild', player: 'p1', on: true });
+      w.command({ type: 'placeAt', player: 'p1', blueprint: 'shelter', tx: s.cx - 1, tz: s.cz - 1, rot: 0 });
+      w.command({ type: 'setFreeBuild', player: 'p1', on: false });
+      p.path = []; p.target = null; p.x = p.prevX = g.x0 + (s.cx + 0.5) * g.tile; p.z = p.prevZ = g.z0 + (s.cz + 0.5) * g.tile;
+    }, s);
+    check(await untilSim(page, () => { const p = window.__wt.state.players[0]; return p.water >= 99.9 && p.food >= 99.9; }, null, 30),
+      `the shelter did not refill water and food: ${await page.evaluate(() => JSON.stringify([window.__wt.state.players[0].water, window.__wt.state.players[0].food]))}`);
+    check(await until(() => !document.querySelector('.wt-meter-low[data-meter="water"]')), 'the W pulse stayed after refilling');
+  }
   check(!errors.length, `page errors with survival: ${errors.join(' | ')}`);
   await context.close();
 

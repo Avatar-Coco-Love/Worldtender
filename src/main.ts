@@ -231,7 +231,7 @@ function frame(now: number): void {
       base: baseStatus(map.grid, build, state.buildings, me),
       working: at && me.gather ? { kind: at.type, progress: me.gather.progress / gather.nodes[at.type].gatherSeconds }
         : site ? { kind: site.type, progress: site.built, label: `Building ${(buildLabels[site.type] ?? site.type).toLowerCase()}` } : null });
-    meters.update({ suit: me.suit ?? survival.max, max: survival.max, lowAt: survival.lowAt, time: state.time });
+    meters.update({ suit: me.suit ?? survival.max, water: me.water ?? survival.max, food: me.food ?? survival.max, max: survival.max, lowAt: survival.lowAt, time: state.time });
     view.frame(dt); // nothing to draw behind the title: saves battery
   }
   dev.perf.record(gap, t1 - t0, performance.now() - t1, now / 1000);

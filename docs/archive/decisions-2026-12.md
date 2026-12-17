@@ -473,3 +473,23 @@
   foundation fills down so it looks built in; steeper, support legs appear under it on their own. The ghost shows
   that it needs support, and that costs extra. Owner's call. Not taken: support pieces placed by hand; levelling
   the ground only.
+
+## Design 45: building on slopes, moved in Build 47
+- **D-110** Slope bands: the spread (highest minus lowest corner under a piece) decides. ≤ 1.2 m: the foundation
+  fills down (as now); ≤ 4.8 m: a 1.2 m slab plus legs under edge corners whose gap is deeper; more: "Too steep".
+  The floor stays at the highest corner. Numbers in `blueprints.json` → `slopes`. How steep: Q-025, answered by
+  D-114 (**Confirmed**). Not taken: a slope angle per tile (players cannot see it, and the spread already rules);
+  legs under every corner, inner too; fill only, deeper (heavy blocks on hillsides).
+- **D-111** Support cost: 0.25 metal per metre of leg, rounded up, at least 1; paid with the piece into `paid`
+  (a take-down refunds it), free in free build; a move pays or refunds the difference. Q-026, answered by D-114
+  (**Confirmed**). Not taken: +50 % of the piece's own cost; a flat +2 metal.
+- D-112 (showing it) and D-113 (slices) moved word for word to `archive/decisions-2026-12.md` in Build 46; the rules
+  live in `systems/slopes.md`.
+
+## Build 46 as built, moved in Build 47
+- **D-115** Build 46 as built (Claude-led, Proposed; change any with one line): legs set 0.3 m in from the corner,
+  0.08 m radius, foot pad, one merged mesh per piece; a beacon gets legs too; the sign names a resource by its
+  label's first word ("+2 metal", fits 26 characters); extra in light amber bold, short in coral and underlined; a
+  lifted piece shows only the extra its new spot needs more; a move refunds at most what was paid (a piece placed
+  in free build gives nothing back); smokes written before 46 look for level spots (`buildMode.checkFlat`). Not
+  taken: the full label ("+2 metal scrap", too long at 320 px); legs under inner corners; charging moves in full.

@@ -52,6 +52,7 @@ const TITLE_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-title.png');
 const FREE_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-free.png');
 const SURVIVAL_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-survival.png');
 const SURVIVAL_SMALL_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-survival-320.png');
+const WATER_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-water-low.png');
 const BEACON_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-beacon.png');
 const SLOPES_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-slopes.png');
 /** Draw calls allowed at the HQ overview, shadow pass included (systems/map.md step 1; it was 1,156 before PR 16). */
@@ -414,7 +415,7 @@ try {
   await runFramed(browser);
   await runFree(browser, URL_, check, TITLE_SHOT, FREE_SHOT);
   await runRandom(browser, URL_, check, RANDOM_SHOT);
-  await runSurvival(browser, URL_, check, SURVIVAL_SHOT, SURVIVAL_SMALL_SHOT);
+  await runSurvival(browser, URL_, check, SURVIVAL_SHOT, SURVIVAL_SMALL_SHOT, WATER_SHOT);
   await runBeacon(browser, URL_, check, BEACON_SHOT);
   await runSlopes(browser, URL_, check, SLOPES_SHOT);
 } catch (e) {

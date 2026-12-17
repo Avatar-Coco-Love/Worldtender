@@ -47,6 +47,9 @@ export interface Player {
   placed?: number;
   /** Suit charge 0–100 (M4, sim/survival.ts); an older state without it reads as full. */
   suit?: number;
+  /** Water and food 0–100 (M4 step 2a, sim/survival.ts); an older state without them reads as full. */
+  water?: number;
+  food?: number;
   /** Walk-speed factor from the meters (sim/survival.ts); missing = 1. */
   slow?: number;
   /** The id of the last beacon whose field this player stood in (M4 step 1b; M4 step 3 wakes the explorer there). */
@@ -65,7 +68,7 @@ export interface WalkWorld { grid: Grid; move: MoveConfig }
 
 export function makePlayer(id: string, x: number, z: number): Player {
   return { id, x, z, prevX: x, prevZ: z, heading: 0, path: [], target: null, level: 0, climb: null, dir: { x: 0, z: 0 }, moving: false,
-    seen: new Uint8Array(0), seenAt: -1, pack: {}, gather: null, note: '', inBase: -1, stored: 0, suit: 100 };
+    seen: new Uint8Array(0), seenAt: -1, pack: {}, gather: null, note: '', inBase: -1, stored: 0, suit: 100, water: 100, food: 100 };
 }
 
 /** Apply one walking command. Unknown player ids are ignored (a late co-op message must not crash the sim). */
