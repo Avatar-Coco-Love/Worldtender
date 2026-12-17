@@ -1,5 +1,5 @@
 // § smoke camera (systems/map.md step 3, D-038, D-107): a one-finger drag turns past 180° and tilts, a two-finger
-// twist spins, a two-finger drag tilts, the reset button eases back; Q and Home, right-drag (spin and tilt) and
+// twist spins, a two-finger drag tilts, Overview on the View card eases back; Q and Home, right-drag (spin and tilt) and
 // Shift + right-drag (tilt only) do the same on PC. Touches go through CDP so
 // two fingers move at once. Every check waits for a state, never a fixed time (CI runs the game slowly).
 const DEG = Math.PI / 180;
@@ -78,9 +78,10 @@ export async function checkCamera(page, context, check, shot, lowShot) {
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await page.screenshot({ path: shot });
 
-  await page.getByRole('button', { name: 'Reset view' }).click();
+  await page.getByRole('button', { name: 'View: presets and follow' }).click(); // the View card's Overview = Reset (D-121)
+  await page.getByRole('button', { name: 'Overview view' }).click();
   check(await until((a) => { const o = window.__wt.view.orbit; return !o.reset && Math.abs(o.azimuth - a.a) < 1e-6
-    && Math.abs(o.tilt - a.t) < 1e-6; }, o0), 'Reset view button did not ease back to the default spin and tilt');
+    && Math.abs(o.tilt - a.t) < 1e-6; }, o0), 'Overview (the View card) did not ease back to the default spin and tilt');
 
   // § PC: Q held spins, Home resets, right-drag spins, Shift + right-drag tilts.
   await page.keyboard.down('q');

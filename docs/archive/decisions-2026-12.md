@@ -518,3 +518,13 @@
 - **D-114** Slopes: the owner takes both recommendations. Q-025: build up to a **4.8 m** spread (legs up to 3.6 m).
   Q-026: support costs **0.25 metal per metre of leg**, rounded up, at least 1. D-110 and D-111 become
   **Confirmed**. Owner's call. Not taken: 3.6 m; 6 m; +50 % of the piece; a flat +2 metal.
+
+## Moved in Build 51 (from "Build 49: hard-to-tap things and the camera" and "Audit 50: touch and camera")
+- **D-118** Ladder and doors: the owner picked **bigger tap + action button**. A tap within 44 CSS px (mouse 22) of
+  the ladder, a doorway or a node snaps to it, nearest first; a tap on a base's wall or roof walks inside; an
+  action button offers Climb / Climb down / Enter / Exit within 2.6 m (key Enter). Owner's call; numbers, wording
+  and layout Claude-led. Not taken: bigger tap area only; action button only.
+- **D-120** The forgiving tap's reach is capped on the ground: at most `maxMetres` (1.2 m) where the tap lands, for
+  the ladder, doorways and nodes (B-042: zoomed out, 44 px was ~5 m and climbed the ladder from anywhere in the
+  room). Smoke taps on the map go through `tapMap`, which refuses a point under the HUD (B-041; a repo test).
+  Claude-led. Not taken: a smaller pixel radius (too small close up); snapping only in the close view.

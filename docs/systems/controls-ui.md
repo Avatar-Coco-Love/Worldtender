@@ -8,7 +8,7 @@
   on PC. **Smooth zoom**: pinch / mouse wheel. A quick release flings the spin a little (not with reduced motion).
 - **Tilt 15°–85°** (Build 42, D-107; was 30°–60°): one-finger drag up/down, two-finger drag, right-drag, R/F. Closer in,
   the tilt keeps its place in the range around that zoom's own angle (never lower). Built first in PR 18 (D-067):
-  one two-finger gesture locks to pinch, twist or tilt; Q/E spin, R/F tilt, Home or the needle button resets. Never so flat that the
+  one two-finger gesture locks to pinch, twist or tilt; Q/E spin, R/F tilt, Home or Overview (View card) resets. Never so flat that the
   ground, paths or HUD are hidden. A **reset view** button (and Home key) returns to the default.
 - **No first-person view** (D-039). Zoomed all the way in, the camera drops to a low angle just behind the player.
 - Inside the base, the **cutaway** shows the player's floor (D-040, `building.md`).
@@ -18,6 +18,13 @@
   pause), **view preset buttons** (a few one-tap views, e.g. close behind, overview, top-down), a **camera settings
   panel** (follow on/off, speeds, invert) and **auto-zoom indoors** (closer inside a base, back out on leaving).
   Slice 1 (Build 51): follow + presets. Slice 2: panel + indoor zoom. Details Claude-led, listed in each PR.
+- **Built in Build 51 (D-121):** follow behind me (`render/camera-follow.ts`, numbers in `CAMERA.behind`): after
+  0.6 s of walking the spin eases behind the averaged travel direction, past a 12° dead zone; a turn by hand pauses
+  it for 2.5 s of walking; off in build mode; slower with reduced motion. The stick and WASD walk by `walkForward`:
+  the camera's facing less follow's own turns while they are held, and follow turns for them only within 60° of
+  ahead. Presets (`camera-presets.ts`, `CAMERA.presets`): the needle button is now **View** and opens a 2 × 2 card
+  beside it: Overview (= Reset and Home, zoom too), Close, Top-down, Follow me (switch). Keys 1, 2, 3, V. Settings
+  object `wt.camera` (`{ follow }`); slice 2's panel edits it. Findings 2–4 done; finding 1 is in Debt.
 - **Audit 50 findings for Build 51** (Proposed): (1) Outside beside a base, the close view can hide the explorer
   behind it: the cutaway fades only the base you stand in, and the camera can sit inside another piece (`groundLift`
   knows only the terrain). Following behind makes this common (walk away from a base and it is between you and the

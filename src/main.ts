@@ -68,12 +68,14 @@ const build = { ...blueprints, packCapacity: gather.pack.capacity } as unknown a
 const world = { grid: map.grid, move: movement.walk as MoveConfig, gather, build, spawn: map.spawn,
   prefab: prefabs as unknown as PrefabRecipe, seed: map.recipe.seed, survival: survival as SurvivalConfig } satisfies World;
 const ME = 'p1'; // the local player (co-op adds more, D-048)
+let followHold = (): boolean => false; // set once build mode exists: no follow behind while building
 let acc = 0; // time since the last tick: render blends players between ticks by acc / TICK_SECONDS
 const view = createScene(app, map, () => state.water.level, () => {
   const p = state.players[0];
   const t = Math.min(1, acc / TICK_SECONDS);
   const target = p.target && { ...p.target, y: buildView.floorAt(p.target.x, p.target.z, p.target.level ?? 0) };
-  return { x: p.prevX + (p.x - p.prevX) * t, z: p.prevZ + (p.z - p.prevZ) * t, heading: p.heading, moving: p.moving, target };
+  return { x: p.prevX + (p.x - p.prevX) * t, z: p.prevZ + (p.z - p.prevZ) * t, heading: p.heading, moving: p.moving, target,
+    steering: p.dir.x !== 0 || p.dir.z !== 0, hold: followHold() }; // follow behind me (D-121)
 });
 view.renderer.domElement.style.visibility = 'hidden';
 // § resource nodes (M3 step 1): drawn once per kind; the sim's amounts drive their size each frame.
@@ -137,7 +139,7 @@ const dev = startDev({
   snapshot: () => `tick ${state.tick} · ${state.running ? 'playing' : 'title'} · zoom ${view.zoom.zoom.toFixed(2)} · spin ${Math.round(view.orbit.azimuth * 57.3)}° · ${view.quality}`,
 });
 // view.zoom.zoom / .target (0 overview … 1 close), view.orbit (spin, tilt), view.quality, view.setZoom(),
-// view.spinBy(), view.tiltBy(), view.resetView(), view.setQuality().
+// view.spinBy(), view.tiltBy(), view.resetView(), view.setQuality(), view.preset(id), view.follow, view.setFollow().
 // dev: open(), close(), flags, log, perf (see src/dev/boot.ts). map: the baked map (map.grid is the sim grid).
 let shown = false;
 const buildUi = showBuildUi(app, buildSink);
@@ -147,6 +149,7 @@ const buildMode = attachBuildInput(view.renderer.domElement, {
   thumbs: () => renderThumbs(view.renderer, Object.fromEntries(Object.keys(build.blueprints).map((k) => [k, buildingModel(k)]))),
   zoom: blueprints.buildZoom, liftPx: blueprints.liftPx, twistDeg: blueprints.twistDeg,
 }, () => shown);
+followHold = () => buildMode.active();
 const hud = showPackHud(app, labels);
 hud.el.hidden = true;
 const meters = showMeters(app, hud.el); // the survival strip, top left (story world only); its note avoids the pack strip
@@ -156,7 +159,7 @@ window.__wt = { version: VERSION, state, map, renderer: view.renderer, view, dev
 // § walk stick (Build 43, D-108): the walk options pick the stick's half (or none) and whether a tap walks.
 let walkPick = loadWalkOption();
 const walking = (): boolean => shown && !buildMode.active();
-const stick = attachStickInput(view.renderer.domElement, view.forward,
+const stick = attachStickInput(view.renderer.domElement, view.walkForward,
   { walk: (dx, dz) => send({ type: 'walk', player: ME, dx, dz }) }, showStick(app), () => walkOption(walkPick).stick, walking);
 const turnView = attachCameraInput(view.renderer.domElement, view, () => shown, { grabs: buildMode.grabs, twisting: buildMode.twisting, stick });
 // § forgiving taps (Build 49, D-118): a tap near the ladder, a doorway or a node snaps to it; a tap on a base's wall or
@@ -184,7 +187,7 @@ const tapPoint = (cx: number, cy: number): { x: number; z: number; level: number
   return ladderAt(map.grid, t.tx, t.tz) && g.level === floorOf(state.players[0]) ? { ...tileCentre(map.grid, t.tx, t.tz), level: 1 - g.level } : g;
 };
 const refreshWalk = attachWalkInput(view.renderer.domElement, {
-  groundPoint: tapPoint, forward: view.forward, snap: taps.snap,
+  groundPoint: tapPoint, forward: view.walkForward, snap: taps.snap,
   // a shown upper floor in front wins over a node hidden behind the building (M3 step 5b)
   pickNode: (x, y) => buildView.upperHit((h) => view.groundPoint(x, y, h)) ? null
     : nodeView.pick(view.camera, view.renderer.domElement, x, y, taps.nodePx(x, y)), // B-042

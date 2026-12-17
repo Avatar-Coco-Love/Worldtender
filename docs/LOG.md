@@ -1,21 +1,6 @@
 # Log (one entry per PR; read the tail only)
 
-PRs 0 to 47 moved word for word to `archive/log-2026-12.md`.
-
-## PR 48 / 0.4.48 (2026-12-17): Build 48, M4 step 2b: the tap and the ration (D-117)
-- What changed: spec § Build 48 in `systems/survival.md` (§ Build 38 moved word for word to `archive/specs-done.md`).
-  `blueprints.json`: `tap` (1 × 1, metal 3 + stone 2, `tap: 3`). `sim/build.ts` `standsAlone` (beacon or tap: no
-  power, not a base, no walls, ground only) replaces the beacon-only checks. `sim/survival.ts`: `tapAt`, water
-  refills at 5/s by a tap; `makeRation` (in the shelter, fibre 3, notes full/short); a ration is eaten at food ≤ 25
-  (+30). `gather.ts` `PACK_ONLY`: storage leaves rations in the pack. `render`: `tapModel`. `ui/ration-button.ts`
-  (key M). D-116 and LOG PR 44 to the archive (caps).
-- Observed: tests 233 (+8 in `tap-ration.test.ts`; 7 fail on the old code, the free-world refusal passes on it
-  trivially). New smoke `smoke-tap.mjs` (16 checks; shot `smoke-tap.png`). Full smoke 306/308: the build and free
-  smokes still counted 8 tray cards; now 9, `smoke-free.mjs` alone green. Free build: meters never move, the
-  button never shows, the sim refuses `makeRation`. No save yet (M5): no `SAVE_FORMAT` change. No new bugs.
-- Claude-led picks: D-117 (tap anywhere, 3 m, no power, its cost; ration 3 fibre, made in the shelter, eaten at
-  the low line, kept from storage); the tap's look; the Ration button's place, size, glyph and key M; notes
-  "Made a ration" / "Ate a ration". Shared question queued: Q-027 (where a tap may stand).
+PRs 0 to 48 moved word for word to `archive/log-2026-12.md`.
 
 ## PR 49 / 0.4.49 (2026-12-17): Build 49, owner ask: forgiving taps and the action button (D-118, D-119)
 - What changed: the owner said the ladder and the base are hard to tap. `input/tap-targets.ts` (pure): snap radius
@@ -60,3 +45,27 @@ PRs 0 to 47 moved word for word to `archive/log-2026-12.md`.
   failed on the old game: they climbed); its 30 px door tap is now 1 m (30 px is 1.7 m at zoom 0.4).
   `smoke-survival` +2 (failed on the old pack strip). Full smoke 322 green. Docs: D-114, LOG PRs 46–47 archived.
 - Claude-led picks: D-120 (1.2 m, nodes too, floor plane first, `tapMap` and its rule); the 156 px pack margin.
+
+## PR 51 / 0.4.51 (2026-12-17): Build 51, camera slice 1: follow behind me + view presets (D-119, D-121)
+- What changed: `render/camera-follow.ts` (follow behind me, pure: averaged travel, delay, dead zone, pause after a
+  turn by hand, the stick-frame rule `walkAzimuth`), `camera-presets.ts` (Overview, Close, Top-down; the stored
+  settings object `wt.camera` `{ follow }`, every access in try/catch), `camera-control.ts` (zoom, spin, tilt,
+  follow and presets in one headless object; `scene.ts` delegates). `camera-rig.ts`: `CAMERA.behind`,
+  `CAMERA.presets`, `startMove`. Stick and WASD walk by `view.walkForward()`. `ui/view-controls.ts`: the needle is
+  now the **View** button and opens a 2 × 2 card (presets + Follow me switch); keys 1, 2, 3, V; Home = Overview.
+  Audit 50 findings 2 (stick), 3 (Reset leaves the zoom) and 4 done; 1 (a base hides the explorer) is in Debt.
+- Observed: tests 255 (+13 in `camera-follow.test.ts`); the stick-frame test fails with the old walk frame (walk
+  by the camera's own facing: the held walk turned with the view; proved once). New `smoke-follow.mjs` (17 checks:
+  a walk to the side turns the view behind it, the card, Top-down, key 2, Overview with zoom, the switch kept over a
+  reload, key V, the card on screen at 320×568 and 568×320). The first full smoke with follow on everywhere failed
+  9 checks in smokes that read screen spots after a walk (the view had turned): `browser.mjs` now starts every page
+  with follow off unless the page stored a choice; smoke-follow turns it on. Full smoke 339 green.
+- Checked: pause/resume and a hidden page (follow acts only while the explorer moves; a resumed frame's 0.25 s cap
+  is one small eased step); an older save (no `wt.camera`, `{}`, broken JSON: follow on); 320×568 and landscape
+  (the card fits left of the column). Shot: `pr51.png` (390×844, card open).
+- Claude-led picks (D-121): delay 0.6 s, average 0.5 s, steady 0.6, dead zone 12°, settle 1.5°, 1.2/s up to 75°/s,
+  reduced motion 0.4/s up to 25°/s, pause 2.5 s of walking, stick follow within 60°; follow on by default, off in
+  build mode and during a preset; presets Overview (= Reset, zoom 0), Close (zoom 1, behind the explorer), Top-down
+  (85°, zoom 0.2, spin kept), 0.6 s ease, instant with reduced motion, a preset pauses follow like a hand turn; the
+  card (2 × 2, 96 × 48 px buttons, beside the View button, closes on a pick, a tap elsewhere or Escape), labels
+  Overview, Close, Top-down, Follow me; key hints hidden on touch screens; keys 1, 2, 3, V.

@@ -1,5 +1,13 @@
 # Changelog (player-facing; newest first)
 
+## 0.4.51 (2026-12-17)
+- **The view follows you.** Walk somewhere and the view swings gently round behind you, so you see where you're
+  going. Short taps and zig-zags don't swing it; turn the view yourself and it waits a couple of seconds of walking
+  before following again. Walking with the stick or keys never sends you in circles: what you hold keeps its line.
+- **One-tap views.** The compass button now opens a small card: **Overview** (the usual view, and Reset now zooms
+  back out too), **Close** (low, behind you), **Top-down**, and the **Follow me** switch. Keys: 1, 2, 3 and V;
+  Home still resets.
+
 ## 0.4.50 (2026-12-17)
 - **Taps land where you meant, zoomed out too.** The forgiving tap now reaches about a metre of ground, not a
   fingertip's worth of screen: zoomed out, a tap on a room's floor walks there instead of climbing the ladder or
@@ -76,18 +84,3 @@
 - Opening build mode no longer stops a walk you tapped: the explorer keeps walking to a site, a resource or a
   spot while you plan. Only a held walk key stops.
 - Holding B or N on a keyboard acts once (it used to flicker build mode, or build a Random base per key repeat).
-
-## 0.4.39 (2026-12-16)
-- **Beacons.** A new card in Build: the **Beacon** (working name), a small mast with a soft teal light that slowly
-  pulses. It costs 3 metal and 2 fibre, fits on one tile and needs no power: it has its own cell. Within 10 m of a
-  finished beacon your suit charges, so you can build one far from base and range further.
-- Fields show as faint teal rings on the ground (round each beacon and each powered base) while you are in build
-  mode or your suit charge is low, so you can see where to head.
-
-## 0.4.38 (2026-12-16)
-- **Survival begins: suit charge.** A small strip of four meters sits at the top left: suit charge (bolt, S),
-  water (drop, W), food (bowl, F) and health (cross, H). Only the suit charge is live: it runs down while you are
-  away from base and fills up again within 8 m of a powered base. Low, its bar pulses and a note says to head back;
-  empty, you walk slower (it never ends your game). Tap the strip to see the numbers. Water, food and health come
-  in later updates. Free build has no meters.
-
