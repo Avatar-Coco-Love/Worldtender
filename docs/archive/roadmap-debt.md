@@ -13,3 +13,8 @@ Moved from `ROADMAP.md` "Debt" in Audit 30.
   B-017 to B-019 fixed in Build 29 (D-083); the owner's phone check is still to come.
 - Paid in Audit 40 (D-101). Audit 30 (**pay first**, Audit 40, Design 35: free build makes build mode a constant): opening build mode stops the explorer (a held-key stop), so a walk to an unfinished site ends there and
   the work pauses until it walks back. Stop only a held direction, not a tap route.
+
+Moved from `ROADMAP.md` "Debt" in Build 53 (Audit 50 has run):
+
+- Design 45 playtest, for Audit 50: B-034 (shadows as black pits from overhead), B-035 (ring an oval on slopes),
+  B-036 (`buildMode.check` free, the tapped ghost "in the way").

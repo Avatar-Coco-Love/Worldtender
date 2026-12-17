@@ -86,7 +86,7 @@ const STYLE = `:root{color-scheme:light dark;--bg:#f4efe6;--card:#fffaf2;--ink:#
 body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 main{max-width:760px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 h1{font-size:24px;margin:4px 0 4px}h2{font-size:20px;margin:28px 0 10px}h3{font-size:19px;margin:0}
-p,li,dd,dt{font-size:16px}.lead{color:var(--soft);margin:0 0 14px}
+p,li,dd,dt{font-size:16px}.lead{color:var(--soft);margin:0 0 10px}.soon{margin:0 0 14px;padding:10px 14px;border-radius:12px;border:1px solid var(--tag)}
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 14px;overflow:hidden}
 .card img{display:block;width:100%;height:auto;aspect-ratio:4/3;background:linear-gradient(#0000 60%,#8881)}
@@ -116,6 +116,7 @@ export function catalogueHtml({ pieces, bases, recipe, version, date }) {
 <body><main>
 <h1>Base catalogue</h1>
 <p class="lead">Every piece a base can hold today, drawn by the game's own code. Names are working names. Pictures: a 3/4 view with the roof off and the near walls faded, as when you stand inside.</p>
+<p class="soon"><strong>Changing soon:</strong> rooms start empty and you place objects (D-125).</p>
 <nav>${pieces.map((p) => `<a href="#${esc(p.kind)}">${esc(p.label)}</a>`).join('')}<a href="#random">Random base</a></nav>
 <h2>Pieces (${pieces.length})</h2>
 <div class="grid">${pieces.map(card).join('\n')}</div>

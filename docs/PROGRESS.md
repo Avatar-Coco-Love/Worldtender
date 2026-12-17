@@ -25,7 +25,8 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once every check is 
 
 ## Next up
 Build 54: **camera slice 2, the camera settings panel + auto-zoom indoors** (D-119, D-121; spec
-`systems/controls-ui.md` § Camera). Then Design 55 (base freedom step 1 spec: furniture placement, D-122), then
+`systems/controls-ui.md` § Camera). Then Design 55 (base freedom step 1 spec: empty rooms, placed objects, themed rooms, Random base
+working kit, D-122, D-125, Q-028; plus the feature map page, D-126), then
 health from hazards. Plan: `ROADMAP.md` § Owner batches.
 
 ## Waiting on the owner

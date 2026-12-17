@@ -58,7 +58,11 @@ PRs 0 to 50 moved word for word to `archive/log-2026-12.md`.
   `prefabs.json` through `tools/catalogue-page.mjs` (pure); where a piece goes is one `PLACES` line per kind.
 - Observed: tests 272 (+4 in `catalogue.test.ts`); with the tap's `PLACES` line removed, two fail (proved once).
   The page is 390 px wide at 390 (no side scroll), light and dark checked. Bases: tap 1 has 6 pieces, tap 2 7,
-  tap 3 6, each with a room upstairs and a ladder.
+  tap 3 6, each with a room upstairs and a ladder. Full smoke here: 343 of 344; the one failure ("close view: no
+  blue sky", rgb 180,172,161) fails the same on `origin/main` in this sandbox (checked), so it predates this PR; CI decides.
+- Owner's answers (2026-12-17, recorded here, no code): **D-125** rooms start empty, themed rooms come with real
+  objects, refills from objects, solar panels + a generator, Random base places a working kit; **Q-028** (the
+  Shelter's fate) for Design 55; **D-126** our own version of every kind of system the genre has (feature map in 55). The page says "Changing soon: rooms start empty and you place objects (D-125)."
 - Bugs: **B-048** the white coral props stay where a base is built and poke up through its floors (Random bases 1
   and 3 show one inside a room and a corridor). Not fixed here: a Debt line in `ROADMAP.md`.
 - Claude-led picks (D-124): pictures at the game camera's angle (elevation 0.62 rad), 28° lens,

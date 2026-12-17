@@ -572,3 +572,21 @@
   ignores the terrain under them (B-047). Claude-led. Not taken: a thicker tile-edge wall for a point walker (no
   furniture, no sliding round posts); a nav-mesh (a large rework); furniture as whole blocked tiles (too coarse
   for 2 m tiles); a 0.3 m body (arms poke through walls) or 0.5 m (doorways too tight).
+
+## Build 49: hard-to-tap things and the camera (owner's answers, 2026-12-17)
+- **D-119** Camera (Confirmed, owner): the owner picked all four, **follow behind me**, **view preset buttons**, a
+  **camera settings panel** and **auto-zoom indoors**: "if they work well together, implement them in a manner that
+  seems appropriate, high quality". Built in two slices (51: follow and presets; later: panel and indoor zoom).
+  Not taken: picking only one of them.
+- D-118 (Build 49, the forgiving tap and the action button; rules in `controls-ui.md`) and D-120 (Audit 50, the
+  tap's reach on the ground) moved word for word to `archive/decisions-2026-12.md` in Build 51.
+
+## Owner's answers 2026-12-17: walking in a base and base-building freedom
+- **D-122** (Confirmed, owner): (a) the walking fix (solid walls and furniture, the explorer has a body) goes ahead
+  of camera slice 2. (b) Base-building freedom "like The Planet Crafter or Subnautica" is built **in steps**, each
+  leaving something playable: step 1 place furniture and machines anywhere inside rooms (beds, lockers, lights,
+  plants, workbench…); step 2 more room shapes (big hall, round room, tall room, stairs, glass panels); step 3
+  optional small pieces (single walls, floors, roofs) later. Not taken: a full snap-together piece kit now (a large
+  rework that replaces rooms); more room types only (least freedom inside rooms). The originality rule holds: genre
+  mechanics only, our own pieces, names and look. (c) A picture catalogue page of every base piece, what is inside
+  it, its cost and what Random base uses, kept up to date.

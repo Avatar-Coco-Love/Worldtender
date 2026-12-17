@@ -45,6 +45,7 @@ describe('base catalogue page', () => {
   it('is self-contained: no outside address, pictures from its own folder', () => {
     const html = page();
     expect(html).not.toMatch(/(src|href)=["']?(https?:)?\/\//);
+    expect(html).toContain('Changing soon:</strong> rooms start empty and you place objects (D-125).');
     expect([...html.matchAll(/src="([^"]+)"/g)].every((m) => /^(pieces|bases)\//.test(m[1]))).toBe(true);
   });
 });

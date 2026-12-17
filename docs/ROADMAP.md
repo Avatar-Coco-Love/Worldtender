@@ -14,10 +14,12 @@ and 3 (finish) come after M4 step 2 (`systems/slopes.md` § Slices).
 49–51 done (moved to `archive/roadmap-done.md` in Build 52). 52. Solid walls and furniture: the explorer has a
 body (Build 52, done, D-123). 53. The base catalogue page (Build 53, done, D-124;
 `npm run catalogue`). 54. Camera slice 2: the settings panel + auto-zoom indoors (spec `systems/controls-ui.md` § Camera).
-55. Design: the spec for base freedom step 1. Then M4 step 3 slice 1 (health from hazards).
-**Base freedom (D-122b), in steps, each playable:** 1. place furniture and machines anywhere inside rooms (beds,
-lockers, lights, plants, workbench…); 2. more room shapes (big hall, round room, tall room, stairs, glass panels);
-3. optional small pieces (single walls, floors, roofs), later.
+55. Design: base freedom step 1 spec + the feature map page (D-126). Then M4 step 3 slice 1 (health from hazards).
+**Base freedom (D-122b, D-125), in steps, each playable:** 1. rooms start empty; place real objects inside (storage,
+generator, water unit, food store, bed, lights…); themed rooms come with theirs; water and food refill from objects,
+power from solar panels and a generator; Random base places a working kit; the Shelter's fate is Q-028. 2. more room
+shapes (big hall, round room, tall room, stairs, glass panels), rooms link into bigger spaces; 3. optional small
+pieces (single walls, floors, roofs), later.
 
 ## M4 Survival (0.4.x): spec `systems/survival.md` (Design 35, D-093 to D-096)
 1–2. Suit charge and beacons; food, water, the tap and the ration (done in PRs 38, 39, 47, 48; moved to
@@ -79,8 +81,7 @@ Scenario select and Scenario 2 (from `scenarios/future.md`), store builds and mo
 - At the overview a hill can hide the explorer and its ring (the ring is depth-tested); fade the hill or draw the ring
   on top when the camera is lifted or tilted low (Audit 20).
 - The Map tab's sticky layer row takes half the body at 320×568; a layer dropdown could replace it there (Audit 20).
-- B-048 (Build 53): the white coral props stay where a base is built and poke up through its floors; clear or hide
-  the ones under a finished footprint.
+- B-048 (Build 53): white coral props poke up through base floors; hide those under a finished footprint.
 - Paid items (PR 16's draw calls; B-017 to B-019, fixed in Build 29; Audit 40's build mode stop) moved word for
   word to `archive/roadmap-debt.md`.
 - Audit 30: build mode works out the ghost (snap tries up to 18 sites) twice a frame (`frame` and `canPay`), and
@@ -100,8 +101,6 @@ Scenario select and Scenario 2 (from `scenarios/future.md`), store builds and mo
   a field and once a frame for the rings: 0.05 ms at 64 pieces (measured), fine.
 - Audit 40: rings show in build mode in a free world too, where no meter runs: a hint of what a beacon does, or
   noise? Ask with the free build feedback.
-- Design 45 playtest, for Audit 50: B-034 (shadows as black pits from overhead), B-035 (ring an oval on slopes),
-  B-036 (`buildMode.check` free, the tapped ghost "in the way").
 - Audit 50 (touch): the action button (bottom centre, x 143–247 at 390 px) is where a stick thumb may land; zoomed
   out the ladder's top covers ~3 m of floor on screen, so taps there climb (as drawn); the pack and meter strips
   take no taps, so a tap on them walks beneath; the snap does not ask `upperHit` first (a node could beat an upper
