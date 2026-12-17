@@ -1,5 +1,12 @@
 # Changelog (player-facing; newest first)
 
+## 0.4.52 (2026-12-17)
+- **Walls and furniture are solid.** Inside a base the explorer no longer walks into walls or through the crates,
+  boxes, the power unit's generator and its console: it stops at them and slides along walls and round corners.
+  Doorways still let you through easily, and a tap on a crate walks you to the spot beside it.
+- The storage room's boxes and crates now stand in its corners, so every way in stays clear.
+- Joined rooms on a hillside no longer cut you off from each other.
+
 ## 0.4.51 (2026-12-17)
 - **The view follows you.** Walk somewhere and the view swings gently round behind you, so you see where you're
   going. Short taps and zig-zags don't swing it; turn the view yourself and it waits a couple of seconds of walking

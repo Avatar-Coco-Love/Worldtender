@@ -5,7 +5,8 @@
   the ending.
 - **Survival:** suit charge, food, water, health (`systems/survival.md`).
 - **Base building:** habitat, power, storage, workshop, beacons, machines; auto power links; move/upgrade; flood
-  relocation with full refund (`systems/building.md`).
+  relocation with full refund (`systems/building.md`). Free placement of furniture and machines inside rooms and
+  more room shapes (owner, D-122; in steps, `ROADMAP.md`).
 - **Unlocks:** stage unlocks, salvage finds, tending life. Research station: upgrade tiers (D-046).
 - **Crafting** personal gear at the workshop: suit battery, filters, boots, boat, diving and pressure gear, pulses.
 - **Exploration:** map reveal, 6 zones, salvage sites, deep areas, wade/boat/dive (`systems/exploration.md`).

@@ -1,6 +1,7 @@
 // § state: pure game state and the fixed-step tick. No Three.js, no DOM (checked by tests/sim-purity.test.ts).
 import { DEV_COMMANDS, applyDev, type DevCommand } from './dev';
 import { MODE_COMMANDS, startFree, type GameMode, type ModeCommand } from './mode';
+import { syncSolids } from './solids';
 import { BUILD_COMMANDS, applyBuild, stepBuild, syncBlocked, type Building, type BuildCommand, type BuildConfig } from './build';
 import { stepStorage } from './storage';
 import { makeRation, stepSurvival, type RationCommand, type SurvivalConfig } from './survival';
@@ -88,6 +89,7 @@ export function step(state: GameState, world?: World): void {
   state.tick += 1;
   state.time = state.tick * TICK_SECONDS;
   if (world) stepSurvival(state, world, TICK_SECONDS); // before walking: an empty suit slows this tick's steps
+  if (world?.build) syncSolids(world.grid, world.build, state.buildings); // crates come and go as storage fills
   if (world) stepPlayers(state.players, world, state.water.level, TICK_SECONDS);
   if (world?.gather) stepGather(state.players, state.nodes, world.gather, TICK_SECONDS);
   if (world?.build) stepBuild(state, world.grid, world.build, TICK_SECONDS);

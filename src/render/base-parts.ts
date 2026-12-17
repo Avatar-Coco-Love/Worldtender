@@ -2,10 +2,11 @@
 // powered link and a building it reaches, the crates that fill a storage room as it fills, and the ramp at a door
 // that sits above the ground outside (the explorer walks up it instead of popping onto the floor).
 import * as THREE from 'three';
+import type { CrateDef } from '../sim/solids';
 
 /** Look numbers (Claude-led picks). */
 export const BASE_LOOK = {
-  cable: 0x2b2f33, cableRadius: 0.035, sag: 0.08, crate: 0xc49a5a, crateBand: 0x6f5636, crates: 6, crateSize: 0.72,
+  cable: 0x2b2f33, cableRadius: 0.035, sag: 0.08, crate: 0xc49a5a, crateBand: 0x6f5636,
   ramp: 0x8a8178, rampWidth: 1.3, rampMin: 0.25,
 };
 
@@ -19,27 +20,28 @@ export function cableMesh(a: THREE.Vector3, b: THREE.Vector3, mat: THREE.Materia
   return m;
 }
 
-/** Up to `BASE_LOOK.crates` crates on a storage room's floor at height `y` (local coords, 6 m room): `count()` sets
- * how many show. Shares one box geometry and two materials. */
-export function crateStack(y: number, geo: THREE.BufferGeometry, body: THREE.Material, band: THREE.Material):
-  { obj: THREE.Group; count(n: number): void } {
+/** A crate per slot of `crates` (blueprint data, Build 52: the slots the body bumps into) on a storage room's floor at
+ * height `y` (local coords): `count()` sets how many show; slots in `skip` never show (a ladder stands there). Shares
+ * one box geometry and two materials. */
+export function crateStack(y: number, crates: CrateDef, geo: THREE.BufferGeometry, body: THREE.Material, band: THREE.Material,
+  skip: Set<number> = new Set()): { obj: THREE.Group; count(n: number): void } {
   const obj = new THREE.Group();
   obj.name = 'crates';
-  const s = BASE_LOOK.crateSize;
-  for (let i = 0; i < BASE_LOOK.crates; i++) {
-    const c = new THREE.Group(), col = i % 2, row = Math.floor(i / 2) % 3;
+  const s = crates.size;
+  for (let i = 0; i < crates.at.length; i++) {
+    const c = new THREE.Group();
     c.add(new THREE.Mesh(geo, body));
     const b = new THREE.Mesh(geo, band);
     b.scale.set(1.02, 0.16, 1.02);
     b.position.y = 0.42;
     c.add(b);
     c.scale.setScalar(s);
-    c.position.set(0.45 + col * (s + 0.12), y, -1.3 + row * (s + 0.25));
+    c.position.set(crates.at[i][0], y, crates.at[i][1]);
     c.rotation.y = ((i * 37) % 11 - 5) * 0.02; // a little askew
     c.castShadow = true;
     obj.add(c);
   }
-  return { obj, count(n) { obj.children.forEach((c, i) => { c.visible = i < n; }); } };
+  return { obj, count(n) { obj.children.forEach((c, i) => { c.visible = i < n && !skip.has(i); }); } };
 }
 
 /** A ramp (world coords) from `top` (the floor at the doorway) down to `bottom` (the ground a tile out). */

@@ -17,6 +17,7 @@ import { findPath, type MoveConfig } from './path';
 import type { ResourceNode } from './gather';
 import { floorOf, type Player } from './walk';
 import { WINDOW_PART, windowWhy } from './windows';
+import { syncSolids, type CrateDef, type SolidDef, type WallDims } from './solids';
 import { addCost, supportFor, type SlopeConfig, type Support } from './slopes';
 
 export interface Blueprint {
@@ -45,6 +46,10 @@ export interface Blueprint {
   /** A tap (M4 step 2b, Build 48, sim/survival.ts): water refills within this many metres of its footprint. Like a
    * beacon it stands alone (`standsAlone`). */
   tap?: number;
+  /** Furniture the body bumps into (Build 52, sim/solids.ts): rectangles or circles, piece-local metres before turning. */
+  solids?: SolidDef[];
+  /** A storage room's crate slots (Build 52): solid while shown. */
+  crates?: CrateDef;
 }
 
 /** A piece that stands alone, as a beacon or a tap: no power taken, not a base, no walls, ground floor only, holds
@@ -67,6 +72,8 @@ export interface BuildConfig {
   powerReach?: number;
   /** Floors a base may have (M3 step 5, systems/floors.md): 2 = the ground and one upper floor. Left out: 1. */
   levels?: number;
+  /** Wall thickness, inset and doorway width as drawn (Build 52, sim/solids.ts). Left out: WALL_DEFAULT. */
+  walls?: WallDims;
 }
 
 export interface Building {
@@ -265,9 +272,10 @@ export function pieceSupport(g: Grid, cfg: BuildConfig, type: string, tx: number
   return supportFor(g, cfg.slopes, tx, tz, f.w, f.d);
 }
 
-/** Rewrite `grid.blocked` (unfinished footprints) and `grid.walls` (finished pieces) from every building. */
+/** Rewrite `grid.blocked` (unfinished footprints), `grid.walls` (finished pieces) and `grid.solids` (Build 52) from every building. */
 export function syncBlocked(g: Grid, cfg: BuildConfig, buildings: Building[]): void {
   syncWalls(g, cfg, buildings);
+  syncSolids(g, cfg, buildings);
 }
 
 

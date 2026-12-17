@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PALETTE } from './materials';
 import blueprints from '../data/blueprints.json';
+import type { SolidDef, WallFill } from '../sim/solids';
 
 export type BuildingKind = 'shelter' | 'storage' | 'power' | 'corridor' | 'door' | 'ladder' | 'window' | 'beacon' | 'tap';
 export const BUILDING_KINDS: BuildingKind[] = ['shelter', 'storage', 'power', 'corridor', 'door', 'ladder', 'window', 'beacon', 'tap'];
@@ -16,7 +17,8 @@ export const BUILDING_KINDS: BuildingKind[] = ['shelter', 'storage', 'power', 'c
  * left at the footprint's edge; `lampOn`/`lampOff`: the power lamp lit and dark. */
 export const BUILDING_LOOK = {
   hull: 0xd9d4c8, hull2: 0xb9ae98, glass: 0x27405a, height: 3.6, floor: 0.3, wall: 2.6, corridorWall: 2.3,
-  thick: 0.2, margin: 0.1, tile: 2, door: 1.25, lampOn: 0xffd27a, lampOff: 0x3a3f46,
+  /** `thick`, `margin`, `door`: from data/blueprints.json `walls`, the numbers the body bumps into (Build 52). */
+  thick: blueprints.walls.thick, margin: blueprints.walls.margin, tile: 2, door: blueprints.walls.door, lampOn: 0xffd27a, lampOff: 0x3a3f46,
   /** The window part: pane width, sill and head heights above the floor, the pane's tint and opacity. */
   pane: 1.3, sill: 0.95, head: 1.95, paneTint: 0xcfe6ee, paneAlpha: 0.3,
   /** The beacon (M4 step 1b): mast height to the light, the light's teal, and its glow's slow pulse (low, high, seconds). */
@@ -34,7 +36,7 @@ export function beaconLight(): THREE.MeshStandardMaterial {
 }
 
 /** What fills one tile of a wall: a panel, a doorway (door part), a window (window part) or nothing (joined). */
-export type Fill = 'wall' | 'door' | 'open' | 'window';
+export type Fill = WallFill;
 /** Part names: `wall0`–`wall3` are the sides 0 = +z, 1 = +x, 2 = −z, 3 = −x before turning (sim/modules.ts SIDES). */
 export const PART_NAMES = ['floor', 'roof', 'detail', 'wall0', 'wall1', 'wall2', 'wall3'] as const;
 export type PartName = (typeof PART_NAMES)[number];
@@ -68,7 +70,7 @@ function cyl(p: Parts, m: Mat, r: number, h: number, x: number, y: number, z: nu
   add(p, m, new THREE.CylinderGeometry(r, r, h, seg).translate(x, y, z));
 }
 
-interface Shell { w: number; d: number; F: number; top: number; kind: BuildingKind }
+interface Shell { w: number; d: number; F: number; top: number; kind: BuildingKind; skip?: Set<number> }
 
 // § walls: one side, cut per tile. Built along +x at z = 0 (outer face toward +z), then turned and moved into place.
 function wallSide(p: Parts, s: Shell, side: number, fills: Fill[]): void {
@@ -130,7 +132,6 @@ function floorAndRoof(floor: Parts, roof: Parts, detail: Parts, s: Shell): void 
     cyl(roof, 'metal', 0.22, 0.5, -1.2, s.top + 1.15, -0.8, 14);
   } else if (s.kind === 'storage') {
     box(roof, 'dark', W + 0.1, 0.2, D + 0.1, 0, s.top + 0.24, 0);
-    for (let i = 0; i < 3; i++) box(detail, 'hull', 0.9, 0.8 + i * 0.25, 0.7, -1.8, L.floor + 0.4 + i * 0.12, -1.0 + i * 1.0);
   } else {
     box(roof, 'hull', W, 0.16, D, 0, s.top + 0.22, 0);
     for (const x of [-1.2, 1.2]) {
@@ -138,11 +139,20 @@ function floorAndRoof(floor: Parts, roof: Parts, detail: Parts, s: Shell): void 
       box(roof, 'metal', 2.2, 0.1, 1.6, x, s.top + 0.7, 0.9, -0.45);
     }
     cyl(roof, 'metal', 0.06, 2.0, 2.2, s.top + 1.3, -2.2, 10);
-    cyl(detail, 'hull', 0.9, 1.6, -1.6, L.floor + 0.8, -1.6, 28);
-    cyl(detail, 'metal', 0.75, 0.2, -1.6, L.floor + 1.7, -1.6, 28);
-    box(detail, 'trim', 1.2, 1.1, 0.6, 1.7, L.floor + 0.55, -2.1);
   }
+  // § furniture: drawn from the blueprint's `solids` (Build 52), the same numbers the body bumps into; `skip`: left
+  // out (a ladder stands there)
+  (bpOf(s.kind)?.solids ?? []).forEach((o, i) => {
+    if (s.skip?.has(i)) return;
+    const h = o.h ?? 1;
+    if (o.look === 'drum') { cyl(detail, 'hull', o.r!, h, o.x, L.floor + h / 2, o.z, 28); cyl(detail, 'metal', o.r! * 0.83, 0.2, o.x, L.floor + h + 0.1, o.z, 28); }
+    else if (o.look === 'console') box(detail, 'trim', o.w!, h, o.d!, o.x, L.floor + h / 2, o.z);
+    else if (o.look === 'box') box(detail, 'hull', o.w!, h, o.d!, o.x, L.floor + h / 2, o.z);
+  });
 }
+
+type BlueprintData = { size: number[]; openings?: { side: string; at: number }[]; doors?: number[]; solids?: SolidDef[] };
+const bpOf = (kind: string): BlueprintData | undefined => (blueprints.blueprints as Record<string, BlueprintData>)[kind];
 
 /** Default wall fills for a kind: every tile a wall, the blueprint's built-in doors as doorways. */
 export function defaultFills(kind: string): Fill[][] {
@@ -171,9 +181,9 @@ const merge = (parts: Parts, name: string): THREE.Group => {
 
 /** A piece as named part groups (PART_NAMES). `fills[side][k]`: tile k along side `side`, counted along +x (sides 0
  * and 2) or +z (sides 1 and 3), as blueprint openings count `at`. */
-export function moduleModel(kind: string, size: number[], fills: Fill[][]): THREE.Group {
+export function moduleModel(kind: string, size: number[], fills: Fill[][], skip?: Set<number>): THREE.Group {
   const k = (BUILDING_KINDS.includes(kind as BuildingKind) ? kind : 'shelter') as BuildingKind;
-  const s: Shell = { w: size[0] * BUILDING_LOOK.tile, d: size[1] * BUILDING_LOOK.tile, F: BUILDING_LOOK.floor, kind: k,
+  const s: Shell = { w: size[0] * BUILDING_LOOK.tile, d: size[1] * BUILDING_LOOK.tile, F: BUILDING_LOOK.floor, kind: k, skip,
     top: BUILDING_LOOK.floor + (k === 'corridor' ? BUILDING_LOOK.corridorWall : BUILDING_LOOK.wall) };
   const floor: Parts = {}, roof: Parts = {}, detail: Parts = {};
   floorAndRoof(floor, roof, detail, s);

@@ -17,9 +17,9 @@
 import * as THREE from 'three';
 import { groundAt, tileOf, type Grid } from '../sim/grid';
 import { footprint, footprintHeights, levelOf, standingOn, standsAlone, type Blueprint, type BuildConfig, type Building } from '../sim/build';
-import { jointsOf, openingsOf, SIDE_NAMES, SIDES, type Opening } from '../sim/modules';
+import { jointsOf, openingsOf, SIDES, type Opening } from '../sim/modules';
 import { powerOf } from '../sim/power';
-import { heldIn } from '../sim/storage';
+import { cratesShown, fillsOf as wallFills, solidSkips } from '../sim/solids';
 import { BASE_LOOK, cableMesh, crateStack, rampMesh } from './base-parts';
 import { BUILDING_LOOK, beaconModel, buildingMaterials, buildingModel, ladderModel, moduleModel, tapModel, type Fill } from './building-models';
 import { makeCutaway, type Cutaway } from './cutaway';
@@ -144,17 +144,9 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
     obj.rotation.y = rot * (Math.PI / 2);
     return p;
   };
-  /** Wall fills per side from the blueprint's openings: joined → open, a door in it → doorway, else a wall; then the
-   * piece's windows (M3 step 5c, never in an opening). */
-  const fillsOf = (b: Building, joined: Map<number, number> | undefined): Fill[][] => {
-    const bp = blueprints[b.type], fills: Fill[][] = [0, 1, 2, 3].map((s) => Array<Fill>(s % 2 === 0 ? bp.size[0] : bp.size[1]).fill('wall'));
-    (bp.openings ?? []).forEach((o, i) => {
-      const s = ['s', 'e', 'n', 'w'].indexOf(o.side);
-      fills[s][o.at] = joined?.has(i) ? 'open' : b.doors.includes(i) ? 'door' : 'wall';
-    });
-    for (const w of b.windows ?? []) if (fills[SIDE_NAMES.indexOf(w.side)]?.[w.at] === 'wall') fills[SIDE_NAMES.indexOf(w.side)][w.at] = 'window';
-    return fills;
-  };
+  /** Wall fills per side (sim/solids.ts, the same the body bumps into): joined → open, a door → doorway, else a wall;
+   * then the piece's windows (M3 step 5c, never in an opening). */
+  const fillsOf = (b: Building, joined: Map<number, number> | undefined): Fill[][] => wallFills(blueprints[b.type], b, joined);
   /** Ramps at a finished piece's doors whose ground a tile out lies more than `rampMin` below the floor. */
   const rampsOf = (b: Building, floor: number, joints: Map<number, number> | undefined): Ramp[] =>
     openingsOf(cfg, b).filter((o) => b.doors.includes(o.index) && !joints?.has(o.index)).flatMap((o) => {
@@ -162,9 +154,9 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
       const bottom = groundAt(grid, x + nx * grid.tile, z + nz * grid.tile);
       return floor - bottom > BASE_LOOK.rampMin ? [{ x, z, nx, nz, top: floor, bottom }] : [];
     });
-  const make = (b: Building, fills: Fill[][], upY: number | null, covered: boolean): { obj: THREE.Group; floor: number } => {
+  const make = (b: Building, fills: Fill[][], upY: number | null, covered: boolean, skip: Set<number>): { obj: THREE.Group; floor: number } => {
     const bp = blueprints[b.type], f = footprint(bp, b.rot), obj = new THREE.Group();
-    const done = b.built >= 1, shell = bp.field ? beaconModel() : bp.tap ? tapModel() : moduleModel(b.type, bp.size, fills); // a mast, a standpipe
+    const done = b.built >= 1, shell = bp.field ? beaconModel() : bp.tap ? tapModel() : moduleModel(b.type, bp.size, fills, skip); // a mast, a standpipe
     shell.name = 'shell';
     obj.add(done ? shell : faded(shell, BUILD_LOOK.unfinished));
     const p = place(obj, b.tx, b.tz, f.w, f.d, b.rot);
@@ -345,11 +337,12 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
         const fills = fillsOf(b, joints.get(b.id)), f = footprint(blueprints[b.type], b.rot);
         const covered = standingOn(cfg, buildings, b).length > 0;
         const upY = levelOf(b) ? topsUnder(b.tx, b.tz, f.w, f.d) ?? footprintPose(grid, b.tx, b.tz, f.w, f.d).y + BUILDING_LOOK.floor + wallOf(b.type) : null;
-        const key = `${b.type},${b.tx},${b.tz},${b.rot},${b.built >= 1},${fills.flat().join('')},${levelOf(b)},${upY?.toFixed(2)},${covered},${b.ladder?.tx},${b.ladder?.tz}`;
+        const skip = solidSkips(grid, cfg, buildings, b); // furniture and crates where a ladder stands are left out
+        const key = `${b.type},${b.tx},${b.tz},${b.rot},${b.built >= 1},${fills.flat().join('')},${levelOf(b)},${upY?.toFixed(2)},${covered},${b.ladder?.tx},${b.ladder?.tz},${[...skip.solids]},${[...skip.crates]}`;
         let have = drawn.get(b.id);
         if (have?.key !== key) {
           if (have) { drop(have.obj); cut.forget(b.id); }
-          const m = make(b, fills, upY, covered), holds = blueprints[b.type].holds ?? 0;
+          const m = make(b, fills, upY, covered, skip.solids), holds = blueprints[b.type].holds ?? 0;
           have = { key, obj: m.obj, b, floor: m.floor, fills, ramps: b.built >= 1 ? rampsOf(b, m.floor, joints.get(b.id)) : [], crates: null, covered,
             hatch: b.ladder && b.built >= 1 && !levelOf(b) ? addLadder(m.obj, b, m.floor) : null };
           for (const r of have.ramps) {
@@ -358,7 +351,8 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
           }
           if (have.ramps.length) { m.obj.updateMatrix(); const inv = m.obj.matrix.clone().invert(); // ramps were placed in world metres
             m.obj.children.filter((c) => c.name === 'ramp').forEach((c) => c.applyMatrix4(inv)); }
-          if (holds > 0 && b.built >= 1) { have.crates = crateStack(BUILDING_LOOK.floor, unit, crateMat, bandMat); m.obj.add(have.crates.obj); }
+          const crates = blueprints[b.type].crates;
+          if (holds > 0 && crates && b.built >= 1) { have.crates = crateStack(BUILDING_LOOK.floor, crates, unit, crateMat, bandMat, skip.crates); m.obj.add(have.crates.obj); }
           group.add(have.obj);
           drawn.set(b.id, have);
         }
@@ -366,7 +360,7 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
         const on = b.built >= 1 && power.has(b.id);
         if (on) lit++;
         setLamp(have.obj.getObjectByName('lamp')!, on);
-        have.crates?.count(Math.ceil((heldIn(b) / (blueprints[b.type].holds ?? 1)) * BASE_LOOK.crates));
+        have.crates?.count(cratesShown(blueprints[b.type], b));
         const s = have.obj.getObjectByName('scaffold');
         if (s) s.scale.y = Math.max(0.02, b.built) * BUILDING_LOOK.height;
       }

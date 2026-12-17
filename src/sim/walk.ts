@@ -6,6 +6,7 @@
 import { canStep, findPath, ladderAt, walkSpeedOf, type MoveConfig, type PathPoint } from './path';
 import { tileCentre, tileOf, type Grid } from './grid';
 import { revealAround } from './reveal';
+import { depthAt, pushOut } from './solids';
 import type { GatherNote, GatherTask } from './gather';
 
 export interface Player {
@@ -133,18 +134,32 @@ export function stepPlayers(players: Player[], world: WalkWorld, level: number, 
   }
 }
 
-/** A held-direction step: blocked steps slide along x or z alone, else stop. Stays inside the map. Stepping onto a
- * ladder tile climbs to the other floor from its centre. */
+/** A held-direction step (Build 52, D-123): the body (`bodyRadius`) is pushed out of solids, so it stops at a wall
+ * or crate and slides along it; a step across a tile edge still needs `canStep` (walls, water, slopes), else it
+ * slides along x or z alone, else stops. Moves in short pieces so the body never skips through a thin wall. Stays
+ * inside the map. Stepping onto a ladder tile climbs to the other floor from its centre. */
 function stepFree(p: Player, world: WalkWorld, level: number, dx: number, dz: number): void {
-  const g = world.grid, a = tileOf(g, p.x, p.z);
-  const ok = (x: number, z: number): boolean => {
+  const g = world.grid, a = tileOf(g, p.x, p.z), r = world.move.bodyRadius ?? 0;
+  const ok = (fx: number, fz: number, x: number, z: number): boolean => {
     const inside = x > g.x0 && z > g.z0 && x < g.x0 + g.w * g.tile && z < g.z0 + g.h * g.tile;
     if (!inside) return false;
-    const b = tileOf(g, x, z);
-    return (a.tx === b.tx && a.tz === b.tz) || canStep(g, world.move, level, a.tx, a.tz, b.tx, b.tz, p.level);
+    const f = tileOf(g, fx, fz), b = tileOf(g, x, z);
+    return (f.tx === b.tx && f.tz === b.tz) || canStep(g, world.move, level, f.tx, f.tz, b.tx, b.tz, p.level);
   };
-  if (ok(p.x + dx, p.z + dz)) { p.x += dx; p.z += dz; } else if (dx !== 0 && ok(p.x + dx, p.z)) p.x += dx;
-  else if (dz !== 0 && ok(p.x, p.z + dz)) p.z += dz;
+  const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / STEP_PIECE)), sx = dx / n, sz = dz / n;
+  for (let i = 0; i < n; i++) {
+    const was = depthAt(g, p.level, p.x, p.z, r);
+    let moved = false;
+    for (const [mx, mz] of [[sx, sz], [sx, 0], [0, sz]]) {
+      if (mx === 0 && mz === 0) continue;
+      const c = pushOut(g, p.level, p.x + mx, p.z + mz, r);
+      // a push straight back is no step (into a wall head-on): try the next way, or stop
+      if (Math.hypot(c.x - p.x, c.z - p.z) < 1e-4 || !ok(p.x, p.z, c.x, c.z) || depthAt(g, p.level, c.x, c.z, r) > Math.max(1e-6, was)) continue;
+      p.x = c.x; p.z = c.z; moved = true;
+      break;
+    }
+    if (!moved) break;
+  }
   const b = tileOf(g, p.x, p.z);
   if ((b.tx !== a.tx || b.tz !== a.tz) && ladderAt(g, b.tx, b.tz)) {
     const c = tileCentre(g, b.tx, b.tz);
@@ -152,3 +167,6 @@ function stepFree(p: Player, world: WalkWorld, level: number, dx: number, dz: nu
     p.climb = { to: 1 - p.level, t: 0 };
   }
 }
+
+/** Most metres a held-direction step moves before the body is checked again (less than a wall's thickness). */
+const STEP_PIECE = 0.1;
