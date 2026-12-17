@@ -1,0 +1,19 @@
+{
+  "about": "Forgiving taps and the action button (Build 49, D-118; Claude-led, tune here). snap: a tap within this many CSS px of the ladder, a doorway or a resource node goes to it (CSS px already scale with the screen's pixel ratio; a mouse is precise). ladderHeights: metres above its floor where the ladder is checked (it is tall); ladderHeightsUp: the same upstairs (only its top shows). doorHeight: the doorway's middle above the floor. roomInset: metres a tap on a base's wall or roof lands inside its footprint. actionReach: metres from the ladder or a doorway at which the action button offers it.",
+  "snap": {
+    "touchPx": 44,
+    "mousePx": 22
+  },
+  "ladderHeights": [
+    0.3,
+    1.3,
+    2.3
+  ],
+  "ladderHeightsUp": [
+    0.2,
+    0.7
+  ],
+  "doorHeight": 1.1,
+  "roomInset": 1,
+  "actionReach": 2.6
+}

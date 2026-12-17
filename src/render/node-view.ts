@@ -18,6 +18,8 @@ export interface NodeView {
   update(dt: number, working: number | null): void;
   /** The node nearest a screen point (CSS px) within `px`, or null. */
   pick(camera: THREE.Camera, canvas: HTMLElement, clientX: number, clientY: number, px: number): number | null;
+  /** As `pick`, with the screen distance in px from the tap to the node's middle (forgiving taps, Build 49). */
+  pickHit(camera: THREE.Camera, canvas: HTMLElement, clientX: number, clientY: number, px: number): { id: number; d: number } | null;
   /** Instances drawn per kind (tests). */
   counts(): Record<string, number>;
   dispose(): void;
@@ -60,6 +62,27 @@ export function makeNodeView(grid: Grid, seed: number, nodes: () => ResourceNode
   for (const { im } of meshes.values()) im.computeBoundingSphere();
 
   const v = new THREE.Vector3();
+  const pickHit: NodeView['pickHit'] = (camera, canvas, clientX, clientY, px) => {
+    // A node counts as hit within `px` of its middle, or within its own drawn size when that is bigger (close up).
+    const r = canvas.getBoundingClientRect();
+    const screen = (x: number, y: number, z: number): { x: number; y: number; z: number } => {
+      v.set(x, y, z).project(camera);
+      return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height, z: v.z };
+    };
+    let best: number | null = null, bd = Infinity;
+    for (const n of nodes()) {
+      const y = groundAt(grid, n.x, n.z);
+      const mid = screen(n.x, y + NODE_LOOK.pickHeight, n.z);
+      if (mid.z > 1) continue; // behind the camera
+      // B-032: only a node whose middle is on screen can be tapped. One just in front of the camera but far off to
+      // the side projects with a drawn size of thousands of pixels and took every tap (the explorer walked off to it).
+      if (mid.x < r.left - px || mid.x > r.right + px || mid.y < r.top - px || mid.y > r.bottom + px) continue;
+      const top = screen(n.x, y + NODE_LOOK.pickHeight + 0.8, n.z);
+      const d = Math.hypot(mid.x - clientX, mid.y - clientY);
+      if (d <= Math.max(px, Math.hypot(top.x - mid.x, top.y - mid.y)) && d < bd) { bd = d; best = n.id; }
+    }
+    return best === null ? null : { id: best, d: bd };
+  };
   return {
     group,
     update(dt, working) {
@@ -72,27 +95,8 @@ export function makeNodeView(grid: Grid, seed: number, nodes: () => ResourceNode
         else if (drawn[n.id] !== (n.max > 0 ? n.amount / n.max : 0)) place(n);
       }
     },
-    pick(camera, canvas, clientX, clientY, px) {
-      // A node counts as hit within `px` of its middle, or within its own drawn size when that is bigger (close up).
-      const r = canvas.getBoundingClientRect();
-      const screen = (x: number, y: number, z: number): { x: number; y: number; z: number } => {
-        v.set(x, y, z).project(camera);
-        return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height, z: v.z };
-      };
-      let best: number | null = null, bd = Infinity;
-      for (const n of nodes()) {
-        const y = groundAt(grid, n.x, n.z);
-        const mid = screen(n.x, y + NODE_LOOK.pickHeight, n.z);
-        if (mid.z > 1) continue; // behind the camera
-        // B-032: only a node whose middle is on screen can be tapped. One just in front of the camera but far off to
-        // the side projects with a drawn size of thousands of pixels and took every tap (the explorer walked off to it).
-        if (mid.x < r.left - px || mid.x > r.right + px || mid.y < r.top - px || mid.y > r.bottom + px) continue;
-        const top = screen(n.x, y + NODE_LOOK.pickHeight + 0.8, n.z);
-        const d = Math.hypot(mid.x - clientX, mid.y - clientY);
-        if (d <= Math.max(px, Math.hypot(top.x - mid.x, top.y - mid.y)) && d < bd) { bd = d; best = n.id; }
-      }
-      return best;
-    },
+    pick: (camera, canvas, clientX, clientY, px) => pickHit(camera, canvas, clientX, clientY, px)?.id ?? null,
+    pickHit,
     counts: () => Object.fromEntries([...meshes].map(([k, m]) => [k, m.im.count])),
     dispose() {
       for (const { im } of meshes.values()) { im.geometry.dispose(); (im.material as THREE.Material).dispose(); im.dispose(); }

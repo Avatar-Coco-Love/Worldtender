@@ -78,6 +78,18 @@ export function walled(g: Grid, ax: number, az: number, bx: number, bz: number, 
   return ((floor > 0 ? g.upper.walls : g.walls)[az * g.w + ax] & side) !== 0;
 }
 
+/** Is a wall between tile a and tile b on floor `floor` (D-106's tap slack must not reach through one, B-039)? Straight
+ * neighbours: the edge's wall; diagonal ones: both corner routes walled; the same tile: no; farther apart or another
+ * floor (`floor` < 0): yes. */
+export function wallBetween(g: Grid, ax: number, az: number, bx: number, bz: number, floor = 0): boolean {
+  if (floor < 0) return true;
+  if (ax === bx && az === bz) return false;
+  if (Math.abs(ax - bx) > 1 || Math.abs(az - bz) > 1) return true;
+  if (ax === bx || az === bz) return walled(g, ax, az, bx, bz, floor);
+  return (walled(g, ax, az, bx, az, floor) || walled(g, bx, az, bx, bz, floor)) &&
+    (walled(g, ax, az, ax, bz, floor) || walled(g, ax, bz, bx, bz, floor));
+}
+
 /** One step between straight neighbours: both standable, no wall between, and the rise within `maxStep`. */
 function straightOk(g: Grid, cfg: MoveConfig, level: number, ax: number, az: number, bx: number, bz: number, floor: number): boolean {
   return standable(g, cfg, level, bx, bz, floor) && !walled(g, ax, az, bx, bz, floor) && risePerTile(g, ax, az, bx, bz, floor) <= cfg.maxStep;
@@ -185,7 +197,8 @@ export function searchTiles(
   open.push(start, est(sx, sz, sf));
   const short = cfg.stopShort ?? 4, slack = cfg.tapSlack ?? 0.75;
   const d0 = toTile(g, sx, sz, aim.x, aim.z) + (sf !== gf ? climb : 0);
-  let best = start, bestS = short * d0, near = d0 <= slack ? start : -1, nearS = near < 0 ? Infinity : bestS, expanded = 0;
+  const startNear = d0 <= slack && !wallBetween(g, sx, sz, gx, gz, sf === gf ? sf : -1);
+  let best = start, bestS = short * d0, near = startNear ? start : -1, nearS = near < 0 ? Infinity : bestS, expanded = 0;
   const relax = (cur: number, ni: number, c: number, h: number): void => {
     if (c < cost[ni]) { cost[ni] = c; from[ni] = cur; open.push(ni, c + h); }
   };
@@ -198,7 +211,9 @@ export function searchTiles(
     // the goal tile counts as no distance (its tapped point is inside it); ties keep the earlier, cheaper tile
     const d = cur === goal ? 0 : toTile(g, cx, cz, aim.x, aim.z) + (f !== gf ? climb : 0), sc = cost[cur] + short * d;
     if (sc < bestS) { best = cur; bestS = sc; }
-    if (d <= slack && sc < nearS) { near = cur; nearS = sc; }
+    // B-039: a tile past a wall from the tapped tile is not "near" it (a tap just inside a room's back wall walked
+    // to the outside of that wall instead of round to the door)
+    if (d <= slack && sc < nearS && !wallBetween(g, cx, cz, gx, gz, f === gf ? f : -1)) { near = cur; nearS = sc; }
     if (cur === goal) { best = near; break; }
     for (const [dx, dz] of DIRS) {
       const nx = cx + dx, nz = cz + dz, ni = f * n + nz * w + nx;

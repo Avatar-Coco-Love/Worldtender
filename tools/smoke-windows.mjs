@@ -2,6 +2,7 @@
 // mode the Window card, tapped on the ground just west of the shelter's back corner, aims at that plain wall side;
 // ✓ puts a window in (a see-through pane). On the upper floor a tap on the room's corner tile puts one upstairs.
 // A tap next to a door's side says why not. One screenshot with both windows.
+import { steadyScreen } from './browser.mjs';
 /** The game is running, out of build mode, pack empty. `check(ok, line)` records a result. */
 export async function checkWindows(page, check, shot) {
   const until = (fn, arg, timeout = 15000) => page.waitForFunction(fn, arg, { timeout }).then(() => true, () => false);
@@ -30,6 +31,8 @@ export async function checkWindows(page, check, shot) {
   }, s);
   check(await until(() => window.__wt.buildings.info().upper === 1, null, 3000), 'the shelter with a room on top did not stand');
   const tap = async (cx, cz, level) => {
+    await steadyScreen(page, ...(await page.evaluate(({ cx, cz }) => { const g = window.__wt.map.grid; // B-030: settle first
+      return [g.x0 + (cx + 0.5) * g.tile, g.z0 + (cz + 0.5) * g.tile]; }, { cx, cz })));
     const at = await page.evaluate(({ cx, cz, level }) => { const w = window.__wt, g = w.map.grid, x = g.x0 + (cx + 0.5) * g.tile, z = g.z0 + (cz + 0.5) * g.tile;
       return w.view.toScreen(x, z, level ? w.buildings.floorAt(x, z, 1) ?? undefined : undefined); }, { cx, cz, level });
     await page.touchscreen.tap(at.x, at.y);

@@ -1,24 +1,6 @@
 # Log (one entry per PR; read the tail only)
 
-PRs 0 to 44 moved word for word to `archive/log-2026-12.md`.
-
-## PR 45 / 0.4.45 (2026-12-16): Design 45, owner batch: building on slopes spec + playtest of 41–44 (D-103)
-- What changed: no game code. New `systems/slopes.md`: three bands by the corner spread (≤ 1.2 m fill, ≤ 4.8 m a
-  slab and legs, more "Too steep"), leg cost 0.25 metal per metre (min 1, refunded on take-down, free in free
-  build), the teal "Needs support · +N metal" sign, no save change now; slices 46 (bands, legs, cost, sign), 2
-  (level a little) and 3 (finish). D-110 to D-113; Q-025 (how steep), Q-026 (what support costs). D-104, D-105,
-  D-109 to the archive (DECISIONS cap). ROADMAP 46 = the slice list.
-- Observed: measured on the test map, dry open spots within 40 m of the landing: a room fits at 13 % today, 52 %
-  with 4.8 m (36 % at 3.6 m, 68 % at 6 m); median spread under a room 4.7 m. Playtest at 390 × 844 (walk, place,
-  camera, stick shots; reusing the smoke steps in another order): walking ahead and the stick behave; the snapped
-  corridor and its glow read well.
-- B-034: with the camera tilted straight down, hill shadows read as black pits (ground hard to read).
-- B-035: on a slope the explorer's ring is drawn as a tall oval (looks like a capsule) while the stick walks.
-- B-036: run after a walk, `smoke-place`'s spot search found a corridor spot free (`buildMode.check`), but the
-  ghost tapped there said "Something is in the way" (a plant node under it); the later steps then failed in
-  cascade. The CI order stays green. Also: the reason does not say what is in the way. All three: ROADMAP Debt.
-- Claude-led picks: D-112 (legs and slab drawn live in the ghost, teal sign with the extra in amber, tray keeps
-  the base cost, merged leg mesh, round 0.16 m posts); D-113 slicing; mock-up kept out of the repo.
+PRs 0 to 45 moved word for word to `archive/log-2026-12.md`.
 
 ## PR 46 / 0.4.46 (2026-12-16): Build 46, owner batch: building on slopes, slice 1 (D-110, D-111, D-114, D-115)
 - Inbox: the owner's note `2026-12-16-slope-answers.md` (on branch `claude/hopeful-albattani-10fgf1`, not merged)
@@ -74,3 +56,22 @@ PRs 0 to 44 moved word for word to `archive/log-2026-12.md`.
 - Claude-led picks: D-117 (tap anywhere, 3 m, no power, its cost; ration 3 fibre, made in the shelter, eaten at
   the low line, kept from storage); the tap's look; the Ration button's place, size, glyph and key M; notes
   "Made a ration" / "Ate a ration". Shared question queued: Q-027 (where a tap may stand).
+
+## PR 49 / 0.4.49 (2026-12-17): Build 49, owner ask: forgiving taps and the action button (D-118, D-119)
+- What changed: the owner said the ladder and the base are hard to tap. `input/tap-targets.ts` (pure): snap radius
+  (44 CSS px finger, 22 mouse; `data/touch.json`), nearest target, ray-box entry, `tapInside`. `input/tap-resolve.ts`
+  builds the targets (ladder from inside, doorways on the ground floor, nodes via `pickHit`) and the base's boxes.
+  `sim/actions.ts` `nearbyAction` (Climb, Climb down, Enter, Exit within 2.6 m) and `doorways`; `ui/action-button.ts`
+  (bottom centre, 52 px high, key Enter). `sim/path.ts` `wallBetween` (B-039 fix). Health from hazards → PR 52.
+- Bugs: **B-039** D-106's tap slack reached through walls: a tap within 0.75 m inside a room's wall, from outside
+  that wall, ended the walk outside it (the outside tile is "near" and the walk round to the door costs more).
+  **B-040** (the main cause of "hard to get in"): a tap ray met only the terrain, so a tap on a base's wall or roof
+  went to the ground behind the base (13 m behind in the close view): the explorer walked round the back.
+- Observed: tests 240 (+7 in `tap-targets.test.ts`); the B-039 test fails on the old `path.ts` (proved once).
+  `smoke-ladder.mjs` +6 checks (Enter button, Exit by the Enter key, a tap 30 px off the doorway, a wall tap goes
+  in); the wall tap failed before the fix (old ray). Button at 320 px: 151 px wide between Build (68) and the view
+  controls (260). Full smoke 317/318: B-041 `smoke-windows` read a tap point before the camera settled
+  (B-030 again; it now waits with `steadyScreen`), green twice after. No save change.
+- Claude-led picks: 44 / 22 px radius; ladder only snaps from inside; 2.6 m reach; wording Climb, Climb down,
+  Enter, Exit; bottom centre, arrow and door glyphs, key Enter (not when a button or field has focus); a snapped
+  ladder or door walks even with "Stick only"; taps inside a base land where they look (cutaway).

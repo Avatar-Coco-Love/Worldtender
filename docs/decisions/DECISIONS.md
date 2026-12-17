@@ -89,12 +89,16 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - D-116 (Build 47, the habitat as built; the rules live in `systems/survival.md`) moved word for word to
   `archive/decisions-2026-12.md` in Build 48.
 
-## Build 48: the tap and the ration (Shared mechanics within the Proposed spec; Claude-led picks, change any with one line)
-- **D-117** (Proposed) The **tap** is a 1 × 1 building (metal 3 + stone 2, 4 s) that stands alone like the beacon,
-  anywhere a site is valid, no power; within **3 m** of a finished one water refills at 5/s. The **ration** is a pack
-  item made in the shelter for **3 fibre** with a Ration button (key M); storage never takes it; one is **eaten on
-  its own when food falls to 25** (+30). Story world only. Not taken: a tap only near water or on a spring (no
-  springs on the map yet; Q-027); a tap that needs power; a pipe from the shelter; rations crafted at the workshop
-  (M4 step 5); rations found in the world; a ration costing stone or metal; eating as soon as food is 30 below full
-  (eats the reserve at once); an Eat button (the spec says automatic); rations stored like materials (a trip would
-  start without them).
+## Build 48: the tap and the ration
+- D-117 (the tap and the ration as built; rules in `systems/survival.md`) moved word for word to
+  `archive/decisions-2026-12.md` in Build 49.
+
+## Build 49: hard-to-tap things and the camera (owner's answers, 2026-12-17)
+- **D-118** Ladder and doors: the owner picked **bigger tap + action button**. A tap within 44 CSS px (mouse 22) of
+  the ladder, a doorway or a node snaps to it, nearest first; a tap on a base's wall or roof walks inside; an
+  action button offers Climb / Climb down / Enter / Exit within 2.6 m (key Enter). Owner's call; numbers, wording
+  and layout Claude-led. Not taken: bigger tap area only; action button only.
+- **D-119** Camera (Confirmed, owner): the owner picked all four, **follow behind me**, **view preset buttons**, a
+  **camera settings panel** and **auto-zoom indoors**: "if they work well together, implement them in a manner that
+  seems appropriate, high quality". Built in two slices (51: follow and presets; later: panel and indoor zoom).
+  Not taken: picking only one of them.

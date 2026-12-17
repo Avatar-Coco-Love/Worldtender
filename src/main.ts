@@ -34,6 +34,10 @@ import prefabs from './data/prefabs.json';
 import survival from './data/survival.json';
 import { fieldRings, habitatAt, type SurvivalConfig } from './sim/survival';
 import { showRationButton } from './ui/ration-button';
+import touch from './data/touch.json';
+import { makeTapResolver } from './input/tap-resolve';
+import { nearbyAction } from './sim/actions';
+import { showActionButton, type ActionButton } from './ui/action-button';
 import { makeFieldView, type FieldView } from './render/field-view';
 import { survivalOn } from './sim/mode';
 import { showMeters, type MeterStrip } from './ui/meters';
@@ -120,6 +124,8 @@ declare global {
       walk?: { pick(): WalkOptionId; set(id: WalkOptionId): void; ui: WalkOptionsUi };
       /** What the last tap or click sent (B-033: smokes check the tap's decision, not only the route it got). */
       lastTap?: { type: 'moveTo' | 'gatherAt'; x?: number; z?: number; level?: number; node?: number; tick: number };
+      /** The action button (Build 49): `kind()` is what it shows now (null: hidden), `el` the button. */
+      action?: ActionButton;
     };
   }
 }
@@ -153,11 +159,16 @@ const walking = (): boolean => shown && !buildMode.active();
 const stick = attachStickInput(view.renderer.domElement, view.forward,
   { walk: (dx, dz) => send({ type: 'walk', player: ME, dx, dz }) }, showStick(app), () => walkOption(walkPick).stick, walking);
 const turnView = attachCameraInput(view.renderer.domElement, view, () => shown, { grabs: buildMode.grabs, twisting: buildMode.twisting, stick });
-/** Where a tap walks to (M3 step 5b): a shown upper floor first, else the ground (inside a room: its floor's plane).
- * A tap on the ladder on the explorer's own floor climbs it. */
+// § forgiving taps (Build 49, D-118): a tap near the ladder, a doorway or a node snaps to it; a tap on a base's wall or
+// roof from outside walks inside (B-040).
+const taps = makeTapResolver({ state, world, view, nodes: nodeView, floorAt: buildView.floorAt, touch, pickPx: resources.pickPx });
+/** Where a tap walks to (M3 step 5b): a shown upper floor first, then a base's wall or roof from outside (inside it),
+ * else the ground (inside a room: its floor's plane). A tap on the ladder on the explorer's own floor climbs it. */
 const tapPoint = (cx: number, cy: number): { x: number; z: number; level: number } | null => {
   const up = buildView.upperHit((y) => view.groundPoint(cx, cy, y));
   let g = up ? { ...up, level: 1 } : null;
+  const room = g ? null : taps.roomPoint(cx, cy);
+  if (room) return { ...room, level: 0 };
   if (!g) {
     const ground = view.groundPoint(cx, cy), room = ground && buildView.floorAt(ground.x, ground.z);
     const onFloor = room != null ? view.groundPoint(cx, cy, room) : null;
@@ -168,7 +179,7 @@ const tapPoint = (cx: number, cy: number): { x: number; z: number; level: number
   return ladderAt(map.grid, t.tx, t.tz) && g.level === floorOf(state.players[0]) ? { ...tileCentre(map.grid, t.tx, t.tz), level: 1 - g.level } : g;
 };
 const refreshWalk = attachWalkInput(view.renderer.domElement, {
-  groundPoint: tapPoint, forward: view.forward,
+  groundPoint: tapPoint, forward: view.forward, snap: taps.snap,
   // a shown upper floor in front wins over a node hidden behind the building (M3 step 5b)
   pickNode: (x, y) => buildView.upperHit((h) => view.groundPoint(x, y, h)) ? null
     : nodeView.pick(view.camera, view.renderer.domElement, x, y, resources.pickPx),
@@ -192,6 +203,16 @@ const randomBtn = showRandomBase(app, () => send({ type: 'randomBase', player: M
 const canRation = (): boolean => shown && survivalOn(state) && !buildMode.active() && !!habitatAt(state, world, state.players[0]);
 const rationCost = Object.entries(survival.food.rationCost).map(([k, n]) => `${n} ${(labels[k] ?? k).toLowerCase()}`).join(' + ');
 const rationBtn = showRationButton(app, rationCost, () => send({ type: 'makeRation', player: ME }), canRation);
+// § action button (Build 49, D-118): Climb / Climb down / Enter / Exit for what the explorer stands next to
+const action = (): ReturnType<typeof nearbyAction> =>
+  shown && !buildMode.active() ? nearbyAction(state, world, state.players[0], touch.actionReach) : null;
+const actionBtn: ActionButton = showActionButton(app, () => {
+  const a = action();
+  if (!a) return;
+  window.__wt.lastTap = { type: 'moveTo', x: a.x, z: a.z, level: a.level, tick: state.tick };
+  send({ type: 'moveTo', player: ME, x: a.x, z: a.z, ...(a.level ? { level: a.level } : {}) });
+});
+window.__wt.action = actionBtn;
 showTitle(app, VERSION, (mode) => {
   if (mode === 'free') send({ type: 'startFree', player: ME }); // before the first tick: refused after it
   if (state.mode === 'free') badge.show();
@@ -233,6 +254,7 @@ function frame(now: number): void {
     fieldView.frame(dt);
     randomBtn.hidden = !canRandom();
     rationBtn.hidden = !canRation();
+    actionBtn.show(action()?.kind ?? null);
     hud.update({ pack: me.pack, capacity: gather.pack.capacity, note: me.note, mode, stored: me.stored, placed: me.placed, seq: state.prefabs, time: state.time,
       base: baseStatus(map.grid, build, state.buildings, me),
       working: at && me.gather ? { kind: at.type, progress: me.gather.progress / gather.nodes[at.type].gatherSeconds }

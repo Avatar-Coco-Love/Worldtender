@@ -1,6 +1,7 @@
 // § walk input: a short tap or click on the ground sends `moveTo`; WASD and the arrow keys send `walk` relative to
 // the camera's facing (systems/map.md step 2). A drag, a long press or a second finger (pinch) is not a tap.
-// A tap on a resource node sends `gather` instead (M3 step 1, D-072).
+// A tap on a resource node sends `gather` instead (M3 step 1, D-072); a tap near the ladder, a doorway or a node
+// snaps to it first (Build 49, D-118).
 import { LOOK } from '../render/walker-view';
 
 export interface WalkTarget {
@@ -9,6 +10,10 @@ export interface WalkTarget {
   forward(): { x: number; z: number };
   /** The resource node under a screen point, or null (none yet: every tap walks). */
   pickNode?(clientX: number, clientY: number): number | null;
+  /** Forgiving taps (Build 49, D-118): the ladder, a doorway or a node within a finger's reach of the tap (the radius
+   * depends on `pointerType`), nearest first; null when none is near (the tap then goes on as before). A snapped
+   * target walks even with "Stick only": it is an action, like gathering. */
+  snap?(clientX: number, clientY: number, pointerType: string): { node: number } | { x: number; z: number; level?: number } | null;
   /** Does a tap on the ground walk there? (The walk option "Stick only" says no, D-108; left out = yes.) */
   tapWalks?(): boolean;
 }
@@ -55,6 +60,9 @@ export function attachWalkInput(
     down.delete(e.pointerId);
     if (!d || spoiled || !active()) return;
     if (e.timeStamp - d.t > LOOK.tapMaxMs || Math.hypot(e.clientX - d.x, e.clientY - d.y) > LOOK.tapMaxPx) return;
+    const near = view.snap?.(e.clientX, e.clientY, e.pointerType) ?? null;
+    if (near && 'node' in near) { if (sink.gather) { sink.gather(near.node); return; } }
+    else if (near) { sink.moveTo(near.x, near.z, near.level); return; }
     const node = view.pickNode?.(e.clientX, e.clientY) ?? null;
     if (node !== null && sink.gather) { sink.gather(node); return; }
     if (view.tapWalks && !view.tapWalks()) return;
