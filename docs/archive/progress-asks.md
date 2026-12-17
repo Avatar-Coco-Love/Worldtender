@@ -63,3 +63,13 @@ Moved in Build 48:
   it (low to straight down), zoomed in too. Does a quick tap still walk? Do the turn and tilt speeds feel right?
 - **Walking (PR 41):** walk somewhere, then tap just ahead of the explorer a few times, also near steep bits and
   water. Does it always head where you tapped? Is 2× speed right for now? (Dev tools → Map → Walk speed to try.)
+
+## Moved in PR 49
+- **Placing (PR 44):** Build, pick Corridor, put one finger on the see-through corridor and slide it next to a
+  room's doorway: does it jump in? Keep that finger down and twist a second one round it: does a 40° twist per
+  quarter turn feel right? Should letting go build it (now it waits for ✓)?
+- **Walk stick (PR 43):** drag your left thumb anywhere on the left half and walk around a rock while your right
+  thumb turns the view. Does it go the way you push? Is full speed at once right, or should a small push walk
+  slower? Try the stick button (above +): which walk option do you keep?
+- **Beacon (PR 39):** Start, Build, swipe to **Beacon**, place it 20 m out, ✓. Walk out until the S bar is low,
+  then into its teal ring: does the bar fill? Do the mast and light say "charge here"? Rings clear enough?

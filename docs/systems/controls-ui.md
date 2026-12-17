@@ -13,6 +13,11 @@
 - **No first-person view** (D-039). Zoomed all the way in, the camera drops to a low angle just behind the player.
 - Inside the base, the **cutaway** shows the player's floor (D-040, `building.md`).
 - Portrait first, since one-handed phone play matters. Landscape is supported.
+- **Next (Confirmed, owner, D-119; 2026-12-17):** the owner picked all four, to work together: **follow behind me**
+  (the view turns to stay behind the explorer as it walks; a drag still turns it, and following resumes after a
+  pause), **view preset buttons** (a few one-tap views, e.g. close behind, overview, top-down), a **camera settings
+  panel** (follow on/off, speeds, invert) and **auto-zoom indoors** (closer inside a base, back out on leaving).
+  Slice 1 (Build 51): follow + presets. Slice 2: panel + indoor zoom. Details Claude-led, listed in each PR.
 
 ## Touch (Confirmed)
 - Tap the ground to walk there. An optional on-screen joystick covers fine movement.
@@ -22,6 +27,9 @@
   stick right + tap, tap only, stick only. A second finger before the stick walks makes a pinch or twist; while it
   walks, the other thumb turns the view. Build mode: no stick, a drag anywhere turns the view.
 - Tap a resource to walk over and gather it automatically.
+- **Forgiving taps and the action button** (D-118, owner; Build 49): a tap within 44 CSS px (mouse 22) of the
+  ladder, a doorway or a resource goes to it, nearest first; a tap on a base's wall or roof from outside walks in.
+  By the ladder or a door a bottom-centre button says Climb / Climb down / Enter / Exit (key Enter). `data/touch.json`.
 - **Build** button opens a grid overlay: tap a tile, pick a blueprint, tap again to confirm. Drag to move a building.
 - **Placing** (D-104, owner; built in Build 44, D-109): drag the ghost with one finger (it keeps its grab point and
   snaps to an opening it nears); with that finger down, a second finger's twist turns it 90° per 40°; ⟳ or T turns

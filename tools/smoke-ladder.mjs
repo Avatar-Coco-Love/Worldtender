@@ -2,11 +2,12 @@
 // and a storage room on the shelter. In build mode the Ladder card, tapped on the shelter's middle tile, puts a ladder
 // in (a hatch shows in the floor above). Out of build mode, a tap on the upper room's floor walks in through the door,
 // climbs the ladder and stands upstairs: the explorer is drawn on the upper floor and the upper room's roof fades.
-// A tap on the ground outside climbs back down. One screenshot with the explorer upstairs.
-import { untilSim } from './browser.mjs';
+// A tap on the ground outside climbs back down. One screenshot with the explorer upstairs. Build 49: the action
+// button (Enter, Exit) and a tap that snaps to the doorway; one screenshot with the button.
+import { steadyScreen, untilSim } from './browser.mjs';
 
 /** The game is running, out of build mode, pack empty. `check(ok, line)` records a result. */
-export async function checkLadder(page, check, shot) {
+export async function checkLadder(page, check, shot, actionShot) {
   const walk = (fn, arg, simSeconds) => untilSim(page, fn, arg, simSeconds); // game time, not real time (B-026)
   const until = (fn, arg, timeout = 15000) => page.waitForFunction(fn, arg, { timeout }).then(() => true, () => false);
   await page.evaluate(() => window.__wt.command({ type: 'setFreeBuild', player: 'p1', on: true }));
@@ -75,5 +76,49 @@ export async function checkLadder(page, check, shot) {
   await page.touchscreen.tap(out.x, out.y);
   check(await walk(() => { const p = window.__wt.state.players[0]; return p.level === 0 && !p.target; }, null, 60),
     'the explorer did not climb back down');
+  await checkAction(page, check, s, walk, until, actionShot);
   await done();
+}
+
+/** § action button and forgiving taps (Build 49, D-118): by the shelter's door outside the button says Enter and walks
+ * in; inside by the door Enter (the key) walks out; a tap 30 px off the doorway still goes in. The shelter spans
+ * cx−1…cx+1, cz−1…cz+1 with its door on the +z side (doorway tile cx, cz+1; outside cx, cz+2). */
+async function checkAction(page, check, s, walk, until, shotPath) {
+  const tile = (tx, tz) => page.evaluate(({ tx, tz }) => { const g = window.__wt.map.grid; return { x: g.x0 + (tx + 0.5) * g.tile, z: g.z0 + (tz + 0.5) * g.tile }; }, { tx, tz });
+  const stand = async (p) => { await page.evaluate((p) => window.__wt.command({ type: 'moveTo', player: 'p1', x: p.x, z: p.z }), p);
+    return walk(() => { const q = window.__wt.state.players[0]; return !q.target && !q.climb; }, null, 30); };
+  const inside = () => page.evaluate((s) => { const w = window.__wt, g = w.map.grid, p = w.state.players[0];
+    const tx = Math.floor((p.x - g.x0) / g.tile), tz = Math.floor((p.z - g.z0) / g.tile); return Math.abs(tx - s.cx) <= 1 && Math.abs(tz - s.cz) <= 1; }, s);
+  const kind = () => page.evaluate(() => window.__wt.action.kind());
+  const out = await tile(s.cx, s.cz + 2);
+  check(await stand(out), 'the explorer did not reach the shelter door');
+  check(await until(() => window.__wt.action.kind() === 'enter', null, 5000), `outside the door the button is not Enter: ${await kind()}`);
+  if (shotPath) { await page.waitForTimeout(400); await page.screenshot({ path: shotPath }); }
+  await page.locator('.wt-act').tap();
+  check(await walk(() => { const p = window.__wt.state.players[0]; return !p.target; }, null, 20) && await inside(),
+    'the Enter button did not walk the explorer in');
+  check(await until(() => window.__wt.action.kind() === 'exit', null, 5000), `inside by the door the button is not Exit: ${await kind()}`);
+  await page.keyboard.press('Enter');
+  check(await walk(() => { const p = window.__wt.state.players[0]; return !p.target; }, null, 20) && !(await inside()),
+    'the Enter key did not walk the explorer out');
+  // a tap 30 px to the side of the doorway's middle snaps to it (a finger's reach) and walks in
+  check(await stand(await tile(s.cx + 3, s.cz + 4)), 'the explorer did not step back from the door');
+  const door = await tile(s.cx, s.cz + 1);
+  await page.evaluate(() => window.__wt.view.setZoom(0.4, true));
+  await steadyScreen(page, door.x, door.z);
+  const at = await page.evaluate((d) => { const w = window.__wt, z = d.z + w.map.grid.tile / 2;
+    return w.view.toScreen(d.x, z, (w.buildings.floorAt(d.x, d.z) ?? 0) + 1.1); }, door);
+  await page.touchscreen.tap(at.x + 30, at.y);
+  const sent = await page.evaluate(() => window.__wt.lastTap);
+  check(sent?.type === 'moveTo' && Math.hypot(sent.x - door.x, sent.z - door.z) < 0.1, `a tap 30 px off the doorway did not snap in: ${JSON.stringify(sent)}`);
+  check(await walk(() => { const p = window.__wt.state.players[0]; return !p.target; }, null, 20) && await inside(), 'the snapped tap did not walk in');
+  // B-040: from outside, a tap high on the upper room's wall lands inside the base, not on the ground behind it
+  check(await stand(await tile(s.cx + 3, s.cz + 4)), 'the explorer did not step back out');
+  const wall = await tile(s.cx + 1, s.cz + 1);
+  await steadyScreen(page, wall.x, wall.z);
+  const hi = await page.evaluate((d) => { const w = window.__wt, z = d.z + w.map.grid.tile / 2;
+    return w.view.toScreen(d.x, z, (w.buildings.floorAt(d.x, d.z) ?? 0) + 5); }, wall);
+  await page.touchscreen.tap(hi.x, hi.y);
+  check(await walk(() => { const p = window.__wt.state.players[0]; return !p.target; }, null, 30) && await inside(),
+    `a tap on the base's wall did not walk in: ${JSON.stringify(await page.evaluate(() => window.__wt.lastTap))}`);
 }

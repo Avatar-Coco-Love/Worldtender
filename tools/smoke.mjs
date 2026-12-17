@@ -46,6 +46,7 @@ const MODULES_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-modules.png')
 const STORAGE_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-storage.png');
 const FLOORS_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-floors.png');
 const LADDER_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-ladder.png');
+const ACTION_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-action.png');
 const WINDOWS_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-windows.png');
 const PLACE_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-place.png');
 const RANDOM_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-random-base.png');
@@ -97,7 +98,7 @@ async function run(browser) {
   await checkModules(page, check, MODULES_SHOT);
   await checkStorage(page, check, STORAGE_SHOT);
   await checkFloors(page, check, FLOORS_SHOT);
-  await checkLadder(page, check, LADDER_SHOT);
+  await checkLadder(page, check, LADDER_SHOT, ACTION_SHOT);
   await checkWindows(page, check, WINDOWS_SHOT);
   await checkPlace(page, context, check, PLACE_SHOT);
   await checkCamera(page, context, check, SPIN_SHOT, LOW_SHOT);
@@ -153,7 +154,7 @@ async function checkWalk(page, context) {
     const g = { x: p1.x + fwd.z * -r + fwd.x * a, z: p1.z + fwd.x * r + fwd.z * a }; // right (or left) and ahead
     const s = await steadyScreen(page, g.x, g.z);
     const why = await page.evaluate(({ g, s }) => { const w = window.__wt, hit = w.view.groundPoint(s.x, s.y);
-      const d = hit ? Math.hypot(hit.x - g.x, hit.z - g.z) : Infinity, node = w.nodes.pick(w.view.camera, w.renderer.domElement, s.x, s.y, 30);
+      const d = hit ? Math.hypot(hit.x - g.x, hit.z - g.z) : Infinity, node = w.nodes.pick(w.view.camera, w.renderer.domElement, s.x, s.y, 44); // a finger snaps 44 px (Build 49)
       return { d: +d.toFixed(2), node, sx: Math.round(s.x), sy: Math.round(s.y) }; }, { g, s });
     tried.push(`${r},${a}: hit ${why.d} m node ${why.node} at ${why.sx},${why.sy}`);
     if (why.d < 1 && why.node === null) { goal = g; at = s; break; }

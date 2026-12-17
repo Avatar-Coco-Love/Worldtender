@@ -16,6 +16,11 @@ Steps 1–5 (PRs 24, 26–29, 32–34) moved word for word to `archive/roadmap-d
 Moved word for word to `archive/roadmap-done.md`. Slopes slices 2 (level a little) and 3 (finish) come
 after M4 step 2 (`systems/slopes.md` § Slices).
 
+## Owner batch 49–52: touch and camera (owner's answers 2026-12-17, D-118, D-119)
+49. Forgiving taps and the action button (Build 49, done). 50. Audit: touch targets and camera.
+51. Camera slice 1: follow behind me + view preset buttons. Later: slice 2, the camera settings panel + auto-zoom
+indoors (spec: `systems/controls-ui.md` § Camera). 52: M4 step 3 slice 1 (health from hazards).
+
 ## M4 Survival (0.4.x): spec `systems/survival.md` (Design 35, D-093 to D-096)
 1. Suit charge and beacons; HUD v1 (four meters), in two slices:
    1a. Suit charge, the base field and the HUD meter strip (Build 38, done in PR 38).
@@ -24,7 +29,7 @@ after M4 step 2 (`systems/slopes.md` § Slices).
    2a. Water and food meters go live (drain, low/empty slow-downs); the habitat (shelter) refills them as the safe
        zone (Build 47, done in PR 47; spec § Build 47 in `systems/survival.md`).
    2b. The tap and the ration (Build 48, done in PR 48; spec § Build 48, D-117).
-3. Health, waking at the last beacon, the dropped pack.
+3. Health, waking at the last beacon, the dropped pack (slice 1 after the camera slices, PR 52).
 4. Day/night cycle with lights.
 5. Workshop crafting v1 (suit battery, filter).
 6. Sound v1: the synth engine and the first effects (gather, build, warning); sound board page.

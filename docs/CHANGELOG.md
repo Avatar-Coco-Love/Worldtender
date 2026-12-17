@@ -1,5 +1,11 @@
 # Changelog (player-facing; newest first)
 
+## 0.4.49 (2026-12-17)
+- **Easier taps.** A tap close to the ladder, a doorway or a resource now counts as a tap on it (about a fingertip
+  of room), so you walk where you meant. Tapping a base's wall or roof from outside walks you in through its door,
+  not to the ground behind it, and a tap just inside a back wall no longer leaves you standing outside it.
+- **Action button.** By the ladder a button at the bottom says **Climb** (upstairs **Climb down**); by a door it
+  says **Enter** or **Exit**. Tap it, click it or press Enter. It hides in build mode and when nothing is near.
 ## 0.4.48 (2026-12-17)
 - **The tap.** A new building in the Build tray: a small standpipe over a basin (metal 3 + stone 2). Stand next to
   a finished tap and your water fills back up, no power needed. Build one on a long trip and you won't have to walk
@@ -76,20 +82,4 @@
   away from base and fills up again within 8 m of a powered base. Low, its bar pulses and a note says to head back;
   empty, you walk slower (it never ends your game). Tap the strip to see the numbers. Water, food and health come
   in later updates. Free build has no meters.
-
-## 0.3.37 (2026-12-16)
-- **Random base** in free build: a new button above Build (or press N) builds a whole base near you at once: a
-  shelter, a power unit, corridors, storage, a room upstairs with a ladder, windows and doors. Each tap builds a
-  different one beside the last; the note says how many pieces. On cramped ground it says "No room here: try
-  open ground". Take pieces down in build mode to clear them.
-
-## 0.3.36 (2026-12-16)
-- **Free build** on the title screen (below Start, or press F): its own world where the whole map is already
-  shown and everything is free and built at once. The build cards read "Free" and a small "Free build" badge sits
-  at the top left. Reload the page to go back to the title. Start plays the normal game as before.
-
-## 0.3.35 (2026-12-16)
-- No change to play: plans for what comes next. **Free build** is coming to the title screen: its own world where
-  everything is free and built at once, with a **Random base** button. After that, survival begins: a suit charge
-  that runs down away from your base, beacons to refill it, and four meters at the top of the screen.
 

@@ -2,6 +2,7 @@
 // mode the Window card, tapped on the ground just west of the shelter's back corner, aims at that plain wall side;
 // ✓ puts a window in (a see-through pane). On the upper floor a tap on the room's corner tile puts one upstairs.
 // A tap next to a door's side says why not. One screenshot with both windows.
+import { steadyScreen } from './browser.mjs';
 /** The game is running, out of build mode, pack empty. `check(ok, line)` records a result. */
 export async function checkWindows(page, check, shot) {
   const until = (fn, arg, timeout = 15000) => page.waitForFunction(fn, arg, { timeout }).then(() => true, () => false);
@@ -15,7 +16,9 @@ export async function checkWindows(page, check, shot) {
     const on = (q) => q.y > 260 && q.y < 560 && q.x > 90 && q.x < 330;
     for (let dz = -14; dz <= 14; dz++) for (let dx = -14; dx <= 14; dx++) {
       const cx = pt + dx, cz = pz + dz;
-      if (m.checkFlat('shelter', cx, cz) || !on(scr(cx, cz)) || !on(scr(cx - 2, cz - 1))) continue;
+      // every tile the checks tap must be clear of the buttons (B-041: the door's front tile, cz + 2, was at x 340, under
+      // the view controls, so the tap missed the map)
+      if (m.checkFlat('shelter', cx, cz) || !on(scr(cx, cz)) || !on(scr(cx - 2, cz - 1)) || !on(scr(cx, cz + 2))) continue;
       out.push({ cx, cz, d: Math.hypot(dx, dz - 3) });
     }
     return out.sort((x, y) => x.d - y.d)[0] ?? null;
@@ -30,6 +33,8 @@ export async function checkWindows(page, check, shot) {
   }, s);
   check(await until(() => window.__wt.buildings.info().upper === 1, null, 3000), 'the shelter with a room on top did not stand');
   const tap = async (cx, cz, level) => {
+    await steadyScreen(page, ...(await page.evaluate(({ cx, cz }) => { const g = window.__wt.map.grid; // B-030: settle first
+      return [g.x0 + (cx + 0.5) * g.tile, g.z0 + (cz + 0.5) * g.tile]; }, { cx, cz })));
     const at = await page.evaluate(({ cx, cz, level }) => { const w = window.__wt, g = w.map.grid, x = g.x0 + (cx + 0.5) * g.tile, z = g.z0 + (cz + 0.5) * g.tile;
       return w.view.toScreen(x, z, level ? w.buildings.floorAt(x, z, 1) ?? undefined : undefined); }, { cx, cz, level });
     await page.touchscreen.tap(at.x, at.y);

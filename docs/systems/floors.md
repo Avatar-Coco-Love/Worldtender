@@ -38,7 +38,8 @@ Upstairs, taps land on a flat plane at the nearest base's wall tops. Walls and p
 ## As built in 5b (D-088, Proposed)
 The ladder belongs to its ground room (one a room) and joins the floors only while a finished room is over its
 tile. A tap on a shown upper floor walks there by the ladder; a tap on the ladder climbs it; keys climb on stepping
-onto it. The climb is 1 s standing still. A floor taken away puts anyone on it back on the ground.
+onto it. Build 49 (D-118): a tap near the ladder snaps to it, and the action button says Climb
+(upstairs Climb down). The climb is 1 s standing still. A floor taken away puts anyone on it back on the ground.
 
 ## As built in 5c (D-089, Proposed)
 A window is kept on its piece like an opening (a side and the tile along it), so it moves and turns with it. Any
