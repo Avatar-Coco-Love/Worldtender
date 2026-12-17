@@ -9,7 +9,7 @@ Owner batch 49–51 done (taps, Audit 50, camera slice 1). Builds 52 (solid wall
 Next: camera slice 2 (54), Design 55 (base freedom step 1, D-122), then M4 step 3.
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
-Catalogue: (link added on publish; republish with npm run catalogue)
+Catalogue: https://claude.ai/artifact/TAB5qJw5vu2SaKkxFSdwX2 (republish with npm run catalogue)
 Live site: https://avatar-coco-love.github.io/Worldtender/
 Merge rule: **Confirmed** (D-036): Claude merges its own PR once every check is green: `npm run merge-pr -- <n>`.
 
