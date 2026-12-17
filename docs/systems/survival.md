@@ -44,21 +44,7 @@ Slow-downs do not stack below ×0.6. Storms double suit drain (M6); a filter hal
 - **Beacon field:** within **10 m** of a finished Beacon (below). A beacon has its own cell: no power needed.
 - Distance: from the explorer to the nearest footprint edge (`distToFootprint`), any floor.
 
-## § Build 38 (0.4.38), M4 step 1a: suit charge and the meter strip
-- `src/sim/survival.ts` (pure, `sim` only): `Player.suit` (charge 0–100; older states read as full),
-  `inField(t, world, p)`, `stepSurvival(t, world, dt)` called from `step` only when `survivalOn(t)`
-  (`t.mode === 'story'`). Walk speed reads `speedFactor(p)` in `sim/walk.ts`.
-- `src/data/survival.json`: the table above (all four rows, so later slices only read more of it), field radii,
-  `lowAt: 25`, `slowEmpty: 0.6`, `slowLow: 0.85`.
-- **Meter strip** (`src/ui/meters.ts`, Claude-led layout): top left under the safe area, four short bars stacked
-  (each 34 × 6 px as built, D-099, to fit beside the pack strip on a 320 px phone; a code-drawn icon and a letter: bolt **S**, drop **W**, bowl **F**, cross **H**;
-  never colour alone, D-025). Charge is live; water, food and health are drawn dimmed at full with a tap note
-  "Comes in a later update" until their slices. Tap the strip (≥ 44 px area) to show numbers for 3 s.
-  Low: the bar pulses and the note line reads "Suit charge low: head back to base". Empty: "Suit empty: moving slowly".
-- Dev: Map tab "Fill meters" (sets all to 100, marks `devUsed`).
-- Tests: drains outside, refills inside a powered base field, not an unpowered one; speed ×0.6 at 0; free world
-  never drains; older state without `suit` reads full. Smoke: walk 20 m out, `untilSim` 30 s, charge < 100; walk
-  back, refills; one shot at 390 × 844 and 320 × 568 (strip clear of the pack strip and the badge).
+- § Build 38 (suit charge and the meter strip, as specified) moved word for word to `archive/specs-done.md`.
 
 ## § Build 39 (0.4.39), M4 step 1b: the beacon (built in PR 39, D-100)
 - **Beacon** in `blueprints.json`: a building (not a part), `size [1, 1]`, cost metal 3 + fibre 2, built in 4 s
@@ -84,10 +70,29 @@ Slow-downs do not stack below ×0.6. Storms double suit drain (M6); a filter hal
 - Tests: drains, refills in a shelter (not next to it, not an unfinished one), ×0.85 low, ×0.6 empty, no stacking,
   free world and paused never drain, older state full. Smoke: low water note and pulse, the shelter refills.
 
+## § Build 48 (0.4.48), M4 step 2b: the tap and the ration (D-117)
+"Tap" and "ration" are working names (Owner, Q-009). Mechanics Proposed (Shared); picks below, D-117.
+- **Tap** in `blueprints.json`: a building, `size [1, 1]`, cost metal 3 + stone 2, built in 4 s, `tap: 3`. Standing
+  within 3 m of a finished tap's footprint (`tapAt`, any floor) refills water at `water.refill` (5/s), as the
+  habitat does; food is not touched. No power. Like the beacon it stands alone anywhere a 1 × 1 site is valid
+  (`standsAlone` in `sim/build.ts`): ground floor only, no cable, no field, not a base, holds nothing up, no window
+  or ladder. No spring or water nearby is needed yet (M5's water system may add that; QUESTIONS Q-027).
+- **Ration**: a pack item (`ration`, 1 unit of the 30). Made in the habitat (inside a finished shelter) with the
+  **Ration** button for `food.rationCost` (fibre 3), paid from the pack, then nearby storage; refused with "Pack
+  full" or "Not enough materials". Story world only. Storage never takes rations (`PACK_ONLY`): they stay with you.
+- **Eating** is automatic (no menu): when food falls to the low line (25) and a ration is in the pack, one is eaten
+  (+30, "Ate a ration"), before the walk factor, so a carried ration means food never slows you.
+- Look (Claude-led): a metal standpipe on a plinth, an orange valve wheel, a spout over a round basin of water, a
+  blue band. Ration button: left column above Build (56 × 52 px, key M), "Ration" over "3 fibre", only in the
+  shelter outside build mode. The pack strip lists "Ration n".
+- Tests: tap refills within 3 m, not past it, not unfinished, not in a free world; stands alone; ration made only in
+  the shelter, short and full refused, eaten at the low line one at a time, kept from storage. Smoke `smoke-tap.mjs`.
+
 ## Next slices (outline; a Design or Build PR refines)
-- Step 2: water and food live, the shelter as the safe zone (Build 47, above); then a tap and a ration (Build 48).
+- Step 2: water and food live, the shelter as the safe zone (Build 47, above); the tap and the ration (Build 48).
 - Step 3: health from hazards, waking at `lastBeacon` with half the pack dropped and marked.
 
 ## Open
 - The day/night clock's place beside the strip (M4 step 4).
 - Names of the beacon, rations and the tap (Owner, Q-009); the working names above stand in.
+- Whether a tap needs a spring or water nearby (Shared, Q-027).

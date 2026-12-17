@@ -43,7 +43,7 @@ export interface PackView {
 
 const NOTES: Record<string, string> = { full: 'Pack full', empty: 'Nothing left here', done: 'Nothing left here', unreachable: "Can't reach that",
   built: 'Built', badSite: "Can't build there", short: 'Not enough materials', storeFull: 'Storage full',
-  onTop: 'Something stands on it', noRoom: 'No room here: try open ground' };
+  onTop: 'Something stands on it', noRoom: 'No room here: try open ground', ration: 'Made a ration', ate: 'Ate a ration' };
 /** Notes that show for a few seconds of game time only (Build 37), then clear. */
 const TIMED = new Set(['prefab', 'noRoom']);
 export const TIMED_SECONDS = 3;

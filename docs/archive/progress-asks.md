@@ -57,3 +57,9 @@ Moved in Audit 40 (word for word):
 ## Moved in Design 45
 - **Suit charge (PR 38):** Start, walk far for a few minutes: the S bar (top left) runs down and pulses under 25.
   Stand near a shelter with a power unit: it fills. Tap the strip for numbers. Readable? Is ~5 min away right?
+
+Moved in Build 48:
+- **Camera (PR 42):** drag one finger on the right side: sideways turns the view all the way round, up/down tilts
+  it (low to straight down), zoomed in too. Does a quick tap still walk? Do the turn and tilt speeds feel right?
+- **Walking (PR 41):** walk somewhere, then tap just ahead of the explorer a few times, also near steep bits and
+  water. Does it always head where you tapped? Is 2× speed right for now? (Dev tools → Map → Walk speed to try.)

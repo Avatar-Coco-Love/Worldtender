@@ -10,17 +10,18 @@
 // the other floor (`level`). Step 5b: a ground room's ladder rises through a dark hatch in the floor above; the
 // explorer stands on the floor it is on (`floorAt`); a tap can land on a shown upper floor (`upperHit`).
 // Step 5c: a piece's windows are wall fills (a see-through pane); the door ghost, cut to pane size, shows a window's.
-// M4 step 1b: a beacon (blueprint `field`) is drawn as its mast on a small foundation, with no power lamp.
+// M4 step 1b: a beacon (blueprint `field`) is drawn as its mast on a small foundation, with no power lamp; Build 48:
+// a tap (blueprint `tap`) as its standpipe and basin, the same way.
 // Build 46 (systems/slopes.md): on a slope the foundation is a slab `fill` deep with metal legs under it, built and in
 // the ghost (render/support-legs.ts).
 import * as THREE from 'three';
 import { groundAt, tileOf, type Grid } from '../sim/grid';
-import { footprint, footprintHeights, levelOf, standingOn, type Blueprint, type BuildConfig, type Building } from '../sim/build';
+import { footprint, footprintHeights, levelOf, standingOn, standsAlone, type Blueprint, type BuildConfig, type Building } from '../sim/build';
 import { jointsOf, openingsOf, SIDE_NAMES, SIDES, type Opening } from '../sim/modules';
 import { powerOf } from '../sim/power';
 import { heldIn } from '../sim/storage';
 import { BASE_LOOK, cableMesh, crateStack, rampMesh } from './base-parts';
-import { BUILDING_LOOK, beaconModel, buildingMaterials, buildingModel, ladderModel, moduleModel, type Fill } from './building-models';
+import { BUILDING_LOOK, beaconModel, buildingMaterials, buildingModel, ladderModel, moduleModel, tapModel, type Fill } from './building-models';
 import { makeCutaway, type Cutaway } from './cutaway';
 import { supportFor, type SlopeConfig } from '../sim/slopes';
 import { legMaterial, legsGeometry } from './support-legs';
@@ -163,7 +164,7 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
     });
   const make = (b: Building, fills: Fill[][], upY: number | null, covered: boolean): { obj: THREE.Group; floor: number } => {
     const bp = blueprints[b.type], f = footprint(bp, b.rot), obj = new THREE.Group();
-    const done = b.built >= 1, shell = bp.field ? beaconModel() : moduleModel(b.type, bp.size, fills); // a beacon: a mast
+    const done = b.built >= 1, shell = bp.field ? beaconModel() : bp.tap ? tapModel() : moduleModel(b.type, bp.size, fills); // a mast, a standpipe
     shell.name = 'shell';
     obj.add(done ? shell : faded(shell, BUILD_LOOK.unfinished));
     const p = place(obj, b.tx, b.tz, f.w, f.d, b.rot);
@@ -190,7 +191,7 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
     const top = BUILDING_LOOK.floor + wallOf(b.type);
     const lamp = makeLamp(), out = covered ? 0.15 : -0.35; // covered: outside the corner, under the floor above
     lamp.position.set(bp.size[0] * grid.tile / 2 + out, covered ? top - 0.4 : top + 0.55, bp.size[1] * grid.tile / 2 + out);
-    lamp.visible = done && !bp.field; // a beacon's own light is its lamp
+    lamp.visible = done && !standsAlone(bp); // a beacon's own light is its lamp; a tap takes no power
     obj.add(lamp);
     if (!done) {
       const s = new THREE.LineSegments(scaffoldGeometry(bp.size[0] * grid.tile - 0.1, bp.size[1] * grid.tile - 0.1), scaffoldMat);

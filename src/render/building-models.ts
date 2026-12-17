@@ -8,8 +8,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PALETTE } from './materials';
 import blueprints from '../data/blueprints.json';
 
-export type BuildingKind = 'shelter' | 'storage' | 'power' | 'corridor' | 'door' | 'ladder' | 'window' | 'beacon';
-export const BUILDING_KINDS: BuildingKind[] = ['shelter', 'storage', 'power', 'corridor', 'door', 'ladder', 'window', 'beacon'];
+export type BuildingKind = 'shelter' | 'storage' | 'power' | 'corridor' | 'door' | 'ladder' | 'window' | 'beacon' | 'tap';
+export const BUILDING_KINDS: BuildingKind[] = ['shelter', 'storage', 'power', 'corridor', 'door', 'ladder', 'window', 'beacon', 'tap'];
 
 /** Colours and sizes (Claude-led picks): pale panels, the suit's orange as the trim that ties them to the explorer.
  * `floor`: the floor's top above the foundation; `wall`/`corridorWall`: wall heights above it; `margin`: the gap
@@ -21,6 +21,8 @@ export const BUILDING_LOOK = {
   pane: 1.3, sill: 0.95, head: 1.95, paneTint: 0xcfe6ee, paneAlpha: 0.3,
   /** The beacon (M4 step 1b): mast height to the light, the light's teal, and its glow's slow pulse (low, high, seconds). */
   mast: 2.2, beacon: 0x4fe3cf, beaconGlow: [0.8, 2.4] as [number, number], beaconPulse: 2.6,
+  /** The tap (M4 step 2b, Build 48): standpipe height above the plinth and the water's blue. */
+  pipe: 1.05, water: 0x3f9ec4,
 };
 
 let beaconMat: THREE.MeshStandardMaterial | null = null;
@@ -37,7 +39,7 @@ export type Fill = 'wall' | 'door' | 'open' | 'window';
 export const PART_NAMES = ['floor', 'roof', 'detail', 'wall0', 'wall1', 'wall2', 'wall3'] as const;
 export type PartName = (typeof PART_NAMES)[number];
 
-type Mat = 'hull' | 'hull2' | 'trim' | 'dark' | 'glass' | 'metal' | 'pane';
+type Mat = 'hull' | 'hull2' | 'trim' | 'dark' | 'glass' | 'metal' | 'pane' | 'water';
 let mats: Record<Mat, THREE.MeshStandardMaterial> | null = null;
 /** Shared materials (one set for every building, so the solid ones batch well). */
 export function buildingMaterials(): Record<Mat, THREE.MeshStandardMaterial> {
@@ -50,6 +52,7 @@ export function buildingMaterials(): Record<Mat, THREE.MeshStandardMaterial> {
     metal: new THREE.MeshStandardMaterial({ color: PALETTE.metal, roughness: 0.35, metalness: 0.7 }),
     pane: new THREE.MeshStandardMaterial({ color: BUILDING_LOOK.paneTint, roughness: 0.05, metalness: 0.3, transparent: true,
       opacity: BUILDING_LOOK.paneAlpha, depthWrite: false }),
+    water: new THREE.MeshStandardMaterial({ color: BUILDING_LOOK.water, roughness: 0.06, metalness: 0.2, emissive: 0x0d3550 }),
   };
   return mats;
 }
@@ -239,9 +242,30 @@ export function beaconModel(): THREE.Group {
   return g;
 }
 
+/** The tap (M4 step 2b, Build 48; working name): a metal standpipe on a low plinth with an orange valve wheel, a
+ * spout bending down over a round basin of water, and a blue band so it reads "water here". Centred on its 2 m tile,
+ * standing on y = 0, the spout toward +z. */
+export function tapModel(): THREE.Group {
+  const p: Parts = {}, F = BUILDING_LOOK.floor, H = F + BUILDING_LOOK.pipe, pz = -0.3;
+  box(p, 'hull2', 1.1, F, 1.1, 0, F / 2, 0);
+  add(p, 'hull', new THREE.CylinderGeometry(0.44, 0.38, 0.3, 28).translate(0, F + 0.15, 0.16)); // the basin
+  add(p, 'water', new THREE.CylinderGeometry(0.37, 0.37, 0.02, 28).translate(0, F + 0.26, 0.16));
+  add(p, 'metal', new THREE.CylinderGeometry(0.06, 0.08, H - F, 14).translate(0, F + (H - F) / 2, pz));
+  cyl(p, 'water', 0.068, 0.1, 0, F + 0.5, pz, 14); // the blue band
+  add(p, 'metal', new THREE.CylinderGeometry(0.045, 0.045, 0.42, 12).rotateX(Math.PI / 2).translate(0, H - 0.04, pz + 0.21));
+  add(p, 'metal', new THREE.SphereGeometry(0.06, 14, 10).translate(0, H - 0.04, pz));
+  add(p, 'metal', new THREE.CylinderGeometry(0.04, 0.05, 0.16, 12).translate(0, H - 0.12, pz + 0.42)); // the nozzle
+  const wheel = new THREE.TorusGeometry(0.11, 0.018, 8, 24).rotateY(Math.PI / 2).translate(0.1, F + 0.78, pz);
+  add(p, 'trim', wheel);
+  for (let i = 0; i < 3; i++) add(p, 'trim', new THREE.BoxGeometry(0.02, 0.22, 0.02).rotateX((i * Math.PI) / 3).translate(0.1, F + 0.78, pz));
+  add(p, 'metal', new THREE.CylinderGeometry(0.025, 0.025, 0.12, 10).rotateZ(Math.PI / 2).translate(0.05, F + 0.78, pz)); // the stem
+  return merge(p, 'building tap');
+}
+
 /** One piece with its default walls, merged per material (gallery and tray thumbnails). Unknown kinds: a shelter. */
 export function buildingModel(kind: string): THREE.Group {
   if (kind === 'beacon') return beaconModel();
+  if (kind === 'tap') return tapModel();
   if (kind === 'door') return doorModel();
   if (kind === 'ladder') return ladderModel();
   if (kind === 'window') return windowModel();

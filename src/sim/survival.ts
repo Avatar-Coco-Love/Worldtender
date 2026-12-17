@@ -7,8 +7,12 @@
 // Build 47 (§ Build 47, D-116): water and food drain everywhere and refill at the habitat (standing inside a finished
 // piece whose blueprint has `habitat`: the shelter for now). Low water or food slows the walk a little, any empty
 // meter more; the slowest wins (no stacking). Older states with no `water` or `food` read as full.
-import { pieceAt } from './storage';
-import { distToFootprint, footprint, type BuildConfig, type Building } from './build';
+// Build 48 (§ Build 48, D-117): a finished tap (blueprint `tap`) refills water within its `tap` metres, no power. A
+// ration (pack item `ration`) is made at the habitat from `food.rationCost` (`makeRation`); one is eaten on its own
+// when food falls to the low line (+`food.ration`). Rations stay in the pack (storage never takes them).
+import { packCount, RATION } from './gather';
+import { payFrom, pieceAt } from './storage';
+import { distToFootprint, footprint, standsAlone, type BuildConfig, type Building } from './build';
 import { linksOf } from './modules';
 import { powerOf } from './power';
 import { survivalOn, type GameMode } from './mode';
@@ -25,7 +29,8 @@ export interface SurvivalConfig {
   suit: { drain: number; refill: number };
   /** Build 47: drain everywhere, refill at the habitat. */
   water: { drain: number; refill: number };
-  food: { drain: number; refill: number };
+  /** Build 48: `ration` food one ration gives, `rationCost` what making one takes (pack first, then nearby storage). */
+  food: { drain: number; refill: number; ration?: number; rationCost?: Record<string, number> };
   /** The base field's radius (metres); a beacon's is its blueprint's `field`. */
   field: { base: number };
 }
@@ -48,6 +53,20 @@ export function habitatAt(t: { buildings: Building[] }, world: SurvivalWorld, p:
   return b && cfg.blueprints[b.type]?.habitat ? b : null;
 }
 
+/** The nearest finished tap (blueprint `tap`, Build 48) whose `tap` metres hold `p` (any floor), or null. */
+export function tapAt(t: { buildings: Building[] }, world: SurvivalWorld, p: { x: number; z: number }): Building | null {
+  const cfg = world.build;
+  if (!cfg) return null;
+  let best: Building | null = null, bd = Infinity;
+  for (const b of t.buildings) {
+    const r = cfg.blueprints[b.type]?.tap;
+    if (!r || b.built < 1) continue;
+    const d = gapTo(world, b, p);
+    if (d <= r + 1e-9 && d < bd) { bd = d; best = b; }
+  }
+  return best;
+}
+
 /** A piece that gives a field: a finished piece of a powered link (`r` = `field.base`) or a finished beacon (its
  * blueprint's `field`, D-096). `link`: the base link's number (beacons: -1). */
 export interface FieldPiece { b: Building; r: number; beacon: boolean; link: number }
@@ -62,7 +81,7 @@ export function fieldPieces(t: { buildings: Building[] }, world: SurvivalWorld):
   if (!power.powered.size) return out;
   const link = linksOf(cfg, done), lit = new Set<number | undefined>([...power.powered].map((id) => link.get(id)));
   for (const b of done) {
-    if (cfg.blueprints[b.type].field) continue;
+    if (standsAlone(cfg.blueprints[b.type])) continue; // a beacon's field is its own; a tap gives none
     if (!power.powered.has(b.id) && !lit.has(link.get(b.id))) continue; // a dark piece of a powered link counts too
     out.push({ b, r: sv.field.base, beacon: false, link: link.get(b.id) ?? -1 });
   }
@@ -127,11 +146,34 @@ export function stepSurvival(t: SurvivalTarget, world: SurvivalWorld, dt: number
     const was = suitOf(p, sv.max), home = inField(t, world, p), beacon = home ? beaconAt(t, world, p) : null;
     if (beacon) p.lastBeacon = beacon.id; // where M4 step 3 wakes the explorer
     p.suit = clampTo(home ? was + sv.suit.refill * dt : was - sv.suit.drain * dt, sv.max);
-    const hab = !!habitatAt(t, world, p);
-    p.water = clampTo(waterOf(p, sv.max) + (hab ? sv.water.refill : -sv.water.drain) * dt, sv.max);
+    const hab = !!habitatAt(t, world, p), drink = hab || !!tapAt(t, world, p);
+    p.water = clampTo(waterOf(p, sv.max) + (drink ? sv.water.refill : -sv.water.drain) * dt, sv.max);
     p.food = clampTo(foodOf(p, sv.max) + (hab ? sv.food.refill : -sv.food.drain) * dt, sv.max);
+    eatRation(p, sv);
     p.slow = slowFor(p, sv);
   }
+}
+
+/** Eat one carried ration once food is at or below the low line (Build 48): +`food.ration`, the note 'ate'. */
+function eatRation(p: Player, sv: SurvivalConfig): void {
+  const n = p.pack[RATION] ?? 0;
+  if (n <= 0 || foodOf(p, sv.max) > sv.lowAt || !sv.food.ration) return;
+  if (n > 1) p.pack[RATION] = n - 1; else delete p.pack[RATION];
+  p.food = clampTo(foodOf(p, sv.max) + sv.food.ration, sv.max);
+  p.note = 'ate';
+}
+
+/** Make a ration (Build 48): story world only, standing in the habitat, room in the pack, `food.rationCost` paid from
+ * the pack, then nearby storage. Notes: 'ration' (made), 'full' (no room), 'short' (cannot pay). False: not made. */
+export type RationCommand = { type: 'makeRation'; player: string };
+export function makeRation(t: SurvivalTarget, world: SurvivalWorld, player: string): boolean {
+  const sv = world.survival, cfg = world.build, p = t.players.find((q) => q.id === player);
+  if (!sv || !cfg || !p || !survivalOn(t) || !sv.food.rationCost || !habitatAt(t, world, p)) return false;
+  if (packCount(p) >= cfg.packCapacity) { p.note = 'full'; return false; }
+  if (!payFrom(world.grid, cfg, t.buildings, p, sv.food.rationCost)) { p.note = 'short'; return false; }
+  p.pack[RATION] = (p.pack[RATION] ?? 0) + 1;
+  p.note = 'ration';
+  return true;
 }
 
 /** Dev "Fill meters": every meter full. */

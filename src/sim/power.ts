@@ -5,7 +5,7 @@
 // `output` of its power units; pieces take their `draw` in turn (own pieces by id, then reached links nearest first)
 // and a piece that would go over stays dark. Numbers come from data/blueprints.json.
 import { layoutKey, linksOf, memoByLayout } from './modules';
-import { footprint, type BuildConfig, type Building } from './build';
+import { footprint, standsAlone, type BuildConfig, type Building } from './build';
 
 /** A cable from a source link's piece to a reached building: the nearest points of the two footprints, in tiles. */
 export interface Cable { from: number; to: number; ax: number; az: number; bx: number; bz: number }
@@ -45,8 +45,8 @@ export function powerOf(cfg: BuildConfig, buildings: Building[], tile: number): 
 }
 
 function findPower(cfg: BuildConfig, buildings: Building[], tile: number): PowerInfo {
-  // a beacon has its own cell (M4 step 1b): it is never reached, so no cable runs to it
-  const done = buildings.filter((b) => b.built >= 1 && cfg.blueprints[b.type] && !cfg.blueprints[b.type].field);
+  // a beacon has its own cell (M4 step 1b), a tap needs none (Build 48): never reached, so no cable runs to them
+  const done = buildings.filter((b) => b.built >= 1 && cfg.blueprints[b.type] && !standsAlone(cfg.blueprints[b.type]));
   const link = linksOf(cfg, done), groups = new Map<number, Building[]>();
   for (const b of done) {
     const n = link.get(b.id)!;

@@ -32,7 +32,8 @@ import { showModeBadge } from './ui/mode-badge';
 import { showRandomBase } from './ui/random-base';
 import prefabs from './data/prefabs.json';
 import survival from './data/survival.json';
-import { fieldRings, type SurvivalConfig } from './sim/survival';
+import { fieldRings, habitatAt, type SurvivalConfig } from './sim/survival';
+import { showRationButton } from './ui/ration-button';
 import { makeFieldView, type FieldView } from './render/field-view';
 import { survivalOn } from './sim/mode';
 import { showMeters, type MeterStrip } from './ui/meters';
@@ -76,7 +77,7 @@ const nodeView = makeNodeView(map.grid, map.recipe.seed, () => state.nodes, null
 view.scene.add(nodeView.group);
 const nodeMarks = makeNodeMarks(map.grid, () => state.nodes, (t) => gather.nodes[t]?.regrowSeconds ?? 0); // B-018, B-019
 view.scene.add(nodeMarks.mesh);
-const labels = Object.fromEntries(Object.entries(resources.nodes).map(([k, v]) => [k, v.label]));
+const labels: Record<string, string> = { ...Object.fromEntries(Object.entries(resources.nodes).map(([k, v]) => [k, v.label])), ration: 'Ration' };
 // § buildings (M3 steps 2–4): placed ones, the ghost and the build-mode grid; the explorer stands on their floors
 // and scenery props under them are hidden (B-020).
 const buildView = makeBuildingView(map.grid, build.blueprints, blueprints.gridRadius,
@@ -187,6 +188,10 @@ const badge = showModeBadge(app);
 // § Random base (Build 37): free world only, outside build mode (the sim refuses it in the story world too)
 const canRandom = (): boolean => shown && state.mode === 'free' && !buildMode.active();
 const randomBtn = showRandomBase(app, () => send({ type: 'randomBase', player: ME }), canRandom);
+// § ration (Build 48): story world, standing in the shelter, outside build mode (the sim checks the rest)
+const canRation = (): boolean => shown && survivalOn(state) && !buildMode.active() && !!habitatAt(state, world, state.players[0]);
+const rationCost = Object.entries(survival.food.rationCost).map(([k, n]) => `${n} ${(labels[k] ?? k).toLowerCase()}`).join(' + ');
+const rationBtn = showRationButton(app, rationCost, () => send({ type: 'makeRation', player: ME }), canRation);
 showTitle(app, VERSION, (mode) => {
   if (mode === 'free') send({ type: 'startFree', player: ME }); // before the first tick: refused after it
   if (state.mode === 'free') badge.show();
@@ -227,6 +232,7 @@ function frame(now: number): void {
     fieldView.sync(rings ? fieldRings(state, world) : [], rings);
     fieldView.frame(dt);
     randomBtn.hidden = !canRandom();
+    rationBtn.hidden = !canRation();
     hud.update({ pack: me.pack, capacity: gather.pack.capacity, note: me.note, mode, stored: me.stored, placed: me.placed, seq: state.prefabs, time: state.time,
       base: baseStatus(map.grid, build, state.buildings, me),
       working: at && me.gather ? { kind: at.type, progress: me.gather.progress / gather.nodes[at.type].gatherSeconds }

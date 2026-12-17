@@ -1,23 +1,6 @@
 # Log (one entry per PR; read the tail only)
 
-PRs 0 to 43 moved word for word to `archive/log-2026-12.md`.
-
-## PR 44 / 0.4.44 (2026-12-16): Build 44, owner batch: drag, magnet snap and twist placing (D-104, D-109)
-- What changed: `input/place-gesture.ts` (pure): `TwistSteps` (a quarter turn per `twistDeg` of twist, no jitter
-  at the threshold), `rotLooks` / `rotStep` (which `rot` change looks clockwise on screen from any camera),
-  `onGhost`. `build-input.ts`: a one-finger drag that starts on the ghost slides it past `liftPx` (grab offset
-  kept, the existing one-tile snap pulls it in, a short buzz on a new snap); a lifted building keeps its grab
-  offset too; a second finger while one holds the ghost or a building tracks the two-finger gesture and turns the
-  piece on a twist (`twisting()`); ⟳ and T turn clockwise on screen, Shift+T back. `camera-input.ts` skips a
-  twist build mode holds; a pinch or tilt stays the camera's. `blueprints.json` `twistDeg: 40`. Docs:
-  `controls-ui.md` Placing; D-108 to the archive (DECISIONS cap); the Audit 40 ask to `archive/progress-asks.md`.
-- Observed: tests 212 (+6 in `place-gesture.test.ts`), smoke 273 green. New smoke `smoke-place.mjs` (11 checks: the ghost dragged 8 tiles to an opening snaps
-  with one joint and the camera still; lifting does not build; a 50° twist turns it one quarter turn clockwise
-  on screen without spinning the camera; a pinch with a finger on the ghost zooms; Shift+T turns back). On the old
-  code 6 of the 11 failed. The checks read `__wt.buildMode.debug()`, never event timing (B-033). No new bugs found.
-- Claude-led picks: D-109 (slide keeps the grab point, release never builds, one-tile magnet kept, 40° per quarter
-  turn, twist only with a finger on the piece, ⟳/T clockwise on screen, Shift+T back, a 12 ms buzz, part ghosts
-  grabbed within a tile, hint "Drag it, twist or ⟳ to turn, ✓ to build"). Screenshot: `smoke-place.png`.
+PRs 0 to 44 moved word for word to `archive/log-2026-12.md`.
 
 ## PR 45 / 0.4.45 (2026-12-16): Design 45, owner batch: building on slopes spec + playtest of 41–44 (D-103)
 - What changed: no game code. New `systems/slopes.md`: three bands by the corner spread (≤ 1.2 m fill, ≤ 4.8 m a
@@ -77,3 +60,17 @@ PRs 0 to 43 moved word for word to `archive/log-2026-12.md`.
   wording "Water low: back to the shelter" / "Out of water: moving slowly", same for food; Low meters at 20).
   Screenshot: `smoke-water-low.png` (390 × 844, water low).
 
+## PR 48 / 0.4.48 (2026-12-17): Build 48, M4 step 2b: the tap and the ration (D-117)
+- What changed: spec § Build 48 in `systems/survival.md` (§ Build 38 moved word for word to `archive/specs-done.md`).
+  `blueprints.json`: `tap` (1 × 1, metal 3 + stone 2, `tap: 3`). `sim/build.ts` `standsAlone` (beacon or tap: no
+  power, not a base, no walls, ground only) replaces the beacon-only checks. `sim/survival.ts`: `tapAt`, water
+  refills at 5/s by a tap; `makeRation` (in the shelter, fibre 3, notes full/short); a ration is eaten at food ≤ 25
+  (+30). `gather.ts` `PACK_ONLY`: storage leaves rations in the pack. `render`: `tapModel`. `ui/ration-button.ts`
+  (key M). D-116 and LOG PR 44 to the archive (caps).
+- Observed: tests 233 (+8 in `tap-ration.test.ts`; 7 fail on the old code, the free-world refusal passes on it
+  trivially). New smoke `smoke-tap.mjs` (16 checks; shot `smoke-tap.png`). Full smoke 306/308: the build and free
+  smokes still counted 8 tray cards; now 9, `smoke-free.mjs` alone green. Free build: meters never move, the
+  button never shows, the sim refuses `makeRation`. No save yet (M5): no `SAVE_FORMAT` change. No new bugs.
+- Claude-led picks: D-117 (tap anywhere, 3 m, no power, its cost; ration 3 fibre, made in the shelter, eaten at
+  the low line, kept from storage); the tap's look; the Ration button's place, size, glyph and key M; notes
+  "Made a ration" / "Ate a ration". Shared question queued: Q-027 (where a tap may stand).

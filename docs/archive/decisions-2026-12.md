@@ -493,3 +493,13 @@
   lifted piece shows only the extra its new spot needs more; a move refunds at most what was paid (a piece placed
   in free build gives nothing back); smokes written before 46 look for level spots (`buildMode.checkFlat`). Not
   taken: the full label ("+2 metal scrap", too long at 320 px); legs under inner corners; charging moves in full.
+
+## Build 47: water and food (Shared mechanics within the Proposed numbers; Claude-led picks, change any with one line)
+- **D-116** (Proposed) The **habitat** is standing inside a finished piece whose blueprint has `habitat: true` (the
+  shelter for now), on its floor, no power needed: water and food refill there at 5/s and drain everywhere else,
+  fields included. Walk factor: the slowest meter wins (low water/food ×0.85, any empty ×0.6), no stacking. One
+  note, the worst first (empty before low; suit, water, food). The free world never drains (D-091); the dev
+  free-build cheat in a story leaves the meters running. Dev "Low meters" sets suit, water and food to 20. No save
+  change: saves arrive in M5; older states read full. Not taken: the powered base field as the safe zone (the suit
+  already uses it); a powered shelter only; within a few metres of a shelter; multiplying factors down to ×0.6; a
+  note line per meter (crowds a 320 px phone); pausing meters in dev free build; a slider per meter.

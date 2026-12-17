@@ -36,8 +36,14 @@ export interface ResourceNode {
 export interface GatherTask { node: number; progress: number }
 /** Why the last errand ended, for the HUD: '' (still going, or a new command), 'full', 'empty', 'unreachable';
  * building (sim/build.ts): 'built', 'badSite' (refused site), 'short' (the pack cannot pay); storage (sim/storage.ts):
- * 'stored' (the pack went into storage), 'storeFull' (walked in, nothing fit). */
-export type GatherNote = '' | 'full' | 'empty' | 'unreachable' | 'done' | 'built' | 'badSite' | 'short' | 'stored' | 'storeFull' | 'onTop' | 'prefab' | 'noRoom';
+ * 'stored' (the pack went into storage), 'storeFull' (walked in, nothing fit); survival (sim/survival.ts, Build 48):
+ * 'ration' (one made), 'ate' (one eaten). */
+export type GatherNote = '' | 'full' | 'empty' | 'unreachable' | 'done' | 'built' | 'badSite' | 'short' | 'stored' | 'storeFull' | 'onTop' | 'prefab' | 'noRoom'
+  | 'ration' | 'ate';
+
+/** Pack items that are not materials (Build 48): storage never takes them, they stay with the explorer. */
+export const RATION = 'ration';
+export const PACK_ONLY = new Set([RATION]);
 
 /** `view`: the camera's facing on the ground (any length). With it the explorer stands beside the node, square to
  * the view, so it does not hide the node from the camera (B-017); without it (bots), it stops short on its route. */
