@@ -14,3 +14,7 @@ decision (D-xxx) and move to `archive/questions-answered.md`.
 - **Q-027 Where may a tap stand?** (Shared; Build 48 picked (a) for now, D-117.) (a) anywhere, like the beacon
   (recommended until M5 brings water to the map); (b) only within a few metres of water; (c) only on a spring
   node found on the map (a new node kind). (b) or (c) make water a reason to explore and settle near the shore.
+- **Q-028 Does the Shelter become the blank Room?** (Shared; for Design 55, D-125.) (a) yes: the Shelter becomes
+  the blank room you fill yourself, and refills come only from the objects you place (recommended: one plain room,
+  matches "nothing unless the player puts it there"); (b) it stays a themed living room that comes with a water
+  unit, a food store and a bed.

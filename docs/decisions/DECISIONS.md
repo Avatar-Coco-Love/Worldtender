@@ -62,38 +62,41 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   (slopes, Confirmed; rules in `systems/slopes.md`); D-115 to D-117 (Builds 46–48 as built; rules in
   `systems/slopes.md` and `systems/survival.md`).
 
-## Build 49: hard-to-tap things and the camera (owner's answers, 2026-12-17)
-- **D-119** Camera (Confirmed, owner): the owner picked all four, **follow behind me**, **view preset buttons**, a
-  **camera settings panel** and **auto-zoom indoors**: "if they work well together, implement them in a manner that
-  seems appropriate, high quality". Built in two slices (51: follow and presets; later: panel and indoor zoom).
-  Not taken: picking only one of them.
-- D-118 (Build 49, the forgiving tap and the action button; rules in `controls-ui.md`) and D-120 (Audit 50, the
-  tap's reach on the ground) moved word for word to `archive/decisions-2026-12.md` in Build 51.
+## Archived since Build 49 (word for word in `archive/decisions-2026-12.md`)
+- D-118 to D-121 (taps and the camera; D-119 Confirmed, owner: follow, presets, a settings panel, auto-zoom indoors,
+  in two slices; rules in `controls-ui.md`); D-122 (Confirmed, owner: walking fix first, base freedom in steps, the
+  catalogue; steps in `ROADMAP.md`); D-123 (solid walls and furniture as built; `sim/solids.ts`).
 
-## Build 51: camera slice 1
-- D-121 (follow behind me and the view presets, as built; rules in `controls-ui.md`) moved word for word to
-  `archive/decisions-2026-12.md` in Build 52.
+## Build 53: the base catalogue page
+- **D-124** A picture catalogue of every base piece for the owner (D-122 c): `npm run catalogue` builds, draws each
+  piece alone on `tools/gallery.html?shot=<kind>` (`src/dev/catalogue-shot.ts`: the game's own models, the game
+  camera's 3/4 angle, roof off and the near walls at 15 % as the cutaway does, a storage room with every crate out,
+  a clear background so the card shows through) and three real Random bases in a fresh free world (taps 1–3, each
+  base alone, outside and from inside its shelter, HUD hidden), then writes `catalogue-out/` (pieces PNG, bases
+  JPEG, one plain HTML page). Every line comes from `blueprints.json` and `prefabs.json`; where a piece can go is
+  one `PLACES` line per kind in `tools/catalogue-page.mjs`, and a test fails on a blueprint with no card or line.
+  Page: a card per piece, light and dark, 16 px text, jump chips. Claude-led.
+  Not taken: a live 3D viewer page (slower on a phone); pictures from inside the running
+  game for every piece (terrain behind, parts need a host room); hand-written text per piece (goes stale).
 
-## Owner's answers 2026-12-17: walking in a base and base-building freedom
-- **D-122** (Confirmed, owner): (a) the walking fix (solid walls and furniture, the explorer has a body) goes ahead
-  of camera slice 2. (b) Base-building freedom "like The Planet Crafter or Subnautica" is built **in steps**, each
-  leaving something playable: step 1 place furniture and machines anywhere inside rooms (beds, lockers, lights,
-  plants, workbench…); step 2 more room shapes (big hall, round room, tall room, stairs, glass panels); step 3
-  optional small pieces (single walls, floors, roofs) later. Not taken: a full snap-together piece kit now (a large
-  rework that replaces rooms); more room types only (least freedom inside rooms). The originality rule holds: genre
-  mechanics only, our own pieces, names and look. (c) A picture catalogue page of every base piece, what is inside
-  it, its cost and what Random base uses, kept up to date.
+## Owner's answers 2026-12-17 (2): what a base holds
+- **D-125** (Confirmed, owner) (a) "There should be nothing in the rooms unless the player puts it there; an empty
+  space to start with." A **blank** room: the player chooses its use by placing objects. **Themed** rooms (a
+  storage room, a power room) come with functional, usable objects for their purpose already placed (real objects,
+  the same ones a player can place), not decoration. Rooms can be expanded by linking new pieces into one bigger
+  space (like The Planet Crafter: the genre mechanic only, our own pieces). Not taken: one plain room only; room
+  types that work with nothing inside. (b) Power: solar panels (on roofs or open ground; day/night later) plus a
+  generator placed inside a room. Not taken: panels only; generator only. (c) Water and food refill from objects
+  placed in any room (a water unit, a food store or bed area), not from the room itself. Not taken: any closed room
+  refills. (d) Random base places a **working kit** of real objects: storage, power (panels and/or generator), water
+  and food, a beacon outside, a tap, plus lights; everything works ("it needs to place real usable objects within
+  the base"). Not taken: packed; bare minimum. Open for Design 55: the Shelter's fate (Q-028).
 
-## Build 52: solid walls and furniture
-- **D-123** The explorer is a circle of `bodyRadius` 0.4 m (the drawn model's shoulders and arms; torso 0.28 m,
-  hands 0.54 m). Walls are solid where they are drawn (`walls` in `blueprints.json`, which the view reads too), a
-  doorway keeps its two posts; furniture is data (`solids` per blueprint, rectangles or circles; storage `crates`
-  are solid while shown) and the view draws each item from the same numbers (a test holds every drawn vertex inside
-  its solid). The stick pushes the body out of solids in 0.1 m pieces, so it slides along walls and round corners;
-  a step across a tile edge still needs the old tile rules. Routes use each tile's clear point, check a clear line
-  between tiles near solids and when smoothing, and a tap inside a solid ends at the nearest clear spot in its tile.
-  A ladder tile is kept clear (furniture or crates over it are left out, and not drawn). The storage room's boxes
-  and crates moved into its corners so all four openings stay walkable. A step between two finished ground floors
-  ignores the terrain under them (B-047). Claude-led. Not taken: a thicker tile-edge wall for a point walker (no
-  furniture, no sliding round posts); a nav-mesh (a large rework); furniture as whole blocked tiles (too coarse
-  for 2 m tiles); a 0.3 m body (arms poke through walls) or 0.5 m (doorways too tight).
+## Owner's answers 2026-12-17 (3): every kind of system
+- **D-126** (Confirmed, owner): "Everything that is in The Planet Crafter, I want my own version/variation of."
+  Worldtender gets its own version of every **kind** of system that genre has (a base from pieces, machines,
+  crafting, unlocks as the world changes, exploration, creatures, vehicles, automation, decoration…), each reshaped
+  to our premise (refilling an ocean). The originality rules in `VISION.md` still hold: no item lists, names, unlock
+  order, numbers or screens copied, even renamed. Design 55 builds a **feature map** page (every system kind,
+  Worldtender's version, planned / new / skip, for the owner to tick) with the furniture spec (the owner picked
+  Design 55). Not taken: copying item for item; doing the map before the camera panel.

@@ -1,5 +1,10 @@
 # Changelog (player-facing; newest first)
 
+## 0.4.53 (2026-12-17)
+- **A picture catalogue of base pieces for the owner.** A private page shows every building piece with the roof
+  off: what it does, its size, cost, what's inside it and where it can go, plus what Random base builds, with
+  pictures of real random bases. Nothing changes in the game itself.
+
 ## 0.4.52 (2026-12-17)
 - **Walls and furniture are solid.** Inside a base the explorer no longer walks into walls or through the crates,
   boxes, the power unit's generator and its console: it stops at them and slides along walls and round corners.

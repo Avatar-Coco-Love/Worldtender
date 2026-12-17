@@ -20,3 +20,11 @@ Spec sections of slices already built, moved here word for word when a system do
   never drains; older state without `suit` reads full. Smoke: walk 20 m out, `untilSim` 30 s, charge < 100; walk
   back, refills; one shot at 390 × 844 and 320 × 568 (strip clear of the pack strip and the badge).
 
+
+## From `systems/devtools.md` (moved in Build 53)
+## Built (T3, PR 19)
+`src/dev/tab-map.ts` (UI) and `map-draw.ts` (pure painting and the inspector's lines); the first dev sim command,
+`setWaterLevel` (`src/sim/dev.ts`); the `chunkBorders` flag (`src/render/chunk-borders.ts`). Tabs read the game
+through `ctx.game` and change it only with `send`. `view.lookAt`, `view.focus()`, `view.chunkInfo()`. To come:
+revealed area (M2 step 5), nodes (M3), power and beacon range (M3–M4), buildings to relocate (M3).
+
