@@ -1,5 +1,13 @@
 # Changelog (player-facing; newest first)
 
+## 0.4.50 (2026-12-17)
+- **Taps land where you meant, zoomed out too.** The forgiving tap now reaches about a metre of ground, not a
+  fingertip's worth of screen: zoomed out, a tap on a room's floor walks there instead of climbing the ladder or
+  heading out the door, and a resource just outside the wall no longer takes it.
+- Inside a room, a tap by the far wall stays inside instead of walking you out.
+- On the smallest phones the pack readout no longer runs over the meters when you stand by a base; its base line
+  wraps onto two lines.
+
 ## 0.4.49 (2026-12-17)
 - **Easier taps.** A tap close to the ladder, a doorway or a resource now counts as a tap on it (about a fingertip
   of room), so you walk where you meant. Tapping a base's wall or roof from outside walks you in through its door,

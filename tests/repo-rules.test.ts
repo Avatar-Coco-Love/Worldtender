@@ -51,6 +51,13 @@ export function assetProblems(pkg: string, publicFiles: string[]): string[] {
   return [...out, ...publicFiles.filter((f) => !allowed.test(f)).map((f) => `${f}: no asset files (make it in code)`)];
 }
 
+/** Smoke taps on the game's map go through `tapMap` (tools/browser.mjs), which refuses a point under a button (B-041,
+ * Audit 50). Only the dev Map tab's own canvas (smoke-map.mjs) taps directly. */
+export function smokeTapProblems(files: Record<string, string>): string[] {
+  return Object.entries(files).filter(([f, text]) => !/(browser|smoke-map)\.mjs$/.test(f) && /touchscreen\.tap\(/.test(text))
+    .map(([f]) => `${f} taps with page.touchscreen.tap: use tapMap (it checks the point is clear of the HUD, B-041)`);
+}
+
 describe('repo rules', () => {
   const docs = walk('docs', ['docs/archive']).filter((f) => f.endsWith('.md'));
 
@@ -66,6 +73,12 @@ describe('repo rules', () => {
 
   it('PROGRESS.md, VERSION and LOG.md agree', () => {
     assertNone(progressProblems(read('docs/PROGRESS.md'), read('VERSION').trim(), read('docs/LOG.md')));
+  });
+
+  it('smoke taps on the map check they are clear of the HUD (B-041)', () => {
+    const smokes = walk('tools').filter((f) => /\/smoke[\w-]*\.mjs$/.test(f));
+    assertNone(smokeTapProblems(Object.fromEntries(smokes.map((f) => [f, read(f)]))));
+    assertNone(smokeTapProblems({ 'tools/smoke-x.mjs': 'await page.touchscreen.tap(1, 2);' }).length === 1 ? [] : ['the rule misses a direct tap']);
   });
 
   it('one runtime dependency, no asset files', () => {

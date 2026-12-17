@@ -2,7 +2,7 @@
 // width, ≥ 52 px high, and fits 320 × 568; tapping Free build starts a free world (mode, free build, whole map
 // seen, the badge). In build mode the cards read "Free"; on an empty pack a shelter (tapped through the UI), a
 // corridor and a room upstairs are all finished at once. The page hidden then shown keeps the free world. One shot.
-import { untilSim } from './browser.mjs';
+import { untilSim, tapMap } from './browser.mjs';
 
 /** `url`: the served game. `check(ok, line)` records a result; `titleShot` and `shot`: screenshot paths or null. */
 export async function runFree(browser, url, check, titleShot, shot) {
@@ -67,7 +67,7 @@ export async function runFree(browser, url, check, titleShot, shot) {
   if (s) {
     const at = await page.evaluate((s) => { const w = window.__wt, g = w.map.grid;
       return w.view.toScreen(g.x0 + (s.cx + 0.5) * g.tile, g.z0 + (s.cz + 0.5) * g.tile); }, s);
-    await page.touchscreen.tap(at.x, at.y);
+    await tapMap(page, at.x, at.y, check);
     await page.locator('.wt-card[data-id="shelter"]').tap();
     await page.getByRole('button', { name: 'Build here (Enter)' }).tap();
     check(await until(() => window.__wt.state.buildings.length === 1), 'the shelter was not placed on an empty pack');

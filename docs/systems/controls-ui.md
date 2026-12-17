@@ -18,6 +18,14 @@
   pause), **view preset buttons** (a few one-tap views, e.g. close behind, overview, top-down), a **camera settings
   panel** (follow on/off, speeds, invert) and **auto-zoom indoors** (closer inside a base, back out on leaving).
   Slice 1 (Build 51): follow + presets. Slice 2: panel + indoor zoom. Details Claude-led, listed in each PR.
+- **Audit 50 findings for Build 51** (Proposed): (1) Outside beside a base, the close view can hide the explorer
+  behind it: the cutaway fades only the base you stand in, and the camera can sit inside another piece (`groundLift`
+  knows only the terrain). Following behind makes this common (walk away from a base and it is between you and the
+  camera): fade the pieces on the sight line, or pull the camera in. (2) The stick and WASD walk relative to the
+  camera and re-send each frame: if the view turns to follow while the stick is held sideways, the explorer walks
+  in circles. Follow only while walking roughly forward, or hold the walk's ground direction while a stick or key
+  is held. (3) Reset turns back spin and tilt but not zoom; a preset should set all three, and Reset = the default
+  preset. (4) The tap snap is measured on the ground where the tap lands, so a top-down preset needs no change.
 
 ## Touch (Confirmed)
 - Tap the ground to walk there. An optional on-screen joystick covers fine movement.
@@ -28,7 +36,8 @@
   walks, the other thumb turns the view. Build mode: no stick, a drag anywhere turns the view.
 - Tap a resource to walk over and gather it automatically.
 - **Forgiving taps and the action button** (D-118, owner; Build 49): a tap within 44 CSS px (mouse 22) of the
-  ladder, a doorway or a resource goes to it, nearest first; a tap on a base's wall or roof from outside walks in.
+  ladder, a doorway or a resource goes to it, nearest first, but never more than 1.2 m of ground away (D-120, Audit 50:
+  zoomed out 44 px was ~5 m); a tap on a base's wall or roof from outside walks in; inside, a tap meets the floor.
   By the ladder or a door a bottom-centre button says Climb / Climb down / Enter / Exit (key Enter). `data/touch.json`.
 - **Build** button opens a grid overlay: tap a tile, pick a blueprint, tap again to confirm. Drag to move a building.
 - **Placing** (D-104, owner; built in Build 44, D-109): drag the ghost with one finger (it keeps its grab point and

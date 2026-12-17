@@ -3,7 +3,7 @@
 // the shelter, puts a storage room on top: it lights from the link below and the shelter hides its roof. Back on the
 // ground (PageDown) the shelter is locked ("Something stands on it", take-down off). Walking into the shelter fades the
 // floor above with the roof. One screenshot on the upper floor in build mode.
-import { untilSim } from './browser.mjs';
+import { untilSim, tapMap } from './browser.mjs';
 
 /** The game is running, out of build mode, pack empty. `check(ok, line)` records a result. */
 export async function checkFloors(page, check, shot) {
@@ -42,7 +42,7 @@ export async function checkFloors(page, check, shot) {
   check(box && box.width >= 44 && box.height >= 44, `the floor buttons are under 44 px: ${JSON.stringify(box)}`);
   const at = await page.evaluate((s) => { const w = window.__wt, g = w.map.grid, y = w.buildings.upperY(s.cx - 1, s.cz - 1, 3, 3);
     return w.view.toScreen(g.x0 + (s.cx + 0.5) * g.tile, g.z0 + (s.cz + 0.5) * g.tile, y); }, s);
-  await page.touchscreen.tap(at.x, at.y); // the spot first (on the plane at the wall tops), then the card
+  await tapMap(page, at.x, at.y, check); // the spot first (on the plane at the wall tops), then the card
   await page.locator('.wt-card[data-id="storage"]').tap();
   const gh = await page.evaluate(() => window.__wt.buildMode.debug().ghost);
   check(gh && gh.tx === s.cx - 1 && gh.tz === s.cz - 1 && gh.level === 1 && gh.why === '',
@@ -58,7 +58,7 @@ export async function checkFloors(page, check, shot) {
   // § locks: back on the ground the shelter cannot be taken down
   await page.keyboard.press('PageDown');
   const g0 = await page.evaluate((s) => { const w = window.__wt, g = w.map.grid; return w.view.toScreen(g.x0 + (s.cx + 0.5) * g.tile, g.z0 + (s.cz + 0.5) * g.tile); }, s);
-  await page.touchscreen.tap(g0.x, g0.y);
+  await tapMap(page, g0.x, g0.y, check);
   await until(() => !document.querySelector('.wt-ghost')?.hidden, null, 3000);
   const sel = await page.evaluate(() => window.__wt.buildMode.debug());
   const why = await page.locator('.wt-ghost-why').innerText().catch(() => '');

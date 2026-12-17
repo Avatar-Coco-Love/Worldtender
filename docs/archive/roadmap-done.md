@@ -46,3 +46,14 @@ placing, building on uneven ground. M4 step 2 (water and food) is Next up again 
     +cost" sign) and playtest screenshots of 41–44.
 46. Build: slopes slice 1 (`systems/slopes.md`, D-110 to D-113): bands, support legs, the support sign and cost
     (done in PR 46). Slices 2 (level a little) and 3 (braces, steps between floors, a novice bot) come after M4 step 2.
+
+## Moved in Audit 50 (from ROADMAP.md)
+## M3 Gather and build (0.3.x): done
+Steps 1–5 (PRs 24, 26–29, 32–34) moved word for word to `archive/roadmap-done.md` (Design 35). Specs:
+`systems/build-mode.md`, `systems/floors.md`. Two owner extras close 0.3.x, spec `systems/free-build.md` (D-090 to D-092):
+6. Free build mode: a title screen choice, its own world, no costs, instant building, no meters (Build 36, done).
+7. The Random base button in free build: a new seeded base near the explorer per tap (Build 37, done).
+
+## Owner batch 41–46: done (PR 46)
+Moved word for word to `archive/roadmap-done.md`. Slopes slices 2 (level a little) and 3 (finish) come
+after M4 step 2 (`systems/slopes.md` § Slices).

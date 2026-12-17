@@ -1,11 +1,11 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 49
-Version: 0.4.49
+PR counter: 50
+Version: 0.4.50
 Milestone: M3 Gather and build (0.3.x) done (PRs 24–34) with the owner extras free build (36) and Random base
 (37), spec `systems/free-build.md`. M4 Survival (0.4.x): step 1 done in Builds 38 (suit charge) and 39 (beacon); Audit 40 done. Spec `systems/survival.md`. M1, M2 done.
 Owner batch 41–46 done (slopes slice 1 in Build 46, `systems/slopes.md`). M4 step 2 done in Builds 47 (water, food) and 48 (tap, ration).
-Owner batch 49–52: easier taps and the action button (Build 49, D-118), camera (D-119), then M4 step 3.
+Owner batch 49–52: easier taps and the action button (Build 49, D-118), Audit 50 (D-120), camera (D-119), then M4 step 3.
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/
@@ -22,13 +22,14 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once every check is 
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Audit 50: sweep with focus on touch targets and camera (mobile/touch UX, the new action button, tap snapping).
-Then Build 51 camera slice 1, later slice 2, then health from hazards (`ROADMAP.md` § Owner batch 49–52).
+Build 51: camera slice 1, **follow behind me + view preset buttons** (D-119; spec `systems/controls-ui.md` § Camera,
+incl. the Audit 50 findings for 51). Then slice 2 (panel, auto-zoom indoors), then health from hazards (PR 52).
 
 ## Waiting on the owner
 Each on your phone, from the playtest link; one line back is plenty ("fine" counts).
-- **Easier taps (PR 49):** walk up to a base door: does **Enter** show at the bottom, and take you in? Inside by the
-  ladder, **Climb**? Tap near (not on) the ladder or a door, and tap a base's wall from outside: do you go in?
+- **Easier taps (PRs 49, 50):** walk up to a base door: does **Enter** show at the bottom, and take you in? Inside by
+  the ladder, **Climb**? Tap near (not on) the ladder or a door, and a base's wall from outside: do you go in?
+  Zoomed out, inside a room, does a tap on the floor walk there (not climb or go out)?
 - **Tap and ration (PR 48):** Low meters, build a Tap (Build tray, last card) and stand by it: does W fill? Walk
   into a shelter, tap **Ration**, walk out: when F gets low do you eat it? Is 3 fibre fair? Should a tap need water
   nearby (Q-027)?

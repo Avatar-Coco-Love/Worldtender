@@ -169,6 +169,11 @@ const tapPoint = (cx: number, cy: number): { x: number; z: number; level: number
   let g = up ? { ...up, level: 1 } : null;
   const room = g ? null : taps.roomPoint(cx, cy);
   if (room) return { ...room, level: 0 };
+  if (!g) { // inside a room: its floor plane first, so a tap by the far wall does not fall through to the ground beyond (B-043)
+    const me = state.players[0], mine = floorOf(me) ? null : buildView.floorAt(me.x, me.z);
+    const plane = mine != null ? view.groundPoint(cx, cy, mine) : null;
+    if (plane && buildView.floorAt(plane.x, plane.z) != null) g = { ...plane, level: 0 };
+  }
   if (!g) {
     const ground = view.groundPoint(cx, cy), room = ground && buildView.floorAt(ground.x, ground.z);
     const onFloor = room != null ? view.groundPoint(cx, cy, room) : null;
@@ -182,7 +187,7 @@ const refreshWalk = attachWalkInput(view.renderer.domElement, {
   groundPoint: tapPoint, forward: view.forward, snap: taps.snap,
   // a shown upper floor in front wins over a node hidden behind the building (M3 step 5b)
   pickNode: (x, y) => buildView.upperHit((h) => view.groundPoint(x, y, h)) ? null
-    : nodeView.pick(view.camera, view.renderer.domElement, x, y, resources.pickPx),
+    : nodeView.pick(view.camera, view.renderer.domElement, x, y, taps.nodePx(x, y)), // B-042
   tapWalks: () => walkOption(walkPick).tap,
 }, {
   moveTo: (x, z, level) => { window.__wt.lastTap = { type: 'moveTo', x, z, level: level ?? 0, tick: state.tick };

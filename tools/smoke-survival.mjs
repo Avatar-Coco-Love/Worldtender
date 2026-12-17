@@ -101,13 +101,33 @@ export async function runSurvival(browser, url, check, shot, small, waterShot) {
   check(!errors.length, `page errors with survival: ${errors.join(' | ')}`);
   await context.close();
 
-  // § the smallest phone: the strip is clear of the pack strip
+  // § the smallest phone: the strip is clear of the pack strip, also with a base near (B-044)
   const tiny = await open(browser, url, { width: 320, height: 568 }, false);
   await tiny.page.evaluate(() => { const p = window.__wt.state.players[0]; p.pack = { stone: 9, metal: 8, fibre: 3 }; p.suit = 20; });
   await tiny.page.waitForFunction(() => /Suit charge low/.test(document.querySelector('.wt-meter-note').innerText), null, { timeout: 20000 }).catch(() => undefined);
   const tb = await tiny.page.locator('.wt-meters').boundingBox(), tp = await tiny.page.locator('.wt-pack').boundingBox();
   const tn = await tiny.page.locator('.wt-meter-note').boundingBox();
   check(tb && tb.height >= 44 && clear(tb, tp) && clear(tn, tp), `at 320 × 568 the strip or its note overlaps the pack strip: ${JSON.stringify({ tb, tn, tp })}`);
+  // B-044: with a base near, the strip's base line ("Power 6 / 10 · Storage 0 / 120") made it 196 px: it ran over the meters
+  await tiny.page.evaluate(() => {
+    const w = window.__wt, g = w.map.grid, p = w.state.players[0], m = w.buildMode;
+    const pt = Math.floor((p.x - g.x0) / g.tile), pz = Math.floor((p.z - g.z0) / g.tile);
+    w.command({ type: 'setFreeBuild', player: 'p1', on: true });
+    for (let r = 2; r < 14; r++) for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
+      const cx = pt + dx, cz = pz + dz;
+      if (m.checkFlat('storage', cx, cz) || m.checkFlat('power', cx, cz - 3)) continue;
+      w.command({ type: 'placeAt', player: 'p1', blueprint: 'storage', tx: cx - 1, tz: cz - 1, rot: 0 });
+      w.command({ type: 'placeAt', player: 'p1', blueprint: 'power', tx: cx - 1, tz: cz - 4, rot: 0 });
+      w.command({ type: 'setFreeBuild', player: 'p1', on: false });
+      p.x = p.prevX = g.x0 + (cx + 0.5) * g.tile; p.z = p.prevZ = g.z0 + (cz + 0.5) * g.tile; // stand in the storage room
+      return;
+    }
+  });
+  check(await tiny.page.waitForFunction(() => /Storage/.test(document.querySelector('.wt-pack').innerText), null, { timeout: 20000 })
+    .then(() => true, () => false), 'at 320 × 568 the pack strip shows no base line (no base near)');
+  const bb = await tiny.page.locator('.wt-meters').boundingBox(), bp = await tiny.page.locator('.wt-pack').boundingBox();
+  const spill = await tiny.page.evaluate(() => { const e = document.querySelector('.wt-pack'); return e.scrollWidth - e.clientWidth; });
+  check(clear(bb, bp) && spill <= 1, `at 320 × 568 with a base near the pack strip overlaps the meters or its text spills: ${JSON.stringify({ bb, bp, spill })}`);
   if (small) await tiny.page.screenshot({ path: small });
   await tiny.context.close();
 

@@ -1,11 +1,12 @@
 // § pack readout (M3 step 1, D-072): a small read-only strip, top centre, clear of the notch: units carried out of
 // the capacity, each resource carried, and what the explorer is doing ("Gathering stone" with a progress bar, "Pack
 // full", "Nothing left here", "Stored 23"), and near a base (M3 step 4) a fourth line: "Power 6 / 10 · Storage 23 / 120".
-// Not a button, so it takes no taps (pointer-events: none). Redrawn only on change.
+// Not a button, so it takes no taps (pointer-events: none). Redrawn only on change. Its width counts padding and
+// border and stays 78 px clear of each side, clear of the 64 px meter strip at 320 px wide (B-044).
 
 const CSS = `
 .wt-pack { position: fixed; z-index: 5; top: max(10px, var(--wt-safe-top)); left: 50%; transform: translateX(-50%);
-  max-width: calc(100vw - 150px); padding: 6px 12px; border-radius: 14px; background: rgba(15,26,36,.62);
+  box-sizing: border-box; max-width: calc(100vw - 156px); padding: 6px 12px; border-radius: 14px; background: rgba(15,26,36,.62);
   border: 1px solid rgba(255,255,255,.18); color: #f3ead8; pointer-events: none; text-align: center;
   font: 600 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
@@ -95,8 +96,9 @@ export function showPackHud(parent: HTMLElement, labels: Record<string, string>)
       status.hidden = !status.textContent;
       const parts = [v.base?.power && `Power ${v.base.power[0]} / ${v.base.power[1]}`,
         v.base?.storage && `Storage ${v.base.storage[0]} / ${v.base.storage[1]}`].filter((x): x is string => !!x);
-      baseLine.replaceChildren(...parts.map((t, i) => { const e = document.createElement('span'); // wraps between parts only
-        e.textContent = i < parts.length - 1 ? `${t} · ` : t; return e; }));
+      // wraps between parts only: the space after "·" sits outside the no-wrap spans (inside one it never broke, B-044)
+      baseLine.replaceChildren(...parts.flatMap((t, i) => { const e = document.createElement('span');
+        e.textContent = i < parts.length - 1 ? `${t} ·` : t; return i ? [' ', e] : [e]; }));
       baseLine.hidden = !baseLine.textContent;
       bar.hidden = !v.working;
       fill.style.width = `${Math.max(0, pct)}%`;

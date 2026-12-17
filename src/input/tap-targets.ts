@@ -3,14 +3,18 @@
 // the ground under the finger; among targets the nearest wins. And a tap on a base's wall or roof goes inside it
 // (B-040: the tap ray used to pass through buildings to the terrain behind them).
 
-/** Tuning (data/touch.json): the snap radius in CSS pixels for a finger and for a mouse. */
-export interface SnapConfig { touchPx: number; mousePx: number }
+/** Tuning (data/touch.json): the snap radius in CSS pixels for a finger and for a mouse, and the most it may cover
+ * on the ground, in metres (`maxMetres`, Audit 50, B-042; resource nodes too). */
+export interface SnapConfig { touchPx: number; mousePx: number; maxMetres?: number }
 
 /** The snap radius for a pointer, in CSS pixels. CSS pixels already scale with the screen's pixel ratio (a 44 px
- * circle is about the same size under a finger on any phone), so only the pointer kind changes it: a mouse is
- * precise and gets the smaller radius. */
-export function snapRadius(cfg: SnapConfig, pointerType: string): number {
-  return pointerType === 'mouse' ? cfg.mousePx : cfg.touchPx;
+ * circle is about the same size under a finger on any phone), so the pointer kind sets it: a mouse is precise and
+ * gets the smaller radius. `pxPerMetre` (how many CSS px one metre spans where the tap lands) caps it at `maxMetres`
+ * of ground: zoomed out a metre is ~9 px, and 44 px reached ~5 m, so every tap inside a shelter climbed its ladder or
+ * went out of its door (B-042). Left out: no cap. */
+export function snapRadius(cfg: SnapConfig, pointerType: string, pxPerMetre = Infinity): number {
+  const r = pointerType === 'mouse' ? cfg.mousePx : cfg.touchPx;
+  return cfg.maxMetres === undefined || !(pxPerMetre > 0) ? r : Math.min(r, pxPerMetre * cfg.maxMetres);
 }
 
 /** A target on screen: its points (a tall ladder has several along its height) and what a tap on it does. */

@@ -2,7 +2,7 @@
 // card's ghost, tapped a tile off, snaps to the power unit's opening and glows; ✓ joins it; a shelter below joins
 // the corridor and all three lamps light (one link, Q-023 a). The door part goes in a free opening. Walking into the
 // shelter fades roofs and the camera-side walls (cutaway); walking out brings them back. One screenshot inside.
-import { steadyScreen, untilSim } from './browser.mjs';
+import { steadyScreen, untilSim, tapMap } from './browser.mjs';
 
 /** The game is running, out of build mode, pack empty. `check(ok, line)` records a result. */
 export async function checkModules(page, check, shot) {
@@ -46,7 +46,7 @@ export async function checkModules(page, check, shot) {
 
   // § snap: the corridor tapped one tile off the line still lands on the opening (turned to fit), and the joint glows.
   await page.locator('.wt-card[data-id="corridor"]').tap();
-  await page.touchscreen.tap(s.off.x, s.off.y);
+  await tapMap(page, s.off.x, s.off.y, check);
   const gh = await page.evaluate(() => window.__wt.buildMode.debug().ghost);
   const want = s.v ? { tx: s.cx, tz: s.cz + 2, rot: 0 } : { tx: s.cx + 2, tz: s.cz, rot: 1 };
   check(gh && gh.tx === want.tx && gh.tz === want.tz && gh.rot === want.rot && gh.joints === 1 && gh.why === '',
@@ -60,7 +60,7 @@ export async function checkModules(page, check, shot) {
 
   // § door: picked, tapped beside a free opening of the power unit, ✓ puts it in.
   await page.locator('.wt-card[data-id="door"]').tap();
-  await page.touchscreen.tap(s.door.x, s.door.y);
+  await tapMap(page, s.door.x, s.door.y, check);
   const dg = await page.evaluate(() => window.__wt.buildMode.debug().ghost);
   check(dg?.door === s.door.i && dg.why === '' && await until(() => window.__wt.buildings.info().doorGhost, null, 5000), `no door ghost at the opening: ${JSON.stringify(dg)}`);
   await page.getByRole('button', { name: 'Build here (Enter)' }).tap();

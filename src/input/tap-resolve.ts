@@ -28,6 +28,8 @@ export interface TapDeps {
 
 export function makeTapResolver(d: TapDeps): {
   snap(cx: number, cy: number, pointerType: string): Snapped | null;
+  /** The plain node pick's radius at a tap: `pickPx`, never more than `maxMetres` of ground there (B-042). */
+  nodePx(cx: number, cy: number): number;
   roomPoint(cx: number, cy: number): { x: number; z: number } | null;
 } {
   const { state, world, view } = d, g = world.grid, v = new THREE.Vector3();
@@ -40,6 +42,17 @@ export function makeTapResolver(d: TapDeps): {
   };
   const pts = (x: number, z: number, y0: number, hs: number[]): { x: number; y: number }[] =>
     hs.map((h) => screen(x, y0 + h, z)).filter((p): p is { x: number; y: number } => !!p);
+
+  /** CSS px that one metre across the screen spans where the tap meets the ground (Infinity: it meets none). */
+  const pxPerMetre = (cx: number, cy: number): number => {
+    const p = view.groundPoint(cx, cy);
+    if (!p) return Infinity;
+    const y = d.floorAt(p.x, p.z) ?? groundAt(g, p.x, p.z), f = view.forward(); // right = (−forward.z, forward.x)
+    const a = screen(p.x, y, p.z), b = screen(p.x - f.z, y, p.z + f.x);
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : Infinity;
+  };
+
+  const nodePx = (ppm: number): number => Math.min(d.pickPx, ppm * (d.touch.snap.maxMetres ?? Infinity));
 
   function targets(): ScreenTarget<Snapped>[] {
     const me = state.players[0], floor = floorOf(me), out: ScreenTarget<Snapped>[] = [];
@@ -62,11 +75,13 @@ export function makeTapResolver(d: TapDeps): {
 
   return {
     snap(cx, cy, pointerType) {
-      const r = snapRadius(d.touch.snap, pointerType), best = nearestTarget(cx, cy, targets(), r);
-      const node = d.nodes.pickHit(view.camera, view.renderer.domElement, cx, cy, Math.max(r, d.pickPx));
+      const ppm = pxPerMetre(cx, cy), r = snapRadius(d.touch.snap, pointerType, ppm), best = nearestTarget(cx, cy, targets(), r);
+      // a node: at least the old pickPx close up, never more ground than the snap (B-042); its drawn size still counts
+      const node = d.nodes.pickHit(view.camera, view.renderer.domElement, cx, cy, Math.max(r, nodePx(ppm)));
       if (node && (!best || node.d < best.d)) return { node: node.id };
       return best ? best.what : null;
     },
+    nodePx: (cx, cy) => nodePx(pxPerMetre(cx, cy)),
     roomPoint(cx, cy) {
       const me = state.players[0];
       // inside, the cutaway shows the floor: taps land where they look (the old way)

@@ -6,18 +6,13 @@ PR-sized and **Proposed**: a Design PR refines the next 3–5 before they're bui
 ## M1 Scaffold (0.1.x) and M2 Map (0.2.x): done
 Their steps moved word for word to `archive/roadmap-done.md` (Design 35). M2 spec: `systems/map.md`.
 
-## M3 Gather and build (0.3.x): done
-Steps 1–5 (PRs 24, 26–29, 32–34) moved word for word to `archive/roadmap-done.md` (Design 35). Specs:
-`systems/build-mode.md`, `systems/floors.md`. Two owner extras close 0.3.x, spec `systems/free-build.md` (D-090 to D-092):
-6. Free build mode: a title screen choice, its own world, no costs, instant building, no meters (Build 36, done).
-7. The Random base button in free build: a new seeded base near the explorer per tap (Build 37, done).
-
-## Owner batch 41–46: done (PR 46)
-Moved word for word to `archive/roadmap-done.md`. Slopes slices 2 (level a little) and 3 (finish) come
-after M4 step 2 (`systems/slopes.md` § Slices).
+## M3 Gather and build (0.3.x) and owner batch 41–46: done
+Moved word for word to `archive/roadmap-done.md` (Design 35, PR 46, Audit 50). Slopes slices 2 (level a little)
+and 3 (finish) come after M4 step 2 (`systems/slopes.md` § Slices).
 
 ## Owner batch 49–52: touch and camera (owner's answers 2026-12-17, D-118, D-119)
-49. Forgiving taps and the action button (Build 49, done). 50. Audit: touch targets and camera.
+49. Forgiving taps and the action button (Build 49, done). 50. Audit: touch targets and camera (done; findings
+for 51 in `systems/controls-ui.md` § Camera).
 51. Camera slice 1: follow behind me + view preset buttons. Later: slice 2, the camera settings panel + auto-zoom
 indoors (spec: `systems/controls-ui.md` § Camera). 52: M4 step 3 slice 1 (health from hazards).
 
@@ -107,3 +102,7 @@ Scenario select and Scenario 2 (from `scenarios/future.md`), store builds and mo
   noise? Ask with the free build feedback.
 - Design 45 playtest, for Audit 50: B-034 (shadows as black pits from overhead), B-035 (ring an oval on slopes),
   B-036 (`buildMode.check` free, the tapped ghost "in the way").
+- Audit 50 (touch): the action button (bottom centre, x 143–247 at 390 px) is where a stick thumb may land; zoomed
+  out the ladder's top covers ~3 m of floor on screen, so taps there climb (as drawn); the pack and meter strips
+  take no taps, so a tap on them walks beneath; the snap does not ask `upperHit` first (a node could beat an upper
+  floor in front). Each waits for an owner report. `tapMap` sends CDP taps (B-033 timing): stamp them if one flakes.
