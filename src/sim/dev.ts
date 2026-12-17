@@ -6,7 +6,7 @@ import { revealAll } from './reveal';
 import type { GatherConfig, ResourceNode } from './gather';
 import type { Building } from './build';
 import type { Player } from './walk';
-import { fillMeters } from './survival';
+import { fillMeters, lowMeters } from './survival';
 
 /** How far past the lowest and highest ground the water-level slider may go (metres). */
 export const WATER_MARGIN = 2;
@@ -26,11 +26,13 @@ export type DevCommand =
   | { type: 'clearBuildings'; player: string }
   /** M4 (Build 38): every survival meter of the player full. */
   | { type: 'fillMeters'; player: string }
+  /** Build 47: suit, water and food at 20 (the low band), to try the notes and slow-downs. */
+  | { type: 'lowMeters'; player: string }
   /** Build 41 (D-105): the player's walking multiplier (held within WALK_BOOST). */
   | { type: 'setWalkBoost'; player: string; boost: number };
 
 export const DEV_COMMANDS: readonly string[] = ['setWaterLevel', 'revealAll', 'setZoneOpen', 'fillPack', 'emptyPack', 'regrowAll',
-  'setFreeBuild', 'clearBuildings', 'fillMeters', 'setWalkBoost'];
+  'setFreeBuild', 'clearBuildings', 'fillMeters', 'lowMeters', 'setWalkBoost'];
 
 /** The range the dev walk-speed slider holds a multiplier in. */
 export const WALK_BOOST = { min: 0.5, max: 5 };
@@ -86,6 +88,7 @@ export function applyDev(t: DevTarget, g: Grid, cmd: DevCommand, gather?: Gather
   const p = t.players.find((q) => q.id === cmd.player);
   if (!p) return false;
   if (cmd.type === 'fillMeters') { fillMeters(p, survival); return true; }
+  if (cmd.type === 'lowMeters') { lowMeters(p); return true; }
   if (cmd.type === 'setWalkBoost') {
     if (!Number.isFinite(cmd.boost)) return false;
     p.boost = Math.min(WALK_BOOST.max, Math.max(WALK_BOOST.min, cmd.boost));

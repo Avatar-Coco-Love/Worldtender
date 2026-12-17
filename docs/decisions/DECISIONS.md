@@ -75,25 +75,22 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - D-102 to D-105 moved word for word to `archive/decisions-2026-12.md` (D-103, uneven ground, in Build 46; its
   words are quoted in `systems/slopes.md`).
 
-## Design 45: building on slopes (Shared mechanics, the rules live in `systems/slopes.md`; D-110 and D-111 Confirmed by D-114)
-- **D-110** Slope bands: the spread (highest minus lowest corner under a piece) decides. ≤ 1.2 m: the foundation
-  fills down (as now); ≤ 4.8 m: a 1.2 m slab plus legs under edge corners whose gap is deeper; more: "Too steep".
-  The floor stays at the highest corner. Numbers in `blueprints.json` → `slopes`. How steep: Q-025, answered by
-  D-114 (**Confirmed**). Not taken: a slope angle per tile (players cannot see it, and the spread already rules);
-  legs under every corner, inner too; fill only, deeper (heavy blocks on hillsides).
-- **D-111** Support cost: 0.25 metal per metre of leg, rounded up, at least 1; paid with the piece into `paid`
-  (a take-down refunds it), free in free build; a move pays or refunds the difference. Q-026, answered by D-114
-  (**Confirmed**). Not taken: +50 % of the piece's own cost; a flat +2 metal.
-- D-112 (showing it) and D-113 (slices) moved word for word to `archive/decisions-2026-12.md` in Build 46; the rules
-  live in `systems/slopes.md`.
+## Design 45: building on slopes
+- D-110 and D-111 (slope bands, support cost; Confirmed by D-114) moved word for word to
+  `archive/decisions-2026-12.md` in Build 47; the rules live in `systems/slopes.md`.
 
 ## Owner's answers 2026-12-16 (inbox) and Build 46
 - **D-114** Slopes: the owner takes both recommendations. Q-025: build up to a **4.8 m** spread (legs up to 3.6 m).
   Q-026: support costs **0.25 metal per metre of leg**, rounded up, at least 1. D-110 and D-111 become
   **Confirmed**. Owner's call. Not taken: 3.6 m; 6 m; +50 % of the piece; a flat +2 metal.
-- **D-115** Build 46 as built (Claude-led, Proposed; change any with one line): legs set 0.3 m in from the corner,
-  0.08 m radius, foot pad, one merged mesh per piece; a beacon gets legs too; the sign names a resource by its
-  label's first word ("+2 metal", fits 26 characters); extra in light amber bold, short in coral and underlined; a
-  lifted piece shows only the extra its new spot needs more; a move refunds at most what was paid (a piece placed
-  in free build gives nothing back); smokes written before 46 look for level spots (`buildMode.checkFlat`). Not
-  taken: the full label ("+2 metal scrap", too long at 320 px); legs under inner corners; charging moves in full.
+- D-115 (Build 46 as built) moved word for word to `archive/decisions-2026-12.md` in Build 47.
+
+## Build 47: water and food (Shared mechanics within the Proposed numbers; Claude-led picks, change any with one line)
+- **D-116** (Proposed) The **habitat** is standing inside a finished piece whose blueprint has `habitat: true` (the
+  shelter for now), on its floor, no power needed: water and food refill there at 5/s and drain everywhere else,
+  fields included. Walk factor: the slowest meter wins (low water/food ×0.85, any empty ×0.6), no stacking. One
+  note, the worst first (empty before low; suit, water, food). The free world never drains (D-091); the dev
+  free-build cheat in a story leaves the meters running. Dev "Low meters" sets suit, water and food to 20. No save
+  change: saves arrive in M5; older states read full. Not taken: the powered base field as the safe zone (the suit
+  already uses it); a powered shelter only; within a few metres of a shelter; multiplying factors down to ×0.6; a
+  note line per meter (crowds a 320 px phone); pausing meters in dev free build; a slider per meter.

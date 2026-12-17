@@ -1,10 +1,10 @@
 # Progress (read this first; keep under 4 KB)
 
-PR counter: 46
-Version: 0.4.46
+PR counter: 47
+Version: 0.4.47
 Milestone: M3 Gather and build (0.3.x) done (PRs 24–34) with the owner extras free build (36) and Random base
 (37), spec `systems/free-build.md`. M4 Survival (0.4.x): step 1 done in Builds 38 (suit charge) and 39 (beacon); Audit 40 done. Spec `systems/survival.md`. M1, M2 done.
-Owner batch 41–46 done (slopes slice 1 in Build 46, `systems/slopes.md`); M4 step 2 next.
+Owner batch 41–46 done (slopes slice 1 in Build 46, `systems/slopes.md`). M4 step 2a done in Build 47 (water, food).
 Playtest: https://claude.ai/artifact/9iRefx3C49fnpqpeLJRkp2 (republish with npm run playtest)
 Scope map: https://claude.ai/artifact/AK1uUUyG7bnrxuggVwKrzH
 Live site: https://avatar-coco-love.github.io/Worldtender/
@@ -21,11 +21,12 @@ Merge rule: **Confirmed** (D-036): Claude merges its own PR once every check is 
 | Code, tests, tools, performance, bug fixes | Claude | |
 
 ## Next up
-Build 47: M4 step 2a — water and food meters go live (drain per survival.md Numbers, low/empty slow-downs), the
-habitat (shelter) refills them as the safe zone. Spec to be written as § Build 47 in `systems/survival.md` by that PR.
+Build 48: M4 step 2b — the tap and the ration (spec § Next slices in `systems/survival.md`; write § Build 48 there).
 
 ## Waiting on the owner
 Each on your phone, from the playtest link; one line back is plenty ("fine" counts).
+- **Water and food (PR 47):** Dev tools → Map → Low meters, then walk into a shelter: do the W/F bars, the note
+  and the slower walk read well, and do they refill fast enough? Is 12 min water / 20 min food right?
 - **Slopes (PR 46):** Build, pick Shelter, slide it onto a hillside: do the legs and "Needs support · +N metal"
   read well? Is 1 to 5 metal a room fair?
 - **Placing (PR 44):** Build, pick Corridor, put one finger on the see-through corridor and slide it next to a

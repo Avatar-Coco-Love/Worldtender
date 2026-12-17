@@ -4,6 +4,10 @@
 // no field. A finished beacon (blueprint `field`, Build 39) gives its own field with no power; the last one stood in
 // is kept as `Player.lastBeacon`. Runs only in the story world (`survivalOn`, sim/mode.ts); a free world never
 // drains. Older states with no `suit` read as full. Numbers come from data/survival.json.
+// Build 47 (§ Build 47, D-116): water and food drain everywhere and refill at the habitat (standing inside a finished
+// piece whose blueprint has `habitat`: the shelter for now). Low water or food slows the walk a little, any empty
+// meter more; the slowest wins (no stacking). Older states with no `water` or `food` read as full.
+import { pieceAt } from './storage';
 import { distToFootprint, footprint, type BuildConfig, type Building } from './build';
 import { linksOf } from './modules';
 import { powerOf } from './power';
@@ -19,6 +23,9 @@ export interface SurvivalConfig {
   slowLow: number;
   slowEmpty: number;
   suit: { drain: number; refill: number };
+  /** Build 47: drain everywhere, refill at the habitat. */
+  water: { drain: number; refill: number };
+  food: { drain: number; refill: number };
   /** The base field's radius (metres); a beacon's is its blueprint's `field`. */
   field: { base: number };
 }
@@ -29,6 +36,17 @@ export interface SurvivalWorld { grid: Grid; build?: BuildConfig; survival?: Sur
 
 /** The suit charge (0–max); an older state with none reads as full. */
 export const suitOf = (p: { suit?: number }, max = 100): number => p.suit ?? max;
+/** Water and food (0–max, Build 47); an older state with none reads as full. */
+export const waterOf = (p: { water?: number }, max = 100): number => p.water ?? max;
+export const foodOf = (p: { food?: number }, max = 100): number => p.food ?? max;
+
+/** The finished habitat piece (blueprint `habitat`, the shelter for now) `p` stands inside on its floor, or null. */
+export function habitatAt(t: { buildings: Building[] }, world: SurvivalWorld, p: { x: number; z: number; level?: number }): Building | null {
+  const cfg = world.build;
+  if (!cfg) return null;
+  const b = pieceAt(world.grid, cfg, t.buildings, p.x, p.z, p.level ?? 0);
+  return b && cfg.blueprints[b.type]?.habitat ? b : null;
+}
 
 /** A piece that gives a field: a finished piece of a powered link (`r` = `field.base`) or a finished beacon (its
  * blueprint's `field`, D-096). `link`: the base link's number (beacons: -1). */
@@ -89,26 +107,42 @@ export function fieldRings(t: { buildings: Building[] }, world: SurvivalWorld): 
   return [...byKey.values()];
 }
 
-/** The walk-speed factor the meters give (1 when nothing is empty or low). Only the suit is live (Build 38). */
-export function slowFor(p: { suit?: number }, sv: SurvivalConfig): number {
-  return suitOf(p, sv.max) <= 0 ? sv.slowEmpty : 1;
+/** The walk-speed factor the meters give (1 when nothing is empty or low): any empty meter `slowEmpty`, low water or
+ * food `slowLow`; the slowest wins, so slow-downs never stack (Build 47). A low suit only warns. */
+export function slowFor(p: { suit?: number; water?: number; food?: number }, sv: SurvivalConfig): number {
+  const s = suitOf(p, sv.max), w = waterOf(p, sv.max), f = foodOf(p, sv.max);
+  if (s <= 0 || w <= 0 || f <= 0) return sv.slowEmpty;
+  return w <= sv.lowAt || f <= sv.lowAt ? sv.slowLow : 1;
 }
 
-/** One tick of `dt` sim seconds: drain outside a field, refill inside, note the beacon stood in, and set each player's walk factor. Nothing
- * happens in a free world (and the factor stays 1). */
+const clampTo = (v: number, max: number): number => Math.min(max, Math.max(0, v));
+
+/** One tick of `dt` sim seconds: the suit drains outside a field and refills inside (noting the beacon stood in);
+ * water and food drain everywhere and refill at the habitat; then each player's walk factor. Nothing happens in a
+ * free world (and the factor stays 1). */
 export function stepSurvival(t: SurvivalTarget, world: SurvivalWorld, dt: number): void {
   const sv = world.survival;
   if (!sv || !survivalOn(t)) return;
   for (const p of t.players) {
     const was = suitOf(p, sv.max), home = inField(t, world, p), beacon = home ? beaconAt(t, world, p) : null;
     if (beacon) p.lastBeacon = beacon.id; // where M4 step 3 wakes the explorer
-    p.suit = Math.min(sv.max, Math.max(0, home ? was + sv.suit.refill * dt : was - sv.suit.drain * dt));
+    p.suit = clampTo(home ? was + sv.suit.refill * dt : was - sv.suit.drain * dt, sv.max);
+    const hab = !!habitatAt(t, world, p);
+    p.water = clampTo(waterOf(p, sv.max) + (hab ? sv.water.refill : -sv.water.drain) * dt, sv.max);
+    p.food = clampTo(foodOf(p, sv.max) + (hab ? sv.food.refill : -sv.food.drain) * dt, sv.max);
     p.slow = slowFor(p, sv);
   }
 }
 
 /** Dev "Fill meters": every meter full. */
 export function fillMeters(p: Player, sv?: { max: number }): void {
-  p.suit = sv?.max ?? 100;
+  p.suit = p.water = p.food = sv?.max ?? 100;
   p.slow = 1;
+}
+
+/** Dev "Low meters" (Build 47): suit, water and food all at `LOW_METERS`, inside the low band, to try the notes. The
+ * walk factor follows at the next tick. */
+export const LOW_METERS = 20;
+export function lowMeters(p: Player): void {
+  p.suit = p.water = p.food = LOW_METERS;
 }

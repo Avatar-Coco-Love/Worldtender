@@ -40,6 +40,8 @@ export interface Blueprint {
   /** A beacon (M4 step 1b, sim/survival.ts): metres of its own suit-charge field. It needs no power and takes none,
    * stands on the ground floor only, holds no upper piece and takes no window or ladder. */
   field?: number;
+  /** The habitat (M4 step 2a, sim/survival.ts): standing inside it refills water and food. The shelter for now. */
+  habitat?: boolean;
 }
 
 export interface BuildConfig {

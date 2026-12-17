@@ -61,3 +61,19 @@ PRs 0 to 43 moved word for word to `archive/log-2026-12.md`.
   slower with slopes) passed its 5 s limit on a slow runner. Now 20 s for that test.
 - Claude-led picks: D-115 (leg look, beacon legs, sign wording from the label's first word, colours, lifted
   piece shows only the added extra, refunds capped at what was paid, `checkFlat` for older smokes).
+
+## PR 47 / 0.4.47 (2026-12-17): Build 47, M4 step 2a: water and food meters go live (D-116)
+- What changed: spec § Build 47 in `systems/survival.md`. `sim/survival.ts`: `Player.water`, `Player.food` (older
+  states read full), `habitatAt` (inside a finished piece with blueprint `habitat`, on its floor), drain 0.14 / 0.08
+  a second everywhere, refill 5/s at the habitat; `slowFor` takes the slowest meter (low water/food ×0.85, any empty
+  ×0.6). `blueprints.json`: shelter `habitat: true`. `ui/meters.ts`: W and F live, one note (worst first), the tap
+  shows all three. Dev: Fill meters fills all three; new `lowMeters` command and "Low meters" button (all at 20).
+  D-110, D-111, D-115 moved word for word to `archive/decisions-2026-12.md` (DECISIONS cap).
+- Observed: tests 225 (+7 in `water-food.test.ts`; all 7 fail on the old code). Smoke `smoke-survival.mjs` +5
+  checks (low water note and W pulse, ×0.85 walk, the shelter refills water and food, the pulse clears); single
+  file 22/22, full smoke 292 green. Free build: the free world already never drains (`survivalOn`); the dev free-build cheat in a
+  story leaves meters running, as the suit. No save exists yet (M5), so no `SAVE_FORMAT` change. No new bugs.
+- Claude-led picks: D-116 (habitat = inside a finished shelter, no power; slowest meter wins; one note, worst first;
+  wording "Water low: back to the shelter" / "Out of water: moving slowly", same for food; Low meters at 20).
+  Screenshot: `smoke-water-low.png` (390 × 844, water low).
+

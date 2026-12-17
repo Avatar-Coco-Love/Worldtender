@@ -1,5 +1,11 @@
 # Changelog (player-facing; newest first)
 
+## 0.4.47 (2026-12-17)
+- **Water and food are live.** The W and F bars now go down as you explore: water lasts about 12 minutes, food
+  about 20. Running low (a quarter left) slows your walk a little and the bar pulses with a note; running out
+  slows you more. It never ends your game.
+- **The shelter is your safe place.** Stand inside a finished shelter and water and food fill back up in seconds.
+  A tap on the meters now shows charge, water and food as numbers. Nothing drains in free build or while paused.
 ## 0.4.46 (2026-12-16)
 - **Build on slopes.** Rooms, corridors and beacons now fit on much steeper ground: about half the spots near the
   landing take a room, up from about one in seven. On a gentle slope the foundation fills down as before; steeper,

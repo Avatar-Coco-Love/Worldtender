@@ -1,10 +1,11 @@
 // § meter strip (M4 step 1a, systems/survival.md § Build 38; layout Claude-led): four short bars stacked at the top
 // left under the safe area, each with a code-drawn icon and a letter so no meter is told by colour alone (D-025):
-// bolt S (suit charge), drop W (water), bowl F (food), cross H (health). Only the charge is live; the other three
-// are drawn dimmed at full until their slices. It fits in the 75 px the pack strip leaves free at each side
+// bolt S (suit charge), drop W (water), bowl F (food), cross H (health). Charge, water and food are live (water and
+// food since Build 47); health is drawn dimmed at full until its slice. It fits in the 75 px the pack strip leaves free at each side
 // (pack-hud.ts), so bars are 34 × 6 px. The whole strip is one button (≥ 44 px): a tap (or Enter) shows the numbers
-// for 3 s of game time (B-029: game time, not the clock). Below it one note line: "Suit charge low: head back to
-// base" (the bar pulses) or "Suit empty: moving slowly"; it drops below the pack strip (`avoid`) when the two would
+// for 3 s of game time (B-029: game time, not the clock). Below it one note line, the worst meter first (empty before
+// low; suit, water, food): e.g. "Suit charge low: head back to base" (the bar pulses) or "Out of water: moving
+// slowly"; it drops below the pack strip (`avoid`) when the two would
 // meet. Hidden in a free world. Redrawn only on change.
 
 const CSS = `
@@ -49,11 +50,19 @@ const METERS: { id: string; letter: string; name: string; colour: string }[] = [
 export const NUMBERS_SECONDS = 3;
 export const LOW_NOTE = 'Suit charge low: head back to base';
 export const EMPTY_NOTE = 'Suit empty: moving slowly';
-export const LATER_NOTE = 'Water, food, health: comes in a later update';
+export const LATER_NOTE = 'Health: comes in a later update';
+/** The live meters (Build 47) with their notes, in the order a tie is told. */
+const LIVE: { id: 'suit' | 'water' | 'food'; name: string; low: string; empty: string }[] = [
+  { id: 'suit', name: 'Suit charge', low: LOW_NOTE, empty: EMPTY_NOTE },
+  { id: 'water', name: 'Water', low: 'Water low: back to the shelter', empty: 'Out of water: moving slowly' },
+  { id: 'food', name: 'Food', low: 'Food low: back to the shelter', empty: 'Out of food: moving slowly' },
+];
 
 export interface MeterView {
-  /** Suit charge now, 0–max. */
+  /** Suit charge, water and food now, 0–max (water and food since Build 47). */
   suit: number;
+  water: number;
+  food: number;
   max: number;
   /** At or below this the charge is low. */
   lowAt: number;
@@ -75,7 +84,7 @@ export function showMeters(parent: HTMLElement, avoid?: HTMLElement): MeterStrip
   const fills: Record<string, HTMLElement> = {}, rows: Record<string, HTMLElement> = {};
   for (const m of METERS) {
     const row = document.createElement('div');
-    row.className = `wt-meter${m.id === 'suit' ? '' : ' wt-meter-off'}`;
+    row.className = `wt-meter${m.id === 'health' ? ' wt-meter-off' : ''}`;
     row.dataset.meter = m.id;
     row.style.setProperty('--c', m.colour);
     row.innerHTML = `<svg viewBox="0 0 10 10" aria-hidden="true" style="color:${m.colour}">${ICONS[m.id]}</svg><b>${m.letter}</b><span><i></i></span>`;
@@ -104,19 +113,25 @@ export function showMeters(parent: HTMLElement, avoid?: HTMLElement): MeterStrip
     now = v.time;
     if (hidden) return;
     if (!note.hidden) place();
-    const pct = Math.round((Math.max(0, Math.min(v.max, v.suit)) / v.max) * 100);
     const numbers = now - tapAt <= NUMBERS_SECONDS;
-    const state = v.suit <= 0 ? 'empty' : v.suit <= v.lowAt ? 'low' : 'ok';
-    const key = `${pct}|${state}|${numbers}`;
+    const live = LIVE.map((m) => {
+      const v0 = v[m.id], pct = Math.round((Math.max(0, Math.min(v.max, v0)) / v.max) * 100);
+      return { ...m, pct, state: v0 <= 0 ? 'empty' : v0 <= v.lowAt ? 'low' : 'ok' };
+    });
+    const key = `${live.map((m) => `${m.pct}${m.state}`).join('|')}|${numbers}`;
     if (key === shown) return;
     shown = key;
-    fills.suit.style.width = `${pct}%`;
-    rows.suit.classList.toggle('wt-meter-low', state !== 'ok');
-    el.setAttribute('aria-label', `Suit charge ${pct} of 100. Tap for numbers`);
-    const text = numbers ? `Suit charge ${pct} / 100\n${LATER_NOTE}` : state === 'empty' ? EMPTY_NOTE : state === 'low' ? LOW_NOTE : '';
+    for (const m of live) {
+      fills[m.id].style.width = `${m.pct}%`;
+      rows[m.id].classList.toggle('wt-meter-low', m.state !== 'ok');
+    }
+    el.setAttribute('aria-label', `${live.map((m) => `${m.name} ${m.pct}`).join(', ')} of 100. Tap for numbers`);
+    const worst = live.find((m) => m.state === 'empty') ?? live.find((m) => m.state === 'low');
+    const text = numbers ? `${live.map((m) => `${m.name} ${m.pct} / 100`).join('\n')}\n${LATER_NOTE}`
+      : worst ? (worst.state === 'empty' ? worst.empty : worst.low) : '';
     note.textContent = text;
     note.style.whiteSpace = 'pre-line';
-    note.classList.toggle('wt-warn', !numbers && state !== 'ok');
+    note.classList.toggle('wt-warn', !numbers && !!worst);
     note.hidden = !text;
     if (text) place();
   };
