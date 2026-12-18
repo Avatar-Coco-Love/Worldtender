@@ -65,6 +65,8 @@ once; the badge shows; one shot at 390 × 844. Check: hidden page then shown, 32
   has shelter, power, corridor, storage, an upper room with a ladder; refused in story; a crowded spot gives the
   note. Smoke: free world, tap Random base twice, two separate bases, one shot at 390 × 844.
 
+Build 56 furnishes the Random base's Room; Build 59 makes the recipe a working kit (`base-freedom.md`, D-128).
+
 ## § Saves (M5.4, spec now so the two never mix)
 - One save **per mode**: keys `wt.save.story` and `wt.save.free` (try/catch, as every `localStorage` use). Each
   save carries `mode`; the loader refuses a save whose `mode` differs from the key.

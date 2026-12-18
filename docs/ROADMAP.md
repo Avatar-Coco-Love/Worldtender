@@ -10,21 +10,23 @@ Their steps moved word for word to `archive/roadmap-done.md` (Design 35). M2 spe
 Moved word for word to `archive/roadmap-done.md` (Design 35, PR 46, Audit 50). Slopes slices 2 (level a little)
 and 3 (finish) come after M4 step 2 (`systems/slopes.md` § Slices).
 
-## Owner batches 49–56: touch, camera, walking in a base, base freedom (D-118, D-119, D-122)
-49–51 done (moved to `archive/roadmap-done.md` in Build 52). 52. Solid walls and furniture: the explorer has a
-body (Build 52, done, D-123). 53. The base catalogue page (Build 53, done, D-124;
-`npm run catalogue`). 54. Camera slice 2: settings panel + indoor zoom (Build 54, done, D-127).
-55. Design: base freedom step 1 spec + the feature map page (D-126). Then M4 step 3 slice 1 (health from hazards).
-**Base freedom (D-122b, D-125), in steps, each playable:** 1. rooms start empty; place real objects inside (storage,
-generator, water unit, food store, bed, lights…); themed rooms come with theirs; water and food refill from objects,
-power from solar panels and a generator; Random base places a working kit; the Shelter's fate is Q-028. 2. more room
-shapes (big hall, round room, tall room, stairs, glass panels), rooms link into bigger spaces; 3. optional small
-pieces (single walls, floors, roofs), later.
+## Owner batches 49–59: touch, camera, walking in a base, base freedom (D-118, D-119, D-122, D-125)
+49–54 done (moved to `archive/roadmap-done.md`). 55. Design: base freedom step 1 spec and the feature
+map (`FEATURES.md`, D-128, D-129).
+**Base freedom step 1** (spec `systems/base-freedom.md`, D-128 Proposed), each slice playable:
+56. The empty Room and the first objects (water unit, food store, bed, lamp): place, take down, refills from them.
+57. Move and turn objects; the storage locker; the storage room becomes a themed room (3 lockers).
+58. Power from objects: the generator, the power room themed, solar panels on open ground, lamps need power.
+59. Random base places a working kit (D-125 d).
+60. Audit. 61. M4 step 3 slice 1 (health from hazards).
+Step 2 (its own Design PR): more room shapes (big hall, round room, tall room, stairs, glass panels), rooms link
+into bigger spaces, panels on roofs. Step 3: optional small pieces (single walls, floors, roofs), later.
+Feature map rows ticked **Keep** join a milestone here or `IDEAS.md` (D-129).
 
 ## M4 Survival (0.4.x): spec `systems/survival.md` (Design 35, D-093 to D-096)
 1–2. Suit charge and beacons; food, water, the tap and the ration (done in PRs 38, 39, 47, 48; moved to
    `archive/roadmap-done.md` in Build 52).
-3. Health, waking at the last beacon, the dropped pack (slice 1 after Design 55).
+3. Health, waking at the last beacon, the dropped pack (slice 1 after Audit 60, D-128).
 4. Day/night cycle with lights.
 5. Workshop crafting v1 (suit battery, filter).
 6. Sound v1: the synth engine and the first effects (gather, build, warning); sound board page.

@@ -1,29 +1,6 @@
 # Log (one entry per PR; read the tail only)
 
-PRs 0 to 51 moved word for word to `archive/log-2026-12.md`.
-
-## PR 52 / 0.4.52 (2026-12-17): Build 52, owner report: walls and furniture are solid (D-122, D-123)
-- What changed: the owner said the explorer clips through walls and walks through objects in a base. New
-  `sim/solids.ts`: walls as drawn (`walls` in `blueprints.json`, read by the view too), door posts, furniture
-  `solids` and storage `crates` per blueprint, per floor, indexed by tile; `syncSolids` runs with `syncBlocked` and
-  each tick (crates come and go). `walk.ts` `stepFree`: the body (`bodyRadius` 0.4 m) is pushed out of solids in
-  0.1 m pieces (slides along walls, round posts). `path.ts`: tile free points, `bodyStep` between tiles near solids,
-  `lineWalkable` checks the body, a tap in a solid ends beside it. The view draws furniture and crates from the same
-  data. The storage room's boxes and crates moved to its corners (B-046's fix kept its west opening walkable).
-- Bugs: **B-045** the explorer was a point and walls had no thickness: the body (and, against a drawn wall's inset,
-  the centre too) went into walls. **B-046** furniture, crates, the power drum and console were drawn only, never
-  solid. **B-047** (found by the new 50-seed test) a step between two tiles of joined rooms on a slope counted the
-  terrain rise under the flat floors: over 1.4 m it blocked the way (seed 11: a storage room cut off). Fixed: a
-  step between two finished ground floors (`grid.blocked` = `INDOOR`) is flat. Beacon, tap and ladder were never
-  walk-through (their tile is walled; entering the ladder tile climbs); the beacon and tap got solids anyway.
-- Observed: tests 268 (+9 `solids.test.ts`, +4 `solids-render.test.ts`); with `walk.ts`, `path.ts`, `modules.ts`
-  from main, 7 of the 9 sim tests fail (proved once). 50 Random base seeds: every room and ladder reached, the body
-  never in a solid. New `smoke-solids.mjs` (5 checks, real stick touches): stops 0.4 m from the back wall's face,
-  slides 0.5 m+ along it, stops at the crates; green at 390×844 and 320×568; paused, it stays put; after resume and
-  after hidden/shown, still clear. Shot `pr52.png`. Full smoke 344/344.
-- Claude-led picks: D-123 (0.4 m body; walls as drawn; push-out sliding; tile free points; ladder tile clear; the
-  storage room's new corner layout: three boxes west, four crates north-east, two south-east). Not done: a route
-  is not re-planned if crates appear on it mid-walk (rare: crates appear as you walk in).
+PRs 0 to 52 moved word for word to `archive/log-2026-12.md`.
 
 ## PR 53 / 0.4.53 (2026-12-17): Build 53, the base catalogue page (D-122 c, D-124)
 - What changed: the owner said they don't know what can show up in a base or which assets the generations use.
@@ -64,3 +41,21 @@ PRs 0 to 51 moved word for word to `archive/log-2026-12.md`.
 - Claude-led picks (D-127): the panel's rows, order and wording; Slow 0.5× / Normal / Fast 1.75×; invert for drags
   and the fling only; key C; indoor zoom 0.6, waits 0.3 s in / 0.4 s out, never zooms out, on by default; the
   sheet at the bottom centre like Walk options, scrolling inside itself on a phone on its side.
+
+## PR 55 / 0.4.55 (2026-12-18): Design 55, base freedom step 1 spec and the feature map (D-128, D-129)
+- What changed (docs and a tool, no gameplay code): `systems/base-freedom.md` (the empty Room, objects on a 0.5 m
+  grid inside finished rooms, keep-clear lanes, themed rooms as Room + kit, generator and solar panels, refills from
+  objects, Builds 56–59); `FEATURES.md` (35 kinds of genre system, our version, built / planned / new / skip);
+  `npm run features` (`tools/feature-map.mjs`, pure `feature-map-page.mjs`) writes `feature-map-out/index.html`
+  with Keep / Change / Skip per row and "Copy my picks". ROADMAP: base freedom 56–59 before Audit 60, health from
+  hazards moves to 61 (D-128). QUESTIONS: Q-028 specced on (a); new Q-029 (power for water and food objects) and
+  Q-030 (generator fuel), both specced on (a).
+- Observed: tests +4 in `feature-map.test.ts` (they need the new doc and tool, so fail on the old code). The page at
+  390 × 844: no side scroll, buttons 44 px, light scheme checked (one shot). Archived word for word: D-126, D-127
+  (`archive/decisions-2026-12.md`), the owner batch section as it stood (`archive/roadmap-done.md`), LOG PR 52.
+- Claude-led picks: code id `shelter` kept for the Room; themed rooms keep their roof looks; the tray groups
+  **Rooms** and **Inside**; "Go inside a room" and reason lines; object numbers in the spec's table (balance
+  Shared); the feature map rows, wording and statuses; page look (warm light / navy dark, 16 px, two columns from
+  700 px), picks kept on the device (`wt.featureMap`).
+- For the main conversation: publish `feature-map-out/index.html` (after `npm run features`) as a private Artifact
+  and add its link to PROGRESS.

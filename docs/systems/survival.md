@@ -90,7 +90,8 @@ Slow-downs do not stack below ×0.6. Storms double suit drain (M6); a filter hal
 
 ## Next slices (outline; a Design or Build PR refines)
 - Step 2: water and food live, the shelter as the safe zone (Build 47, above); the tap and the ration (Build 48).
-- Step 3: health from hazards, waking at `lastBeacon` with half the pack dropped and marked.
+- Step 3: health from hazards, waking at `lastBeacon` with half the pack dropped and marked (after Audit 60).
+- Base freedom step 1 (D-128, `base-freedom.md`) moves the habitat's refills to objects: water unit, food store, bed.
 
 ## Open
 - The day/night clock's place beside the strip (M4 step 4).

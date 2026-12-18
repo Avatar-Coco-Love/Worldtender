@@ -5,7 +5,8 @@ M3 steps 2–4 (build mode, modules, power, storage) are specified in `build-mod
 ## Building (Confirmed, from the original spec)
 - Place rooms and machines on grid tiles: tap **Build**, tap a tile, pick a blueprint, tap again to confirm.
   Drag a placed building to move it.
-- Core rooms: **habitat** (safe zone, refills supplies), **power**, **storage**, **workshop**.
+- Core rooms: **habitat** (safe zone, refills supplies), **power**, **storage**, **workshop**. Since D-125 rooms
+  start empty and refills, power and storage come from objects placed inside (`base-freedom.md`, D-128).
 - Machines connect to nearby power nodes automatically: no wiring screens.
 - Buildings can be moved and upgraded. Where a scenario requires it (floods), relocation is free.
 - **Beacons** extend the safe range (suit charge) and act as respawn points.

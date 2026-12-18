@@ -66,7 +66,9 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 - D-118 to D-121 (taps and the camera; D-119 Confirmed, owner: follow, presets, a settings panel, auto-zoom indoors,
   in two slices; rules in `controls-ui.md`); D-122 (Confirmed, owner: walking fix first, base freedom in steps, the
   catalogue; steps in `ROADMAP.md`); D-123 (solid walls and furniture as built; `sim/solids.ts`); D-124 (Build 53,
-  the base catalogue page, `npm run catalogue`).
+  the base catalogue page, `npm run catalogue`); D-127 (Build 54, the camera panel and indoor zoom as built; rules in
+  `controls-ui.md`) and D-126 (Confirmed, owner: our own version of every kind of system the genre has; the map
+  is `FEATURES.md`), moved in Design 55.
 
 ## Owner's answers 2026-12-17 (2): what a base holds
 - **D-125** (Confirmed, owner) (a) "There should be nothing in the rooms unless the player puts it there; an empty
@@ -81,23 +83,19 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   and food, a beacon outside, a tap, plus lights; everything works ("it needs to place real usable objects within
   the base"). Not taken: packed; bare minimum. Open for Design 55: the Shelter's fate (Q-028).
 
-## Owner's answers 2026-12-17 (3): every kind of system
-- **D-126** (Confirmed, owner): "Everything that is in The Planet Crafter, I want my own version/variation of."
-  Worldtender gets its own version of every **kind** of system that genre has (a base from pieces, machines,
-  crafting, unlocks as the world changes, exploration, creatures, vehicles, automation, decoration…), each reshaped
-  to our premise (refilling an ocean). The originality rules in `VISION.md` still hold: no item lists, names, unlock
-  order, numbers or screens copied, even renamed. Design 55 builds a **feature map** page (every system kind,
-  Worldtender's version, planned / new / skip, for the owner to tick) with the furniture spec (the owner picked
-  Design 55). Not taken: copying item for item; doing the map before the camera panel.
-
-## Build 54: camera slice 2 (D-119)
-- **D-127** The camera settings panel and auto-zoom indoors, as built (Claude-led). Panel: a sheet from the View
-  card's **Settings** button or key C: Follow behind me (switch), Follow speed and Turn speed (Slow
-  0.5×, Normal, Fast 1.75×; turn speed scales drags, Q/E/R/F and the fling, not a two-finger twist), Invert
-  sideways drag, Invert up-down drag (drags and the fling only; a key names its direction), Zoom in indoors (on by
-  default); Done, Escape or C closes. All in `wt.camera` (`render/camera-settings.ts`); an older save gets
-  defaults. Indoor zoom (`camera-indoor.ts`, `CAMERA.indoor`): inside a finished piece (the sim's
-  `inBase`) for 0.3 s, the view eases in to at least zoom 0.6 (never out); outside for 0.4 s, it goes back to the
-  zoom it had, unless the player zoomed or picked a view inside; off in build mode; a cut with reduced motion. Not
-  taken: a slider per speed (fiddly on a phone); invert for keys too; the indoor zoom as a fixed level that also
-  zooms out; a title-screen menu.
+## Design 55: base freedom step 1 and the feature map
+- **D-128** (Proposed; mechanics Shared, built on the recommended options while the owner is away; change any with
+  one line) Base freedom step 1, spec `systems/base-freedom.md`: the Shelter becomes the empty **Room** (Q-028 a);
+  **objects** (water unit, food store, bed, lamp, locker, generator) are placed inside finished rooms on a 0.5 m
+  grid with quarter turns, keep doorway lanes and the ladder clear, are solid, and work within 1.5 m; themed rooms
+  are a Room plus a kit of ordinary objects (storage: 3 lockers; power: generator and lamp), costing the sum; a
+  solar panel is a building on open ground that joins a link within 12 m; water and food objects need no power
+  (Q-029 a) and the generator no fuel (Q-030 a). Order: Builds 56 to 59 (slices in the spec), Audit 60, then
+  health from hazards (planned right after Design 55; its home refill moves to the bed, so it would be redone).
+  Not taken: free placement (fiddly by thumb); fixed slots per room (too little freedom); objects that snap to
+  walls only; the Shelter kept as a living room (Q-028 b); health first.
+- **D-129** (Claude-led) The feature map for D-126: the table lives in `docs/FEATURES.md` (35 kinds, status
+  built / planned / new / skip, all Proposed); `npm run features` (`tools/feature-map.mjs`, pure part
+  `feature-map-page.mjs`, tested) writes one self-contained page with Keep / Change / Skip per row, kept on the
+  device, and "Copy my picks"; published as a private Artifact. Not taken: a hand-made Artifact only (drifts from
+  the docs); a doc with no page (hard to tick on a phone).
