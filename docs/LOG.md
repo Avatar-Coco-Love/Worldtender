@@ -53,7 +53,9 @@ PRs 0 to 52 moved word for word to `archive/log-2026-12.md`.
   test failed on the old code: proved by stashing the sim change). Updated: water-food (the Room refills nothing),
   tap-ration (Ration by a food store), power (the Room draws 2). New `smoke-objects.mjs` (dimmed card outside,
   pick → ghost fits → ✓ pays, finishes in 2 s, drawn; Low meters, W fills by it; tap selects, Take down refunds;
-  320 × 568 card and buttons on screen); smoke-survival and smoke-tap furnish their Room. Shot `pr56.png`.
+  320 × 568 card and buttons on screen); smoke-survival and smoke-tap furnish their Room. Full smoke 368 of 372:
+  three were counts this PR changes (13 cards, Inside cards "Go inside a room" in free build, Power 5 / 10), fixed
+  and rerun (smoke-free 15 of 15); the fourth, "close view: no blue sky", predates it in this sandbox. Shot `pr56.png`.
 - Not built here: moving placed objects (57), the lamp's draw in the power budget (58), objects in storage and
   power rooms (57, 58). No save exists yet, so no `SAVE_FORMAT` step (spec, D-130).
 - Claude-led picks: all in D-130 (state on the room, Room only, 2 × 2 walkable check, no work to finish, kit spots,

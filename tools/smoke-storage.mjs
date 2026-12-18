@@ -37,7 +37,7 @@ export async function checkStorage(page, check, shot) {
   check(await walk(() => { const p = window.__wt.state.players[0]; return !Object.keys(p.pack).length && p.note === 'stored'; }, null, 30),
     `walking in did not store the pack: ${JSON.stringify(await page.evaluate(() => window.__wt.state.players[0].pack))}`);
   const hud = await page.locator('.wt-pack').innerText();
-  check(/Stored 23/.test(hud) && /Power 6 \/ 10/.test(hud) && /Storage 23 \/ 120/.test(hud), `the pack readout does not say it: ${hud.replace(/\n/g, ' | ')}`);
+  check(/Stored 23/.test(hud) && /Power 5 \/ 10/.test(hud) && /Storage 23 \/ 120/.test(hud), `the pack readout does not say it: ${hud.replace(/\n/g, ' | ')}`);
   check(await page.evaluate(() => window.__wt.buildings.info().crates === 2), 'the storage room shows no crates');
   check(await walk(() => !window.__wt.state.players[0].moving, null, 10), 'the explorer did not stop inside');
   if (shot) {
