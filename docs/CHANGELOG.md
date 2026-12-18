@@ -1,5 +1,15 @@
 # Changelog (player-facing; newest first)
 
+## 0.4.56 (2026-12-18)
+- **The Shelter is now the Room: an empty room you furnish yourself.** It no longer refills anything on its own.
+- **Place things inside.** In build mode, standing in a finished Room, the new **Inside** cards place a **water
+  unit**, a **food store**, a **bed** and a **lamp**: drag or tap to move it, ⟳ to turn, ✓ to place. Keep the
+  doorways and the ladder clear and leave a way round. Tap a placed one to take it down for a full refund. They
+  move with their room, and you bump into them.
+- **Water and food come from what you place.** Stand by a water unit (or a tap) for water and by a food store
+  for food; make a **Ration** at a food store.
+- **Random base** furnishes its Room with all four, so a free base shows the idea.
+
 ## 0.4.55 (2026-12-18)
 - **Plans for building freely inside your base.** Nothing changes in the game yet. The next updates make rooms start
   empty: you place a water unit, a food store, a bed, lamps, lockers and a generator where you like inside, put

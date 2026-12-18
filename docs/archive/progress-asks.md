@@ -80,3 +80,8 @@ Moved in Build 48:
   and the slower walk read well, and do they refill fast enough? Is 12 min water / 20 min food right?
 - **Slopes (PR 46):** Build, pick Shelter, slide it onto a hillside: do the legs and "Needs support · +N metal"
   read well? Is 1 to 5 metal a room fair?
+
+## Moved in Build 56
+- **Easier taps (PRs 49, 50):** walk up to a base door: does **Enter** show at the bottom, and take you in? Inside by
+  the ladder, **Climb**? Tap near (not on) the ladder or a door, and a base's wall from outside: do you go in?
+  Zoomed out, inside a room, does a tap on the floor walk there (not climb or go out)?

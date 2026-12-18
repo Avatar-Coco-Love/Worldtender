@@ -15,7 +15,8 @@ In a free build world (`free-build.md`) survival is off: nothing drains and the 
   growing and, later, tended creatures and fish.
 - Rain squalls refill water.
 - Running low slows you; it never ends a session abruptly.
-- The habitat room is a safe zone that refills supplies.
+- The habitat room is a safe zone that refills supplies. (Build 56, D-128: refills now come from objects placed in a
+  Room, `systems/base-freedom.md`; "habitat" below reads as a water unit and a food store.)
 - Proposed: eating and drinking are automatic when you're at the habitat or carrying rations; no menu juggling.
 
 ## Health (Confirmed)

@@ -13,7 +13,7 @@ export async function checkBuild(page, check, shot) {
   await btn.tap();
   check(await until(() => window.__wt.buildMode.active() && window.__wt.buildings.info().gridSegments > 100, null, 3000), 'the Build button did not open build mode with a grid');
   check(await until(() => /Build mode/.test(document.querySelector('.wt-pack')?.textContent ?? ''), null, 3000), 'the pack readout does not say "Build mode"');
-  check(await page.locator('.wt-card').count() === 9, 'the tray does not show nine blueprints (three rooms, corridor, door, ladder, window, beacon, tap)');
+  check(await page.locator('.wt-card').count() === 13, 'the tray does not show nine blueprints (three rooms, corridor, door, ladder, window, beacon, tap) and four Inside cards (Build 56)');
   const narrow = await page.locator('.wt-card').evaluateAll((cs) => Math.min(...cs.map((c) => c.getBoundingClientRect().width)));
   check(narrow >= 60, `a blueprint card is under 60 px wide (${narrow.toFixed(1)} px): words break (D-089)`);
 

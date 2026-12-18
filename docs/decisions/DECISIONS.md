@@ -68,20 +68,9 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   catalogue; steps in `ROADMAP.md`); D-123 (solid walls and furniture as built; `sim/solids.ts`); D-124 (Build 53,
   the base catalogue page, `npm run catalogue`); D-127 (Build 54, the camera panel and indoor zoom as built; rules in
   `controls-ui.md`) and D-126 (Confirmed, owner: our own version of every kind of system the genre has; the map
-  is `FEATURES.md`), moved in Design 55.
-
-## Owner's answers 2026-12-17 (2): what a base holds
-- **D-125** (Confirmed, owner) (a) "There should be nothing in the rooms unless the player puts it there; an empty
-  space to start with." A **blank** room: the player chooses its use by placing objects. **Themed** rooms (a
-  storage room, a power room) come with functional, usable objects for their purpose already placed (real objects,
-  the same ones a player can place), not decoration. Rooms can be expanded by linking new pieces into one bigger
-  space (like The Planet Crafter: the genre mechanic only, our own pieces). Not taken: one plain room only; room
-  types that work with nothing inside. (b) Power: solar panels (on roofs or open ground; day/night later) plus a
-  generator placed inside a room. Not taken: panels only; generator only. (c) Water and food refill from objects
-  placed in any room (a water unit, a food store or bed area), not from the room itself. Not taken: any closed room
-  refills. (d) Random base places a **working kit** of real objects: storage, power (panels and/or generator), water
-  and food, a beacon outside, a tap, plus lights; everything works ("it needs to place real usable objects within
-  the base"). Not taken: packed; bare minimum. Open for Design 55: the Shelter's fate (Q-028).
+  is `FEATURES.md`), moved in Design 55. D-129 (the feature map page as built, `npm run features`) and D-125 (Confirmed, owner: rooms start empty, themed
+  rooms with real objects, panels plus a generator, refills from objects, a working Random base kit; rules in
+  `systems/base-freedom.md`) moved in Build 56.
 
 ## Design 55: base freedom step 1 and the feature map
 - **D-128** (Proposed; mechanics Shared, built on the recommended options while the owner is away; change any with
@@ -94,8 +83,17 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   health from hazards (planned right after Design 55; its home refill moves to the bed, so it would be redone).
   Not taken: free placement (fiddly by thumb); fixed slots per room (too little freedom); objects that snap to
   walls only; the Shelter kept as a living room (Q-028 b); health first.
-- **D-129** (Claude-led) The feature map for D-126: the table lives in `docs/FEATURES.md` (35 kinds, status
-  built / planned / new / skip, all Proposed); `npm run features` (`tools/feature-map.mjs`, pure part
-  `feature-map-page.mjs`, tested) writes one self-contained page with Keep / Change / Skip per row, kept on the
-  device, and "Copy my picks"; published as a private Artifact. Not taken: a hand-made Artifact only (drifts from
-  the docs); a doc with no page (hard to tick on a phone).
+
+## Build 56: the empty Room and the first objects
+- **D-130** (Claude-led; change any with one line) Build 56 as built, on D-128: objects live on their room
+  (`Building.objects`, room-local cells), so a move or turn carries them and a take-down refunds them first; no
+  save exists yet, so no `SAVE_FORMAT` step (spec). Only the Room (`room: true`) takes objects until the storage
+  and power rooms become themed Rooms (57, 58). The walkable check takes free cells two by two (the body is 0.8 m
+  wide); lanes are the cells they touch (2 × 1 m). An object finishes 2 s after it is placed without work; the
+  lamp's draw waits for Build 58. Random base furnishes the centre Room from `kit` in `objects.json`, else the first
+  legal spot. UI: a tap moves the ghost, a drag slides it, ⟳ / T turns it a quarter in the room's frame, arrows move
+  it a cell; group labels on the tray; reasons "Keep the doorway clear", "Keep the ladder clear", "Leave a way
+  round it", "Off the floor"; notes "Water low: find a water unit or tap", "Food low: find a food store". Looks:
+  a cabinet with two clear tanks, open shelves, a metal bed with a teal blanket, a floor lamp whose globe glows
+  while the room is powered. Not taken: objects in a list of their own (`t.objects`, more joins); work to finish
+  an object (fiddly in a small room); objects in storage and power rooms now (their fixed furniture is in the way).

@@ -9,6 +9,7 @@ import { attachWalkInput } from './input/walk-input';
 import movement from './data/movement.json';
 import resources from './data/resources.json';
 import blueprints from './data/blueprints.json';
+import objects from './data/objects.json';
 import { buildingWorkedBy, type BuildConfig } from './sim/build';
 import { baseStatus } from './sim/storage';
 import { makeBuildingView } from './render/building-view';
@@ -16,6 +17,10 @@ import { buildingModel } from './render/building-models';
 import { renderThumbs } from './render/thumbs';
 import { showBuildUi } from './ui/build-ui';
 import { attachBuildInput, buildSink, type BuildInput } from './input/build-input';
+import { makeObjectInput } from './input/object-input';
+import { makeObjectView, type ObjectView } from './render/object-view';
+import { objectModel } from './render/object-models';
+import { powerOf } from './sim/power';
 import { placeNodes } from './world/nodes';
 import { makeNodeView, type NodeView } from './render/node-view';
 import { makeNodeMarks, type NodeMarks } from './render/node-marks';
@@ -34,7 +39,7 @@ import { showModeBadge } from './ui/mode-badge';
 import { showRandomBase } from './ui/random-base';
 import prefabs from './data/prefabs.json';
 import survival from './data/survival.json';
-import { fieldRings, habitatAt, type SurvivalConfig } from './sim/survival';
+import { fieldRings, objectFor, type SurvivalConfig } from './sim/survival';
 import { showRationButton } from './ui/ration-button';
 import touch from './data/touch.json';
 import { makeTapResolver } from './input/tap-resolve';
@@ -66,7 +71,7 @@ const app = document.getElementById('app') ?? document.body;
 const map = loadMap('test');
 const gather: GatherConfig = { nodes: resources.nodes, pack: resources.pack, reach: resources.reach, standOff: resources.standOff };
 const state: GameState = createState(map.recipe.waterLevel, map.spawn, makeNodes(placeNodes(map), gather));
-const build = { ...blueprints, packCapacity: gather.pack.capacity } as unknown as BuildConfig;
+const build = { ...blueprints, objects, packCapacity: gather.pack.capacity } as unknown as BuildConfig;
 const world = { grid: map.grid, move: movement.walk as MoveConfig, gather, build, spawn: map.spawn,
   prefab: prefabs as unknown as PrefabRecipe, seed: map.recipe.seed, survival: survival as SurvivalConfig } satisfies World;
 const ME = 'p1'; // the local player (co-op adds more, D-048)
@@ -117,6 +122,8 @@ declare global {
       nodeMarks: NodeMarks;
       /** Building (M3 step 2): the numbers, the drawn buildings and the build-mode controller. */
       build: BuildConfig; buildings: ReturnType<typeof makeBuildingView>; buildMode: BuildInput;
+      /** Objects in rooms (Build 56): the drawn ones and build mode's Inside controller. */
+      objects: ObjectView; objectMode: ReturnType<typeof makeObjectInput>;
       /** Send a sim command (bots and tests): e.g. { type: 'moveTo', player: 'p1', x, z }. */
       command(cmd: Command): void;
       /** The survival numbers (data/survival.json) and the meter strip (M4, Build 38). */
@@ -148,9 +155,13 @@ const dev = startDev({
 let shown = false;
 const buildUi = showBuildUi(app, buildSink);
 buildUi.button.hidden = true;
+const objectView = makeObjectView(build, buildView); // objects in rooms (Build 56)
+const objectInput = makeObjectInput({ state, world, me: ME, send, view, floorAt: buildView.floorAt, objects: objectView, ui: buildUi,
+  labels: Object.fromEntries(Object.entries(objects.kinds).map(([k, v]) => [k, v.label])), resources: labels });
 const buildMode = attachBuildInput(view.renderer.domElement, {
-  state, world, me: 'p1', send, view, buildings: buildView, ui: buildUi, labels: buildLabels, resources: labels,
-  thumbs: () => renderThumbs(view.renderer, Object.fromEntries(Object.keys(build.blueprints).map((k) => [k, buildingModel(k)]))),
+  state, world, me: 'p1', send, view, buildings: buildView, ui: buildUi, labels: buildLabels, resources: labels, objects: objectInput,
+  thumbs: () => renderThumbs(view.renderer, Object.fromEntries([...Object.keys(build.blueprints).map((k) => [k, buildingModel(k)]),
+    ...Object.keys(objects.kinds).map((k) => [k, objectModel(k)])])),
   zoom: blueprints.buildZoom, liftPx: blueprints.liftPx, twistDeg: blueprints.twistDeg,
 }, () => shown);
 followHold = () => buildMode.active();
@@ -158,7 +169,7 @@ const hud = showPackHud(app, labels);
 hud.el.hidden = true;
 const meters = showMeters(app, hud.el); // the survival strip, top left (story world only); its note avoids the pack strip
 window.__wt = { version: VERSION, state, map, renderer: view.renderer, view, dev, nodes: nodeView, nodeMarks, gather, command: send,
-  build, buildings: buildView, buildMode, survival: world.survival, meters, fields: fieldView, move: world.move };
+  build, buildings: buildView, buildMode, objects: objectView, objectMode: objectInput, survival: world.survival, meters, fields: fieldView, move: world.move };
 
 // § walk stick (Build 43, D-108): the walk options pick the stick's half (or none) and whether a tap walks.
 let walkPick = loadWalkOption();
@@ -215,8 +226,8 @@ const badge = showModeBadge(app);
 // § Random base (Build 37): free world only, outside build mode (the sim refuses it in the story world too)
 const canRandom = (): boolean => shown && state.mode === 'free' && !buildMode.active();
 const randomBtn = showRandomBase(app, () => send({ type: 'randomBase', player: ME }), canRandom);
-// § ration (Build 48): story world, standing in the shelter, outside build mode (the sim checks the rest)
-const canRation = (): boolean => shown && survivalOn(state) && !buildMode.active() && !!habitatAt(state, world, state.players[0]);
+// § ration (Build 48): story world, by a food store (Build 56), outside build mode (the sim checks the rest)
+const canRation = (): boolean => shown && survivalOn(state) && !buildMode.active() && !!objectFor(state, world, state.players[0], 'food');
 const rationCost = Object.entries(survival.food.rationCost).map(([k, n]) => `${n} ${(labels[k] ?? k).toLowerCase()}`).join(' + ');
 const rationBtn = showRationButton(app, rationCost, () => send({ type: 'makeRation', player: ME }), canRation);
 // § action button (Build 49, D-118): Climb / Climb down / Enter / Exit for what the explorer stands next to
@@ -260,6 +271,7 @@ function frame(now: number): void {
     nodeView.update(dt, at?.id ?? null);
     nodeMarks.update(view.zoom.zoom);
     buildView.sync(state.buildings);
+    objectView.sync(state.buildings, powerOf(build, state.buildings, map.grid.tile).powered);
     const feet = view.explorer();
     buildView.frame(dt, { x: feet.x, z: feet.z, level: floorOf(me) }, view.forward());
     const fp = buildView.footprints(), key = fp.join(';');

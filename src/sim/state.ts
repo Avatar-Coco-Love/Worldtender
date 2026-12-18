@@ -4,6 +4,7 @@ import { MODE_COMMANDS, startFree, type GameMode, type ModeCommand } from './mod
 import { syncSolids } from './solids';
 import { BUILD_COMMANDS, applyBuild, stepBuild, syncBlocked, type Building, type BuildCommand, type BuildConfig } from './build';
 import { stepStorage } from './storage';
+import { applyObject, OBJECT_COMMANDS, stepObjects, type ObjectCommand } from './objects';
 import { makeRation, stepSurvival, type RationCommand, type SurvivalConfig } from './survival';
 import { randomBase, type PrefabRecipe, type RandomBaseCommand } from './prefab';
 import { applyGather, stepGather, type GatherCommand, type GatherConfig, type ResourceNode } from './gather';
@@ -54,11 +55,13 @@ export function createState(waterLevel = 0, spawn?: { x: number; z: number }, no
 }
 
 /** Every sim command: walking, gathering, building and dev. Each carries the player id that issued it. */
-export type Command = WalkCommand | GatherCommand | BuildCommand | DevCommand | ModeCommand | RandomBaseCommand | RationCommand;
+export type Command = WalkCommand | GatherCommand | BuildCommand | DevCommand | ModeCommand | RandomBaseCommand | RationCommand
+  | ObjectCommand;
 
 const isDev = (cmd: Command): cmd is DevCommand => DEV_COMMANDS.includes(cmd.type);
 const isMode = (cmd: Command): cmd is ModeCommand => MODE_COMMANDS.includes(cmd.type);
 const isBuild = (cmd: Command): cmd is BuildCommand => BUILD_COMMANDS.includes(cmd.type);
+const isObject = (cmd: Command): cmd is ObjectCommand => OBJECT_COMMANDS.includes(cmd.type);
 
 /** Apply a command now (between ticks). Walking is ignored while the sim is not running; dev and mode commands are
  * not (`startFree` itself is refused once the world has run: sim/mode.ts). */
@@ -71,7 +74,8 @@ export function command(state: GameState, world: World, cmd: Command): void {
   }
   if (!state.running) return;
   if (cmd.type === 'randomBase') { randomBase(state, world, cmd.player); return; } // free world only (sim/prefab.ts)
-  if (cmd.type === 'makeRation') { makeRation(state, world, cmd.player); return; } // story world, at the habitat (Build 48)
+  if (cmd.type === 'makeRation') { makeRation(state, world, cmd.player); return; } // story world, by a food store (Build 56)
+  if (isObject(cmd)) { if (world.build) applyObject(state, world.grid, world.build, cmd); return; } // sim/objects.ts
   if (isBuild(cmd)) {
     if (world.build) applyBuild(state, world.grid, world.move, world.build, world.spawn ?? null, cmd);
     return;
@@ -93,5 +97,6 @@ export function step(state: GameState, world?: World): void {
   if (world) stepPlayers(state.players, world, state.water.level, TICK_SECONDS);
   if (world?.gather) stepGather(state.players, state.nodes, world.gather, TICK_SECONDS);
   if (world?.build) stepBuild(state, world.grid, world.build, TICK_SECONDS);
+  if (world?.build) stepObjects(state, world.build, TICK_SECONDS); // placed objects finish (Build 56)
   if (world?.build) stepStorage(state, world.grid, world.build); // walking into a base with storage empties the pack
 }

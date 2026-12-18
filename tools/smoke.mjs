@@ -26,6 +26,7 @@ import { runSlopes } from './smoke-slopes.mjs';
 import { runTap } from './smoke-tap.mjs';
 import { runFollow } from './smoke-follow.mjs';
 import { runCameraPanel } from './smoke-camera-panel.mjs';
+import { runObjects } from './smoke-objects.mjs';
 
 const PORT = 4178;
 const URL_ = `http://localhost:${PORT}/`;
@@ -64,6 +65,7 @@ const TAP_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-tap.png');
 const FOLLOW_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-follow.png');
 const PANEL_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'smoke-camera-panel.png');
 const SOLIDS_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'pr52.png');
+const OBJECTS_SHOT = join(process.env.WT_SHOTS ?? tmpdir(), 'pr56.png');
 /** Draw calls allowed at the HQ overview, shadow pass included (systems/map.md step 1; it was 1,156 before PR 16). */
 const MAX_DRAW_CALLS = 150;
 
@@ -431,6 +433,7 @@ try {
   await runSlopes(browser, URL_, check, SLOPES_SHOT);
   await runFollow(browser, URL_, check, FOLLOW_SHOT);
   await runCameraPanel(browser, URL_, check, PANEL_SHOT);
+  await runObjects(browser, URL_, check, OBJECTS_SHOT);
 } catch (e) {
   failures.push(`smoke crashed: ${String(e?.message ?? e).split('\n')[0]}`);
 } finally {

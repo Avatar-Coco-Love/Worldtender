@@ -4,10 +4,12 @@
 // (`crates`, shown as the room fills) stand on its floor. All are axis-aligned rectangles or circles in world metres,
 // per floor, indexed by tile. The explorer is a circle of `bodyRadius` (data/movement.json): held-direction walking
 // pushes the body out of solids and slides along them (sim/walk.ts); routes keep the body clear (sim/path.ts).
-// A room's ladder tile is kept clear: furniture and crates that overlap it are left out (and not drawn).
+// A room's ladder tile is kept clear: furniture and crates that overlap it are left out (and not drawn). Build 56: each
+// object placed in a room (sim/objects.ts) is a solid rectangle, its footprint.
 import { inMap, type Grid } from './grid';
 import { jointsOf, SIDE_NAMES } from './modules';
 import type { Blueprint, Building, BuildConfig } from './build';
+import { objectRect } from './objects';
 
 /** A solid in blueprint data, piece-local metres before turning (+z the front): a rectangle (w × d) or a circle (r).
  * `look` and `h` are for the view only (what is drawn there and how tall). */
@@ -146,7 +148,8 @@ export function syncSolids(g: Grid, cfg: BuildConfig, buildings: Building[]): vo
     const bp = cfg.blueprints[b.type];
     if (!bp) continue;
     key += `|${b.id},${b.type},${b.tx},${b.tz},${b.rot},${b.built >= 1 ? 1 : 0},${lv(b)},${b.doors.join('.')},` +
-      `${(b.windows ?? []).map((w) => w.side + w.at).join('.')},${b.ladder ? `${b.ladder.tx}.${b.ladder.tz}` : ''},${cratesShown(bp, b)}`;
+      `${(b.windows ?? []).map((w) => w.side + w.at).join('.')},${b.ladder ? `${b.ladder.tx}.${b.ladder.tz}` : ''},${cratesShown(bp, b)},` +
+      (b.objects ?? []).map((o) => `${o.kind}.${o.cx}.${o.cz}.${o.rot}`).join(';');
   }
   if (g.solids?.key === key) return;
   const shapes: Shape[] = [], joints = jointsOf(cfg, buildings, false), dims = cfg.walls ?? WALL_DEFAULT, floors: number[] = [];
@@ -159,6 +162,7 @@ export function syncSolids(g: Grid, cfg: BuildConfig, buildings: Building[]): vo
     (bp.solids ?? []).forEach((s, i) => { if (!skip.solids.has(i)) add(solidShape(g, bp, b, s)); });
     const n = cratesShown(bp, b);
     bp.crates?.at.forEach(([x, z], i) => { if (i < n && !skip.crates.has(i)) add(crateShape(g, bp, b, x, z)); });
+    for (const o of b.objects ?? []) { const r = objectRect(g, cfg, b, o); if (r) add(r); } // placed objects (Build 56)
   }
   const byTile = new Map<number, number[]>(), n = g.w * g.h;
   shapes.forEach((s, i) => {

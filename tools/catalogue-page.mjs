@@ -17,6 +17,24 @@ export const PLACES = {
   tap: 'Stands alone on the ground only. Has no walls to join and holds no room up.',
 };
 
+/** What each object does (data/objects.json `does`), in plain words (Build 56). */
+const DOES = {
+  water: (r) => `Refills your water while you stand within ${r}${'\u00a0'}m of it. Needs no power.`,
+  food: (r) => `Refills your food while you stand within ${r}${'\u00a0'}m of it, and the Ration is made here. Needs no power.`,
+  rest: () => 'Where you rest: health will refill here once health is in the game.',
+  light: () => 'Lights the room while its base has power.',
+};
+
+/** One object (Build 56) in plain words: what it does, size, cost, where it goes. */
+export function objectFacts(kind, def, data) {
+  const [w, d] = def.cells, c = data.cell;
+  const does = [DOES[def.does]?.(data.reach) ?? 'No job of its own yet.'];
+  if (def.draw) does.push(`Will use ${def.draw} power.`);
+  return { kind, label: def.label ?? kind, does, cost: costText(def.cost),
+    size: `${w}${NB}×${NB}${d} cells (${w * c}${NB}×${NB}${d * c}${NB}m, ${def.h ?? 1}${NB}m tall)`,
+    place: 'Inside a finished Room, on its floor grid, a quarter turn at a time. Keeps the doorways and the ladder clear and leaves a way round it. Solid: you walk around it. Taking it down gives back what it cost.' };
+}
+
 /** What a `look` in `solids` is, in plain words. */
 const LOOKS = { box: 'a stack of boxes', drum: 'a round drum', console: 'a console (orange)' };
 /** A no-break space: a number stays on the line with its unit. */
@@ -30,7 +48,7 @@ const costText = (cost) => Object.entries(cost ?? {}).map(([k, n]) => `${n} ${k}
 export function pieceFacts(kind, bp, data) {
   const tile = data.tile ?? 2, [w, d] = bp.size;
   const does = [];
-  if (bp.habitat) does.push('Standing inside refills your water and food.');
+  if (bp.room) does.push('An empty room: objects go on its floor (see Objects). It refills nothing on its own.');
   if (bp.holds) does.push(`Keeps up to ${bp.holds} units of materials.`);
   if (bp.makesPower) does.push(`Makes ${bp.output ?? 0} power for its whole base and reaches other buildings within ${data.powerReach} m.`);
   if (bp.field) does.push(`Gives a suit-charge field ${bp.field} m around it. Needs no power.`);
@@ -98,7 +116,8 @@ footer{margin:28px 0 0;color:var(--soft);font-size:15px}
 @media (min-width:700px){.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid .card{margin:0}}`;
 
 /** The whole page. `pieces`: pieceFacts per kind with `img`; `bases`: { img, caption }; `recipe`: lines. */
-export function catalogueHtml({ pieces, bases, recipe, version, date }) {
+/** @param {{ pieces: any[]; bases: any[]; recipe: string[]; version: string; date: string; objects?: any[] }} page */
+export function catalogueHtml({ pieces, bases, recipe, version, date, objects = [] }) {
   const card = (p) => `<article class="card" id="${esc(p.kind)}">
 <img src="${esc(p.img)}" alt="${esc(p.label)}, seen from above at an angle${p.inside.length ? ', roof off' : ''}" width="720" height="540" loading="lazy">
 <div class="body"><h3>${esc(p.label)}<span class="kind">${esc(p.kind)}</span></h3>
@@ -106,6 +125,11 @@ export function catalogueHtml({ pieces, bases, recipe, version, date }) {
 <dl><dt>Size</dt><dd>${esc(p.size)}</dd><dt>Cost</dt><dd>${esc(p.cost)}</dd>
 <dt>Inside</dt><dd><ul>${p.inside.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>${p.solidNote ? esc(p.solidNote) : ''}</dd>
 <dt>Goes</dt><dd>${esc(p.place)}${p.openings ? ` ${esc(p.openings)}` : ''}</dd></dl></div></article>`;
+  const objCard = (o) => `<article class="card" id="obj-${esc(o.kind)}">
+<img src="${esc(o.img)}" alt="${esc(o.label)}, seen from above at an angle" width="720" height="540" loading="lazy">
+<div class="body"><h3>${esc(o.label)}<span class="kind">${esc(o.kind)}</span></h3>
+<p class="does">${o.does.map(esc).join(' ')}</p>
+<dl><dt>Size</dt><dd>${esc(o.size)}</dd><dt>Cost</dt><dd>${esc(o.cost)}</dd><dt>Goes</dt><dd>${esc(o.place)}</dd></dl></div></article>`;
   const base = (b) => `<figure class="card base"><img src="${esc(b.img)}" alt="${esc(b.caption)}" loading="lazy"><figcaption>${esc(b.caption)}</figcaption></figure>`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -116,17 +140,24 @@ export function catalogueHtml({ pieces, bases, recipe, version, date }) {
 <body><main>
 <h1>Base catalogue</h1>
 <p class="lead">Every piece a base can hold today, drawn by the game's own code. Names are working names. Pictures: a 3/4 view with the roof off and the near walls faded, as when you stand inside.</p>
-<p class="soon"><strong>Changing soon:</strong> rooms start empty and you place objects (D-125).</p>
-<nav>${pieces.map((p) => `<a href="#${esc(p.kind)}">${esc(p.label)}</a>`).join('')}<a href="#random">Random base</a></nav>
+<p class="soon"><strong>New:</strong> rooms start empty and you place objects in them (D-128). More objects and themed rooms come next.</p>
+<nav>${pieces.map((p) => `<a href="#${esc(p.kind)}">${esc(p.label)}</a>`).join('')}${objects.map((o) => `<a href="#obj-${esc(o.kind)}">${esc(o.label)}</a>`).join('')}<a href="#random">Random base</a></nav>
 <h2>Pieces (${pieces.length})</h2>
 <div class="grid">${pieces.map(card).join('\n')}</div>
+<h2 id="objects">Objects inside a room (${objects.length})</h2>
+<div class="grid">${objects.map(objCard).join('\n')}</div>
 <h2 id="random">What Random base builds</h2>
 <ul>${recipe.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
 <h2>Real Random bases</h2>
 <div class="grid">${bases.map(base).join('\n')}</div>
-<footer>Worldtender ${esc(version)} · generated ${esc(date)} by <code>npm run catalogue</code> from blueprints.json and prefabs.json.</footer>
+<footer>Worldtender ${esc(version)} · generated ${esc(date)} by <code>npm run catalogue</code> from blueprints.json, objects.json and prefabs.json.</footer>
 </main></body></html>
 `;
+}
+
+/** Objects (data/objects.json kinds) the page leaves out: no card with its label. Empty = complete (Build 56). */
+export function missingObjects(kinds, html) {
+  return Object.entries(kinds).filter(([k, o]) => !html.includes(`<article class="card" id="obj-${esc(k)}">`) || !html.includes(`<h3>${esc(o.label ?? k)}<`)).map(([k]) => k);
 }
 
 /** Blueprints the page leaves out: no card (`id="<kind>"` with its label) or no PLACES line. Empty = complete.

@@ -1,0 +1,19 @@
+{
+  "about": "Objects placed inside a finished room (Build 56, systems/base-freedom.md, D-128 Proposed; numbers balance Shared, look Claude-led). Names are working names (Q-009). A room's floor is a grid of `cell`-metre cells (10 × 10 in a 3 × 3 room: the floor inside the walls, centred), room-local, so an object moves and turns with its room. cells: [across, deep] before turning. cost: units per resource. does: water / food refill that meter at survival.json's refill rate within `reach` metres of the footprint, same floor (no power, Q-029 a); food also makes the Ration; rest is the bed (health refills there once health is live); light is the lamp (lit while its room's link is powered). draw: power it will take (counted from Build 58). h: height drawn (metres; the view only). Keep clear: a lane `lane.w` wide and `lane.d` deep inside every opening, the room's ladder tile, and a walkable path (cells taken two by two, the body's width) joining every lane, the ladder and a spot beside each object. seconds: an object finishes this long after it is placed (free and at once in a free world). kit: the spots Random base tries first for its Room's kit (then the first legal spot). sim reads cell, reach, seconds, lane and each kind's cells, cost and does; render and UI read label, h and draw.",
+  "cell": 0.5,
+  "reach": 1.5,
+  "seconds": 2,
+  "lane": { "w": 1.5, "d": 1 },
+  "kinds": {
+    "waterUnit": { "label": "Water unit", "cells": [2, 1], "cost": { "metal": 3, "stone": 1 }, "does": "water", "h": 1.25 },
+    "foodStore": { "label": "Food store", "cells": [2, 1], "cost": { "stone": 2, "fibre": 2 }, "does": "food", "h": 1.4 },
+    "bed": { "label": "Bed", "cells": [2, 4], "cost": { "fibre": 4, "stone": 1 }, "does": "rest", "h": 0.55 },
+    "lamp": { "label": "Lamp", "cells": [1, 1], "cost": { "metal": 1, "stone": 1 }, "does": "light", "draw": 1, "h": 1.7 }
+  },
+  "kit": [
+    { "kind": "waterUnit", "cx": 0, "cz": 0, "rot": 0 },
+    { "kind": "foodStore", "cx": 8, "cz": 0, "rot": 0 },
+    { "kind": "bed", "cx": 6, "cz": 2, "rot": 0 },
+    { "kind": "lamp", "cx": 0, "cz": 9, "rot": 0 }
+  ]
+}

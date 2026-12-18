@@ -54,8 +54,8 @@ export const LATER_NOTE = 'Health: comes in a later update';
 /** The live meters (Build 47) with their notes, in the order a tie is told. */
 const LIVE: { id: 'suit' | 'water' | 'food'; name: string; low: string; empty: string }[] = [
   { id: 'suit', name: 'Suit charge', low: LOW_NOTE, empty: EMPTY_NOTE },
-  { id: 'water', name: 'Water', low: 'Water low: back to the shelter', empty: 'Out of water: moving slowly' },
-  { id: 'food', name: 'Food', low: 'Food low: back to the shelter', empty: 'Out of food: moving slowly' },
+  { id: 'water', name: 'Water', low: 'Water low: find a water unit or tap', empty: 'Out of water: moving slowly' },
+  { id: 'food', name: 'Food', low: 'Food low: find a food store', empty: 'Out of food: moving slowly' },
 ];
 
 export interface MeterView {
