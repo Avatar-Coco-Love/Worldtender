@@ -53,7 +53,7 @@ export async function runFollow(browser, url, check, shot) {
   check(await card.isVisible(), 'the View button did not open the view card');
   const sizes = await page.evaluate(() => [...document.querySelectorAll('.wt-view-card button')].map((b) => {
     const r = b.getBoundingClientRect(); return [r.width, r.height]; }));
-  check(sizes.length === 4 && sizes.every(([w, h]) => w >= 44 && h >= 44), `view card buttons: ${JSON.stringify(sizes)} (want 4, all ≥ 44 px)`);
+  check(sizes.length === 5 && sizes.every(([w, h]) => w >= 44 && h >= 44), `view card buttons: ${JSON.stringify(sizes)} (want 5, all ≥ 44 px)`);
   if (shot) await page.screenshot({ path: shot });
   await page.getByRole('button', { name: 'Top-down view' }).tap();
   check(await card.isHidden(), 'the view card stayed open after a pick');

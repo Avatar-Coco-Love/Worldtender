@@ -7,7 +7,9 @@ import type { GameMap } from '../world/map-load';
 import { CAMERA, groundLift, poseFor, type OrbitState, type ZoomState } from './camera-rig';
 import { createCameraControl } from './camera-control';
 import type { FollowState } from './camera-follow';
-import type { CameraSettings, PresetId } from './camera-presets';
+import type { PresetId } from './camera-presets';
+import type { CameraSettings } from './camera-settings';
+import type { IndoorState } from './camera-indoor';
 import { makeBarrierView, type BarrierView } from './barrier-view';
 import { makeChunkBorders } from './chunk-borders';
 import { makeChunkProps, type ChunkProps } from './chunk-props';
@@ -40,6 +42,10 @@ export interface SceneHandle {
   follow: FollowState;
   cameraSettings: CameraSettings;
   setFollow(on: boolean): void;
+  /** The camera settings panel (Build 54): change some settings and store them. */
+  setCameraSettings(patch: Partial<CameraSettings>): void;
+  /** Auto-zoom indoors (Build 54): inside as the camera has taken it, and the zoom to give back (tests read it). */
+  indoor: IndoorState;
   /** The facing the walk stick and WASD walk by: the camera's, less follow's own turns while they are held. */
   walkForward(): { x: number; z: number };
   setQuality(q: Quality): void;
@@ -79,7 +85,7 @@ const SUN = { position: [-60, 38, 30] as const, intensity: 3.2, shadowHalf: 55 }
  * `pose`: the local player, blended between ticks, read every frame (the camera follows it). */
 export function createScene(
   container: HTMLElement, map: GameMap, waterLevel: () => number,
-  pose: () => WalkerPose & { steering?: boolean; hold?: boolean },
+  pose: () => WalkerPose & { steering?: boolean; hold?: boolean; indoors?: boolean },
 ): SceneHandle {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -215,6 +221,7 @@ export function createScene(
     zoomBy: cam.zoomBy, setZoom: cam.setZoom, spinBy: cam.spinBy, tiltBy: cam.tiltBy, resetView: cam.resetView,
     preset: (id) => cam.preset(id, pose().heading),
     follow: cam.follow, cameraSettings: cam.settings, setFollow: cam.setFollow, walkForward: cam.walkForward,
+    setCameraSettings: cam.setSettings, indoor: cam.indoor,
     setQuality(q) {
       if (q === handle.quality) return;
       handle.quality = q;
@@ -227,7 +234,8 @@ export function createScene(
     frame(dt) {
       time += dt;
       const p = pose();
-      cam.step(dt, { moving: p.moving, heading: p.heading, steering: !!p.steering, hold: !!p.hold || look !== null });
+      cam.step(dt, { moving: p.moving, heading: p.heading, steering: !!p.steering, hold: !!p.hold || look !== null,
+        indoors: !!p.indoors });
       const under = floorAt(p.x, p.z);
       walker.update(explorer, p, dt, zoom.zoom, under);
       // § follow: the focus eases to the explorer at every zoom (systems/map.md step 2), or to a dev "Look here";

@@ -25,6 +25,11 @@
   ahead. Presets (`camera-presets.ts`, `CAMERA.presets`): the needle button is now **View** and opens a 2 × 2 card
   beside it: Overview (= Reset and Home, zoom too), Close, Top-down, Follow me (switch). Keys 1, 2, 3, V. Settings
   object `wt.camera` (`{ follow }`); slice 2's panel edits it. Findings 2–4 done; finding 1 is in Debt.
+- **Built in Build 54 (D-127):** the camera panel (`ui/camera-panel.ts`): View card → **Settings** (key C):
+  Follow behind me, Follow speed and Turn speed (Slow, Normal, Fast; `CAMERA.speeds`), Invert sideways / up-down
+  drag, Zoom in indoors; stored in `wt.camera` (`render/camera-settings.ts`). Auto-zoom indoors
+  (`camera-indoor.ts`, `CAMERA.indoor`): 0.3 s inside a finished piece eases in to zoom ≥ 0.6; 0.4 s outside gives
+  the old zoom back, unless the player zoomed or picked a view inside; off in build mode.
 - **Audit 50 findings for Build 51** (Proposed): (1) Outside beside a base, the close view can hide the explorer
   behind it: the cutaway fades only the base you stand in, and the camera can sit inside another piece (`groundLift`
   knows only the terrain). Following behind makes this common (walk away from a base and it is between you and the

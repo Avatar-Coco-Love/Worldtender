@@ -1,5 +1,27 @@
 # Changelog archive (word for word from `CHANGELOG.md`; grep only)
 
+## 0.4.42 (2026-12-16)
+- **Turn the camera all the way round.** On a phone, drag one finger on the right side of the screen: sideways
+  turns the view (as far as you like, a full circle and more), up and down tilts it. A quick tap still walks there.
+  Until the walking joystick arrives, the left side turns the view too. Let go mid-swipe and it glides a little.
+- **Much wider tilt:** from low, almost along the ground, to nearly straight down, and now in the close view
+  behind the explorer too, not just when zoomed out. The compass button (or Home) still brings the view back.
+- On a computer, drag with the right mouse button to turn and tilt at once (Shift still tilts only); Q/E and R/F
+  reach the new range. In build mode a drag that starts on a building still moves the building.
+
+## 0.4.41 (2026-12-16)
+- **Better walking.** Tap ahead of the explorer and it goes straight there: no more turning round and wandering
+  off first. A tap just past the top of a steep step stops at its foot instead of walking a long way round, and a
+  tap in deep water stops on the near bank, not the far one. Open ground is always walked in a straight line.
+- Fixed: with the camera right beside a plant or rock off screen, every tap went to gather it instead of walking.
+- **Twice as fast** while the game is in development. In the dev tools (Map tab) a **Walk speed** slider tries
+  other speeds (0.5× to 5×).
+
+## 0.4.40 (2026-12-16)
+- Opening build mode no longer stops a walk you tapped: the explorer keeps walking to a site, a resource or a
+  spot while you plan. Only a held walk key stops.
+- Holding B or N on a keyboard acts once (it used to flicker build mode, or build a Random base per key repeat).
+
 ## 0.4.39 (2026-12-16)
 - **Beacons.** A new card in Build: the **Beacon** (working name), a small mast with a soft teal light that slowly
   pulses. It costs 3 metal and 2 fibre, fits on one tile and needs no power: it has its own cell. Within 10 m of a

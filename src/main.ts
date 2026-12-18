@@ -22,11 +22,13 @@ import { makeNodeMarks, type NodeMarks } from './render/node-marks';
 import { showPackHud } from './ui/pack-hud';
 import { createScene, type SceneHandle } from './render/scene';
 import { attachCameraInput } from './input/camera-input';
+import { handFeel } from './render/camera-settings';
 import { attachStickInput } from './input/stick-input';
 import { loadWalkOption, saveWalkOption, walkOption, type WalkOptionId } from './input/stick';
 import { showStick } from './ui/stick-view';
 import { showWalkOptions, type WalkOptionsUi } from './ui/walk-options';
 import { showViewControls } from './ui/view-controls';
+import { showCameraPanel, type CameraPanel } from './ui/camera-panel';
 import { showTitle } from './ui/title';
 import { showModeBadge } from './ui/mode-badge';
 import { showRandomBase } from './ui/random-base';
@@ -75,7 +77,8 @@ const view = createScene(app, map, () => state.water.level, () => {
   const t = Math.min(1, acc / TICK_SECONDS);
   const target = p.target && { ...p.target, y: buildView.floorAt(p.target.x, p.target.z, p.target.level ?? 0) };
   return { x: p.prevX + (p.x - p.prevX) * t, z: p.prevZ + (p.z - p.prevZ) * t, heading: p.heading, moving: p.moving, target,
-    steering: p.dir.x !== 0 || p.dir.z !== 0, hold: followHold() }; // follow behind me (D-121)
+    steering: p.dir.x !== 0 || p.dir.z !== 0, hold: followHold(), // follow behind me (D-121)
+    indoors: p.inBase >= 0 }; // auto-zoom indoors (Build 54): inside a finished piece
 });
 view.renderer.domElement.style.visibility = 'hidden';
 // § resource nodes (M3 step 1): drawn once per kind; the sim's amounts drive their size each frame.
@@ -139,7 +142,8 @@ const dev = startDev({
   snapshot: () => `tick ${state.tick} · ${state.running ? 'playing' : 'title'} · zoom ${view.zoom.zoom.toFixed(2)} · spin ${Math.round(view.orbit.azimuth * 57.3)}° · ${view.quality}`,
 });
 // view.zoom.zoom / .target (0 overview … 1 close), view.orbit (spin, tilt), view.quality, view.setZoom(),
-// view.spinBy(), view.tiltBy(), view.resetView(), view.setQuality(), view.preset(id), view.follow, view.setFollow().
+// view.spinBy(), view.tiltBy(), view.resetView(), view.setQuality(), view.preset(id), view.follow, view.setFollow(),
+// view.cameraSettings, view.setCameraSettings(patch), view.indoor (auto-zoom indoors).
 // dev: open(), close(), flags, log, perf (see src/dev/boot.ts). map: the baked map (map.grid is the sim grid).
 let shown = false;
 const buildUi = showBuildUi(app, buildSink);
@@ -161,7 +165,8 @@ let walkPick = loadWalkOption();
 const walking = (): boolean => shown && !buildMode.active();
 const stick = attachStickInput(view.renderer.domElement, view.walkForward,
   { walk: (dx, dz) => send({ type: 'walk', player: ME, dx, dz }) }, showStick(app), () => walkOption(walkPick).stick, walking);
-const turnView = attachCameraInput(view.renderer.domElement, view, () => shown, { grabs: buildMode.grabs, twisting: buildMode.twisting, stick });
+const turnView = attachCameraInput(view.renderer.domElement, view, () => shown,
+  { grabs: buildMode.grabs, twisting: buildMode.twisting, stick, feel: () => handFeel(view.cameraSettings) });
 // § forgiving taps (Build 49, D-118): a tap near the ladder, a doorway or a node snaps to it; a tap on a base's wall or
 // roof from outside walks inside (B-040).
 const taps = makeTapResolver({ state, world, view, nodes: nodeView, floorAt: buildView.floorAt, touch, pickPx: resources.pickPx });
@@ -199,7 +204,10 @@ const refreshWalk = attachWalkInput(view.renderer.domElement, {
   gather: (node) => { window.__wt.lastTap = { type: 'gatherAt', node, tick: state.tick };
     send({ type: 'gatherAt', player: ME, node, view: view.forward() }); }, // stand beside it (B-017)
 }, walking);
-const controls = showViewControls(app, view);
+// § camera settings panel (Build 54): from the View card's Settings button or key C; edits view.cameraSettings.
+let cameraPanel: CameraPanel | null = null;
+const controls = showViewControls(app, view, () => cameraPanel?.open());
+cameraPanel = showCameraPanel(app, view, () => shown, () => (controls.querySelector('.wt-reset') as HTMLElement | null)?.focus());
 controls.hidden = true;
 const pickWalk = (id: WalkOptionId): void => { walkPick = id; saveWalkOption(id); };
 window.__wt.walk = { pick: () => walkPick, set: pickWalk, ui: showWalkOptions(app, controls, () => walkPick, pickWalk) };

@@ -65,19 +65,8 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
 ## Archived since Build 49 (word for word in `archive/decisions-2026-12.md`)
 - D-118 to D-121 (taps and the camera; D-119 Confirmed, owner: follow, presets, a settings panel, auto-zoom indoors,
   in two slices; rules in `controls-ui.md`); D-122 (Confirmed, owner: walking fix first, base freedom in steps, the
-  catalogue; steps in `ROADMAP.md`); D-123 (solid walls and furniture as built; `sim/solids.ts`).
-
-## Build 53: the base catalogue page
-- **D-124** A picture catalogue of every base piece for the owner (D-122 c): `npm run catalogue` builds, draws each
-  piece alone on `tools/gallery.html?shot=<kind>` (`src/dev/catalogue-shot.ts`: the game's own models, the game
-  camera's 3/4 angle, roof off and the near walls at 15 % as the cutaway does, a storage room with every crate out,
-  a clear background so the card shows through) and three real Random bases in a fresh free world (taps 1–3, each
-  base alone, outside and from inside its shelter, HUD hidden), then writes `catalogue-out/` (pieces PNG, bases
-  JPEG, one plain HTML page). Every line comes from `blueprints.json` and `prefabs.json`; where a piece can go is
-  one `PLACES` line per kind in `tools/catalogue-page.mjs`, and a test fails on a blueprint with no card or line.
-  Page: a card per piece, light and dark, 16 px text, jump chips. Claude-led.
-  Not taken: a live 3D viewer page (slower on a phone); pictures from inside the running
-  game for every piece (terrain behind, parts need a host room); hand-written text per piece (goes stale).
+  catalogue; steps in `ROADMAP.md`); D-123 (solid walls and furniture as built; `sim/solids.ts`); D-124 (Build 53,
+  the base catalogue page, `npm run catalogue`).
 
 ## Owner's answers 2026-12-17 (2): what a base holds
 - **D-125** (Confirmed, owner) (a) "There should be nothing in the rooms unless the player puts it there; an empty
@@ -100,3 +89,15 @@ All of D-001 to D-033 were made by the owner on 2026-12-12, in the design conver
   order, numbers or screens copied, even renamed. Design 55 builds a **feature map** page (every system kind,
   Worldtender's version, planned / new / skip, for the owner to tick) with the furniture spec (the owner picked
   Design 55). Not taken: copying item for item; doing the map before the camera panel.
+
+## Build 54: camera slice 2 (D-119)
+- **D-127** The camera settings panel and auto-zoom indoors, as built (Claude-led). Panel: a sheet from the View
+  card's **Settings** button or key C: Follow behind me (switch), Follow speed and Turn speed (Slow
+  0.5×, Normal, Fast 1.75×; turn speed scales drags, Q/E/R/F and the fling, not a two-finger twist), Invert
+  sideways drag, Invert up-down drag (drags and the fling only; a key names its direction), Zoom in indoors (on by
+  default); Done, Escape or C closes. All in `wt.camera` (`render/camera-settings.ts`); an older save gets
+  defaults. Indoor zoom (`camera-indoor.ts`, `CAMERA.indoor`): inside a finished piece (the sim's
+  `inBase`) for 0.3 s, the view eases in to at least zoom 0.6 (never out); outside for 0.4 s, it goes back to the
+  zoom it had, unless the player zoomed or picked a view inside; off in build mode; a cut with reduced motion. Not
+  taken: a slider per speed (fiddly on a phone); invert for keys too; the indoor zoom as a fixed level that also
+  zooms out; a title-screen menu.

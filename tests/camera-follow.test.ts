@@ -5,11 +5,12 @@ import { describe, expect, it } from 'vitest';
 import { CAMERA, wrapAngle } from '../src/render/camera-rig';
 import { behindAzimuth, createFollow, followStep } from '../src/render/camera-follow';
 import { createCameraControl, type CameraControl, type CameraFrame } from '../src/render/camera-control';
-import { CAMERA_KEY, loadCameraSettings, presetView, saveCameraSettings, type CameraSettings } from '../src/render/camera-presets';
+import { presetView } from '../src/render/camera-presets';
+import { CAMERA_KEY, DEFAULT_CAMERA_SETTINGS, loadCameraSettings, saveCameraSettings, type CameraSettings } from '../src/render/camera-settings';
 import { keyDirection } from '../src/input/walk-input';
 
 const RAD = Math.PI / 180;
-const mem = (): CameraSettings => ({ follow: true });
+const mem = (): CameraSettings => ({ ...DEFAULT_CAMERA_SETTINGS });
 const control = (reduced = false): CameraControl => createCameraControl(() => reduced, mem, () => undefined);
 /** Run `seconds` of frames at `fps` with the explorer facing `heading()`. */
 function run(c: CameraControl, seconds: number, frame: Partial<CameraFrame> & { heading?: number }, fps = 60,
@@ -178,7 +179,7 @@ describe('camera settings (stored)', () => {
     expect(loadCameraSettings(store('{}')).follow).toBe(true);
     expect(loadCameraSettings(store('not json')).follow).toBe(true);
     const s = store(null);
-    saveCameraSettings({ follow: false }, s);
+    saveCameraSettings({ ...DEFAULT_CAMERA_SETTINGS, follow: false }, s);
     expect(s.getItem()).toContain('"follow":false');
     expect(loadCameraSettings(s).follow).toBe(false);
     expect(loadCameraSettings({ getItem: () => { throw new Error('private'); }, setItem: () => undefined }).follow).toBe(true);

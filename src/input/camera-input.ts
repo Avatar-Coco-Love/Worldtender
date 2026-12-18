@@ -26,6 +26,9 @@ export interface CameraInputOptions {
   /** True while build mode turns a held piece with a two-finger twist (Build 44): the twist is not the camera's. */
   twisting?(): boolean;
   stick?: { owns(pointerId: number): boolean; walking(pointerId: number): boolean };
+  /** The settings panel's turn speed and invert (Build 54, camera-settings.ts `handFeel`): multipliers for drags and
+   * the fling (`spin`, `tilt`; negative = inverted) and for Q/E/R/F (`keys`). A twist follows the fingers as is. */
+  feel?(): { spin: number; tilt: number; keys: number };
 }
 
 const RAD = Math.PI / 180;
@@ -38,6 +41,7 @@ export function attachCameraInput(
   surface: HTMLElement, target: CameraTarget, active: () => boolean, opts: CameraInputOptions = {},
 ): (dt: number) => void {
   const o = CAMERA.orbit;
+  const feel = (): { spin: number; tilt: number; keys: number } => opts.feel?.() ?? { spin: 1, tilt: 1, keys: 1 };
   const reduce = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   surface.addEventListener('wheel', (e) => {
     e.preventDefault();
@@ -77,8 +81,9 @@ export function attachCameraInput(
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       drag = { x: e.clientX, y: e.clientY };
       if (!active()) return;
-      if (!e.shiftKey && dx) target.spinBy(-dx * o.dragSpin * RAD);
-      if (dy) target.tiltBy(dy * o.dragTilt * RAD);
+      const h = feel();
+      if (!e.shiftKey && dx) target.spinBy(-dx * o.dragSpin * h.spin * RAD);
+      if (dy) target.tiltBy(dy * o.dragTilt * h.tilt * RAD);
       return;
     }
     const p = points.get(e.pointerId);
@@ -88,8 +93,9 @@ export function attachCameraInput(
     if (one && one.id === e.pointerId && points.size === 1) {
       const s = one.drag.move(e.clientX, e.clientY, e.timeStamp);
       if (!active()) return;
-      if (s.dx) target.spinBy(-s.dx * o.touchSpin * RAD);
-      if (s.dy) target.tiltBy(s.dy * o.touchTilt * RAD);
+      const h = feel();
+      if (s.dx) target.spinBy(-s.dx * o.touchSpin * h.spin * RAD);
+      if (s.dy) target.tiltBy(s.dy * o.touchTilt * h.tilt * RAD);
       return;
     }
     if (!gesture || points.size !== 2 || !active()) return;
@@ -97,13 +103,13 @@ export function attachCameraInput(
     if (opts.twisting?.()) return; // build mode's twist turns the piece, not the view
     if (s.zoom) target.zoomBy(s.zoom * CAMERA.pinch);
     if (s.turn) target.spinBy(s.turn);
-    if (s.dy) target.tiltBy(s.dy * o.dragTilt * RAD);
+    if (s.dy) target.tiltBy(s.dy * o.dragTilt * feel().tilt * RAD);
   });
   const lift = (e: PointerEvent): void => {
     if (e.pointerType === 'mouse') { if (e.button === 2 || e.type === 'pointercancel') drag = null; return; }
     if (!points.delete(e.pointerId)) return; // not ours (the walking thumb): the other finger keeps turning
     if (one && one.id === e.pointerId && e.type === 'pointerup' && active() && !reduce?.matches) {
-      const v = -one.drag.release(e.timeStamp) * o.touchSpin; // px/s → degrees per second, the same way as the drag
+      const v = -one.drag.release(e.timeStamp) * o.touchSpin * feel().spin; // px/s → degrees per second, as the drag
       fling = Math.max(-o.flingMax, Math.min(o.flingMax, v));
     }
     one = null; // a finger lifted: no one-finger turn until every finger is up and one goes down again
@@ -135,7 +141,8 @@ export function attachCameraInput(
     if (!held.size || !active()) return;
     let spin = 0, tilt = 0;
     for (const k of held) { spin += HOLD[k][0]; tilt += HOLD[k][1]; }
-    if (spin) target.spinBy(spin * o.keySpin * RAD * dt);
-    if (tilt) target.tiltBy(tilt * o.keyTilt * RAD * dt);
+    const k = feel().keys;
+    if (spin) target.spinBy(spin * o.keySpin * k * RAD * dt);
+    if (tilt) target.tiltBy(tilt * o.keyTilt * k * RAD * dt);
   };
 }
