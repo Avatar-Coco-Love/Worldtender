@@ -64,6 +64,8 @@ export interface BuildingView {
   doorGhost(g: { tx: number; tz: number; side: number; ok: boolean; window?: boolean; level?: number } | null): void;
   /** Grid lines around (x, z), or hidden with null. */
   grid(at: { x: number; z: number } | null): void;
+  /** The drawn group of piece `id` (centred, turned, y = its foundation top), or null: objects hang in it (Build 56). */
+  pieceObj(id: number): THREE.Group | null;
   /** Drawn counts (tests): buildings, unfinished ones, ghost shown, grid line segments, lit lamps, open joints and
    * doorways drawn, glowing ghost joints, the door ghost, and pieces the cutaway has faded now. */
   info(): { buildings: number; unfinished: number; ghost: boolean; gridSegments: number; lit: number; open: number;
@@ -454,6 +456,7 @@ export function makeBuildingView(grid: Grid, blueprints: Record<string, Blueprin
       if (!at) return;
       buildGrid(Math.floor((at.x - grid.x0) / grid.tile), Math.floor((at.z - grid.z0) / grid.tile));
     },
+    pieceObj: (id) => drawn.get(id)?.obj ?? null,
     info: () => ({
       buildings: drawn.size, unfinished: [...drawn.values()].filter((d) => d.obj.getObjectByName('scaffold')).length,
       ghost: !!ghostObj?.visible, gridSegments: gridLines.visible ? gridSegments : 0, lit,

@@ -55,7 +55,7 @@ one line). Names are working names (Owner, Q-009). Step 2 (room shapes, linking 
   later `moveObject`. All in `sim`: pure, no randomness.
 
 ## Slices (each playable)
-**Build 56: the empty Room and the first objects.** Shelter → Room (empty, no refills). `objects.json`; water unit,
+**Build 56: the empty Room and the first objects** (built in PR 56, D-130). Shelter → Room (empty, no refills). `objects.json`; water unit,
 food store, bed, lamp; place and take down with the rules above; refills from the water unit and the food store;
 the Ration button shows by a food store; the low note says "Water low: find a water unit or tap". Random base
 furnishes its Room (water unit, food store, bed, lamp) so a free base still shows the idea. Catalogue: a card per

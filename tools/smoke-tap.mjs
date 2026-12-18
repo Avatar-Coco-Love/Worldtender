@@ -1,5 +1,5 @@
 // § smoke tap and ration (M4 step 2b, systems/survival.md § Build 48): its own page, the story world. A shelter near
-// the landing (placed with the free-build cheat); standing in it shows the Ration button, and a tap on it makes a
+// the landing (placed with the free-build cheat) with a food store in it (Build 56); standing by it shows the Ration button, and a tap on it makes a
 // ration for 3 fibre. A tap is built for real (pack, walk, 4 s of work) one tile east of the shelter; standing next to
 // it refills water. With food at the low line the ration is eaten on its own. Waits poll in game time or with
 // CI-length timeouts (CI draws in slow software WebGL). One shot at 390 × 844: the tap, the ration in the pack.
@@ -37,8 +37,10 @@ export async function runTap(browser, url, check, shot) {
   await page.evaluate((s) => { const w = window.__wt, g = w.map.grid, p = w.state.players[0];
     w.command({ type: 'setFreeBuild', player: 'p1', on: true });
     w.command({ type: 'placeAt', player: 'p1', blueprint: 'shelter', tx: s.cx - 1, tz: s.cz - 1, rot: 0 });
-    w.command({ type: 'setFreeBuild', player: 'p1', on: false });
     p.path = []; p.target = null; p.x = p.prevX = g.x0 + (s.cx + 0.5) * g.tile; p.z = p.prevZ = g.z0 + (s.cz + 0.5) * g.tile;
+    const room = w.state.buildings[w.state.buildings.length - 1].id; // Build 56: the Ration is made by a food store
+    w.command({ type: 'placeObject', player: 'p1', host: room, kind: 'foodStore', cx: 4, cz: 6, rot: 0 });
+    w.command({ type: 'setFreeBuild', player: 'p1', on: false });
     p.pack = { fibre: 4 };
   }, s);
   check(await until(() => document.querySelector('.wt-ration')?.hidden === false), `no Ration button in the shelter: ${JSON.stringify(await info())}`);

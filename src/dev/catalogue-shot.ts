@@ -2,6 +2,7 @@
 // tools/catalogue.mjs). Opened as tools/gallery.html?shot=<kind>: the piece at the game camera's 3/4 angle, the roof
 // left off and the walls facing the camera faded as the in-game cutaway does, a storage room with every crate out.
 // Clear background (the page card shows through) and a soft shadow on an unseen ground. Not part of the game.
+// Build 56: `?shot=obj:<kind>` draws an object (render/object-models.ts) the same way.
 import * as THREE from 'three';
 import blueprints from '../data/blueprints.json';
 import { CAMERA } from '../render/camera-rig';
@@ -11,6 +12,7 @@ import { BUILDING_LOOK, buildingModel, defaultFills, moduleModel } from '../rend
 import { BASE_LOOK, crateStack } from '../render/base-parts';
 import type { CrateDef } from '../sim/solids';
 import { orbitPosition } from './viewer-stage';
+import { objectModel } from '../render/object-models';
 
 declare global {
   interface Window { __wtShot?: { kind: string; ready: boolean } }
@@ -68,7 +70,7 @@ export function showShot(host: HTMLElement, kind: string): void {
   renderer.toneMappingExposure = l.exposure;
   scene.add(new THREE.HemisphereLight(l.skyTop, l.ground, l.hemi));
   const toCamera = orbitPosition(CAMERA.azimuth, SHOT.elevation, 1, new THREE.Vector3()).setY(0).normalize();
-  const model = pieceModel(kind, toCamera);
+  const model = kind.startsWith('obj:') ? objectModel(kind.slice(4)) : pieceModel(kind, toCamera); // Build 56: objects too
   scene.add(model);
   const sphere = new THREE.Box3().setFromObject(model).getBoundingSphere(new THREE.Sphere());
   const r = Math.max(sphere.radius, 0.5), c = sphere.center;

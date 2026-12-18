@@ -4,6 +4,8 @@
 // M3 step 5a (systems/floors.md, D-087): in build mode a floor switch, "Upper" over "Ground" (56 × 44 px), stands
 // above the Build button (keys PageUp / PageDown); the pressed one is the floor shown and edited.
 // Step 5c: seven cards no longer fit a phone's width: the row scrolls sideways, each card at least 60 px wide (D-089).
+// Build 56: cards come in groups, Rooms then Inside, each labelled where it starts; an Inside card is dimmed with "Go
+// inside a room" until the explorer stands in a finished room.
 
 const CSS = `
 .wt-bbtn { position: fixed; z-index: 6; left: max(12px, var(--wt-safe-left)); bottom: max(16px, var(--wt-safe-bottom));
@@ -29,6 +31,9 @@ const CSS = `
 .wt-tray-cards { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .wt-tray-cards::-webkit-scrollbar { display: none; }
 .wt-card:first-child { margin-left: auto; } .wt-card:last-child { margin-right: auto; }
+.wt-group { flex: none; align-self: center; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10px; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; opacity: .75; margin-right: 2px; }
+.wt-group:first-child { margin-left: auto; }
 .wt-card { flex: 1 0 60px; min-width: 60px; max-width: 132px; min-height: 44px; padding: 4px 2px 6px; border-radius: 12px; cursor: pointer;
   border: 2px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: inherit; font: inherit; touch-action: manipulation; }
 .wt-card img, .wt-card .wt-thumb { display: block; width: 100%; max-width: 72px; aspect-ratio: 1; height: auto; margin: 0 auto; }
@@ -58,6 +63,7 @@ body.wt-build-on .wt-bbtn { bottom: calc(max(10px, var(--wt-safe-bottom)) + 190p
   .wt-tray { left: auto; top: max(10px, var(--wt-safe-top)); width: 170px; overflow-y: auto; }
   .wt-tray-cards { flex-direction: column; overflow-x: visible; }
   .wt-card:first-child, .wt-card:last-child { margin: 0; }
+  .wt-group, .wt-group:first-child { writing-mode: horizontal-tb; transform: none; margin: 4px 0 0; }
   .wt-card { max-width: none; flex: none; display: grid; grid-template-columns: 44px 1fr; column-gap: 6px; align-items: center; text-align: left; }
   .wt-card img, .wt-card .wt-thumb { width: 44px; height: 44px; grid-row: span 2; }
   body.wt-build-on .wt-view { bottom: max(16px, var(--wt-safe-bottom)); right: calc(max(10px, var(--wt-safe-right)) + 188px); }
@@ -72,7 +78,10 @@ const GLYPH = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="c
   '<path d="M12.5 4.5l5 5 2-2-5-5z" fill="currentColor"/></svg>';
 
 /** `free`: a free build world (systems/free-build.md): the cost line reads "Free". */
-export interface CardView { id: string; label: string; thumb: string; cost: { label: string; have: number; need: number }[]; free?: boolean }
+/** `group` (Build 56): the tray's group ("Rooms", "Inside"), labelled where it starts; `off`: dimmed with this line
+ * in place of the cost ("Go inside a room"). */
+export interface CardView { id: string; label: string; thumb: string; cost: { label: string; have: number; need: number }[]; free?: boolean;
+  group?: string; off?: string }
 
 export interface BuildUi {
   button: HTMLButtonElement;
@@ -165,16 +174,20 @@ export function showBuildUi(parent: HTMLElement, sink: BuildUiSink): BuildUi {
       const key = JSON.stringify([list, picked]);
       if (key === cardsKey) return;
       cardsKey = key;
-      row.replaceChildren(...list.map((c) => {
+      row.replaceChildren(...list.flatMap((c, i) => {
         const short = c.cost.filter((x) => x.have < x.need);
-        const cost = c.free ? '<div>Free</div>' : c.cost.map((x) => `<div${x.have < x.need ? ' class="wt-short"' : ''}>${x.label} ${Math.min(x.have, x.need)} / ${x.need}</div>`).join('');
+        const cost = c.off ? `<div>${c.off}</div>` : c.free ? '<div>Free</div>' : c.cost.map((x) => `<div${x.have < x.need ? ' class="wt-short"' : ''}>${x.label} ${Math.min(x.have, x.need)} / ${x.need}</div>`).join('');
         const pic = c.thumb ? `<img alt="" src="${c.thumb}">` : '<span class="wt-thumb"></span>';
-        const b = btn(`wt-card${short.length ? ' wt-cant' : ''}`, `${pic}<b>${c.label}</b><div class="wt-cost">${cost}</div>`,
-          `${c.label}: ${short.length ? `needs ${short.map((x) => `${x.need - x.have} more ${x.label.toLowerCase()}`).join(', ')}` : 'ready'}`,
+        const b = btn(`wt-card${short.length || c.off ? ' wt-cant' : ''}`, `${pic}<b>${c.label}</b><div class="wt-cost">${cost}</div>`,
+          `${c.label}: ${c.off ? c.off.toLowerCase() : short.length ? `needs ${short.map((x) => `${x.need - x.have} more ${x.label.toLowerCase()}`).join(', ')}` : 'ready'}`,
           () => sink.pick(c.id));
         b.dataset.id = c.id;
         b.setAttribute('aria-pressed', String(c.id === picked));
-        return b;
+        if (!c.group || c.group === list[i - 1]?.group) return [b];
+        const tag = document.createElement('span'); // the group's name where it starts (Build 56)
+        tag.className = 'wt-group';
+        tag.textContent = c.group;
+        return [tag, b];
       }));
     },
     hint(text) { if (hintEl.textContent !== text) hintEl.textContent = text; },

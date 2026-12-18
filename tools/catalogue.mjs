@@ -6,13 +6,13 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'nod
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch, startServer, steadyScreen, untilSim, wait } from './browser.mjs';
-import { catalogueHtml, missingPieces, pieceFacts, recipeLines } from './catalogue-page.mjs';
+import { catalogueHtml, missingObjects, missingPieces, objectFacts, pieceFacts, recipeLines } from './catalogue-page.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const OUT = join(ROOT, 'catalogue-out');
 const PORT = 4187;
 const json = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
-const bps = json('src/data/blueprints.json'), prefabs = json('src/data/prefabs.json');
+const bps = json('src/data/blueprints.json'), prefabs = json('src/data/prefabs.json'), objs = json('src/data/objects.json');
 const tile = json('src/data/maps/test.json').tile;
 const version = readFileSync(join(ROOT, 'VERSION'), 'utf8').trim();
 /** Random bases drawn (taps in one fresh free world) and the overview zoom they are seen at. */
@@ -34,6 +34,11 @@ try {
     await page.goto(`${url}tools/gallery.html?shot=${encodeURIComponent(kind)}`, { waitUntil: 'load' });
     await page.waitForFunction(() => window.__wtShot?.ready, null, { timeout: 60000 });
     await page.locator('#shot').screenshot({ path: join(OUT, 'pieces', `${kind}.png`), omitBackground: true });
+  }
+  for (const kind of Object.keys(objs.kinds)) { // Build 56: the objects, the same way
+    await page.goto(`${url}tools/gallery.html?shot=obj:${encodeURIComponent(kind)}`, { waitUntil: 'load' });
+    await page.waitForFunction(() => window.__wtShot?.ready, null, { timeout: 60000 });
+    await page.locator('#shot').screenshot({ path: join(OUT, 'pieces', `obj-${kind}.png`), omitBackground: true });
   }
   await context.close();
 
@@ -89,16 +94,17 @@ try {
       const clip = view === 'outside' ? { x: 0, y: 0, width: 390, height: 290 } : { x: 0, y: 70, width: 390, height: 300 };
       await game.screenshot({ path: join(OUT, file), type: 'jpeg', quality: 82, clip });
       bases.push({ img: file, caption: view === 'outside' ? `${about}.`
-        : `Random base ${i + 1} from inside its shelter: roofs off and near walls faded, as in play (the floor above is hidden).` });
+        : `Random base ${i + 1} from inside its Room with its kit (water unit, food store, bed, lamp): roofs off and near walls faded, as in play.` });
     }
   }
   await ctx.close();
 
   const pieces = kinds.map((k) => ({ ...pieceFacts(k, bps.blueprints[k], { tile, powerReach: bps.powerReach }), img: `pieces/${k}.png` }));
   const labels = Object.fromEntries(kinds.map((k) => [k, bps.blueprints[k].label]));
-  const html = catalogueHtml({ pieces, bases, recipe: recipeLines(prefabs, labels), version, date: new Date().toISOString().slice(0, 10) });
-  const missing = missingPieces(bps.blueprints, html);
-  if (missing.length) fail(`pieces left out of the page (add a PLACES line in tools/catalogue-page.mjs): ${missing.join(', ')}`);
+  const objects = Object.entries(objs.kinds).map(([k, o]) => ({ ...objectFacts(k, o, objs), img: `pieces/obj-${k}.png` }));
+  const html = catalogueHtml({ pieces, bases, objects, recipe: recipeLines(prefabs, labels), version, date: new Date().toISOString().slice(0, 10) });
+  const missing = [...missingPieces(bps.blueprints, html), ...missingObjects(objs.kinds, html)];
+  if (missing.length) fail(`pieces left out of the page (add a PLACES line in tools/catalogue-page.mjs, or an object card): ${missing.join(', ')}`);
   writeFileSync(join(OUT, 'index.html'), html);
 } finally {
   await browser.close();

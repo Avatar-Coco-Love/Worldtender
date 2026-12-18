@@ -1,11 +1,11 @@
 // § water and food (M4 step 2a, systems/survival.md § Build 47, D-116): both drain everywhere (a powered field does not
-// refill them) and refill at 5/s inside a finished shelter (the habitat), not beside it, not an unfinished one, not a
-// storage room; low water or food walks at ×0.85, any empty meter at ×0.6, the slowest wins (no stacking); a free
+// refill them); Build 56: the shelter is the empty Room and refills nothing (refills come from objects,
+// tests/objects.test.ts); low water or food walks at ×0.85, any empty meter at ×0.6, the slowest wins (no stacking); a free
 // world and a paused sim never drain; an older state without them reads full; dev Fill and Low meters.
 import { describe, expect, it } from 'vitest';
 import { type Building, type BuildConfig } from '../src/sim/build';
 import { command, createState, step, TICK_SECONDS, type GameState, type World } from '../src/sim/state';
-import { foodOf, habitatAt, inField, slowFor, waterOf, LOW_METERS, type SurvivalConfig } from '../src/sim/survival';
+import { foodOf, inField, objectFor, slowFor, waterOf, LOW_METERS, type SurvivalConfig } from '../src/sim/survival';
 import type { MoveConfig } from '../src/sim/path';
 import { loadMap } from '../src/world/maps';
 import movement from '../src/data/movement.json';
@@ -43,34 +43,20 @@ describe('water and food', () => {
     lit.state.buildings.push(piece(1, 'storage', 0, 0), piece(2, 'power', 3, 0));
     at(lit.state, 1.5, 1.5);
     expect(inField(lit.state, lit.world, lit.state.players[0])).toBe(true);
-    expect(habitatAt(lit.state, lit.world, lit.state.players[0])).toBe(null);
+    expect(objectFor(lit.state, lit.world, lit.state.players[0], 'water')).toBe(null);
     run(lit.state, lit.world, 10);
     expect(lit.state.players[0].water).toBeCloseTo(100 - 10 * SV.water.drain, 6);
   });
 
-  it('refill 5 a second inside a finished shelter, no power needed, not beside it or in an unfinished one', () => {
+  it('do not refill inside a finished Room with nothing in it (Build 56: refills come from objects)', () => {
     const { state, world } = setup();
     state.buildings.push(piece(1, 'shelter', 0, 0));
     at(state, 1.5, 1.5);
     const p = state.players[0];
     p.water = 30; p.food = 60;
     run(state, world, 4);
-    expect(p.water).toBeCloseTo(30 + 4 * SV.water.refill, 6);
-    expect(p.food).toBeCloseTo(60 + 4 * SV.food.refill, 6);
-    run(state, world, 20);
-    expect([p.water, p.food]).toEqual([100, 100]); // held at full
-
-    const beside = setup();
-    beside.state.buildings.push(piece(1, 'shelter', 0, 0));
-    at(beside.state, 3.2, 1.5); // just past the east wall
-    beside.state.players[0].water = 50;
-    run(beside.state, beside.world, 5);
-    expect(beside.state.players[0].water).toBeCloseTo(50 - 5 * SV.water.drain, 6);
-
-    const unfinished = setup();
-    unfinished.state.buildings.push(piece(1, 'shelter', 0, 0, 0.5));
-    at(unfinished.state, 1.5, 1.5);
-    expect(habitatAt(unfinished.state, unfinished.world, unfinished.state.players[0])).toBe(null);
+    expect(p.water).toBeCloseTo(30 - 4 * SV.water.drain, 6);
+    expect(p.food).toBeCloseTo(60 - 4 * SV.food.drain, 6);
   });
 
   it('low water or food walks at ×0.85, any empty meter at ×0.6, and they never stack', () => {
@@ -134,9 +120,8 @@ describe('water and food', () => {
     expect([p.suit, p.water, p.food]).toEqual([100, 100, 100]);
   });
 
-  it('the data has the numbers the spec names and the shelter is the habitat', () => {
+  it('the data has the numbers the spec names and the shelter is the one room that takes objects', () => {
     expect(SV).toMatchObject({ water: { drain: 0.14, refill: 5 }, food: { drain: 0.08, refill: 5 } });
-    expect(BUILD.blueprints.shelter.habitat).toBe(true);
-    expect(Object.entries(BUILD.blueprints).filter(([, b]) => b.habitat).map(([k]) => k)).toEqual(['shelter']);
+    expect(Object.entries(BUILD.blueprints).filter(([, b]) => b.room).map(([k]) => k)).toEqual(['shelter']);
   });
 });

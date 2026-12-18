@@ -2,27 +2,6 @@
 
 PRs 0 to 52 moved word for word to `archive/log-2026-12.md`.
 
-## PR 53 / 0.4.53 (2026-12-17): Build 53, the base catalogue page (D-122 c, D-124)
-- What changed: the owner said they don't know what can show up in a base or which assets the generations use.
-  `npm run catalogue` (`tools/catalogue.mjs`) builds, draws each of the 9 pieces alone on `gallery.html?shot=<kind>`
-  (`src/dev/catalogue-shot.ts`: the game's models, roof off, near walls faded, storage full of crates) and three
-  real Random bases (fresh free world, taps 1–3, each alone, outside and from inside its shelter), and writes
-  `catalogue-out/` (index.html, 9 PNGs, 6 JPEGs, about 0.6 MB). The text comes from `blueprints.json` and
-  `prefabs.json` through `tools/catalogue-page.mjs` (pure); where a piece goes is one `PLACES` line per kind.
-- Observed: tests 272 (+4 in `catalogue.test.ts`); with the tap's `PLACES` line removed, two fail (proved once).
-  The page is 390 px wide at 390 (no side scroll), light and dark checked. Bases: tap 1 has 6 pieces, tap 2 7,
-  tap 3 6, each with a room upstairs and a ladder. Full smoke here: 343 of 344; the one failure ("close view: no
-  blue sky", rgb 180,172,161) fails the same on `origin/main` in this sandbox (checked), so it predates this PR; CI decides.
-- Owner's answers (2026-12-17, recorded here, no code): **D-125** rooms start empty, themed rooms come with real
-  objects, refills from objects, solar panels + a generator, Random base places a working kit; **Q-028** (the
-  Shelter's fate) for Design 55; **D-126** our own version of every kind of system the genre has (feature map in 55). The page says "Changing soon: rooms start empty and you place objects (D-125)."
-- Bugs: **B-048** the white coral props stay where a base is built and poke up through its floors (Random bases 1
-  and 3 show one inside a room and a corridor). Not fixed here: a Debt line in `ROADMAP.md`.
-- Claude-led picks (D-124): pictures at the game camera's angle (elevation 0.62 rad), 28° lens,
-  360 × 270 at 2×, near walls 15 %, a clear background with a soft shadow; bases 390 × 290 (outside) and
-  390 × 300 (inside) at 2×, JPEG 82, zoom 0.42, HUD hidden; card order as in `blueprints.json`; wording ("Goes",
-  "Inside", "Keeps up to …"); chip row to jump; 16 px text; two columns from 700 px; the warm light / navy dark scheme.
-
 ## PR 54 / 0.4.54 (2026-12-18): Build 54, camera slice 2: settings panel + auto-zoom indoors (D-119, D-127)
 - What changed: `render/camera-settings.ts` (the stored `wt.camera` object moved here from `camera-presets.ts` and
   grew: follow speed, turn speed, invert sideways / up-down drag, zoom in indoors; `cleanCameraSettings` gives an
@@ -59,3 +38,23 @@ PRs 0 to 52 moved word for word to `archive/log-2026-12.md`.
   700 px), picks kept on the device (`wt.featureMap`).
 - For the main conversation: publish `feature-map-out/index.html` (after `npm run features`) as a private Artifact
   and add its link to PROGRESS.
+
+## PR 56 / 0.4.56 (2026-12-18): Build 56, the empty Room and the first objects (D-128, D-130)
+- What changed: `data/objects.json` (water unit, food store, bed, lamp; cell 0.5 m, reach 1.5 m, 2 s, lanes 1.5 ×
+  1 m, Random base's kit). `sim/objects.ts`: the room grid (10 × 10), `objectWhy` (overlap, lanes, ladder, a
+  flood fill over 2 × 2 free cells), `placeObject` / `takeObject`, `stepObjects`, `objectNear`, `furnish`;
+  objects live on their room (`Building.objects`). The shelter is the Room (`room: true`, draw 2, no `habitat`);
+  water from a water unit or tap, food and the Ration from a food store; objects are solids; a room's take-down
+  refunds its objects first; a ladder is refused on an object. Render: `object-models.ts`, `object-view.ts` (hung
+  in the room's group; ghost and selection patches; lamp glows when powered). Input: `object-input.ts` (Inside
+  cards, ghost, tap / drag / ⟳ / arrows, select, Take down), routed first by `build-input.ts`; tray group labels.
+  Catalogue: an object card each (`objectFacts`, `missingObjects`, `?shot=obj:<kind>`). Low notes reworded.
+- Observed: tests 297 (+10 in `objects.test.ts`, +1 catalogue; the new ones need `sim/objects.ts` and the Room
+  test failed on the old code: proved by stashing the sim change). Updated: water-food (the Room refills nothing),
+  tap-ration (Ration by a food store), power (the Room draws 2). New `smoke-objects.mjs` (dimmed card outside,
+  pick → ghost fits → ✓ pays, finishes in 2 s, drawn; Low meters, W fills by it; tap selects, Take down refunds;
+  320 × 568 card and buttons on screen); smoke-survival and smoke-tap furnish their Room. Shot `pr56.png`.
+- Not built here: moving placed objects (57), the lamp's draw in the power budget (58), objects in storage and
+  power rooms (57, 58). No save exists yet, so no `SAVE_FORMAT` step (spec, D-130).
+- Claude-led picks: all in D-130 (state on the room, Room only, 2 × 2 walkable check, no work to finish, kit spots,
+  UI gestures and wording, the four looks).

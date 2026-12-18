@@ -81,9 +81,10 @@ export async function runSurvival(browser, url, check, shot, small, waterShot) {
   check(await until(() => window.__wt.state.players[0].suit > 99 && window.__wt.state.devUsed && document.querySelector('.wt-meter-note').hidden),
     'Fill meters did not fill the suit and clear the note');
 
-  // § Build 47: low water pulses W, says so, walks at ×0.85; standing in a shelter (the habitat) refills water and food
+  // § Build 47: low water pulses W, says so, walks at ×0.85; Build 56: a Room with a water unit and a food store in it
+  // refills water and food (the Room alone does not)
   await page.evaluate(() => { const p = window.__wt.state.players[0]; p.water = 20; p.food = 60; });
-  check(await until(() => /Water low: back to the shelter/.test(document.querySelector('.wt-meter-note').innerText)
+  check(await until(() => /Water low: find a water unit or tap/.test(document.querySelector('.wt-meter-note').innerText)
     && !!document.querySelector('.wt-meter-low[data-meter="water"]')), 'no low water note or W pulse at 20');
   check(await untilSim(page, () => window.__wt.state.players[0].slow === 0.85, null, 2), 'low water does not slow the walk to ×0.85');
   if (waterShot) await page.screenshot({ path: waterShot });
@@ -91,11 +92,15 @@ export async function runSurvival(browser, url, check, shot, small, waterShot) {
     await page.evaluate((s) => { const w = window.__wt, g = w.map.grid, p = w.state.players[0];
       w.command({ type: 'setFreeBuild', player: 'p1', on: true });
       w.command({ type: 'placeAt', player: 'p1', blueprint: 'shelter', tx: s.cx - 1, tz: s.cz - 1, rot: 0 });
-      w.command({ type: 'setFreeBuild', player: 'p1', on: false });
       p.path = []; p.target = null; p.x = p.prevX = g.x0 + (s.cx + 0.5) * g.tile; p.z = p.prevZ = g.z0 + (s.cz + 0.5) * g.tile;
+      const room = w.state.buildings[w.state.buildings.length - 1].id; // cells 4..5 by 3 and 6: 0.5 m before and behind the centre
+      w.command({ type: 'placeObject', player: 'p1', host: room, kind: 'waterUnit', cx: 4, cz: 3, rot: 0 });
+      w.command({ type: 'placeObject', player: 'p1', host: room, kind: 'foodStore', cx: 4, cz: 6, rot: 0 });
+      w.command({ type: 'setFreeBuild', player: 'p1', on: false });
+      p.x = p.prevX = g.x0 + (s.cx + 0.5) * g.tile + 1.2; // beside both
     }, s);
     check(await untilSim(page, () => { const p = window.__wt.state.players[0]; return p.water >= 99.9 && p.food >= 99.9; }, null, 30),
-      `the shelter did not refill water and food: ${await page.evaluate(() => JSON.stringify([window.__wt.state.players[0].water, window.__wt.state.players[0].food]))}`);
+      `the water unit and food store did not refill water and food: ${await page.evaluate(() => JSON.stringify([window.__wt.state.players[0].water, window.__wt.state.players[0].food]))}`);
     check(await until(() => !document.querySelector('.wt-meter-low[data-meter="water"]')), 'the W pulse stayed after refilling');
   }
   check(!errors.length, `page errors with survival: ${errors.join(' | ')}`);

@@ -51,17 +51,16 @@ describe('power reach', () => {
     let p = powerOf(BUILD, [...base, far], g.tile);
     expect([...p.powered].sort()).toEqual([1, 2, 3]);
     expect(p.cables).toEqual([]);
-    expect(p.budget.get(1)).toEqual({ used: 4, output: 10 }); // shelter 3 + corridor 1
+    expect(p.budget.get(1)).toEqual({ used: 3, output: 10 }); // Room 2 (Build 56) + corridor 1
     far.tx = 8; // 5 tiles (10 m): in reach
     const hop = piece(5, 'shelter', 14, 0); // 3 tiles past the storage room, 22 m from the base: no hop
     p = powerOf(BUILD, [...base, far, hop], g.tile);
     expect([...p.powered].sort()).toEqual([1, 2, 3, 4]);
     expect(p.cables).toEqual([{ from: 1, to: 4, ax: 3, az: 1.5, bx: 8, bz: 1.5 }]);
-    expect(p.budget.get(4)).toEqual({ used: 6, output: 10 });
-    // two more shelters in reach (3 each): the first fits (9 / 10), the second would go over and stays dark
-    p = powerOf(BUILD, [...base, far, piece(6, 'shelter', 0, 11), piece(7, 'shelter', 0, 15)], g.tile);
-    expect(p.powered.has(6)).toBe(true);
-    expect(p.powered.has(7)).toBe(false);
+    expect(p.budget.get(4)).toEqual({ used: 5, output: 10 });
+    // three more Rooms in reach (2 each): two fit (9 / 10), the third would go over and stays dark
+    p = powerOf(BUILD, [...base, far, piece(6, 'shelter', 0, 11), piece(8, 'shelter', 4, 11), piece(7, 'shelter', 0, 15)], g.tile);
+    expect([6, 7, 8].filter((id) => p.powered.has(id))).toHaveLength(2);
     expect(p.budget.get(1)).toEqual({ used: 9, output: 10 });
     far.built = 0.5; // unfinished: neither reached nor drawing
     expect(powerOf(BUILD, [...base, far], g.tile).powered.has(4)).toBe(false);

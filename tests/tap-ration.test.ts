@@ -1,6 +1,6 @@
 // § tap and ration (M4 step 2b, systems/survival.md § Build 48, D-117): a finished tap refills water at 5/s within
 // 3 m of it, with no power (not an unfinished one, not farther, not food); it stands alone like the beacon (no cable,
-// no field, not a base, ground floor only). A ration is made in the shelter for 3 fibre (story world only; short or
+// no field, not a base, ground floor only). A ration is made by a food store (Build 56) for 3 fibre (story world only; short or
 // a full pack says why), eaten on its own once food falls to the low line (+30), and storage never takes it.
 import { describe, expect, it } from 'vitest';
 import { siteProblem, type Building, type BuildConfig } from '../src/sim/build';
@@ -13,9 +13,13 @@ import { loadMap } from '../src/world/maps';
 import movement from '../src/data/movement.json';
 import resources from '../src/data/resources.json';
 import blueprints from '../src/data/blueprints.json';
+import objects from '../src/data/objects.json';
 import survival from '../src/data/survival.json';
 
-const BUILD = { ...blueprints, packCapacity: resources.pack.capacity } as unknown as BuildConfig;
+const BUILD = { ...blueprints, objects, packCapacity: resources.pack.capacity } as unknown as BuildConfig;
+/** A finished Room at (tx, tz) with a food store 0.5 m behind its centre (Build 56). */
+const kitchen = (id: number, tx: number, tz: number): Building =>
+  ({ ...piece(id, 'shelter', tx, tz), objects: [{ id: id + 50, kind: 'foodStore', cx: 4, cz: 3, rot: 0, built: 1, paid: {} }] });
 const SV = survival as SurvivalConfig;
 const map = loadMap('test');
 const g = map.grid;
@@ -99,9 +103,9 @@ describe('the tap', () => {
 });
 
 describe('the ration', () => {
-  it('is made in the shelter for 3 fibre, only there, and says why not', () => {
+  it('is made by a food store for 3 fibre, only there, and says why not', () => {
     const { state, world } = setup();
-    state.buildings.push(piece(1, 'shelter', 0, 0));
+    state.buildings.push(kitchen(1, 0, 0));
     const p = state.players[0];
     at(state, 5, 5); // outside: refused, nothing taken
     p.pack = { fibre: 5 };
@@ -123,7 +127,7 @@ describe('the ration', () => {
   it('is not made in a free world', () => {
     const { state, world } = setup();
     state.mode = 'free';
-    state.buildings.push(piece(1, 'shelter', 0, 0));
+    state.buildings.push(kitchen(1, 0, 0));
     at(state, 1.5, 1.5);
     state.players[0].pack = { fibre: 3 };
     command(state, world, { type: 'makeRation', player: 'p1' });

@@ -623,3 +623,23 @@
   order, numbers or screens copied, even renamed. Design 55 builds a **feature map** page (every system kind,
   Worldtender's version, planned / new / skip, for the owner to tick) with the furniture spec (the owner picked
   Design 55). Not taken: copying item for item; doing the map before the camera panel.
+
+## Design 55: the feature map (moved in Build 56)
+- **D-129** (Claude-led) The feature map for D-126: the table lives in `docs/FEATURES.md` (35 kinds, status
+  built / planned / new / skip, all Proposed); `npm run features` (`tools/feature-map.mjs`, pure part
+  `feature-map-page.mjs`, tested) writes one self-contained page with Keep / Change / Skip per row, kept on the
+  device, and "Copy my picks"; published as a private Artifact. Not taken: a hand-made Artifact only (drifts from
+  the docs); a doc with no page (hard to tick on a phone).
+
+## Owner's answers 2026-12-17 (2): what a base holds
+- **D-125** (Confirmed, owner) (a) "There should be nothing in the rooms unless the player puts it there; an empty
+  space to start with." A **blank** room: the player chooses its use by placing objects. **Themed** rooms (a
+  storage room, a power room) come with functional, usable objects for their purpose already placed (real objects,
+  the same ones a player can place), not decoration. Rooms can be expanded by linking new pieces into one bigger
+  space (like The Planet Crafter: the genre mechanic only, our own pieces). Not taken: one plain room only; room
+  types that work with nothing inside. (b) Power: solar panels (on roofs or open ground; day/night later) plus a
+  generator placed inside a room. Not taken: panels only; generator only. (c) Water and food refill from objects
+  placed in any room (a water unit, a food store or bed area), not from the room itself. Not taken: any closed room
+  refills. (d) Random base places a **working kit** of real objects: storage, power (panels and/or generator), water
+  and food, a beacon outside, a tap, plus lights; everything works ("it needs to place real usable objects within
+  the base"). Not taken: packed; bare minimum. Open for Design 55: the Shelter's fate (Q-028).

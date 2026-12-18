@@ -3,7 +3,8 @@
 // player's own build commands (`applyBuild`: `siteProblem`, joints, `keepDoorOut`, `ladderTarget`, `windowWhy`), so a
 // random base is always one a player could have built. Seeded: hash(map seed, salt 'prefab', `t.prefabs`), and
 // `t.prefabs` counts taps, so each tap gives a new base and the same world gives the same sequence. A centre where
-// the base would not come out whole (one link, apart from older bases) is undone and the next is tried.
+// the base would not come out whole (one link, apart from older bases) is undone and the next is tried. Build 56: the
+// Room at the centre gets the kit in data/objects.json (water unit, food store, bed, lamp; sim/objects.ts `furnish`).
 import { applyBuild, cornerFor, footprint, levelOf, syncBlocked, type BuildConfig, type Building, type BuildCommand,
   type BuildTarget } from './build';
 import { jointsOf, linksOf, openingsAt, openingsOf, SIDES, type Opening } from './modules';
@@ -11,6 +12,7 @@ import { wallSidesOf } from './windows';
 import { tileOf, type Grid } from './grid';
 import type { MoveConfig } from './path';
 import type { GameMode } from './mode';
+import { furnish } from './objects';
 
 /** data/prefabs.json: counts are [least, most]. */
 export interface PrefabRecipe {
@@ -166,6 +168,9 @@ function tryBase(t: PrefabTarget, w: PrefabWorld, cfg: BuildConfig, recipe: Pref
     if (u.ladder) break;
     remove(t.buildings[n]);
   }
+  // § the Room's kit (Build 56): water unit, food store, bed and lamp in the ground Room at the centre, after its ladder
+  const home = mine().find((b) => b.type === recipe.shelter && !levelOf(b)), kit = cfg.objects?.kit ?? [];
+  const kitted = home ? furnish(t, w.grid, cfg, home, kit) : 0;
   // § windows in plain wall sides (either floor), then a door in 0–1 more outer opening
   const sides = shuffle(r, mine().flatMap((b) => wallSidesOf(cfg, t.buildings, b)));
   let wins = between(r, recipe.windows);
@@ -186,6 +191,6 @@ function tryBase(t: PrefabTarget, w: PrefabWorld, cfg: BuildConfig, recipe: Pref
   if (ids.size !== 1 || t.buildings.some((b) => b.id < firstId && ids.has(links.get(b.id)))) return { n: 0, whole: false };
   const has = (type: string, level = 0): boolean => all.some((b) => b.type === type && levelOf(b) === level);
   const whole = has(recipe.power) && has(recipe.corridor) && has(recipe.storage) && all.some((b) => levelOf(b) === 1)
-    && all.some((b) => !!b.ladder);
+    && all.some((b) => !!b.ladder) && kitted === kit.length;
   return { n: all.length, whole: whole && all.length >= recipe.minPieces };
 }

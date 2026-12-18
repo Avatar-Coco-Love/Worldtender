@@ -14,7 +14,7 @@ and 3 (finish) come after M4 step 2 (`systems/slopes.md` § Slices).
 49–54 done (moved to `archive/roadmap-done.md`). 55. Design: base freedom step 1 spec and the feature
 map (`FEATURES.md`, D-128, D-129).
 **Base freedom step 1** (spec `systems/base-freedom.md`, D-128 Proposed), each slice playable:
-56. The empty Room and the first objects (water unit, food store, bed, lamp): place, take down, refills from them.
+56. Done (PR 56, D-130): the empty Room; water unit, food store, bed, lamp; refills from them.
 57. Move and turn objects; the storage locker; the storage room becomes a themed room (3 lockers).
 58. Power from objects: the generator, the power room themed, solar panels on open ground, lamps need power.
 59. Random base places a working kit (D-125 d).

@@ -19,6 +19,7 @@ import { floorOf, type Player } from './walk';
 import { WINDOW_PART, windowWhy } from './windows';
 import { syncSolids, type CrateDef, type SolidDef, type WallDims } from './solids';
 import { addCost, supportFor, type SlopeConfig, type Support } from './slopes';
+import { ladderOnObject, type ObjectConfig, type PlacedObject } from './objects';
 
 export interface Blueprint {
   /** Footprint in tiles across (x) and deep (z) before turning. */
@@ -41,8 +42,8 @@ export interface Blueprint {
   /** A beacon (M4 step 1b, sim/survival.ts): metres of its own suit-charge field. It needs no power and takes none,
    * stands on the ground floor only, holds no upper piece and takes no window or ladder. */
   field?: number;
-  /** The habitat (M4 step 2a, sim/survival.ts): standing inside it refills water and food. The shelter for now. */
-  habitat?: boolean;
+  /** A room (Build 56, sim/objects.ts): objects can be placed on its floor. The Room (code id `shelter`) for now. */
+  room?: boolean;
   /** A tap (M4 step 2b, Build 48, sim/survival.ts): water refills within this many metres of its footprint. Like a
    * beacon it stands alone (`standsAlone`). */
   tap?: number;
@@ -74,6 +75,8 @@ export interface BuildConfig {
   levels?: number;
   /** Wall thickness, inset and doorway width as drawn (Build 52, sim/solids.ts). Left out: WALL_DEFAULT. */
   walls?: WallDims;
+  /** Objects placed in rooms (Build 56, data/objects.json, sim/objects.ts). Left out: none. */
+  objects?: ObjectConfig;
 }
 
 export interface Building {
@@ -98,6 +101,8 @@ export interface Building {
   ladder?: { tx: number; tz: number };
   /** Wall sides with a window in them (M3 step 5c), in blueprint terms like openings: they move and turn with it. */
   windows?: OpeningDef[];
+  /** Objects placed in this room (Build 56, sim/objects.ts): room-local cells, so they move and turn with it. */
+  objects?: PlacedObject[];
 }
 
 /** A building's floor (0 when left out, so older states read as ground). */
@@ -319,7 +324,7 @@ export function applyBuild(t: BuildTarget, g: Grid, move: MoveConfig, cfg: Build
   }
   if (cmd.type === 'placeLadder') {
     const at = ladderTarget(cfg, t.buildings, cmd.tx, cmd.tz);
-    if (at.why || at.id !== b.id || !cfg.blueprints[LADDER_PART]) { p.note = 'badSite'; return; }
+    if (at.why || at.id !== b.id || !cfg.blueprints[LADDER_PART] || ladderOnObject(g, cfg, b, cmd.tx, cmd.tz)) { p.note = 'badSite'; return; }
     const cost = t.freeBuild ? {} : { ...cfg.blueprints[LADDER_PART].cost };
     if (!payFrom(g, cfg, t.buildings, p, cost)) { p.note = 'short'; return; }
     for (const [k, n] of Object.entries(cost)) b.paid[k] = (b.paid[k] ?? 0) + n;
@@ -353,8 +358,11 @@ export function applyBuild(t: BuildTarget, g: Grid, move: MoveConfig, cfg: Build
     syncBlocked(g, cfg, t.buildings);
     return;
   }
-  // § take down: what was paid and what a storage room holds go to the pack, the rest to the link's other rooms.
-  const back = { ...b.paid };
+  // § take down: what was paid (its objects' first) and what a storage room holds go to the pack, the rest to the
+  // link's other rooms.
+  const back: Record<string, number> = {};
+  for (const o of b.objects ?? []) for (const [k, n] of Object.entries(o.paid)) back[k] = (back[k] ?? 0) + n;
+  for (const [k, n] of Object.entries(b.paid)) back[k] = (back[k] ?? 0) + n;
   for (const [k, n] of Object.entries(b.store ?? {})) back[k] = (back[k] ?? 0) + n;
   let rooms = roomsOf(cfg, t.buildings, b.id).filter((r) => r !== b); // its own link's other rooms, else the nearby base's
   const near = rooms.length ? null : baseNear(g, cfg, t.buildings, p);
