@@ -1,7 +1,7 @@
 {
   "name": "worldtender",
   "private": true,
-  "version": "0.4.54",
+  "version": "0.4.55",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,6 +11,7 @@
     "playtest": "npm run build && node tools/playtest.mjs",
     "gallery": "npm run build && node tools/gallery.mjs",
     "catalogue": "npm run build && node tools/catalogue.mjs",
+    "features": "node tools/feature-map.mjs",
     "smoke": "npm run build && node tools/smoke.mjs",
     "bump": "node tools/bump.mjs",
     "merge-pr": "node tools/merge-pr.mjs",

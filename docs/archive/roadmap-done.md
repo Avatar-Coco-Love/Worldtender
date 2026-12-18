@@ -74,3 +74,15 @@ Then M4 step 3 slice 1 (health from hazards).
    2a. Water and food meters go live (drain, low/empty slow-downs); the habitat (shelter) refills them as the safe
        zone (Build 47, done in PR 47; spec § Build 47 in `systems/survival.md`).
    2b. The tap and the ration (Build 48, done in PR 48; spec § Build 48, D-117).
+
+## Moved in Design 55 (the owner batch section as it stood after Build 54)
+## Owner batches 49–56: touch, camera, walking in a base, base freedom (D-118, D-119, D-122)
+49–51 done (moved to `archive/roadmap-done.md` in Build 52). 52. Solid walls and furniture: the explorer has a
+body (Build 52, done, D-123). 53. The base catalogue page (Build 53, done, D-124;
+`npm run catalogue`). 54. Camera slice 2: settings panel + indoor zoom (Build 54, done, D-127).
+55. Design: base freedom step 1 spec + the feature map page (D-126). Then M4 step 3 slice 1 (health from hazards).
+**Base freedom (D-122b, D-125), in steps, each playable:** 1. rooms start empty; place real objects inside (storage,
+generator, water unit, food store, bed, lights…); themed rooms come with theirs; water and food refill from objects,
+power from solar panels and a generator; Random base places a working kit; the Shelter's fate is Q-028. 2. more room
+shapes (big hall, round room, tall room, stairs, glass panels), rooms link into bigger spaces; 3. optional small
+pieces (single walls, floors, roofs), later.

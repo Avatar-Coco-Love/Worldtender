@@ -1,5 +1,13 @@
 # Changelog (player-facing; newest first)
 
+## 0.4.55 (2026-12-18)
+- **Plans for building freely inside your base.** Nothing changes in the game yet. The next updates make rooms start
+  empty: you place a water unit, a food store, a bed, lamps, lockers and a generator where you like inside, put
+  solar panels outside, and storage and power rooms come with their own already placed. Random base will build a
+  base where everything works.
+- **A feature map page for the owner**: every kind of system this kind of game has, with Worldtender's own version
+  of each, to tick Keep, Change or Skip.
+
 ## 0.4.54 (2026-12-18)
 - **Camera settings.** The View button's card has a new **Settings** button (key C) that opens a Camera panel:
   turn Follow behind me on or off, pick how fast it follows and how fast a drag or Q/E/R/F turns the view (Slow,

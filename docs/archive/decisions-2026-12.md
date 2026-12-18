@@ -602,3 +602,24 @@
   Page: a card per piece, light and dark, 16 px text, jump chips. Claude-led.
   Not taken: a live 3D viewer page (slower on a phone); pictures from inside the running
   game for every piece (terrain behind, parts need a host room); hand-written text per piece (goes stale).
+
+## Build 54: camera slice 2 (D-119)
+- **D-127** The camera settings panel and auto-zoom indoors, as built (Claude-led). Panel: a sheet from the View
+  card's **Settings** button or key C: Follow behind me (switch), Follow speed and Turn speed (Slow
+  0.5×, Normal, Fast 1.75×; turn speed scales drags, Q/E/R/F and the fling, not a two-finger twist), Invert
+  sideways drag, Invert up-down drag (drags and the fling only; a key names its direction), Zoom in indoors (on by
+  default); Done, Escape or C closes. All in `wt.camera` (`render/camera-settings.ts`); an older save gets
+  defaults. Indoor zoom (`camera-indoor.ts`, `CAMERA.indoor`): inside a finished piece (the sim's
+  `inBase`) for 0.3 s, the view eases in to at least zoom 0.6 (never out); outside for 0.4 s, it goes back to the
+  zoom it had, unless the player zoomed or picked a view inside; off in build mode; a cut with reduced motion. Not
+  taken: a slider per speed (fiddly on a phone); invert for keys too; the indoor zoom as a fixed level that also
+  zooms out; a title-screen menu.
+
+## Owner's answers 2026-12-17 (3): every kind of system
+- **D-126** (Confirmed, owner): "Everything that is in The Planet Crafter, I want my own version/variation of."
+  Worldtender gets its own version of every **kind** of system that genre has (a base from pieces, machines,
+  crafting, unlocks as the world changes, exploration, creatures, vehicles, automation, decoration…), each reshaped
+  to our premise (refilling an ocean). The originality rules in `VISION.md` still hold: no item lists, names, unlock
+  order, numbers or screens copied, even renamed. Design 55 builds a **feature map** page (every system kind,
+  Worldtender's version, planned / new / skip, for the owner to tick) with the furniture spec (the owner picked
+  Design 55). Not taken: copying item for item; doing the map before the camera panel.

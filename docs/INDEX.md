@@ -15,6 +15,8 @@
 | `systems/building.md` | Base, power, blueprints, crafting, unlocks, repair | Building or progression work |
 | `systems/build-mode.md` | M3 steps 2–4 spec: build mode, placing, moving, snapping, cutaway, power, storage | M3 building work |
 | `systems/free-build.md` | Free build mode (title choice, own world, no costs) and the Random base button; saves per mode | Free build work, saves |
+| `systems/base-freedom.md` | Base freedom step 1: the empty Room, placed objects, themed rooms, solar panels; Builds 56–59 | Base freedom or object work |
+| `FEATURES.md` | Feature map: every kind of genre system, our version, built / planned / new / skip (D-126) | Proposing anything new; `npm run features` |
 | `systems/slopes.md` | Building on slopes: bands, support legs, cost, the support sign; slices 46 onwards | Slope or foundation work |
 | `systems/floors.md` | M3 step 5 spec: upper floors, ladder, floor switch, window part; slices 5a–5c | M3 step 5 work |
 | `systems/coop.md` | Co-op: join codes, host and guests, co-op-ready code rules | Any sim, save or co-op work |
@@ -29,8 +31,8 @@
 | `LOG.md` | One entry per PR | Read the tail only |
 | `CHANGELOG.md` | Player-facing notes per version | Top entry only |
 | `inbox/` | Owner drops (feedback, ideas) | If anything besides README is there |
-| `archive/decisions-2026-12.md` | D-004, D-027 to D-033, D-035 to D-053, D-056, D-069 to D-092, D-094, D-097 to D-099, D-054, D-055, D-104, D-105, D-109, D-110, D-111, D-115, D-116, D-119, D-122, D-123, word for word | Grep only |
-| `archive/log-2026-12.md` | LOG entries for PRs 0 to 35, word for word | Grep only |
+| `archive/decisions-2026-12.md` | D-004, D-027 to D-033, D-035 to D-053, D-056, D-069 to D-092, D-094, D-097 to D-099, D-054, D-055, D-104, D-105, D-109, D-110, D-111, D-115, D-116, D-119, D-122, D-123, D-126, D-127, word for word | Grep only |
+| `archive/log-2026-12.md` | LOG entries for PRs 0 to 52, word for word | Grep only |
 | `archive/questions-answered.md` | Answered questions, word for word | Grep only |
 | `archive/changelog-2026-12.md` | Older CHANGELOG entries, word for word | Grep only |
 | `archive/roadmap-done.md` | Finished milestones' roadmap steps (M1 to M3), word for word | Grep only |

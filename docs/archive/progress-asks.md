@@ -73,3 +73,10 @@ Moved in Build 48:
   slower? Try the stick button (above +): which walk option do you keep?
 - **Beacon (PR 39):** Start, Build, swipe to **Beacon**, place it 20 m out, ✓. Walk out until the S bar is low,
   then into its teal ring: does the bar fill? Do the mast and light say "charge here"? Rings clear enough?
+- **Tap and ration (PR 48):** Low meters, build a Tap (Build tray, last card) and stand by it: does W fill? Walk
+  into a shelter, tap **Ration**, walk out: when F gets low do you eat it? Is 3 fibre fair? Should a tap need water
+  nearby (Q-027)?
+- **Water and food (PR 47):** Dev tools → Map → Low meters, then walk into a shelter: do the W/F bars, the note
+  and the slower walk read well, and do they refill fast enough? Is 12 min water / 20 min food right?
+- **Slopes (PR 46):** Build, pick Shelter, slide it onto a hillside: do the legs and "Needs support · +N metal"
+  read well? Is 1 to 5 metal a room fair?

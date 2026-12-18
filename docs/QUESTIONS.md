@@ -17,4 +17,10 @@ decision (D-xxx) and move to `archive/questions-answered.md`.
 - **Q-028 Does the Shelter become the blank Room?** (Shared; for Design 55, D-125.) (a) yes: the Shelter becomes
   the blank room you fill yourself, and refills come only from the objects you place (recommended: one plain room,
   matches "nothing unless the player puts it there"); (b) it stays a themed living room that comes with a water
-  unit, a food store and a bed.
+  unit, a food store and a bed. Design 55 specs (a), Proposed (`systems/base-freedom.md`, D-128).
+- **Q-029 Do the water unit and food store need power?** (Shared; Design 55, D-128.) (a) no, like the tap: a new
+  player gets water and food before power (recommended for step 1); (b) yes, 1 power each: power matters from the
+  first room, but a base without a generator or panel has no supplies.
+- **Q-030 Does the generator burn fuel?** (Shared; Design 55, D-128.) (a) no, a steady 10 for now (recommended:
+  solar panels and day/night give power its rhythm); (b) yes, it burns fibre slowly, a reason to keep gathering;
+  (c) decide at day/night (M4 step 4).
