@@ -1,7 +1,8 @@
 // § view controls: on-screen zoom in / zoom out, the View button and the quality switch, bottom right, clear of the
 // home bar. Touch targets 48 px (≥ 44 px rule). Hidden until the game starts. The View button's needle turns with
 // the spin (upright = the default view), so it also shows how far the view is turned; a tap opens a small card
-// beside it with the view presets and the Follow switch (D-121). Keys: 1 Overview, 2 Close, 3 Top-down, V follow.
+// beside it with the view presets, the Follow switch (D-121) and Settings (the camera panel, Build 54). Keys: 1 Overview,
+// 2 Close, 3 Top-down, V follow, C settings (ui/camera-panel.ts).
 import { CAMERA } from '../render/camera-rig';
 import { PRESET_IDS, PRESET_LABELS, type PresetId } from '../render/camera-presets';
 import type { Quality } from '../render/quality';
@@ -26,6 +27,7 @@ const CSS = `
   cursor: pointer; touch-action: manipulation; }
 .wt-view-card button small { display: block; font-weight: 400; font-size: 12px; opacity: .8; }
 @media (hover: none) and (pointer: coarse) { .wt-view-card .k { display: none; } }
+.wt-view-card button.wt-set { grid-column: 1 / -1; }
 .wt-view-card button[aria-checked="true"] { border-color: #e0b072; background: rgba(224,176,114,.2); }
 `;
 
@@ -43,7 +45,8 @@ const FOLLOW_KEY = 'v';
 const NEEDLE = '<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="10.5" fill="none" stroke="currentColor" ' +
   'stroke-opacity=".45" stroke-width="1.5"/><path d="M0-9 4 0H-4Z" fill="#f3ead8"/><path d="M0 9 4 0H-4Z" fill="#c8794a"/></svg>';
 
-export function showViewControls(parent: HTMLElement, target: ViewTarget): HTMLElement {
+/** `onSettings`: the card's Settings button opens the camera settings panel. */
+export function showViewControls(parent: HTMLElement, target: ViewTarget, onSettings?: () => void): HTMLElement {
   const style = document.createElement('style');
   style.textContent = CSS;
   document.head.appendChild(style);
@@ -111,6 +114,15 @@ export function showViewControls(parent: HTMLElement, target: ViewTarget): HTMLE
   mark();
   follow.addEventListener('click', () => { target.setFollow(!target.cameraSettings.follow); mark(); });
   card.appendChild(follow);
+  if (onSettings) {
+    const set = document.createElement('button');
+    set.type = 'button';
+    set.className = 'wt-set';
+    set.setAttribute('aria-label', 'Camera settings');
+    set.innerHTML = 'Settings<small class="k">key C</small>';
+    set.addEventListener('click', () => { close(); onSettings(); });
+    card.appendChild(set);
+  }
   parent.appendChild(card);
   function open(): void {
     const r = reset.getBoundingClientRect();

@@ -590,3 +590,15 @@
   rework that replaces rooms); more room types only (least freedom inside rooms). The originality rule holds: genre
   mechanics only, our own pieces, names and look. (c) A picture catalogue page of every base piece, what is inside
   it, its cost and what Random base uses, kept up to date.
+
+## Build 53: the base catalogue page
+- **D-124** A picture catalogue of every base piece for the owner (D-122 c): `npm run catalogue` builds, draws each
+  piece alone on `tools/gallery.html?shot=<kind>` (`src/dev/catalogue-shot.ts`: the game's own models, the game
+  camera's 3/4 angle, roof off and the near walls at 15 % as the cutaway does, a storage room with every crate out,
+  a clear background so the card shows through) and three real Random bases in a fresh free world (taps 1–3, each
+  base alone, outside and from inside its shelter, HUD hidden), then writes `catalogue-out/` (pieces PNG, bases
+  JPEG, one plain HTML page). Every line comes from `blueprints.json` and `prefabs.json`; where a piece can go is
+  one `PLACES` line per kind in `tools/catalogue-page.mjs`, and a test fails on a blueprint with no card or line.
+  Page: a card per piece, light and dark, 16 px text, jump chips. Claude-led.
+  Not taken: a live 3D viewer page (slower on a phone); pictures from inside the running
+  game for every piece (terrain behind, parts need a host room); hand-written text per piece (goes stale).

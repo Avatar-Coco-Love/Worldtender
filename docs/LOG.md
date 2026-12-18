@@ -1,30 +1,6 @@
 # Log (one entry per PR; read the tail only)
 
-PRs 0 to 50 moved word for word to `archive/log-2026-12.md`.
-
-## PR 51 / 0.4.51 (2026-12-17): Build 51, camera slice 1: follow behind me + view presets (D-119, D-121)
-- What changed: `render/camera-follow.ts` (follow behind me, pure: averaged travel, delay, dead zone, pause after a
-  turn by hand, the stick-frame rule `walkAzimuth`), `camera-presets.ts` (Overview, Close, Top-down; the stored
-  settings object `wt.camera` `{ follow }`, every access in try/catch), `camera-control.ts` (zoom, spin, tilt,
-  follow and presets in one headless object; `scene.ts` delegates). `camera-rig.ts`: `CAMERA.behind`,
-  `CAMERA.presets`, `startMove`. Stick and WASD walk by `view.walkForward()`. `ui/view-controls.ts`: the needle is
-  now the **View** button and opens a 2 × 2 card (presets + Follow me switch); keys 1, 2, 3, V; Home = Overview.
-  Audit 50 findings 2 (stick), 3 (Reset leaves the zoom) and 4 done; 1 (a base hides the explorer) is in Debt.
-- Observed: tests 255 (+13 in `camera-follow.test.ts`); the stick-frame test fails with the old walk frame (walk
-  by the camera's own facing: the held walk turned with the view; proved once). New `smoke-follow.mjs` (17 checks:
-  a walk to the side turns the view behind it, the card, Top-down, key 2, Overview with zoom, the switch kept over a
-  reload, key V, the card on screen at 320×568 and 568×320). The first full smoke with follow on everywhere failed
-  9 checks in smokes that read screen spots after a walk (the view had turned): `browser.mjs` now starts every page
-  with follow off unless the page stored a choice; smoke-follow turns it on. Full smoke 339 green.
-- Checked: pause/resume and a hidden page (follow acts only while the explorer moves; a resumed frame's 0.25 s cap
-  is one small eased step); an older save (no `wt.camera`, `{}`, broken JSON: follow on); 320×568 and landscape
-  (the card fits left of the column). Shot: `pr51.png` (390×844, card open).
-- Claude-led picks (D-121): delay 0.6 s, average 0.5 s, steady 0.6, dead zone 12°, settle 1.5°, 1.2/s up to 75°/s,
-  reduced motion 0.4/s up to 25°/s, pause 2.5 s of walking, stick follow within 60°; follow on by default, off in
-  build mode and during a preset; presets Overview (= Reset, zoom 0), Close (zoom 1, behind the explorer), Top-down
-  (85°, zoom 0.2, spin kept), 0.6 s ease, instant with reduced motion, a preset pauses follow like a hand turn; the
-  card (2 × 2, 96 × 48 px buttons, beside the View button, closes on a pick, a tap elsewhere or Escape), labels
-  Overview, Close, Top-down, Follow me; key hints hidden on touch screens; keys 1, 2, 3, V.
+PRs 0 to 51 moved word for word to `archive/log-2026-12.md`.
 
 ## PR 52 / 0.4.52 (2026-12-17): Build 52, owner report: walls and furniture are solid (D-122, D-123)
 - What changed: the owner said the explorer clips through walls and walks through objects in a base. New
@@ -69,3 +45,22 @@ PRs 0 to 50 moved word for word to `archive/log-2026-12.md`.
   360 × 270 at 2×, near walls 15 %, a clear background with a soft shadow; bases 390 × 290 (outside) and
   390 × 300 (inside) at 2×, JPEG 82, zoom 0.42, HUD hidden; card order as in `blueprints.json`; wording ("Goes",
   "Inside", "Keeps up to …"); chip row to jump; 16 px text; two columns from 700 px; the warm light / navy dark scheme.
+
+## PR 54 / 0.4.54 (2026-12-18): Build 54, camera slice 2: settings panel + auto-zoom indoors (D-119, D-127)
+- What changed: `render/camera-settings.ts` (the stored `wt.camera` object moved here from `camera-presets.ts` and
+  grew: follow speed, turn speed, invert sideways / up-down drag, zoom in indoors; `cleanCameraSettings` gives an
+  older or broken save the defaults; `handFeel`). `camera-indoor.ts` (pure: waits, zoom in, give back, hands off).
+  `camera-control.ts` runs both (`setSettings`, `indoor`); `camera-follow.ts` takes a speed; `camera-input.ts` a
+  `feel()` for drags, keys and the fling. `ui/camera-panel.ts` (the sheet); the View card gets a full-width
+  Settings button; key C. `main.ts` tells the camera `indoors` from the sim's `inBase`.
+- Observed: tests 283 (+11 in `camera-settings.test.ts`; they need the new modules, so fail on the old code). New
+  `smoke-camera-panel.mjs` (panel on screen at 390×844, 320×568, 568×320, 11 buttons ≥ 44 px, choices kept over a
+  reload, key C, an older save, walking into a room zooms to 0.6 and walking out gives 0.25 back); smoke-follow's
+  card now has 5 buttons. `browser.mjs` starts smokes with indoor zoom off too (as follow). Full smoke 359 of
+  360; the one failure ("close view: no blue sky") predates this PR in this sandbox (LOG PR 53); CI decides.
+- Checked: an older save (`{"follow":false}`); reduced motion (a cut); build mode (no indoor zoom); pause and a
+  hidden page (the waits count frame time only). Shots: `pr54.png` (panel), an indoor view at zoom 0.6 (the room
+  and explorer fill the lower middle, the cutaway shows the floor).
+- Claude-led picks (D-127): the panel's rows, order and wording; Slow 0.5× / Normal / Fast 1.75×; invert for drags
+  and the fling only; key C; indoor zoom 0.6, waits 0.3 s in / 0.4 s out, never zooms out, on by default; the
+  sheet at the bottom centre like Walk options, scrolling inside itself on a phone on its side.

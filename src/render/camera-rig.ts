@@ -45,6 +45,13 @@ export const CAMERA = {
     top: { zoom: 0.2, tilt: 85, spin: 'keep' },
   } as Record<'overview' | 'close' | 'top', { zoom: number; tilt: number | null; spin: 'default' | 'behind' | 'keep' }>,
   presetSeconds: 0.6,
+  /** Auto-zoom indoors (D-119, Build 54, camera-indoor.ts): once the explorer has been inside a finished piece for
+   * `enter` seconds the view eases in to at least `zoom`; once outside for `leave` seconds it goes back to the zoom
+   * it had, unless the player zoomed or picked a view while inside. */
+  indoor: { zoom: 0.6, enter: 0.3, leave: 0.4 },
+  /** The settings panel's speed steps (camera-settings.ts): multipliers for follow's turn rate and for turning by
+   * hand (drags, keys, the fling). */
+  speeds: { slow: 0.5, normal: 1, fast: 1.75 },
 };
 
 const RAD = Math.PI / 180;

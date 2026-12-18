@@ -37,6 +37,8 @@ export interface FollowInput {
   easing: boolean;
   /** prefers-reduced-motion: follow slower. */
   reduced: boolean;
+  /** The settings panel's follow speed: multiplies the turn rate and its cap (1 when left out). */
+  speed?: number;
 }
 
 /** The spin that puts the camera behind ground direction (x, z): the camera's facing is (−sin a, −cos a). */
@@ -67,7 +69,8 @@ export function followStep(f: FollowState, azimuth: number, inp: FollowInput, dt
   if (!f.chasing && Math.abs(diff) > b.deadzone * RAD) f.chasing = true;
   if (f.chasing && Math.abs(diff) < b.settle * RAD) f.chasing = false;
   if (!f.chasing) return 0;
-  const rate = inp.reduced ? b.reducedRate : b.rate, cap = (inp.reduced ? b.reducedMaxSpeed : b.maxSpeed) * RAD * dt;
+  const sp = inp.speed ?? 1;
+  const rate = (inp.reduced ? b.reducedRate : b.rate) * sp, cap = (inp.reduced ? b.reducedMaxSpeed : b.maxSpeed) * sp * RAD * dt;
   const turn = Math.max(-cap, Math.min(cap, diff * (1 - Math.exp(-rate * dt))));
   if (inp.steering) f.steerTurn += turn;
   return turn;

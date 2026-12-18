@@ -25,12 +25,13 @@ export async function launch() {
   let browser;
   try { browser = await chromium.launch(); } catch { browser = await chromium.launch({ executablePath: FALLBACK_CHROMIUM }); }
   // Follow behind me (D-121) turns the view after every walk; the smokes read screen spots in a view that holds still,
-  // so every page starts with follow off unless the page itself stored a choice. smoke-follow turns it on and tests it.
+  // so every page starts with follow off (and auto-zoom indoors off, Build 54) unless the page itself stored a choice.
+  // smoke-follow turns them on and tests them.
   const newContext = browser.newContext.bind(browser);
   browser.newContext = async (opts) => {
     const context = await newContext(opts);
     await context.addInitScript(() => {
-      try { if (localStorage.getItem('wt.camera') === null) localStorage.setItem('wt.camera', '{"follow":false}'); } catch { /* none */ }
+      try { if (localStorage.getItem('wt.camera') === null) localStorage.setItem('wt.camera', '{"follow":false,"indoorZoom":false}'); } catch { /* none */ }
     });
     return context;
   };
